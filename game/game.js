@@ -35518,7 +35518,7 @@ void main() {
         // Generated shortly after the mission has laid out its own geometry, so features only go where nothing else is.
         buildTerrain() {
           this.terrainDone = true;
-          const N = { wasteland: 14, ruins: 11, base: 6, harbor: 4 }[this.theme] || 0;
+          const N = { wasteland: 14, ruins: 11, base: 8, harbor: 6 }[this.theme] || 0;
           if (!N || this.def.terrain === false) return;
           const S = this.S, STEP = 0.45, rng2 = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng2() * (b - a);
           const tex2 = rockTex(this.theme === "base" || this.theme === "harbor" ? [150, 146, 136] : void 0);
@@ -35526,6 +35526,18 @@ void main() {
           const topT = groundTex(this.theme).clone();
           topT.needsUpdate = true;
           const top = new three_module_exports.MeshStandardMaterial({ map: topT, roughness: 0.95 });
+          const man = this.theme === "base" || this.theme === "harbor";
+          let deck2 = top;
+          if (man) {
+            side.map = pxConcrete("#8c8a84");
+            top.map = pxConcrete("#a09c92");
+            deck2 = new three_module_exports.MeshStandardMaterial({ map: pxMetal([86, 84, 96], true), roughness: 0.7, metalness: 0.3 });
+            for (const [m, e] of [[deck2, 0.3], [side, 0.12], [top, 0.12]]) {
+              m.emissive = new three_module_exports.Color(16777215);
+              m.emissiveMap = m.map;
+              m.emissiveIntensity = e;
+            }
+          }
           const keep = [];
           const P2 = G.player;
           if (P2) keep.push([P2.pos.x, P2.pos.z, 12]);
@@ -35552,7 +35564,7 @@ void main() {
             const edge = rim.length ? rim.pop() : null;
             const kind = edge ? 0.9 : rng2();
             const steps = edge ? 7 + (rng2() * 7 | 0) : kind < 0.45 ? 3 + (rng2() * 5 | 0) : kind < 0.75 ? 2 + (rng2() * 3 | 0) : 5 + (rng2() * 5 | 0);
-            const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = R(0.95, 1.5), elong = kind < 0.45 && rng2() < 0.5 ? R(1.5, 2.6) : 1, rot = rng2() < 0.5;
+            const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = man ? 0.6 : R(0.95, 1.5), elong = kind < 0.45 && rng2() < 0.5 ? R(1.5, 2.6) : 1, rot = rng2() < 0.5;
             const baseR = topR + steps * run, rx = baseR * (rot ? 1 : elong), rz = baseR * (rot ? elong : 1);
             let x = R(-S, S), z = R(-S, S);
             if (edge) {
@@ -35563,18 +35575,24 @@ void main() {
             const added = [], meshes = [];
             for (let i = 0; i < steps; i++) {
               const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
-              const g = new three_module_exports.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1);
-              g.scale(ex, 1, ez);
+              const g = man ? new three_module_exports.BoxGeometry(2 * r * ex, STEP, 2 * r * ez) : new three_module_exports.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1);
+              if (!man) g.scale(ex, 1, ez);
               const uv = g.attributes.uv;
-              for (let k2 = 0; k2 < uv.count; k2++) uv.setXY(k2, uv.getX(k2) * Math.max(2, Math.round(r * 1.2)), uv.getY(k2) * 0.25 + i * 0.25);
-              const m = new three_module_exports.Mesh(g, [side, top, side]);
+              if (man) {
+                const nrm = g.attributes.normal;
+                for (let k2 = 0; k2 < uv.count; k2++) {
+                  const up = Math.abs(nrm.getY(k2)) > 0.5, alongX = Math.abs(nrm.getZ(k2)) > 0.5;
+                  uv.setXY(k2, uv.getX(k2) * (up || alongX ? r * ex : r * ez) * 0.5, up ? uv.getY(k2) * r * ez * 0.5 : uv.getY(k2) * 0.2 + i * 0.2);
+                }
+              } else for (let k2 = 0; k2 < uv.count; k2++) uv.setXY(k2, uv.getX(k2) * Math.max(2, Math.round(r * 1.2)), uv.getY(k2) * 0.25 + i * 0.25);
+              const m = new three_module_exports.Mesh(g, man ? [side, side, i === steps - 1 ? deck2 : top, side, side, side] : [side, top, side]);
               m.position.set(x, y0 + STEP / 2, z);
-              m.rotation.y = i * 0.31;
+              m.rotation.y = man ? 0 : i * 0.31;
               m.castShadow = true;
               m.receiveShadow = true;
               this.root.add(m);
               meshes.push(m);
-              const k = 0.78;
+              const k = man ? 1 : 0.78;
               const c = this.addCollider(x - r * ex * k, y0 - (i ? 0 : 1), z - r * ez * k, x + r * ex * k, y1, z + r * ez * k);
               c.terrain = true;
               added.push(c);

@@ -160,11 +160,14 @@ export class World {
   // Generated shortly after the mission has laid out its own geometry, so features only go where nothing else is.
   buildTerrain() {
     this.terrainDone = true;
-    const N = { wasteland: 14, ruins: 11, base: 6, harbor: 4 }[this.theme] || 0; if (!N || this.def.terrain === false) return;
+    const N = { wasteland: 14, ruins: 11, base: 8, harbor: 6 }[this.theme] || 0; if (!N || this.def.terrain === false) return;
     const S = this.S, STEP = 0.45, rng = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng() * (b - a);
     const tex = rockTex(this.theme === 'base' || this.theme === 'harbor' ? [150, 146, 136] : undefined);
     const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
     const topT = groundTex(this.theme).clone(); topT.needsUpdate = true; const top = new THREE.MeshStandardMaterial({ map: topT, roughness: 0.95 });
+    // military and dock maps get man-made height instead of rock: stepped concrete emplacements with a hazard-plated deck
+    const man = this.theme === 'base' || this.theme === 'harbor'; let deck = top;
+    if (man) { side.map = pxConcrete('#8c8a84'); top.map = pxConcrete('#a09c92'); deck = new THREE.MeshStandardMaterial({ map: pxMetal([86, 84, 96], true), roughness: 0.7, metalness: 0.3 }); for (const [m, e] of [[deck, 0.3], [side, 0.12], [top, 0.12]]) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = e; } } // faint self-light so the steps still read on night maps
     const keep = []; const P = G.player; if (P) keep.push([P.pos.x, P.pos.z, 12]); const st = this.def.start || (G.mission && G.mission.start); if (st && st.pos) keep.push([st.pos.x, st.pos.z, 14]);
     if (G.actors) for (const a of G.actors) keep.push([a.pos.x, a.pos.z, 4]);
     const free = (x, z, rx, rz, edge) => {
@@ -180,16 +183,17 @@ export class World {
     for (let tries = 0; tries < 1200 + rim.length && (made < N || rim.length); tries++) {
       const edge = rim.length ? rim.pop() : null;
       const kind = edge ? 0.9 : rng(); const steps = edge ? 7 + (rng() * 7 | 0) : kind < 0.45 ? 3 + (rng() * 5 | 0) : kind < 0.75 ? 2 + (rng() * 3 | 0) : 5 + (rng() * 5 | 0);
-      const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = R(0.95, 1.5), elong = kind < 0.45 && rng() < 0.5 ? R(1.5, 2.6) : 1, rot = rng() < 0.5;
+      const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = man ? 0.6 : R(0.95, 1.5), elong = kind < 0.45 && rng() < 0.5 ? R(1.5, 2.6) : 1, rot = rng() < 0.5;
       const baseR = topR + steps * run, rx = baseR * (rot ? 1 : elong), rz = baseR * (rot ? elong : 1);
       let x = R(-S, S), z = R(-S, S); if (edge) { x = edge[0]; z = edge[1]; } if (!free(x, z, rx, rz, edge)) continue;
       const added = [], meshes = [];
       for (let i = 0; i < steps; i++) {
         const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
-        const g = new THREE.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1); g.scale(ex, 1, ez);
-        const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * Math.max(2, Math.round(r * 1.2)), uv.getY(k) * 0.25 + i * 0.25);
-        const m = new THREE.Mesh(g, [side, top, side]); m.position.set(x, y0 + STEP / 2, z); m.rotation.y = i * 0.31; m.castShadow = true; m.receiveShadow = true; this.root.add(m); meshes.push(m);
-        const k = 0.78; const c = this.addCollider(x - r * ex * k, y0 - (i ? 0 : 1), z - r * ez * k, x + r * ex * k, y1, z + r * ez * k); c.terrain = true; added.push(c);
+        const g = man ? new THREE.BoxGeometry(2 * r * ex, STEP, 2 * r * ez) : new THREE.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1); if (!man) g.scale(ex, 1, ez);
+        const uv = g.attributes.uv; if (man) { const nrm = g.attributes.normal; for (let k = 0; k < uv.count; k++) { const up = Math.abs(nrm.getY(k)) > 0.5, alongX = Math.abs(nrm.getZ(k)) > 0.5; uv.setXY(k, uv.getX(k) * (up || alongX ? r * ex : r * ez) * 0.5, up ? uv.getY(k) * r * ez * 0.5 : uv.getY(k) * 0.2 + i * 0.2); } }
+        else for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * Math.max(2, Math.round(r * 1.2)), uv.getY(k) * 0.25 + i * 0.25);
+        const m = new THREE.Mesh(g, man ? [side, side, i === steps - 1 ? deck : top, side, side, side] : [side, top, side]); m.position.set(x, y0 + STEP / 2, z); m.rotation.y = man ? 0 : i * 0.31; m.castShadow = true; m.receiveShadow = true; this.root.add(m); meshes.push(m);
+        const k = man ? 1 : 0.78; const c = this.addCollider(x - r * ex * k, y0 - (i ? 0 : 1), z - r * ez * k, x + r * ex * k, y1, z + r * ez * k); c.terrain = true; added.push(c);
       }
       keep.push([x, z, Math.max(rx, rz) * (edge ? 0.3 : 0.6)]); if (!edge) made++; else this.rimCount = (this.rimCount || 0) + 1; (this.mounds = this.mounds || []).push({ x, z, r: Math.max(rx, rz), meshes });
     }
