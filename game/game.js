@@ -38411,6 +38411,20 @@ void main() {
             const blink = Math.sin(G.time * 8) > 0;
             dot(b.pos.x, b.pos.z, blink ? "#ff3a2a" : "#ffe060", 3.5);
           }
+          for (const d of this.levelItems ? this.levelItems() : []) {
+            if (!d.isDoor) continue;
+            const [a, b] = to(d.x, d.z);
+            if (Math.abs(a) > H - 4 || Math.abs(b) > H - 4) continue;
+            x.save();
+            x.translate(H + a, H + b);
+            x.rotate(yaw + (d.axis === "x" ? 0 : Math.PI / 2));
+            const w = Math.max(6, d.width * k);
+            x.fillStyle = "#0b0a12";
+            x.fillRect(-w / 2 - 1, -3, w + 2, 6);
+            x.fillStyle = d.open ? "#40ff70" : d.hex;
+            x.fillRect(-w / 2, d.open ? -1 : -2, w, d.open ? 2 : 4);
+            x.restore();
+          }
           for (const m of this.markerList) {
             const p = m.getPos();
             if (!p) continue;
@@ -40926,6 +40940,7 @@ void main() {
             width,
             height,
             col: c,
+            hex: opts.key ? hex : "#ffc83a",
             open: !!opts.startOpen,
             locked: !!opts.locked,
             done: false,
@@ -44339,6 +44354,7 @@ void main() {
         G.stats = newStats();
         UI.weaponDefs = WEAPONS;
         UI.hostile = hostile;
+        UI.levelItems = () => Level.items;
         UI.xpFor = (l) => Progress.xpFor(l);
         G.app = { missionFailed, missionComplete };
         G.onPlayerDeath = onPlayerDeath;

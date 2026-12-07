@@ -26,7 +26,7 @@ async function boot() {
   initRenderer($('game')); applyQuality(G.settings.quality);
   Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init();
   G.hostile = hostile; G.stats = newStats();
-  UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.xpFor = l => Progress.xpFor(l);
+  UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.levelItems = () => Level.items; UI.xpFor = l => Progress.xpFor(l);
   G.app = { missionFailed, missionComplete };
   G.onPlayerDeath = onPlayerDeath;
   Input.onUnlock = () => { if (G.state === 'play' || G.state === 'cutscene') pause(); };

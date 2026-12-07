@@ -119,7 +119,7 @@ export const Level = {
       }
       if (bypass()) console.warn('door still bypassable', x, z);
     };
-    const d = { isDoor: true, x, z, axis, width, height, col: c, open: !!opts.startOpen, locked: !!opts.locked, done: false, mesh,
+    const d = { isDoor: true, x, z, axis, width, height, col: c, hex: opts.key ? hex : '#ffc83a', open: !!opts.startOpen, locked: !!opts.locked, done: false, mesh,
       closeNow() { if (!this.open) return; lampMat.color.set(0xff3020); this.open = false; this.done = false; this.locked = true; openK = 0; mesh.position.y = height / 2; W.colliders.push(c); W.gridDirty = true; SFX.play('clang', mesh.position, 1); G.shake = Math.max(G.shake, 0.3); FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5); },
       openNow() { if (this.open) return; lampMat.color.set(0x40ff70); this.open = true; SFX.play('clang', mesh.position, 0.8); SFX.play('objective'); const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; opts.onOpen && opts.onOpen(); },
       update(dt, P) {
