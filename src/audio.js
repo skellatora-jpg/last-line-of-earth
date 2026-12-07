@@ -363,7 +363,7 @@ function musicVol() { if (MUTE || hiddenMute) return 0; const s = G.settings || 
 // a background tab / hidden window must not keep playing: pause the soundtrack and suspend SFX until it is visible again
 document.addEventListener('visibilitychange', () => {
   hiddenMute = document.hidden;
-  for (const a of decks) { if (hiddenMute) { a._held = !a.paused; a.pause(); } else if (a._held && a._target > 0) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
+  for (const a of decks) { if (hiddenMute) { a._held = !a.paused; a.pause(); } else if (a._held && a._target > 0 && !MUTE) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
   if (ctx) { if (hiddenMute) ctx.suspend(); else ctx.resume(); }
 });
 let fadeTimer = null;
@@ -387,6 +387,7 @@ export const Music = {
     deckI = 1 - deckI; const a = decks[deckI];
     if (old._vol < 0.02) { old._vol = 0; old.pause(); } // nothing audible to fade: cut it now
     a.src = 'music/' + name + '.mp3'; a._loop = L; a.currentTime = L.start; a._vol = 0; a._target = this.level();
+    a.volume = 0; a.muted = MUTE; this.current = name; if (MUTE) return; // start silent; ?mute=1 never starts playback at all
     const p = a.play(); if (p && p.catch) p.catch(() => {});
     this.current = name;
   },

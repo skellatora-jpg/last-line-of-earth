@@ -162,6 +162,13 @@ export class Actor {
     if (this.slideT > 0 && wish.lengthSq() > 0.05) { this.slideT -= dt; wish.set(this.slideDir.x + wish.x * 0.2, 0, this.slideDir.z + wish.z * 0.2); }
     // separation from other actors
     for (const o of G.actors) { if (o === this || o.dead) continue; const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z; const d2 = dx * dx + dz * dz; if (d2 < 1.5 && d2 > 0.0001) { wish.x += dx / d2 * 0.5; wish.z += dz / d2 * 0.5; } }
+    // friendlies give the player personal space so they never stand inside the camera
+    const pl = G.player; let pd2 = 99;
+    if (pl && !hostile(this.team, 'player')) { const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z; pd2 = dx * dx + dz * dz; if (pd2 < 10 && pd2 > 0.0001) { const k = (10 - pd2) / 10 * 2.2 / Math.sqrt(pd2); wish.x += dx * k; wish.z += dz * k; }
+      // and out of the player's line of fire: inside a 7 m forward cone, sidestep away from the aim line
+      const fx = -Math.sin(pl.yaw ?? G.camera.rotation.y), fz = -Math.cos(pl.yaw ?? G.camera.rotation.y); const along = dx * fx + dz * fz, side = dx * fz - dz * fx;
+      if (along > 0 && along < 7 && Math.abs(side) < 1.6) { const sgn = side >= 0 ? 1 : -1; wish.x += fz * sgn * 1.4; wish.z += -fx * sgn * 1.4; } }
+    if (G.state === 'play') this.body.group.visible = pd2 > 0.8; else if (pd2 <= 0.8) this.body.group.visible = true;
     if (wish.lengthSq() > 1) wish.normalize();
     if (this.painT > 0) speed *= 0.3;
     // movement integration

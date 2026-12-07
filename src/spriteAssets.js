@@ -7,7 +7,7 @@ import a4 from './../assets/sprites_ai/ffSoldier.png';
 import a5 from './../assets/sprites/gpOfficer.png';
 import a6 from './../assets/sprites/hollis.png';
 import a7 from './../assets/sprites/kenji.png';
-import a8 from './../assets/sprites/kragg.png';
+import a8 from './../assets/sprites_ai/kragg.png';
 import a9 from './../assets/sprites/linshui.png';
 import a10 from './../assets/sprites_ai/namekian.png';
 import a11 from './../assets/sprites/nyx.png';
