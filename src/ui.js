@@ -25,6 +25,8 @@ export const UI = {
     const W = this.weaponDefs[P.cur]; $('wname').textContent = W.name;
     $('ammo').textContent = W.ammo ? Math.floor(P.ammo[W.ammo] || 0) : '∞';
     $('charge').style.width = P.charge > 0 ? Math.min(100, P.charge / (W.charge || 1.5) * 100) + '%' : '0%';
+    const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot}</i>`).join(''); }
+    this.hud.classList.toggle('low', P.hp / P.maxHp < 0.3); this.hud.classList.toggle('kifull', P.ki >= P.maxKi);
     $('lvl').textContent = 'LV ' + G.save.level;
     $('xpbar').style.width = (G.save.xp / this.xpFor(G.save.level) * 100) + '%';
     if (this.hitT > 0) { this.hitT -= G.dt; this.hitm.style.opacity = Math.min(1, this.hitT * 8); } else this.hitm.style.opacity = 0;

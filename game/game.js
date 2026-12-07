@@ -38256,6 +38256,13 @@ void main() {
           $("wname").textContent = W2.name;
           $("ammo").textContent = W2.ammo ? Math.floor(P2.ammo[W2.ammo] || 0) : "\u221E";
           $("charge").style.width = P2.charge > 0 ? Math.min(100, P2.charge / (W2.charge || 1.5) * 100) + "%" : "0%";
+          const sk = P2.cur + "|" + P2.weapons.length;
+          if (sk !== this._sk) {
+            this._sk = sk;
+            $("slots").innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map((w) => `<i class="${w === P2.cur ? "on" : P2.weapons.includes(w) ? "own" : ""}">${this.weaponDefs[w].slot}</i>`).join("");
+          }
+          this.hud.classList.toggle("low", P2.hp / P2.maxHp < 0.3);
+          this.hud.classList.toggle("kifull", P2.ki >= P2.maxKi);
           $("lvl").textContent = "LV " + G.save.level;
           $("xpbar").style.width = G.save.xp / this.xpFor(G.save.level) * 100 + "%";
           if (this.hitT > 0) {
