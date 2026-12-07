@@ -10,7 +10,7 @@ from scipy import ndimage as ndi
 
 CW, CH, OS = 120, 136, 2
 OUTLINE = np.array([20, 16, 30], np.float32)
-BANDS = [(0.50, 0.10), (0.74, 0.04), (1.0, 0.0), (1.22, -0.03)]  # (value multiplier, saturation tweak) shadow2, shadow1, base, light
+BANDS = [(0.52, 0.10), (0.76, 0.04), (1.0, 0.0), (1.32, -0.05)]  # (value multiplier, saturation tweak) shadow2, shadow1, base, light
 
 
 def classes(guide):
@@ -40,7 +40,7 @@ def classes(guide):
 
 def tone(col, mult, ds):
     h, s, v = colorsys.rgb_to_hsv(*[float(x) for x in col])
-    if v < 0.34: v = 0.34; h, s = (0.68, max(s, 0.22)) if s < 0.2 else (h, s)  # near-black cloth reads as dark blue-violet, never a black blob
+    if v < 0.46: v = 0.46 + v * 0.3; h, s = (0.68, max(s, 0.22)) if s < 0.2 else (h, s)  # near-black cloth reads as dark blue-violet, never a black blob
     if mult < 1: h = (h + (0.03 if 0.1 < h < 0.6 else -0.02) * (1 - mult) * 2) % 1  # shadows lean cool, the anime way
     return np.array(colorsys.hsv_to_rgb(h, min(1, max(0, s + ds + (0.08 if mult < 1 else 0))), min(1, v * mult)), np.float32) * 255
 
@@ -62,7 +62,8 @@ def main(gp, ap, op):
             lum = (a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114) / 255.0
             res = np.zeros((CH, CW, 4), np.uint8)
             edge = op_ & ~ndi.binary_erosion(op_, np.ones((3, 3), bool))
-            line = op_ & ((lum < 0.2) | edge)
+            loc = ndi.uniform_filter(lum, 7)
+            line = op_ & ((lum < 0.09) | edge | ((lum < 0.55 * loc) & (lum < 0.3)))  # relative darkness: dark outfits keep their interior, real crease lines stay
             fill = op_ & ~line
             for k in np.unique(mat[fill]):
                 m = fill & (mat == k); L = lum[m]

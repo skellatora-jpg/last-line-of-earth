@@ -4,7 +4,7 @@ import { Audio, SFX, Music } from './audio.js';
 import { FX } from './fx.js';
 import { World } from './world.js';
 import { Proj, Pickups, hostile } from './combat.js';
-import { updateActors, clearActors } from './actors.js';
+import { updateActors, clearActors, spawn as spawnActor } from './actors.js';
 import { updateBosses, clearBosses } from './bosses.js';
 import { Player, WEAPONS } from './player.js';
 import { Progress, SKILLS, WISHES, DIFFICULTIES } from './progress.js';
@@ -298,7 +298,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, Music, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, Music, spawn: spawnActor, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
