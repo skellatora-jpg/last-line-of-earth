@@ -56,6 +56,11 @@ def main(gp, ap, op):
             a = A[r * CH * OS:(r + 1) * CH * OS:OS, c * CW * OS:(c + 1) * CW * OS:OS]  # atlas is 2x nearest: take the base grid
             op_ = a[..., 3] > 128
             if not op_.any() or not (g >= 0).any(): continue
+            lab, n = ndi.label(op_, np.ones((3, 3), bool))  # drop stray islands (AI flecks floating off hands/edges)
+            if n > 1:
+                sz = ndi.sum(op_, lab, range(1, n + 1)); keep = np.zeros(n + 1, bool); keep[1:] = sz >= max(10, sz.max() * 0.02); op_ = keep[lab]
+            # fill pinholes inside the body
+            op_ = op_ | (ndi.binary_fill_holes(op_) & ~op_ & (ndi.uniform_filter(op_.astype(float), 3) > 0.7))
             # material for every sprite pixel = nearest guide pixel's material
             idx = ndi.distance_transform_edt(g < 0, return_distances=False, return_indices=True)
             mat = g[idx[0], idx[1]]
@@ -72,6 +77,12 @@ def main(gp, ap, op):
                     q = np.percentile(L, [12, 38, 86]); t = np.digitize(L, q)  # rank-based bands: shading shape from the AI, tones from the palette
                     if q[2] - q[0] < 0.06: t = np.full(L.shape, 2)
                 tones = np.stack(pal[int(k)]); px = np.zeros((L.size, 4), np.uint8); px[:, :3] = tones[t].astype(np.uint8); px[:, 3] = 255; res[m] = px
+            # band clean-up: a fill pixel whose 4 neighbours all share one other colour takes that colour
+            for _ in range(1):
+                rgb = res[..., :3].astype(np.int32); key = (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
+                up, dn = np.roll(key, 1, 0), np.roll(key, -1, 0); lf, rt = np.roll(key, 1, 1), np.roll(key, -1, 1)
+                lone = fill & (up == dn) & (dn == lf) & (lf == rt) & (up != key) & np.roll(fill, 1, 0) & np.roll(fill, -1, 0) & np.roll(fill, 1, 1) & np.roll(fill, -1, 1)
+                res[lone] = np.roll(res, 1, 0)[lone]
             res[line, :3] = OUTLINE; res[line, 3] = 255
             # despeckle the band map a little: single stray pixels take the majority tone around them
             out[r * CH * OS:(r + 1) * CH * OS, c * CW * OS:(c + 1) * CW * OS] = np.repeat(np.repeat(res, OS, 0), OS, 1)
