@@ -35532,24 +35532,34 @@ void main() {
           const st = this.def.start || G.mission && G.mission.start;
           if (st && st.pos) keep.push([st.pos.x, st.pos.z, 14]);
           if (G.actors) for (const a of G.actors) keep.push([a.pos.x, a.pos.z, 4]);
-          const free = (x, z, rx, rz) => {
-            if (Math.abs(x) > S - rx - 6 || Math.abs(z) > S - rz - 6) return false;
+          const free = (x, z, rx, rz, edge) => {
+            if (!edge && (Math.abs(x) > S - rx - 6 || Math.abs(z) > S - rz - 6)) return false;
             for (const c of this.clear) if (Math.hypot(x - c.x, z - c.z) < c.r + Math.max(rx, rz)) return false;
             for (const [kx, kz, kr] of keep) if (Math.abs(x - kx) < rx + kr && Math.abs(z - kz) < rz + kr) return false;
             for (const c of this.colliders) {
-              if (c.max.y > 150 || c.max.y - c.min.y < 0.2) continue;
+              if (c.max.y > 150 || c.max.y - c.min.y < 0.2 || edge && c.terrain) continue;
               if (x + rx + 1.5 > c.min.x && x - rx - 1.5 < c.max.x && z + rz + 1.5 > c.min.z && z - rz - 1.5 < c.max.z) return false;
             }
             return true;
           };
           let made = 0;
-          for (let tries = 0; tries < 1200 && made < N; tries++) {
-            const kind = rng2();
-            const steps = kind < 0.45 ? 3 + (rng2() * 5 | 0) : kind < 0.75 ? 2 + (rng2() * 3 | 0) : 5 + (rng2() * 5 | 0);
+          const rim = [];
+          if (this.theme === "wasteland" || this.theme === "ruins") for (let side2 = 0; side2 < 4; side2++) for (let t = -S + 6; t < S - 6; t += R(9, 15)) {
+            const d = S - R(1, 4);
+            rim.push(side2 === 0 ? [t, -d] : side2 === 1 ? [t, d] : side2 === 2 ? [-d, t] : [d, t]);
+          }
+          for (let tries = 0; tries < 1200 + rim.length && (made < N || rim.length); tries++) {
+            const edge = rim.length ? rim.pop() : null;
+            const kind = edge ? 0.9 : rng2();
+            const steps = edge ? 7 + (rng2() * 7 | 0) : kind < 0.45 ? 3 + (rng2() * 5 | 0) : kind < 0.75 ? 2 + (rng2() * 3 | 0) : 5 + (rng2() * 5 | 0);
             const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = R(0.95, 1.5), elong = kind < 0.45 && rng2() < 0.5 ? R(1.5, 2.6) : 1, rot = rng2() < 0.5;
             const baseR = topR + steps * run, rx = baseR * (rot ? 1 : elong), rz = baseR * (rot ? elong : 1);
-            const x = R(-S, S), z = R(-S, S);
-            if (!free(x, z, rx, rz)) continue;
+            let x = R(-S, S), z = R(-S, S);
+            if (edge) {
+              x = edge[0];
+              z = edge[1];
+            }
+            if (!free(x, z, rx, rz, edge)) continue;
             const added = [], meshes = [];
             for (let i = 0; i < steps; i++) {
               const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
@@ -35569,8 +35579,9 @@ void main() {
               c.terrain = true;
               added.push(c);
             }
-            keep.push([x, z, Math.max(rx, rz) * 0.6]);
-            made++;
+            keep.push([x, z, Math.max(rx, rz) * (edge ? 0.3 : 0.6)]);
+            if (!edge) made++;
+            else this.rimCount = (this.rimCount || 0) + 1;
             (this.mounds = this.mounds || []).push({ x, z, r: Math.max(rx, rz), meshes });
           }
           this.terrainCount = made;

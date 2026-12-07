@@ -167,19 +167,22 @@ export class World {
     const topT = groundTex(this.theme).clone(); topT.needsUpdate = true; const top = new THREE.MeshStandardMaterial({ map: topT, roughness: 0.95 });
     const keep = []; const P = G.player; if (P) keep.push([P.pos.x, P.pos.z, 12]); const st = this.def.start || (G.mission && G.mission.start); if (st && st.pos) keep.push([st.pos.x, st.pos.z, 14]);
     if (G.actors) for (const a of G.actors) keep.push([a.pos.x, a.pos.z, 4]);
-    const free = (x, z, rx, rz) => {
-      if (Math.abs(x) > S - rx - 6 || Math.abs(z) > S - rz - 6) return false;
+    const free = (x, z, rx, rz, edge) => {
+      if (!edge && (Math.abs(x) > S - rx - 6 || Math.abs(z) > S - rz - 6)) return false;
       for (const c of this.clear) if (Math.hypot(x - c.x, z - c.z) < c.r + Math.max(rx, rz)) return false;
       for (const [kx, kz, kr] of keep) if (Math.abs(x - kx) < rx + kr && Math.abs(z - kz) < rz + kr) return false;
-      for (const c of this.colliders) { if (c.max.y > 150 || c.max.y - c.min.y < 0.2) continue; if (x + rx + 1.5 > c.min.x && x - rx - 1.5 < c.max.x && z + rz + 1.5 > c.min.z && z - rz - 1.5 < c.max.z) return false; }
+      for (const c of this.colliders) { if (c.max.y > 150 || c.max.y - c.min.y < 0.2 || (edge && c.terrain)) continue; if (x + rx + 1.5 > c.min.x && x - rx - 1.5 < c.max.x && z + rz + 1.5 > c.min.z && z - rz - 1.5 < c.max.z) return false; }
       return true;
     };
     let made = 0;
-    for (let tries = 0; tries < 1200 && made < N; tries++) {
-      const kind = rng(); const steps = kind < 0.45 ? 3 + (rng() * 5 | 0) : kind < 0.75 ? 2 + (rng() * 3 | 0) : 5 + (rng() * 5 | 0);
+    // rim: tall stepped cliffs along the map edge on open-country maps, so the horizon is never a flat line
+    const rim = []; if (this.theme === 'wasteland' || this.theme === 'ruins') for (let side = 0; side < 4; side++) for (let t = -S + 6; t < S - 6; t += R(9, 15)) { const d = S - R(1, 4); rim.push(side === 0 ? [t, -d] : side === 1 ? [t, d] : side === 2 ? [-d, t] : [d, t]); }
+    for (let tries = 0; tries < 1200 + rim.length && (made < N || rim.length); tries++) {
+      const edge = rim.length ? rim.pop() : null;
+      const kind = edge ? 0.9 : rng(); const steps = edge ? 7 + (rng() * 7 | 0) : kind < 0.45 ? 3 + (rng() * 5 | 0) : kind < 0.75 ? 2 + (rng() * 3 | 0) : 5 + (rng() * 5 | 0);
       const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = R(0.95, 1.5), elong = kind < 0.45 && rng() < 0.5 ? R(1.5, 2.6) : 1, rot = rng() < 0.5;
       const baseR = topR + steps * run, rx = baseR * (rot ? 1 : elong), rz = baseR * (rot ? elong : 1);
-      const x = R(-S, S), z = R(-S, S); if (!free(x, z, rx, rz)) continue;
+      let x = R(-S, S), z = R(-S, S); if (edge) { x = edge[0]; z = edge[1]; } if (!free(x, z, rx, rz, edge)) continue;
       const added = [], meshes = [];
       for (let i = 0; i < steps; i++) {
         const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
@@ -188,7 +191,7 @@ export class World {
         const m = new THREE.Mesh(g, [side, top, side]); m.position.set(x, y0 + STEP / 2, z); m.rotation.y = i * 0.31; m.castShadow = true; m.receiveShadow = true; this.root.add(m); meshes.push(m);
         const k = 0.78; const c = this.addCollider(x - r * ex * k, y0 - (i ? 0 : 1), z - r * ez * k, x + r * ex * k, y1, z + r * ez * k); c.terrain = true; added.push(c);
       }
-      keep.push([x, z, Math.max(rx, rz) * 0.6]); made++; (this.mounds = this.mounds || []).push({ x, z, r: Math.max(rx, rz), meshes });
+      keep.push([x, z, Math.max(rx, rz) * (edge ? 0.3 : 0.6)]); if (!edge) made++; else this.rimCount = (this.rimCount || 0) + 1; (this.mounds = this.mounds || []).push({ x, z, r: Math.max(rx, rz), meshes });
     }
     this.terrainCount = made;
   }
