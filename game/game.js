@@ -40387,7 +40387,7 @@ void main() {
           const swap = Math.max(0, this.swapT) * 1.5;
           const half = Math.tan(G.camera.fov * Math.PI / 360) * -VM_Z, sc = half * 2 * (G.camera.aspect < 1.2 ? G.camera.aspect / 1.2 : 1);
           vm.scale.setScalar(sc);
-          const ax = vm.userData.cx * sc, ay = vm.userData.cy * sc;
+          const ax = vm.userData.cx * sc, ay = vm.userData.cy * sc - (half - sc / 2) * 1.04;
           vm.position.set(ax + bobX * 2 + this.vmSway.x * 1.4 + (sprinting ? 0.07 : 0) + this.kick * 0.3, ay - bobY * 2.2 - swap * 0.8 + this.vmSway.y * 1.4 - (sprinting ? 0.1 : 0) - this.landDip * 0.4 - this.kick * 0.6, VM_Z);
           vm.rotation.set(0, 0, (sprinting ? -0.22 : 0) + (this.sliding ? 0.12 : 0) - this.vmSway.x * 1.2 - this.kick * 0.6);
           vm.userData.mat.color.setScalar(this.flashT > 0 ? 1.45 : 1);
