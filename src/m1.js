@@ -25,7 +25,7 @@ function layout() {
   const tank = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 6), olive); hull.position.y = 1.1; tank.add(hull); const tur = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1, 12), olive); tur.position.y = 2.3; tank.add(tur); const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.5), olive); gun.rotation.x = Math.PI / 2; gun.position.set(0, 2.3, -2.6); tank.add(gun); for (const s of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 6.2), new THREE.MeshStandardMaterial({ color: 0x2a2a22 })); tr.position.set(s * 1.9, 0.5, 0); tank.add(tr); } const star = new THREE.Mesh(new THREE.CircleGeometry(0.5, 5), red); star.position.set(1.81, 1.2, 0); star.rotation.y = Math.PI / 2; tank.add(star);
   tank.position.set(7, 0, 98); tank.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(tank); W.addCollider(5, 0, 95, 9, 2.8, 101);
   // route shaping: the firebase street only opens north
-  L.blockade(-21, 80, 18, 'z', 5); L.blockade(21, 80, 18, 'z', 5);
+  L.blockade(-21, 90, 40, 'z', 5); L.blockade(21, 90, 40, 'z', 5); // run to the map edge so the firebase can't be left sideways
   // --- collapsed tower blocks Hoi-Poi Avenue at the 40th street intersection ---
   L.blockade(0, 48, 18, 'x', 7); L.blockade(0, 32, 18, 'x', 7); L.blockade(-11, 40, 18, 'z', 7);
   const fallen = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 30, 16), new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.8 })); fallen.rotation.z = Math.PI / 2 - 0.15; fallen.rotation.y = 0.5; fallen.position.set(-2, 3.5, 44); fallen.castShadow = true; W.root.add(fallen);

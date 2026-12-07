@@ -34,7 +34,55 @@ export const UI = {
     // damage direction indicators
     for (const d of this.dirs || []) { d.t -= G.dt; d.e.style.opacity = Math.max(0, d.t); const a = Math.atan2(d.p.x - P.pos.x, d.p.z - P.pos.z) - Math.atan2(-Math.sin(P.yaw), -Math.cos(P.yaw)); d.e.style.transform = `translate(-50%,-50%) rotate(${-a}rad) translateY(-140px)`; if (d.t <= 0) d.e.remove(); }
     this.dirs = (this.dirs || []).filter(d => d.t > 0);
-    this.updateMarkers(); this.updateBoss();
+    this.updateMarkers(); this.updateBoss(); this.updateMap();
+    if (Input.hit('Tab') || Input.hit('KeyO')) this.remind();
+    if (this.remT > 0) this.updateRemind();
+  },
+  // ---------- minimap: player-up radar. Static geometry is pre-rendered once per level, actors/markers drawn live ----------
+  buildMapBase() {
+    const W = G.world, S = W.S, ppm = 2, n = Math.ceil(S * 2 * ppm); const b = this.mapBase || (this.mapBase = document.createElement('canvas')); b.width = b.height = n; const x = b.getContext('2d');
+    x.fillStyle = '#1a1632'; x.fillRect(0, 0, n, n); x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 1; for (let i = 0; i < n; i += 20 * ppm) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, n); x.moveTo(0, i + .5); x.lineTo(n, i + .5); x.stroke(); }
+    const draw = (c, col) => { x.fillStyle = col; x.fillRect((c.min.x + S) * ppm, (c.min.z + S) * ppm, Math.max(1.5, (c.max.x - c.min.x) * ppm), Math.max(1.5, (c.max.z - c.min.z) * ppm)); };
+    for (const c of W.colliders) { if (c.max.y > 150 || c.min.y > 2.5 || !c.terrain) continue; draw(c, c.max.y > 2 ? '#6b4a30' : '#4c3626'); }
+    for (const c of W.colliders) { if (c.max.y > 150 || c.min.y > 2.5 || c.terrain) continue; const h = c.max.y - c.min.y; if (h < 0.5) continue; draw(c, h > 3 ? '#9a94c8' : '#5e5888'); }
+    x.strokeStyle = '#ff7a1a'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, n - 3, n - 3);
+    this.mapW = W; this.mapN = W.colliders.length; this.mapT = G.time + 1;
+  },
+  updateMap() {
+    const c = this.mapC || (this.mapC = $('minimap')); if (!c || !G.world || !G.player) return; if ((this.mapF = (this.mapF || 0) + 1) % 2) return;
+    const W = G.world, P = G.player, S = W.S; if (this.mapW !== W || (this.mapN !== W.colliders.length && G.time > this.mapT)) this.buildMapBase();
+    const x = c.getContext('2d'), N = c.width, H = N / 2, R = 46, k = H / R, yaw = P.yaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    x.imageSmoothingEnabled = false; x.fillStyle = '#0b0a12'; x.fillRect(0, 0, N, N);
+    x.save(); x.translate(H, H); x.rotate(yaw); x.scale(k, k); x.translate(-P.pos.x, -P.pos.z); x.drawImage(this.mapBase, -S, -S, S * 2, S * 2); x.restore();
+    const to = (wx, wz) => { const dx = (wx - P.pos.x) * k, dz = (wz - P.pos.z) * k; return [dx * cs - dz * sn, dx * sn + dz * cs]; }; // world -> map px relative to centre, player facing up
+    const dot = (wx, wz, col, r, sq) => { const [a, b] = to(wx, wz); if (Math.abs(a) > H - 2 || Math.abs(b) > H - 2) return; x.fillStyle = '#0b0a12'; x.fillRect(Math.round(H + a - r - 1), Math.round(H + b - r - 1), r * 2 + 2, r * 2 + 2); x.fillStyle = col; x.fillRect(Math.round(H + a - r), Math.round(H + b - r), r * 2, r * 2); };
+    for (const a of G.actors || []) { if (a.dead || a.removed) continue; const hs = this.hostile ? this.hostile(a.team, 'player') : false; if (hs && a.pos.distanceTo(P.pos) > R * 1.5) continue; dot(a.pos.x, a.pos.z, a.team === 'civ' ? '#e8e8f0' : hs ? '#ff3a2a' : '#4ab0ff', hs ? 2 : 1.5); }
+    for (const st of G.structures || []) if (!st.dead && st.pos) dot(st.pos.x, st.pos.z, '#ff9a1a', 2.5);
+    for (const b of G.bosses || []) if (!b.dead && b.pos) { const blink = Math.sin(G.time * 8) > 0; dot(b.pos.x, b.pos.z, blink ? '#ff3a2a' : '#ffe060', 3.5); }
+    // objective markers: diamond, pinned to the rim with its own colour when out of range
+    for (const m of this.markerList) { const p = m.getPos(); if (!p) continue; let [a, b] = to(p.x, p.z); const L = Math.hypot(a, b), lim = H - 7, out = L > lim; if (out) { a *= lim / L; b *= lim / L; }
+      x.save(); x.translate(Math.round(H + a), Math.round(H + b)); x.rotate(Math.PI / 4); const r = out ? 3 : 4; x.fillStyle = '#0b0a12'; x.fillRect(-r - 1.5, -r - 1.5, r * 2 + 3, r * 2 + 3); x.fillStyle = m.e.style.color || '#ffd040'; x.fillRect(-r, -r, r * 2, r * 2); if (!out) { x.fillStyle = '#0b0a12'; x.fillRect(-1.5, -1.5, 3, 3); } x.restore(); }
+    // north tick + player arrow
+    const na = -sn * (H - 6), nb = -cs * (H - 6); x.font = 'bold 9px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#0b0a12'; x.fillText('N', H + na + 1, H + nb + 1); x.fillStyle = '#ffe9a0'; x.fillText('N', H + na, H + nb);
+    x.fillStyle = '#0b0a12'; x.beginPath(); x.moveTo(H, H - 7); x.lineTo(H + 6, H + 6); x.lineTo(H, H + 3); x.lineTo(H - 6, H + 6); x.closePath(); x.fill();
+    x.fillStyle = '#ffc83a'; x.beginPath(); x.moveTo(H, H - 5); x.lineTo(H + 4, H + 4); x.lineTo(H, H + 2); x.lineTo(H - 4, H + 4); x.closePath(); x.fill();
+  },
+  // ---------- objective reminder (TAB): re-announce the objective and point at the nearest marker for a few seconds ----------
+  remind() {
+    const ot = this.obj.querySelector('.ot'); if (!ot) return; const os = this.obj.querySelector('.os');
+    this.obj.classList.remove('pulse'); void this.obj.offsetWidth; this.obj.classList.add('pulse'); SFX.play('objective');
+    const r = $('remind'); r.innerHTML = `<div class="rt">OBJECTIVE</div><div class="ro">${ot.innerHTML}</div>${os ? `<div class="rs">${os.innerHTML}</div>` : ''}<div class="rd"></div>`; r.classList.add('show');
+    this.remT = 5; this.updateRemind();
+  },
+  updateRemind() {
+    this.remT -= G.dt; const r = $('remind'), ar = $('objarrow'), P = G.player; let best = null, bd = 1e9;
+    for (const m of this.markerList) { const p = m.getPos(); if (!p) continue; const d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z); if (d < bd) { bd = d; best = m; } }
+    if (this.remT <= 0 || G.state !== 'play') { this.remT = 0; r.classList.remove('show'); ar.style.opacity = 0; return; }
+    const rd = r.querySelector('.rd');
+    if (best) { const p = best.getPos(); const a = Math.atan2(p.x - P.pos.x, p.z - P.pos.z) - Math.atan2(-Math.sin(P.yaw), -Math.cos(P.yaw)); let rel = ((-a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      ar.style.opacity = Math.min(1, this.remT); ar.style.color = best.e.style.color || '#ffd040'; ar.style.transform = `translate(-50%,-50%) rotate(${-a}rad) translateY(-74px)`;
+      const side = Math.abs(rel) < 0.35 ? 'AHEAD' : Math.abs(rel) > 2.6 ? 'BEHIND YOU' : rel > 0 ? 'TO YOUR RIGHT' : 'TO YOUR LEFT'; if (rd) rd.textContent = `${best.label ? best.label + ' — ' : ''}${Math.round(bd)}m ${side}`; }
+    else { ar.style.opacity = 0; if (rd) rd.textContent = ''; }
   },
   weaponChanged(id) { const e = $('wname'); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); },
   hitMarker(head, kill) { this.hitT = kill ? 0.35 : 0.15; this.hitm.className = kill ? 'kill' : head ? 'head' : ''; },

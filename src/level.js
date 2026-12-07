@@ -47,26 +47,83 @@ export const Level = {
   // sliding door / gate. axis 'x' = door spans along X (blocks movement in Z)
   door(x, z, width, height, axis, opts = {}) {
     const W = G.world, thick = 0.8; const col = opts.key ? KEYC[opts.key] : 0x8a8a90;
-    const mat = new THREE.MeshStandardMaterial({ color: 0x6a6a72, metalness: 0.6, roughness: 0.4, map: canvasTex(128, 128, (c, w, h) => { noiseFill(c, w, h, [110, 110, 118], 10); c.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 0; i < 8; i++) c.fillRect(0, i * 16 + 7, w, 3); c.fillStyle = opts.key ? '#' + col.toString(16).padStart(6, '0') : '#d0a020'; for (let i = 0; i < 6; i++) { c.save(); c.translate(i * 24, 0); c.transform(1, 0, 0.6, 1, 0, 0); c.fillRect(0, 0, 10, 12); c.fillRect(-60, 116, 10, 12); c.restore(); } }, { repeat: true }) });
+    // blast-door leaf texture: ribbed steel plate, hazard chevrons top and bottom, bolted key-colour lock panel
+    const hex = '#' + col.toString(16).padStart(6, '0');
+    const leafTex = canvasTex(64, 64, (c, w, h) => {
+      c.fillStyle = '#5a5e6c'; c.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 8) { c.fillStyle = '#747a8a'; c.fillRect(0, y, w, 2); c.fillStyle = '#3a3d48'; c.fillRect(0, y + 6, w, 2); }
+      for (let i = 0; i < 400; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.07)'; c.fillRect(Math.random() * w | 0, Math.random() * h | 0, 1, 1); }
+      for (const y0 of [0, h - 10]) { c.fillStyle = '#16161c'; c.fillRect(0, y0, w, 10); c.fillStyle = '#f0b020'; for (let x = -10; x < w + 10; x += 12) for (let k = 0; k < 8; k++) c.fillRect(x + k, y0 + 1 + k, 5, 1); c.fillStyle = '#16161c'; c.fillRect(0, y0, w, 1); c.fillRect(0, y0 + 9, w, 1); }
+      c.fillStyle = '#16161c'; c.fillRect(0, 0, 2, h); c.fillRect(w - 2, 0, 2, h); c.fillStyle = '#8a90a2'; c.fillRect(2, 10, 1, h - 20);
+      c.fillStyle = '#16161c'; c.fillRect(16, 22, 32, 22); c.fillStyle = '#2c2e3a'; c.fillRect(18, 24, 28, 18); c.fillStyle = hex; c.fillRect(20, 26, 24, 4); c.fillRect(20, 36, 24, 4);
+      c.fillStyle = hex; c.fillRect(29, 31, 6, 4); c.fillStyle = '#16161c'; c.fillRect(31, 32, 2, 2); // lock glyph
+      c.fillStyle = '#c8ccd8'; for (const [bx, by] of [[5, 14], [57, 14], [5, 48], [57, 48], [5, 31], [57, 31]]) { c.fillRect(bx, by, 2, 2); c.fillStyle = '#16161c'; c.fillRect(bx, by + 2, 2, 1); c.fillStyle = '#c8ccd8'; }
+    }); leafTex.magFilter = THREE.NearestFilter; leafTex.minFilter = THREE.NearestFilter; leafTex.generateMipmaps = false;
+    const mat = new THREE.MeshStandardMaterial({ map: leafTex, metalness: 0.45, roughness: 0.55, emissive: 0xffffff, emissiveMap: leafTex, emissiveIntensity: 0.16 });
     const gw = axis === 'x' ? width : thick, gd = axis === 'x' ? thick : width;
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(gw, height, gd), mat); mesh.position.set(x, height / 2, z); mesh.castShadow = mesh.receiveShadow = true; W.root.add(mesh);
+    const mesh = new THREE.Group(); mesh.position.set(x, height / 2, z); W.root.add(mesh);
+    const leaves = Math.max(2, Math.round(width / Math.max(3, height * 0.7))), lw = width / leaves;
+    for (let i = 0; i < leaves; i++) { const o = -width / 2 + lw * (i + 0.5); const leaf = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? lw - 0.06 : thick, height, axis === 'x' ? thick : lw - 0.06), mat); leaf.position.set(axis === 'x' ? o : 0, 0, axis === 'x' ? 0 : o); leaf.castShadow = leaf.receiveShadow = true; mesh.add(leaf); }
+    // hazard threshold painted on the floor so a doorway reads as a doorway from a distance
+    const thr = new THREE.Mesh(new THREE.PlaneGeometry(axis === 'x' ? width : 2.4, axis === 'x' ? 2.4 : width), new THREE.MeshBasicMaterial({ map: canvasTex(32, 8, (c, w, h) => { c.fillStyle = '#18181c'; c.fillRect(0, 0, w, h); c.fillStyle = '#e0a418'; for (let x = -8; x < w + 8; x += 8) for (let k = 0; k < 8; k++) c.fillRect(x + k, k, 4, 1); }, { repeat: true }), transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    thr.material.map.magFilter = THREE.NearestFilter; thr.material.map.repeat.set(axis === 'x' ? Math.round(width / 2.4) : 1, 1); if (axis !== 'x') { thr.material.map.rotation = Math.PI / 2; thr.material.map.repeat.set(Math.round(width / 2.4), 1); }
+    thr.rotation.x = -Math.PI / 2; thr.position.set(x, 0.03, z); W.root.add(thr);
     // frame with key colour strips
     const fm = new THREE.MeshStandardMaterial({ color: 0x2a2a30, metalness: 0.7, roughness: 0.4 });
     const strip = new THREE.MeshBasicMaterial({ color: col });
+    const lampMat = new THREE.MeshBasicMaterial({ color: opts.startOpen ? 0x40ff70 : 0xff3020 }); // red = sealed, green = open
     for (const s of [-1, 1]) {
       const px = axis === 'x' ? x + s * (width / 2 + 0.5) : x, pz = axis === 'x' ? z : z + s * (width / 2 + 0.5);
       const post = new THREE.Mesh(new THREE.BoxGeometry(1, height + 1.5, 1.2), fm); post.position.set(px, (height + 1.5) / 2, pz); post.castShadow = true; W.root.add(post);
       const st = new THREE.Mesh(new THREE.BoxGeometry(1.05, height + 1.2, 0.2), strip); st.position.set(px, (height + 1.2) / 2, pz); if (axis !== 'x') st.rotation.y = Math.PI / 2; W.root.add(st);
       W.addCollider(px - 0.5, 0, pz - 0.6, px + 0.5, height + 1.5, pz + 0.6);
+      for (const f of [-1, 1]) { const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), lampMat); lamp.position.set(px + (axis === 'x' ? 0 : f * 0.62), Math.min(height - 0.4, 2.6), pz + (axis === 'x' ? f * 0.62 : 0)); W.root.add(lamp); }
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? width + 2 : 1.2, 1, axis === 'x' ? 1.2 : width + 2), fm); lintel.position.set(x, height + 1, z); W.root.add(lintel);
     const c = W.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
     let openK = 0, warnT = 0;
     if (opts.startOpen) { W.colliders.splice(W.colliders.indexOf(c), 1); openK = 1; mesh.position.y = height * 1.5 - 0.3; }
-    const d = { open: !!opts.startOpen, locked: !!opts.locked, done: false, mesh,
-      closeNow() { if (!this.open) return; this.open = false; this.done = false; this.locked = true; openK = 0; mesh.position.y = height / 2; W.colliders.push(c); W.gridDirty = true; SFX.play('clang', mesh.position, 1); G.shake = Math.max(G.shake, 0.3); FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5); },
-      openNow() { if (this.open) return; this.open = true; SFX.play('clang', mesh.position, 0.8); SFX.play('objective'); const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; opts.onOpen && opts.onOpen(); },
+    // A door only means something if it is the only way through. Once the level around it exists, flood-fill the walkable
+    // ground from one side to the other; if there is a way round, wall off both flanks up to whatever solid thing is nearest.
+    let sealed = false; const ax = axis === 'x' ? 1 : 0, az = 1 - ax;
+    const bypass = () => {
+      const doors = Level.items.filter(i => i.isDoor), added = doors.map(o => o.col).filter(cc => !W.colliders.includes(cc)); for (const cc of added) W.colliders.push(cc); W.gridDirty = true; // every door counts as shut
+      const p = V3(), s1 = (px, pz) => { if (Math.abs(px) > W.S || Math.abs(pz) > W.S) return true; p.set(px, 0.7, pz); if (W.solidAt(p)) return true; p.y = 1.6; return !!W.solidAt(p); };
+      const sol = (px, pz) => s1(px, pz) || s1(px + 0.33, pz) || s1(px - 0.33, pz) || s1(px, pz + 0.33) || s1(px, pz - 0.33);
+      const A = [Math.round(x + az * 3), Math.round(z + ax * 3)], B = [Math.round(x - az * 3), Math.round(z - ax * 3)];
+      const seen = new Map([[A[0] * 4096 + A[1], -1]]), q = [A]; let found = -1;
+      for (let qi = 0; qi < q.length && q.length < 60000; qi++) {
+        const [cx, cz] = q[qi]; if (cx === B[0] && cz === B[1]) { found = qi; break; }
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (cx + dx) * 4096 + cz + dz; if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5) || sol(cx + dx * 0.25, cz + dz * 0.25) || sol(cx + dx * 0.75, cz + dz * 0.75)) continue; seen.set(k, qi); q.push([cx + dx, cz + dz]); }
+      }
+      let path = null; if (found >= 0) { path = []; for (let i = found; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) path.push(q[i]); }
+      for (const cc of added) W.colliders.splice(W.colliders.indexOf(cc), 1); W.gridDirty = true;
+      return path;
+    };
+    const seal = () => {
+      if (opts.noSeal) return;
+      const wm = new THREE.MeshStandardMaterial({ map: pxConcrete('#8c8a84'), roughness: 0.9 }), wh = height + 1.5, line = ax ? z : x, mid = ax ? x : z;
+      for (let n = 0; n < 8; n++) {
+        const path = bypass(); if (!path) return;
+        // where does the way round cross the door's own line? plug that gap from solid to solid
+        let best = null, bd = 1e9; for (const [cx, cz] of path) { const along = ax ? cx : cz, across = ax ? cz : cx; if (Math.abs(along - mid) < width / 2 + 1) continue; const dd = Math.abs(across - line); if (dd < bd) { bd = dd; best = along; } }
+        if (best === null || bd > 1 || Math.abs(best - mid) > 70) { console.warn('door still bypassable', x, z); return; }
+        const o = V3(ax ? best : line, 1.2, ax ? line : best); let lo = best, hi = best;
+        for (const sd of [-1, 1]) { const hit = W.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4; if (sd < 0) lo = best - t; else hi = best + t; }
+        if (lo < mid && hi > mid) { if (best > mid) lo = mid + width / 2 + 0.98; else hi = mid - width / 2 - 0.98; } // never wall across the doorway itself
+        const len = hi - lo, cc = (lo + hi) / 2, cx = ax ? cc : line, cz = ax ? line : cc;
+        W.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(ax ? len : 1, 0.3, ax ? 1 : len), fm); cap.position.set(cx, wh + 0.15, cz); W.root.add(cap);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(ax ? len : 0.86, 0.5, ax ? 0.86 : len), strip); band.position.set(cx, wh - 0.6, cz); W.root.add(band);
+        W.gridDirty = true; d.wings = (d.wings || 0) + 1;
+      }
+      if (bypass()) console.warn('door still bypassable', x, z);
+    };
+    const d = { isDoor: true, x, z, axis, width, height, col: c, open: !!opts.startOpen, locked: !!opts.locked, done: false, mesh,
+      closeNow() { if (!this.open) return; lampMat.color.set(0xff3020); this.open = false; this.done = false; this.locked = true; openK = 0; mesh.position.y = height / 2; W.colliders.push(c); W.gridDirty = true; SFX.play('clang', mesh.position, 1); G.shake = Math.max(G.shake, 0.3); FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5); },
+      openNow() { if (this.open) return; lampMat.color.set(0x40ff70); this.open = true; SFX.play('clang', mesh.position, 0.8); SFX.play('objective'); const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; opts.onOpen && opts.onOpen(); },
       update(dt, P) {
+        if (!sealed) { sealed = true; seal(); }
         if (this.open) { openK = Math.min(1, openK + dt * 0.8); mesh.position.y = height / 2 + openK * (height - 0.3); if (openK >= 1 && !opts.keepAlive) this.done = !opts.autoClose; return; }
         const dist = Math.hypot(P.pos.x - x, P.pos.z - z);
         if (dist < Math.max(5, width * 0.4) && !this.locked && !opts.scripted) {

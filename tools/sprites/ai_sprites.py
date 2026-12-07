@@ -25,7 +25,7 @@ CHARS = {
   'ffHeavy': ('1boy, huge muscular alien brute, tan skin, short horns, bronze-brown heavy armor with gold trim, dark bodysuit, heavy arm cannon', 1102),
   'ffElite': ('1boy, alien elite officer, cyan skin, white mohawk, black armor with glowing cyan trim, cyan visor, black bodysuit, dark blue cape', 1103),
   'saibaman': ('no humans, monster, small orange imp creature with a broad purple mushroom cap head with yellow spots, glowing yellow slit eyes, lanky limbs, claws, hunched', 1104),
-  'rrTrooper': ('1boy, soldier, olive green helmet with goggles, olive military vest, olive uniform, red armband, dark boots, holding rifle', 1105),
+  'rrTrooper': ('1boy, human soldier, plain olive green steel helmet, plain solid olive green fatigues, dark olive tactical vest, red armband on left arm, black boots, black gloves, holding black rifle, flat solid colors, no camouflage, no pattern', 1105),
   'rrRobot': ('bulky grey and red battle robot, red visor eye, yellow chest light, arm cannon, mecha', 1106),
   'gpOfficer': ('1boy, space police officer, light blue alien skin, white helmet with dark visor, black bodysuit, white chest panel, white boots, white gloves, ray gun', 1107),
   'resistance': ('1boy, resistance fighter, tan skin, short black hair, red bandana, brown leather jacket, blue pants, dark boots, holding rifle', 1108),

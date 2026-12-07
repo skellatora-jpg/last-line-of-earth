@@ -448,6 +448,7 @@ const BUILDERS = {
   },
   wasteland() {
     const S = this.S, rng = this.rng; const m = new THREE.MeshStandardMaterial({ map: rockTex(), roughness: 0.95 });
+    const stD = this.def.start || (G.mission && G.mission.start) || (G.pendingMission && G.pendingMission.start), st = stD && stD.pos;
     const spire = (x, z, r, h) => {
       const geo = new THREE.CylinderGeometry(r * rand(0.6, 0.9), r, h, 10, 6); const p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getY(i) * 0.7 + i) * 0.08) + rand(-0.06, 0.06); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
@@ -455,7 +456,7 @@ const BUILDERS = {
       const i = r * 0.7; this.addCollider(x - i, 0, z - i, x + i, h, z + i);
     };
     const bare = this.def.bare;
-    for (let i = 0; i < (bare ? 90 : 70); i++) { let x = rand(-S, S), z = rand(-S, S), r = rand(4, 10); const edge = Math.max(Math.abs(x), Math.abs(z)) > S - 20; if (bare && !edge) continue; if (!edge && !this.isClear(x, z, r)) continue; spire(x, z, r, edge ? rand(30, 70) : rand(8, 30)); }
+    for (let i = 0; i < (bare ? 90 : 70); i++) { let x = rand(-S, S), z = rand(-S, S), r = rand(4, 10); const edge = Math.max(Math.abs(x), Math.abs(z)) > S - 20; if (bare && !edge) continue; if (!edge && !this.isClear(x, z, r)) continue; if (st && Math.hypot(x - st.x, z - st.z) < r + 16) continue; spire(x, z, r, edge ? rand(30, 70) : rand(8, 30)); }
     // distant mesas outside bounds for vista
     for (let i = 0; i < 30; i++) { const a = rand(0, 6.28), d = S + rand(40, 300); const x = Math.cos(a) * d, z = Math.sin(a) * d; const r = rand(10, 30), h = rand(30, 120); const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, h, 9), m); mesh.position.set(x, h / 2, z); this.root.add(mesh); }
     const boulderM = new THREE.MeshStandardMaterial({ map: rockTex(), roughness: 1, flatShading: true });

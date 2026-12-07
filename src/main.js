@@ -26,7 +26,7 @@ async function boot() {
   initRenderer($('game')); applyQuality(G.settings.quality);
   Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init();
   G.hostile = hostile; G.stats = newStats();
-  UI.weaponDefs = WEAPONS; UI.xpFor = l => Progress.xpFor(l);
+  UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.xpFor = l => Progress.xpFor(l);
   G.app = { missionFailed, missionComplete };
   G.onPlayerDeath = onPlayerDeath;
   Input.onUnlock = () => { if (G.state === 'play' || G.state === 'cutscene') pause(); };
@@ -218,7 +218,7 @@ function briefing(m) {
   G.state = 'menu';
   UI.openMenu(`<div class="panel brief"><div class="tag">${m.act ? `ACT ${['I', 'II', 'III'][m.act - 1]}` : 'OPERATION'}</div><h1>${esc(m.title)}</h1><h3>${esc(m.loc)}</h3><p>${esc(m.brief)}</p>
     <div class="diff">Difficulty: <b>${DIFFICULTIES[G.settings.difficulty].name}</b></div>
-    <div class="controls">WASD move · SHIFT sprint · SPACE jump / hold mid-air to JET · CTRL slide · Q dash · RMB grapple · LMB fire · F melee · G grenade · X kiai · V Last Line · 1-6 weapons · ESC pause</div>
+    <div class="controls">WASD move · SHIFT sprint · SPACE jump / hold mid-air to JET · CTRL slide · Q dash · RMB grapple · LMB fire · F melee · G grenade · X kiai · V Last Line · 1-6 weapons · TAB objective · ESC pause</div>
     <div class="row"><button id="b_go" class="primary">DEPLOY ▶</button><button id="b_back">BACK</button></div></div>`,
     () => UI.bindClicks({ b_go: () => startMission(m), b_back: mainMenu }));
 }

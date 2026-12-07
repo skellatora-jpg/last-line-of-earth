@@ -104,3 +104,15 @@ button.primary, button.gold { box-shadow:inset 0 0 0 1px #ffe9a0, inset 4px 0 0 
 .mis { padding-right:46px; } .mis:disabled::after { content:''; position:absolute; right:12px; top:50%; width:22px; height:22px; margin-top:-11px; background:var(--ic-lock) center/100% 100%; image-rendering:pixelated; }
 .mis em { text-shadow:2px 2px 0 #000; } .brief .tag { display:inline-block; padding:1px 10px 1px 8px; background:var(--orange); color:#1a0c00; clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%); margin-bottom:6px; }
 .brief .controls { border-top:1px dashed rgba(255,200,58,.3); padding-top:8px; color:#b8b4d0; }
+/* minimap */
+#mapwrap { right:18px; top:70px; padding:5px; line-height:0; } #minimap { width:150px; height:150px; image-rendering:pixelated; display:block; }
+#toasts { top:240px; } #hud.boss #toasts { top:240px; }
+#objective .ot::after { content:'TAB'; font:10px var(--fh); letter-spacing:1px; color:#1a0c00; background:var(--gold); padding:0 4px; margin-left:8px; vertical-align:middle; text-shadow:none; }
+/* objective reminder */
+#objarrow { left:50%; top:50%; width:0; height:0; opacity:0; border-left:13px solid transparent; border-right:13px solid transparent; border-bottom:22px solid currentColor; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 6px currentColor); }
+#remind { left:50%; top:17%; transform:translateX(-50%); text-align:center; opacity:0; transition:opacity .25s; padding:8px 26px 10px; background:linear-gradient(90deg,transparent,rgba(11,10,18,.85) 18%,rgba(11,10,18,.85) 82%,transparent); border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); white-space:nowrap; }
+#remind.show { opacity:1; } #remind .rt { font:11px var(--fh); letter-spacing:5px; color:var(--orange); } #remind .ro { font:24px var(--fh); letter-spacing:1px; color:#fff; text-shadow:2px 2px 0 #000; }
+#remind .rs { font-size:13px; color:#ffd9a0; } #remind .rd { font:14px var(--fh); letter-spacing:2px; color:var(--gold); margin-top:3px; }
+@media (max-height:600px) { #minimap { width:120px; height:120px; } #toasts, #hud.boss #toasts { top:208px; } }
+@media (max-width:900px) { #hud.boss #mapwrap { top:160px; } #hud.boss #toasts { top:300px; } }
+#remind { top:10%; } #hud.boss #remind { top:150px; }
