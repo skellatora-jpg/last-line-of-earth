@@ -9,7 +9,7 @@ import a6 from './../assets/sprites/hollis.png';
 import a7 from './../assets/sprites/kenji.png';
 import a8 from './../assets/sprites/kragg.png';
 import a9 from './../assets/sprites/linshui.png';
-import a10 from './../assets/sprites/namekian.png';
+import a10 from './../assets/sprites_ai/namekian.png';
 import a11 from './../assets/sprites/nyx.png';
 import a12 from './../assets/sprites/quarro.png';
 import a13 from './../assets/sprites/resistance.png';
