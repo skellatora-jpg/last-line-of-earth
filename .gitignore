@@ -1,0 +1,6 @@
+node_modules/
+dist/
+assets/music/
+assets/weapons_cand/
+*.log
+.claude/

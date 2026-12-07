@@ -1,0 +1,329 @@
+// Bootstrap, main loop, game states and all menus.
+import { THREE, G, Tasks, Input, initRenderer, applyQuality, V3, clamp, rand } from './core.js';
+import { Audio, SFX, Music } from './audio.js';
+import { FX } from './fx.js';
+import { World } from './world.js';
+import { Proj, Pickups, hostile } from './combat.js';
+import { updateActors, clearActors } from './actors.js';
+import { updateBosses, clearBosses } from './bosses.js';
+import { Player, WEAPONS } from './player.js';
+import { Progress, SKILLS, WISHES, DIFFICULTIES } from './progress.js';
+import { UI } from './ui.js';
+import { preloadSprites } from './sprites.js';
+import { Level } from './level.js';
+import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const newStats = () => ({ kills: 0, damageTaken: 0, dashes: 0, grapples: 0, shots: 0, hits: 0, senzu: 0, ults: 0, xp: 0, bossDamage: 0, civLost: 0, propsDestroyed: 0, deaths: 0 });
+
+let missionTask = null, titleWorld = null, lastFrame = performance.now(), titleT = 0;
+
+// ================================================================== BOOT
+async function boot() {
+  Progress.load();
+  initRenderer($('game')); applyQuality(G.settings.quality);
+  Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init();
+  G.hostile = hostile; G.stats = newStats();
+  UI.weaponDefs = WEAPONS; UI.xpFor = l => Progress.xpFor(l);
+  G.app = { missionFailed, missionComplete };
+  G.onPlayerDeath = onPlayerDeath;
+  Input.onUnlock = () => { if (G.state === 'play' || G.state === 'cutscene') pause(); };
+  G.renderer.domElement.addEventListener('click', () => { if ((G.state === 'play' || G.state === 'cutscene') && !Input.locked) Input.lock(); });
+  $('loadtxt').textContent = 'Loading sprites…';
+  await preloadSprites();
+  $('loading').style.display = 'none';
+  buildTitleWorld(); titleScreen();
+  const q = new URLSearchParams(location.search), st = q.get('stage');
+  if (st) { TEST.god = q.get('god') === '1'; const m = [...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(x => x.id === st);
+    if (m) { const go = () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); startMission(m); }; addEventListener('pointerdown', go); addEventListener('keydown', go); } }
+  requestAnimationFrame(loop);
+}
+
+// ================================================================== LOOP
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  if (G.state === 'paused') dt = 0;
+  dt *= G.timeScale; G.dt = dt; G.time += dt;
+  const inGame = G.state === 'play' || G.state === 'cutscene' || G.state === 'dead';
+  UI.hud.style.display = inGame || G.state === 'paused' ? '' : 'none';
+  if (inGame) {
+    if (Input.hit('Escape') && G.state !== 'dead') pause();
+    Tasks.update(dt);
+    if (G.player) {
+      G.player.vmRoot.visible = G.state !== 'cutscene';
+      if (!G.camOverride) G.player.update(dt);
+    }
+    Level.update(dt); updateActors(dt); updateBosses(dt); Proj.update(dt); Pickups.update(dt); FX.update(dt);
+    if (G.world) G.world.updateEnv();
+    UI.updateHUD();
+    if (G.save) G.save.playTime += dt;
+  } else if (G.state !== 'paused') {
+    // title / menus: orbiting camera over the war-torn backdrop
+    titleT += dt; Tasks.update(dt); FX.update(dt);
+    const c = G.camera; c.position.set(Math.sin(titleT * 0.05) * 60, 14 + Math.sin(titleT * 0.13) * 3, Math.cos(titleT * 0.05) * 60); c.lookAt(0, 8, 0); c.fov = 70; c.updateProjectionMatrix();
+    if (G.world) G.world.updateEnv();
+  }
+  G.damageFlash = Math.max(0, G.damageFlash - dt * 1.5); G.healFlash = Math.max(0, G.healFlash - dt * 1.5);
+  const u = G.post.uniforms; u.uTime.value = G.time; u.uDamage.value = G.damageFlash + (G.player && !G.player.dead && G.player.hp < G.player.maxHp * 0.3 && inGame ? 0.25 + 0.1 * Math.sin(G.time * 6) : 0); u.uHeal.value = G.healFlash;
+  u.uAberr.value = G.player && G.player.dashT > 0 ? 0.6 : 0;
+  G.composer.render();
+  Input.endFrame();
+}
+
+// ================================================================== WORLD / MISSION LIFECYCLE
+function teardown() {
+  Tasks.clear(); clearActors(); clearBosses(); Proj.clear(); Pickups.clear(); FX.reset(); UI.clearMarkers(); UI.clearDialog(); UI.setBoss(null); UI.objective('');
+  UI.letterbox(false); UI.setFade(0); G.camOverride = false; G.missionCtx = null;
+  if (G.player) { G.player.dispose(); G.player = null; }
+  if (G.world) { G.world.dispose(); G.world = null; }
+  titleWorld = null; Level.items = [];
+}
+function buildTitleWorld() {
+  teardown();
+  G.world = titleWorld = new World({ theme: 'wasteland', sky: 'war', seed: 77, size: 90, war: 1, clear: [{ x: 0, z: 0, r: 25 }] });
+  Tasks.run((function* () { while (true) { yield rand(5, 9); G.world.beamClash(V3(rand(-200, -120), rand(40, 90), rand(-300, -200)), V3(rand(120, 200), rand(40, 90), rand(-300, -200)), rand(3, 5), [1, 0.85, 0.3], [0.7, 0.3, 1], false); } })());
+}
+
+function startMission(m, opts = {}) {
+  if (TEST.god) setTimeout(() => { if (G.player) G.player.maxHp = G.player.hp = 99999; }, 300);
+  Audio.init(); UI.closeMenu(); teardown();
+  G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1;
+  Progress.applyDifficulty();
+  G.world = new World(m.world); Level.reset();
+  G.player = new Player(m.start.pos, m.start.yaw || 0);
+  G.state = 'play'; Input.lock();
+  const c = new Ctx(m); G.missionCtx = c; c.t0 = G.time;
+  if (!m.prologue) UI.card(m.title.toUpperCase(), (m.act ? `ACT ${['I', 'II', 'III'][m.act - 1]} — ` : '') + m.loc, 3.5);
+  Music.play(m.music || 'war', 0.5);
+  missionTask = Tasks.run((function* () {
+    UI.setFade(1); if (!m.prologue) yield* UI.fadeTo(0, 1.2);
+    yield* m.script(c);
+    if (!c.failed && G.state !== 'dead') missionComplete();
+  })());
+}
+
+function missionFailed(reason) {
+  if (G.state === 'debrief' || G.state === 'dead') return;
+  G.state = 'dead'; Input.unlock(); SFX.play('alarm');
+  Tasks.run((function* () { yield 1.2; deathMenu('MISSION FAILED', reason); })());
+}
+function onPlayerDeath() {
+  G.stats.deaths++;
+  const m = G.mission;
+  if (m && m.endless) { const w = G.missionCtx.wave || 0; if (w > G.save.endless.best) G.save.endless.best = w; Progress.save(); }
+  G.state = 'dead'; Music.setIntensity(0.2);
+  setTimeout(() => { Input.unlock(); deathMenu(m && m.endless ? `FELL ON WAVE ${G.missionCtx.wave}` : 'YOU FELL', m && m.endless ? `Best: wave ${G.save.endless.best}` : pickDeathLine()); }, 1800);
+}
+function pickDeathLine() { const L = ['"Get up, soldier. Earth\'s still counting on you." — Voss', '"A Saiyan gets stronger every time she falls. Try it." — Tarra', '"Patrol regulation 12: don\'t die. Try again." — Quarro', '"Breathe. Feel the line. Stand again." — Lin Shui']; return L[Math.floor(Math.random() * L.length)]; }
+
+function missionComplete() {
+  if (G.state === 'debrief') return;
+  const m = G.mission, c = G.missionCtx; G.state = 'debrief'; Input.unlock();
+  const time = G.time - c.t0, S = G.stats;
+  const acc = S.shots ? S.hits / S.shots : 0;
+  let score = (S.secrets || 0) * 750 + S.kills * 100 + Math.round(acc * 2000) + Math.max(0, 3000 - Math.round(time * 4)) - S.deaths * 1000 - S.civLost * 150 + (c.saved || G.missionCtx.saved || 0) * 200 + Math.round(S.damageTaken < 150 ? 1500 : 0);
+  score = Math.max(0, Math.round(score * (DIFFICULTIES[G.settings.difficulty].dmg)));
+  const rank = score > 9000 ? 'S' : score > 6500 ? 'A' : score > 4000 ? 'B' : score > 2000 ? 'C' : 'D';
+  const xp = m.xp || 300 + (m.act || 1) * 100; Progress.addXP(xp, 'MISSION COMPLETE');
+  let first = false;
+  if (m.id && !m.endless) first = Progress.completeMission(m.id, { score, time, rank });
+  if (SIDE_OPS.includes(m)) G.save.sideDone[m.id] = true;
+  if (m === BOSS_RUSH) { const b = G.save.bossRush.best; if (b === null || time < b) G.save.bossRush.best = time; }
+  Progress.save();
+  Music.play('hope', 0.6);
+  const idx = MISSIONS.indexOf(m), next = idx >= 0 ? MISSIONS[idx + 1] : null;
+  const unlockNote = idx === 4 && first ? '<p class="gold">RESISTANCE OPS UNLOCKED — side missions available from the main menu.</p>' : idx === MISSIONS.length - 1 && first ? '<p class="gold">CAMPAIGN COMPLETE — Endless War, Boss Rush and Legendary difficulty unlocked.</p>' : '';
+  UI.openMenu(`<div class="panel debrief"><h1>MISSION COMPLETE</h1><h3>${esc(m.title)}</h3>
+    <div class="rank r${rank}">${rank}</div>
+    <table class="stats"><tr><td>Time</td><td>${fmtTime(time)}</td></tr><tr><td>Kills</td><td>${S.kills}${S.enemies ? ` <small>(${Math.min(100, Math.round(S.kills / S.enemies * 100))}%)</small>` : ''}</td></tr>${S.secretsTotal ? `<tr><td>Secrets</td><td>${S.secrets} / ${S.secretsTotal}</td></tr>` : ''}<tr><td>Accuracy</td><td>${Math.round(acc * 100)}%</td></tr>
+    <tr><td>Damage taken</td><td>${Math.round(S.damageTaken)}</td></tr>${c.saved !== undefined || G.missionCtx.saved !== undefined ? `<tr><td>Civilians saved</td><td>${c.saved ?? G.missionCtx.saved}</td></tr>` : ''}
+    <tr><td>Score</td><td>${score}</td></tr><tr><td>XP earned</td><td>${S.xp}</td></tr></table>${unlockNote}
+    <div class="row">${next ? '<button id="b_next" class="primary">NEXT MISSION ▶</button>' : ''}<button id="b_skills">SKILLS (${G.save.points} pts)</button><button id="b_menu">MAIN MENU</button></div></div>`,
+    () => UI.bindClicks({ b_next: () => briefing(next), b_skills: () => skillsMenu(() => missionComplete_reopen(m, score, time, rank)), b_menu: () => { buildTitleWorld(); mainMenu(); } }));
+  G._lastDebrief = [m, score, time, rank];
+}
+function missionComplete_reopen() { G.state = 'debrief'; const [m] = G._lastDebrief; const idx = MISSIONS.indexOf(m), next = idx >= 0 ? MISSIONS[idx + 1] : null; UI.openMenu(`<div class="panel"><h1>READY</h1><div class="row">${next ? '<button id="b_next" class="primary">NEXT MISSION ▶</button>' : ''}<button id="b_menu">MAIN MENU</button></div></div>`, () => UI.bindClicks({ b_next: () => briefing(next), b_menu: () => { buildTitleWorld(); mainMenu(); } })); }
+
+// ================================================================== MENUS
+function titleScreen() {
+  G.state = 'title'; Music.stop();
+  UI.openMenu(`<div class="title">
+    <div class="logo"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div><div class="star">★</div></div>
+    <div class="press">CLICK TO BEGIN</div>
+    <div class="fanfic">An unofficial, non-commercial <b>fan fiction</b> game. Dragon Ball is created by Akira Toriyama; all related names and concepts belong to their respective owners.<br>This project is not affiliated with or endorsed by them. Original characters and story.</div></div>`,
+    el => { el.querySelector('.title').onclick = () => { Audio.init(); Audio.applyVolumes(); SFX.play('uiOk'); Music.play('title', 0.5); mainMenu(); }; });
+}
+function mainMenu() {
+  G.state = 'menu'; if (Music.current !== 'title' && Music.current !== 'menu') Music.play('menu', 0.45);
+  const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m5;
+  const next = MISSIONS.find(m => !G.save.completed[m.id]) || MISSIONS[0];
+  UI.openMenu(`<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
+    <div class="col">
+      <button id="b_cont" class="primary">${done ? 'CONTINUE — ' + esc(next.title) : 'NEW CAMPAIGN'}</button>
+      <button id="b_camp">CAMPAIGN — MISSION SELECT</button>
+      <button id="b_side" ${sideUnlocked ? '' : 'disabled'}>RESISTANCE OPS ${sideUnlocked ? '' : '🔒'}</button>
+      <button id="b_end" ${campaignDone ? '' : 'disabled'}>ENDGAME ${campaignDone ? '' : '🔒'}</button>
+      <button id="b_shen" ${G.save.dragonBalls.length >= 7 ? 'class="gold"' : 'disabled'}>SUMMON SHENRON (${G.save.dragonBalls.length}/7 ★)</button>
+      <button id="b_skills">SKILLS (${G.save.points} pts) — LV ${G.save.level}</button>
+      <button id="b_arch">ARCHIVE</button>
+      <button id="b_set">SETTINGS</button>
+      <button id="b_stage">STAGE SELECT (TEST)</button>
+    </div><div class="foot">Fan fiction · Made with free tools: Three.js, Blender, ComfyUI · Music generated locally with ACE-Step 1.5</div></div>`,
+    () => UI.bindClicks({ b_cont: () => briefing(next), b_camp: campaignMenu, b_side: sideMenu, b_end: endgameMenu, b_shen: shenron, b_skills: () => skillsMenu(mainMenu), b_arch: archive, b_set: () => settingsMenu(mainMenu), b_stage: stageSelect }));
+}
+function campaignMenu() {
+  let html = '<div class="panel wide"><h1>CAMPAIGN</h1><div class="missions">';
+  let unlocked = true;
+  for (const [i, m] of MISSIONS.entries()) {
+    const b = G.save.best[m.id]; const can = unlocked || G.save.completed[m.id];
+    if (i === 0 || m.act !== MISSIONS[i - 1].act) html += `<h2>ACT ${['I — LOYAL SOLDIER', 'II — DEFECTOR', 'III — LAST LINE'][m.act - 1]}</h2>`;
+    html += `<button class="mis ${can ? '' : 'locked'}" data-i="${i}" ${can ? '' : 'disabled'}><b>${i + 1}. ${esc(m.title)}</b><span>${esc(m.loc)}</span>${b ? `<em class="r${b.rank}">${b.rank}</em>` : ''}</button>`;
+    if (!G.save.completed[m.id]) unlocked = false;
+  }
+  html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
+  UI.openMenu(html, el => { el.querySelectorAll('.mis').forEach(b => b.onclick = () => { SFX.play('uiOk'); briefing(MISSIONS[+b.dataset.i]); }); UI.bindClicks({ b_back: mainMenu }); });
+}
+// Test menu: every stage unlocked, optional god mode, and a link per stage (index.html?stage=<id>[&god=1])
+const TEST = { god: false };
+function stageSelect() {
+  const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map(m => [m, 'OPS � ' + m.title]), [ENDLESS, 'ENDLESS WAR'], [BOSS_RUSH, 'BOSS RUSH']];
+  let html = `<div class="panel wide"><h1>STAGE SELECT</h1><p>Test any stage. Progress still saves. Direct link: <code>index.html?stage=m5</code></p>
+    <div class="row"><label><input type="checkbox" id="t_god" ${TEST.god ? 'checked' : ''}> God mode</label></div><div class="missions">`;
+  all.forEach(([m, label], i) => { html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || '')} � ${m.id}</span></button>`; });
+  html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
+  UI.openMenu(html, el => {
+    el.querySelector('#t_god').onchange = e => { TEST.god = e.target.checked; };
+    el.querySelectorAll('.mis').forEach(b => b.onclick = () => { SFX.play('uiOk'); startMission(all[+b.dataset.i][0]); });
+    UI.bindClicks({ b_back: mainMenu });
+  });
+}
+function sideMenu() {
+  let html = '<div class="panel wide"><h1>RESISTANCE OPS</h1><p>Optional operations. Earn XP, hunt Dragon Balls.</p><div class="missions">';
+  SIDE_OPS.forEach((m, i) => { html += `<button class="mis" data-i="${i}"><b>${esc(m.title)}</b><span>${esc(m.loc)} — ${m.xp} XP</span>${G.save.sideDone[m.id] ? '<em>✓</em>' : ''}</button>`; });
+  html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
+  UI.openMenu(html, el => { el.querySelectorAll('.mis').forEach(b => b.onclick = () => { SFX.play('uiOk'); briefing(SIDE_OPS[+b.dataset.i]); }); UI.bindClicks({ b_back: mainMenu }); });
+}
+function endgameMenu() {
+  const br = G.save.bossRush.best;
+  UI.openMenu(`<div class="panel"><h1>ENDGAME</h1><div class="col">
+    <button id="b_endless">ENDLESS WAR — best wave ${G.save.endless.best}</button>
+    <button id="b_rush">BOSS RUSH — best ${br === null ? '—' : fmtTime(br)}</button>
+    <p>Legendary difficulty: ${G.save.flags.legendary || G.save.completed.m12 ? 'unlocked in Settings' : 'locked'}</p>
+    <button id="b_back">BACK</button></div></div>`, () => UI.bindClicks({ b_endless: () => briefing(ENDLESS), b_rush: () => briefing(BOSS_RUSH), b_back: mainMenu }));
+}
+function briefing(m) {
+  G.state = 'menu';
+  UI.openMenu(`<div class="panel brief"><div class="tag">${m.act ? `ACT ${['I', 'II', 'III'][m.act - 1]}` : 'OPERATION'}</div><h1>${esc(m.title)}</h1><h3>${esc(m.loc)}</h3><p>${esc(m.brief)}</p>
+    <div class="diff">Difficulty: <b>${DIFFICULTIES[G.settings.difficulty].name}</b></div>
+    <div class="controls">WASD move · SHIFT sprint · SPACE jump / hold mid-air to JET · CTRL slide · Q dash · RMB grapple · LMB fire · F melee · G grenade · X kiai · V Last Line · 1-6 weapons · ESC pause</div>
+    <div class="row"><button id="b_go" class="primary">DEPLOY ▶</button><button id="b_back">BACK</button></div></div>`,
+    () => UI.bindClicks({ b_go: () => startMission(m), b_back: mainMenu }));
+}
+function pause() {
+  if (G.state !== 'play' && G.state !== 'cutscene') return;
+  G.prevState = G.state; G.state = 'paused'; Input.unlock(); Music.setIntensity(0.25);
+  UI.openMenu(`<div class="panel"><h1>PAUSED</h1><h3>${esc(G.mission.title)}</h3><div class="col">
+    <button id="b_res" class="primary">RESUME</button><button id="b_skills">SKILLS (${G.save.points} pts)</button><button id="b_set">SETTINGS</button>
+    <button id="b_restart">RESTART MISSION</button><button id="b_quit">QUIT TO MENU</button></div></div>`,
+    () => UI.bindClicks({ b_res: resume, b_skills: () => skillsMenu(pauseReopen), b_set: () => settingsMenu(pauseReopen), b_restart: () => startMission(G.mission), b_quit: () => { buildTitleWorld(); mainMenu(); } }));
+}
+function pauseReopen() { G.state = 'play'; pause(); }
+function resume() { UI.closeMenu(); G.state = G.prevState || 'play'; Music.setIntensity(0.8); Input.lock(); }
+function deathMenu(title, sub) {
+  UI.openMenu(`<div class="panel death"><h1>${esc(title)}</h1><p>${esc(sub)}</p><div class="col"><button id="b_retry" class="primary">RETRY</button><button id="b_skills">SKILLS (${G.save.points} pts)</button><button id="b_quit">QUIT TO MENU</button></div></div>`,
+    () => UI.bindClicks({ b_retry: () => startMission(G.mission), b_skills: () => skillsMenu(() => deathMenu(title, sub)), b_quit: () => { buildTitleWorld(); mainMenu(); } }));
+}
+function skillsMenu(back) {
+  const render = () => {
+    let html = `<div class="panel wide"><h1>SKILLS</h1><p>Level ${G.save.level} · <b class="gold">${G.save.points}</b> skill points</p><div class="skills">`;
+    for (const sk of SKILLS) {
+      const r = Progress.skill(sk.id); const can = Progress.canBuy(sk); const locked = (sk.req && !Progress.skill(sk.req)) || (sk.reqFlag && !G.save.flags[sk.reqFlag]);
+      html += `<div class="sk ${locked ? 'locked' : ''}"><div class="skn">${esc(sk.name)}</div><div class="pips">${'<i class="on"></i>'.repeat(r)}${'<i></i>'.repeat(sk.max - r)}</div><div class="skd">${esc(sk.desc)}${sk.req ? ` <em>Requires ${SKILLS.find(s => s.id === sk.req).name}.</em>` : ''}${sk.reqFlag ? ' <em>Unlocked by story.</em>' : ''}</div><button data-id="${sk.id}" ${can ? '' : 'disabled'}>${r >= sk.max ? 'MAX' : `BUY (${sk.cost})`}</button></div>`;
+    }
+    html += '</div><div class="row"><button id="b_respec">RESPEC</button><button id="b_back" class="primary">DONE</button></div></div>';
+    UI.openMenu(html, el => { el.querySelectorAll('.sk button').forEach(b => b.onclick = () => { if (Progress.buy(b.dataset.id)) { applySkillsLive(); render(); } }); UI.bindClicks({ b_respec: () => { Progress.respec(); applySkillsLive(); render(); }, b_back: back }); });
+  };
+  render();
+}
+function applySkillsLive() {
+  const P = G.player; if (!P) return; const s = k => P.skill(k); const wishB = G.save.wish === 'immortal' ? 40 : 0;
+  P.maxHp = 100 + 20 * s('vitality') + wishB; P.maxShield = 50 + 25 * s('shield') + wishB; P.maxFuel = 100 + 35 * s('jet'); P.maxDash = 2 + s('dash'); P.maxKi = 100 + 25 * s('ki');
+  P.hp = Math.min(P.hp, P.maxHp);
+}
+function settingsMenu(back) {
+  const S = G.settings; const legend = G.save.flags.legendary || G.save.completed.m12;
+  const sl = (id, label, min, max, step) => `<label>${label}<input type="range" id="s_${id}" min="${min}" max="${max}" step="${step}" value="${S[id]}"><span id="v_${id}">${S[id]}</span></label>`;
+  const ck = (id, label) => `<label>${label}<input type="checkbox" id="s_${id}" ${S[id] ? 'checked' : ''}></label>`;
+  UI.openMenu(`<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
+    <div><h2>Audio</h2>${sl('master', 'Master', 0, 1, 0.05)}${sl('sfx', 'Effects', 0, 1, 0.05)}${sl('music', 'Music', 0, 1, 0.05)}${sl('voice', 'Voice blips', 0, 1, 0.05)}${ck('blips', 'Dialogue blips')}</div>
+    <div><h2>Controls & View</h2>${sl('sensitivity', 'Mouse sensitivity', 0.2, 3, 0.05)}${ck('invertY', 'Invert Y')}${sl('fov', 'Field of view', 70, 120, 1)}${sl('shake', 'Screen shake', 0, 1.5, 0.05)}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}</div>
+    <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? 'disabled' : ''}>${d.name}${i === 3 && !legend ? ' (locked)' : ''}</option>`).join('')}</select></label>
+      <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
+    </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
+    el => {
+      el.querySelector('#s_quality').value = S.quality; el.querySelector('#s_difficulty').value = S.difficulty;
+      el.querySelectorAll('input,select').forEach(inp => inp.oninput = inp.onchange = () => {
+        const k = inp.id.slice(2); S[k] = inp.type === 'checkbox' ? inp.checked : inp.tagName === 'SELECT' ? +inp.value : +inp.value;
+        const v = el.querySelector('#v_' + k); if (v) v.textContent = S[k];
+        Audio.applyVolumes(); if (k === 'quality') applyQuality(S.quality); if (k === 'difficulty') Progress.applyDifficulty(); Progress.save();
+      });
+      UI.bindClicks({ b_back: back, b_reset: () => { if (confirm('Erase all progress? This cannot be undone.')) { Progress.reset(); mainMenu(); } } });
+    });
+}
+function archive() {
+  let html = '<div class="panel wide"><h1>ARCHIVE</h1><div class="arch"><h2>Codex</h2>';
+  for (const [t, d] of CODEX) html += `<details><summary>${esc(t)}</summary><p>${esc(d)}</p></details>`;
+  html += `<h2>Recovered Intel (${G.save.intel.length}/${Object.keys(INTEL).length})</h2>`;
+  for (const [id, it] of Object.entries(INTEL)) html += G.save.intel.includes(id) ? `<details><summary>${esc(it.title)}</summary><p>${esc(it.text)}</p></details>` : '<div class="lockedi">??? — undiscovered intel</div>';
+  html += `<h2>Dragon Balls</h2><div class="dballs">${[1, 2, 3, 4, 5, 6, 7].map(n => `<span class="db ${G.save.dragonBalls.includes(n) ? 'on' : ''}">${'★'.repeat(n)}</span>`).join('')}</div>`;
+  html += `<h2>Service Record</h2><p>Level ${G.save.level} · Play time ${fmtTime(G.save.playTime)} · Missions ${Object.keys(G.save.completed).length} · Endless best wave ${G.save.endless.best}</p>`;
+  html += '</div><div class="row"><button id="b_back" class="primary">BACK</button></div></div>';
+  UI.openMenu(html, () => UI.bindClicks({ b_back: mainMenu }));
+}
+function shenron() {
+  if (G.save.dragonBalls.length < 7) return;
+  Music.play('final', 0.3); SFX.play('saiyanArrive'); document.body.classList.add('shenron');
+  const done = G.save.wish;
+  UI.openMenu(`<div class="panel shen"><h1>THE ETERNAL DRAGON</h1><p class="dragon">"YOU WHO HAVE GATHERED THE DRAGON BALLS. STATE YOUR WISH. I SHALL GRANT ONE WISH."</p>
+    ${done ? `<p>Your wish has been granted: <b>${esc(WISHES.find(w => w.id === done).name)}</b>. The dragon may be summoned again to change it.</p>` : ''}
+    <div class="col">${WISHES.map(w => `<button class="wish ${done === w.id ? 'gold' : ''}" data-id="${w.id}"><b>${esc(w.name)}</b><span>${esc(w.desc)}</span></button>`).join('')}<button id="b_back">LEAVE</button></div></div>`,
+    el => {
+      el.querySelectorAll('.wish').forEach(b => b.onclick = () => { Audio.init(); Progress.makeWish(b.dataset.id); Progress.applyDifficulty(); SFX.play('levelUp'); UI.banner('YOUR WISH HAS BEEN GRANTED', WISHES.find(w => w.id === b.dataset.id).name, 4); document.body.classList.remove('shenron'); mainMenu(); });
+      UI.bindClicks({ b_back: () => { document.body.classList.remove('shenron'); mainMenu(); } });
+    });
+}
+
+// dev helpers (console): DBG.start('m4'), DBG.god()
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+
+boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
+// automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
+DBG.H = { log: [] };
+DBG.auto = (id, o = {}) => {
+  const H = DBG.H; H.log = []; H.last = ''; H.t0 = performance.now(); H.done = false; H.o = o;
+  startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id));
+  clearInterval(H.iv);
+  H.iv = setInterval(() => {
+    try {
+      const t = ((performance.now() - H.t0) / 1000).toFixed(0);
+      if (G.state === 'menu' || G.state === 'debrief') { if (!H.done) { H.done = true; H.log.push(t + 's END state=' + G.state); } return; }
+      if (!G.player) return;
+      const txt = $('objective').innerText.replace(/\n/g, ' | ');
+      if (txt.split(' | ')[0] !== H.last) { H.last = txt.split(' | ')[0]; H.log.push(t + 's ' + txt); }
+      G.timeScale = G.state === 'cutscene' ? 4 : (o.speed || 2);
+      G.player.maxHp = G.player.hp = 99999;
+      if (G.state !== 'play') return;
+      ['red', 'blue', 'yellow'].forEach(k => G.keys.add(k));
+      if (o.kill !== false) for (const a of G.actors) if (!a.dead && hostile(a.team, 'player') && a.team !== 'civ') a.damage(99999, a.center(), null, null, 'beam');
+      for (const s of (G.structures || [])) if (!s.dead && s.team !== 'ally' && !s.invuln && s.team !== 'none' && s.pos.distanceTo(G.player.pos) < 16) s.damage(99999, s.center());
+      if (o.boss !== false) for (const b of G.bosses) if (!b.dead && !b.def.invulnerable && !b.invulnerable) { b._t0 = b._t0 || G.time; if (G.time - b._t0 > 3) b.die(); }
+      const m = o.tp !== false && (UI.markerList.find(m => m.getPos() && /KEY/.test(m.label)) || UI.markerList.find(m => m.getPos()));
+      if (m) { const p = m.getPos(); if (G.player.pos.distanceTo(p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
+        for (const dd of G.world.destructibles) if (dd.explosive && dd.hp > 0 && dd.pos.distanceTo(p) < 5) G.world.destroyProp(dd); }
+    } catch (e) { H.log.push('ERR ' + e.message); }
+  }, 250);
+};

@@ -1,0 +1,40 @@
+{
+  "name": "last-line-of-earth",
+  "version": "1.0.0",
+  "description": "Fan-made browser/desktop FPS",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "node tools/build.js --partial-ai",
+    "desktop": "node tools/build.js --partial-ai && electron .",
+    "dist:win": "node tools/build.js --partial-ai && electron-builder --win portable"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  },
+  "productName": "Last Line of Earth",
+  "build": {
+    "appId": "local.lastlineofearth",
+    "productName": "Last Line of Earth",
+    "files": [
+      "game/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "LastLineOfEarth.exe"
+    }
+  }
+}
