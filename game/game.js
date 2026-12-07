@@ -35417,7 +35417,7 @@ void main() {
           G.scene.add(this.sky);
           G.scene.fog = new three_module_exports.FogExp2(s.fog, this.def.fog ?? 55e-4);
           G.scene.background = new three_module_exports.Color(s.fog);
-          this.hemi = new three_module_exports.HemisphereLight(s.mid, s.bot, s.amb * 1.4);
+          this.hemi = this.def.amb ? new three_module_exports.HemisphereLight(9082552, 3814464, this.def.amb) : new three_module_exports.HemisphereLight(s.mid, s.bot, s.amb * 1.4);
           G.scene.add(this.hemi);
           if (this.theme === "ship") {
             this.hemi.color.set(8022712);
@@ -38616,8 +38616,9 @@ void main() {
         updateMarkers() {
           const cam = G.camera;
           const w = innerWidth, h = innerHeight;
-          for (const m of this.markerList) {
-            const p = m.getPos();
+          const placed = [];
+          const list = this.markerList.map((m) => ({ m, p: m.getPos() })).sort((a, b) => (a.p ? cam.position.distanceTo(a.p) : 1e9) - (b.p ? cam.position.distanceTo(b.p) : 1e9));
+          for (const { m, p } of list) {
             if (!p) {
               m.e.style.display = "none";
               continue;
@@ -38632,6 +38633,8 @@ void main() {
             }
             x = clamp2(x, 40, w - 40);
             y = clamp2(y, 60, h - 60);
+            for (let k = 0; k < 6 && placed.some((q) => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
+            placed.push([x, y]);
             m.e.style.transform = `translate(${x}px,${y}px)`;
             m.e.querySelector("em").textContent = Math.round(G.camera.position.distanceTo(p)) + "m";
           }
@@ -43656,7 +43659,7 @@ void main() {
         title: "Ghost Protocol",
         loc: "Red Ribbon Base Scarlet",
         brief: "Infiltrate Base Scarlet. Three power junctions feed the Project LAST LINE lab; the lab itself needs a security keycard. Stay quiet: every alarm floods the halls.",
-        world: { theme: "base", sky: "night", seed: 909, size: 110, war: 0.3, bare: true },
+        world: { theme: "base", sky: "night", seed: 909, size: 110, war: 0.3, bare: true, amb: 0.9 },
         start: { pos: V3(0, 0, 76), yaw: 0 },
         music: "tense",
         rrHostile: true,

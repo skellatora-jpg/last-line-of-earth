@@ -93,7 +93,7 @@ export class World {
     this.sky = makeSky(this.def.sky || 'day'); G.scene.add(this.sky);
     G.scene.fog = new THREE.FogExp2(s.fog, this.def.fog ?? 0.0055);
     G.scene.background = new THREE.Color(s.fog);
-    this.hemi = new THREE.HemisphereLight(s.mid, s.bot, s.amb * 1.4); G.scene.add(this.hemi);
+    this.hemi = this.def.amb ? new THREE.HemisphereLight(0x8a96b8, 0x3a3440, this.def.amb) : new THREE.HemisphereLight(s.mid, s.bot, s.amb * 1.4); G.scene.add(this.hemi);
     if (this.theme === 'ship') { this.hemi.color.set(0x7a6ab8); this.hemi.groundColor.set(0x3a3052); this.hemi.intensity = 1.1; } // ship interiors: violet fill so deck plates read
     const sun = new THREE.DirectionalLight(s.sun, s.sunI); sun.position.set(...s.sunDir).multiplyScalar(120);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -90; sc.right = sc.top = 90; sc.far = 400; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;

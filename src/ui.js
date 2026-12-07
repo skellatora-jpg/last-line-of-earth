@@ -106,12 +106,16 @@ export const UI = {
   clearMarkers() { this.markerList.forEach(m => m.e.remove()); this.markerList = []; },
   updateMarkers() {
     const cam = G.camera; const w = innerWidth, h = innerHeight;
-    for (const m of this.markerList) {
-      const p = m.getPos(); if (!p) { m.e.style.display = 'none'; continue; } m.e.style.display = '';
+    const placed = []; // labels that land on top of each other get stacked, nearest marker keeps its spot
+    const list = this.markerList.map(m => ({ m, p: m.getPos() })).sort((a, b) => (a.p ? cam.position.distanceTo(a.p) : 1e9) - (b.p ? cam.position.distanceTo(b.p) : 1e9));
+    for (const { m, p } of list) {
+      if (!p) { m.e.style.display = 'none'; continue; } m.e.style.display = '';
       const v = p.clone().project(cam); const behind = v.z > 1;
       let x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
       if (behind) { x = w - x; y = h - 40; }
       x = clamp(x, 40, w - 40); y = clamp(y, 60, h - 60);
+      for (let k = 0; k < 6 && placed.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
+      placed.push([x, y]);
       m.e.style.transform = `translate(${x}px,${y}px)`; m.e.querySelector('em').textContent = Math.round(G.camera.position.distanceTo(p)) + 'm';
     }
   },

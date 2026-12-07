@@ -64,7 +64,7 @@ function layoutM9() {
   return { labDoor, alarm };
 }
 export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon Base Scarlet', brief: 'Infiltrate Base Scarlet. Three power junctions feed the Project LAST LINE lab; the lab itself needs a security keycard. Stay quiet: every alarm floods the halls.',
-  world: { theme: 'base', sky: 'night', seed: 909, size: 110, war: 0.3, bare: true }, start: { pos: V3(0, 0, 76), yaw: 0 }, music: 'tense', rrHostile: true,
+  world: { theme: 'base', sky: 'night', seed: 909, size: 110, war: 0.3, bare: true, amb: 0.9 }, start: { pos: V3(0, 0, 76), yaw: 0 }, music: 'tense', rrHostile: true,
   *script(c) {
     Progress.unlockWeapon('cannon');
     const lay = layoutM9();
