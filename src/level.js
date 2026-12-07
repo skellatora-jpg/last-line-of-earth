@@ -21,9 +21,24 @@ const crackTex = () => canvasTex(128, 128, (x, w, h) => {
 
 export const Level = {
   items: [],
-  reset() { this.items = []; G.keys = new Set(); this.updateKeysHUD(); if (G.stats) { G.stats.secrets = 0; G.stats.secretsTotal = 0; } },
+  reset() { this.items = []; this.blocks = []; this.fitted = false; G.keys = new Set(); this.updateKeysHUD(); if (G.stats) { G.stats.secrets = 0; G.stats.secretsTotal = 0; } },
+  // A barricade that stops short of the wall beside it is not a barricade. Once the level exists, close any gap of a few
+  // metres between each end and the nearest solid thing (kerbs, pavements, the slot beside a building).
+  fitBlocks() {
+    const W = G.world; let n = 0;
+    for (const b of (this.blocks || []).slice()) {
+      if (b.style === 'sandbag' || b.h < 3) continue; const ax = b.axis === 'x' ? 1 : 0, az = 1 - ax;
+      for (const sd of [-1, 1]) {
+        const ex = b.x + ax * sd * (b.len / 2 + 0.05), ez = b.z + az * sd * (b.len / 2 + 0.05); let t = 99;
+        for (const y of [0.8, 1.8]) for (const off of [-0.9, 0, 0.9]) { const hit = W.raycast(V3(ex + az * off, y, ez + ax * off), V3(ax * sd, 0, az * sd), 12); t = Math.min(t, hit ? hit.t : 99); }
+        if (t < 0.35 || t > 9) continue; const gl = t + 0.5; this.blockade(b.x + ax * sd * (b.len / 2 + gl / 2), b.z + az * sd * (b.len / 2 + gl / 2), gl, b.axis, b.h, b.style, true); n++;
+      }
+    }
+    this.fitted = true; this.fitCount = n; W.gridDirty = true;
+  },
   update(dt) {
     const P = G.player; if (!P) return;
+    if (!this.fitted && (this.blocks || []).length) this.fitBlocks();
     for (const it of this.items) if (!it.done && it.update) it.update(dt, P);
   },
   updateKeysHUD() { const e = document.getElementById('keys'); if (!e) return; e.innerHTML = [...(G.keys || [])].map(k => `<i style="background:#${KEYC[k].toString(16).padStart(6, '0')}"></i>`).join(''); },
@@ -86,6 +101,14 @@ export const Level = {
     // A door only means something if it is the only way through. Once the level around it exists, flood-fill the walkable
     // ground from one side to the other; if there is a way round, wall off both flanks up to whatever solid thing is nearest.
     let sealed = false; const ax = axis === 'x' ? 1 : 0, az = 1 - ax;
+    // security field above the door and its flanking walls while it is shut, so a jetpack is no way round either
+    const fields = [], fieldMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      map: canvasTex(8, 16, (cx, w, h) => { cx.fillStyle = '#404040'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, 2); cx.fillStyle = '#a0a0a0'; cx.fillRect(0, 8, w, 1); }, { repeat: true }) });
+    fieldMat.map.magFilter = THREE.NearestFilter;
+    const addField = (cx, cz, len) => { const y0 = height + 1.5, up = W.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22); if (fh < 0.8) return; const g = new THREE.PlaneGeometry(len, fh); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * len / 2, uv.getY(i) * fh / 2);
+      const m = new THREE.Mesh(g, fieldMat); m.position.set(cx, y0 + fh / 2, cz); if (!ax) m.rotation.y = Math.PI / 2; W.root.add(m);
+      const fc = { min: V3(cx - (ax ? len / 2 : 0.4), y0, cz - (ax ? 0.4 : len / 2)), max: V3(cx + (ax ? len / 2 : 0.4), y0 + fh, cz + (ax ? 0.4 : len / 2)), field: true }; fields.push({ m, fc }); if (!d.open) { W.colliders.push(fc); W.gridDirty = true; } else m.visible = false; };
+    const setFields = on => { for (const f of fields) { f.m.visible = on; const i = W.colliders.indexOf(f.fc); if (on && i < 0) W.colliders.push(f.fc); if (!on && i >= 0) W.colliders.splice(i, 1); } W.gridDirty = true; };
     const bypass = () => {
       const doors = Level.items.filter(i => i.isDoor), added = doors.map(o => o.col).filter(cc => !W.colliders.includes(cc)); for (const cc of added) W.colliders.push(cc); W.gridDirty = true; // every door counts as shut
       const p = V3(), s1 = (px, pz) => { if (Math.abs(px) > W.S || Math.abs(pz) > W.S) return true; p.set(px, 0.7, pz); if (W.solidAt(p)) return true; p.y = 1.6; return !!W.solidAt(p); };
@@ -100,8 +123,32 @@ export const Level = {
       for (const cc of added) W.colliders.splice(W.colliders.indexOf(cc), 1); W.gridDirty = true;
       return path;
     };
+    // Everything low enough to hop with the jetpack that stands between the two sides of this door gets the same field on top.
+    const guard = () => {
+      const doors = Level.items.filter(i => i.isDoor), added = doors.map(o => o.col).filter(cc => !W.colliders.includes(cc)); for (const cc of added) W.colliders.push(cc); W.gridDirty = true;
+      const p = V3(), s1 = (px, pz) => { if (Math.abs(px) > W.S || Math.abs(pz) > W.S) return true; p.set(px, 0.7, pz); if (W.solidAt(p)) return true; p.y = 1.6; return !!W.solidAt(p); };
+      const sol = (px, pz) => s1(px, pz) || s1(px + 0.33, pz) || s1(px - 0.33, pz) || s1(px, pz + 0.33) || s1(px, pz - 0.33);
+      const flood = (sx, sz) => { const seen = new Set([sx * 4096 + sz]), q = [[sx, sz]]; for (let qi = 0; qi < q.length && q.length < 60000; qi++) { const [cx, cz] = q[qi]; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (cx + dx) * 4096 + cz + dz; if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5)) continue; seen.add(k); q.push([cx + dx, cz + dz]); } } return seen; };
+      const A = flood(Math.round(x + az * 3), Math.round(z + ax * 3)), B = flood(Math.round(x - az * 3), Math.round(z - ax * 3));
+      for (const cc of added) W.colliders.splice(W.colliders.indexOf(cc), 1); W.gridDirty = true;
+      if (A.size < 4 || B.size < 4) return;
+      const list = W.colliders.filter(o => !o.field && !o.terrain && o !== c && o.max.y < 30 && o.max.y > 1.4 && o.min.y < 1 && o.max.x - o.min.x < 90 && o.max.z - o.min.z < 90);
+      for (const o of list) {
+        const x0 = Math.floor(o.min.x) - 1, x1 = Math.ceil(o.max.x) + 1, z0 = Math.floor(o.min.z) - 1, z1 = Math.ceil(o.max.z) + 1; let hA = false, hB = false;
+        for (let i = x0; i <= x1 && !(hA && hB); i++) for (const j of [z0, z1]) { const k = i * 4096 + j; if (A.has(k)) hA = true; if (B.has(k)) hB = true; }
+        for (let j = z0; j <= z1 && !(hA && hB); j++) for (const i of [x0, x1]) { const k = i * 4096 + j; if (A.has(k)) hA = true; if (B.has(k)) hB = true; }
+        if (!hA || !hB) continue;
+        const cx = (o.min.x + o.max.x) / 2, cz = (o.min.z + o.max.z) / 2, y0 = o.max.y, up = W.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 50), top = Math.min(46, up ? y0 + up.t - 0.05 : 46), fh = top - y0; if (fh < 1.5) continue; p.set(cx, y0 + 1, cz); W.gridDirty = true; const ab = W.solidAt(p); if (ab && ab.field) continue;
+        const sx = o.max.x - o.min.x, sz = o.max.z - o.min.z, m = new THREE.Mesh(new THREE.BoxGeometry(sx, fh, sz), fieldMat); const g = m.geometry, uv = g.attributes.uv, nrm = g.attributes.normal; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (Math.abs(nrm.getX(i)) > 0.5 ? sz : sx) / 2, uv.getY(i) * fh / 2);
+        m.position.set(cx, y0 + fh / 2, cz); W.root.add(m);
+        const fc = { min: V3(o.min.x, y0, o.min.z), max: V3(o.max.x, top, o.max.z), field: true }; fields.push({ m, fc }); if (!d.open) W.colliders.push(fc); else m.visible = false; d.guards = (d.guards || 0) + 1;
+      }
+      W.gridDirty = true;
+    };
     const seal = () => {
       if (opts.noSeal) return;
+      addField(x, z, width + 2);
+      Tasks.run((function* () { yield 0.6; guard(); })()); // after flank walls and barricade fitting have settled
       const wm = new THREE.MeshStandardMaterial({ map: pxConcrete('#8c8a84'), roughness: 0.9 }), wh = height + 1.5, line = ax ? z : x, mid = ax ? x : z;
       for (let n = 0; n < 8; n++) {
         const path = bypass(); if (!path) return;
@@ -115,15 +162,16 @@ export const Level = {
         W.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
         const cap = new THREE.Mesh(new THREE.BoxGeometry(ax ? len : 1, 0.3, ax ? 1 : len), fm); cap.position.set(cx, wh + 0.15, cz); W.root.add(cap);
         const band = new THREE.Mesh(new THREE.BoxGeometry(ax ? len : 0.86, 0.5, ax ? 0.86 : len), strip); band.position.set(cx, wh - 0.6, cz); W.root.add(band);
-        W.gridDirty = true; d.wings = (d.wings || 0) + 1;
+        addField(cx, cz, len); W.gridDirty = true; d.wings = (d.wings || 0) + 1;
       }
       if (bypass()) console.warn('door still bypassable', x, z);
     };
     const d = { isDoor: true, x, z, axis, width, height, col: c, hex: opts.key ? hex : '#ffc83a', open: !!opts.startOpen, locked: !!opts.locked, done: false, mesh,
-      closeNow() { if (!this.open) return; lampMat.color.set(0xff3020); this.open = false; this.done = false; this.locked = true; openK = 0; mesh.position.y = height / 2; W.colliders.push(c); W.gridDirty = true; SFX.play('clang', mesh.position, 1); G.shake = Math.max(G.shake, 0.3); FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5); },
-      openNow() { if (this.open) return; lampMat.color.set(0x40ff70); this.open = true; SFX.play('clang', mesh.position, 0.8); SFX.play('objective'); const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; opts.onOpen && opts.onOpen(); },
+      closeNow() { if (!this.open) return; lampMat.color.set(0xff3020); this.open = false; setFields(true); this.open = false; this.done = false; this.locked = true; openK = 0; mesh.position.y = height / 2; W.colliders.push(c); W.gridDirty = true; SFX.play('clang', mesh.position, 1); G.shake = Math.max(G.shake, 0.3); FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5); },
+      openNow() { if (this.open) return; lampMat.color.set(0x40ff70); setFields(false); this.open = true; SFX.play('clang', mesh.position, 0.8); SFX.play('objective'); const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; opts.onOpen && opts.onOpen(); },
       update(dt, P) {
         if (!sealed) { sealed = true; seal(); }
+        if (!this.open && fields.length) fieldMat.map.offset.y -= dt * 0.5;
         if (this.open) { openK = Math.min(1, openK + dt * 0.8); mesh.position.y = height / 2 + openK * (height - 0.3); if (openK >= 1 && !opts.keepAlive) this.done = !opts.autoClose; return; }
         const dist = Math.hypot(P.pos.x - x, P.pos.z - z);
         if (dist < Math.max(5, width * 0.4) && !this.locked && !opts.scripted) {
@@ -192,8 +240,8 @@ export const Level = {
     this.items.push(it); return it;
   },
   // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
-  blockade(x, z, len, axis, h = 4.5, style = 'rubble') {
-    const W = G.world;
+  blockade(x, z, len, axis, h = 4.5, style = 'rubble', fill = false) {
+    const W = G.world; if (!fill) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
     const conc = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 }), burnt = new THREE.MeshStandardMaterial({ color: 0x2c2826, roughness: 1, flatShading: true });
     const sand = new THREE.MeshStandardMaterial({ color: 0xb09868, roughness: 1 });
     const n = Math.ceil(len / 2.2);
