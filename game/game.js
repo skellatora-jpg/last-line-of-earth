@@ -33422,7 +33422,7 @@ void main() {
           const mat = new three_module_exports.ShaderMaterial({
             uniforms: { uScale: { value: window.innerHeight * 0.5 } },
             vertexShader: `attribute float size; attribute vec4 color; varying vec4 vC; varying float vN; uniform float uScale;
-        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uScale/max(0.1,-mv.z); vN=clamp(floor(gl_PointSize/(uScale/160.0)),3.0,48.0); gl_Position=projectionMatrix*mv; }`,
+        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uScale/max(0.1,-mv.z); vN=clamp(floor(gl_PointSize/(uScale/160.0)),3.0,48.0); vC.a*=clamp(1.7-gl_PointSize/(uScale*0.4),0.0,1.0); gl_Position=projectionMatrix*mv; }`,
             fragmentShader: blending === "add" ? `varying vec4 vC; varying float vN; void main(){ vec2 q=(floor(gl_PointCoord*vN)+0.5)/vN; vec2 c=q-0.5; float d=max(length(c), (abs(c.x)+abs(c.y))*0.72); float a=smoothstep(0.5,0.0,d); a=floor(a*4.0+0.35)/4.0; if(a<=0.0) discard; vec3 col=mix(vC.rgb, vec3(1.0), step(0.74,a)*0.65); gl_FragColor=vec4(col*a*vC.a*2.0, 1.0); }` : `varying vec4 vC; varying float vN; void main(){ vec2 q=(floor(gl_PointCoord*vN)+0.5)/vN; vec2 c=q-0.5; float d=length(c); if(d>0.47) discard; float sh=step(0.3,d)*step(0.0,c.y+c.x*0.3); vec3 col=vC.rgb*(1.0-sh*0.35)+step(d,0.18)*step(c.y,-0.05)*0.12; gl_FragColor=vec4(col, step(0.25,vC.a*1.2)*min(1.0,vC.a*1.6)); }`,
             transparent: true,
             depthWrite: false,
@@ -33672,6 +33672,48 @@ void main() {
         },
         blood(pos, n = 8, color = [0.6, 0, 0.6]) {
           for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-3, 3), rand(0, 5), rand(-3, 3), rand(0.4, 0.8), 0.25, 0.1, color[0], color[1], color[2], 1, 15, 1);
+          if (n >= 6 && pos.y < 3.5 && Math.random() < 0.6) this.splat(pos, color, rand(0.7, 1.5));
+        },
+        splat(pos, color, size) {
+          if (!this.splatTex) this.splatTex = [0, 1, 2].map((v2) => {
+            const N = 24, c = document.createElement("canvas");
+            c.width = c.height = N;
+            const x = c.getContext("2d");
+            const im = x.createImageData(N, N);
+            let sd = 7 + v2 * 31;
+            const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+            const blobs = [[12, 12, 5.5]];
+            for (let i = 0; i < 9; i++) {
+              const a = R() * 6.28, d2 = 4 + R() * 7;
+              blobs.push([12 + Math.cos(a) * d2, 12 + Math.sin(a) * d2, 0.8 + R() * 2.2]);
+            }
+            for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+              let m2 = 9;
+              for (const [bx, by, br] of blobs) m2 = Math.min(m2, Math.hypot(i + 0.5 - bx, j + 0.5 - by) / br);
+              if (m2 > 1) continue;
+              const k = (j * N + i) * 4;
+              const l = m2 < 0.45 ? 150 : m2 < 0.8 ? 255 : 190;
+              im.data[k] = im.data[k + 1] = im.data[k + 2] = l;
+              im.data[k + 3] = 235;
+            }
+            x.putImageData(im, 0, 0);
+            const t = new three_module_exports.CanvasTexture(c);
+            t.magFilter = three_module_exports.NearestFilter;
+            t.minFilter = three_module_exports.NearestFilter;
+            t.generateMipmaps = false;
+            return t;
+          });
+          const key = (color[0] * 255 | 0) << 16 | (color[1] * 255 | 0) << 8 | (color[2] * 255 | 0);
+          this.splatMats = this.splatMats || {};
+          const v = Math.random() * 3 | 0;
+          const m = this.splatMats[key + "_" + v] || (this.splatMats[key + "_" + v] = new three_module_exports.MeshBasicMaterial({ map: this.splatTex[v], color: new three_module_exports.Color(color[0] * 0.8, color[1] * 0.8, color[2] * 0.8), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+          const d = new three_module_exports.Mesh(this.decalGeo, m);
+          d.position.set(pos.x + rand(-0.5, 0.5), 0.035 + Math.random() * 0.01, pos.z + rand(-0.5, 0.5));
+          d.scale.set(size, 1, size);
+          d.rotation.y = (Math.random() * 4 | 0) * Math.PI / 2;
+          G.scene.add(d);
+          this.decals.push(d);
+          if (this.decals.length > 60) G.scene.remove(this.decals.shift());
         },
         puff(pos, n = 4, col = [0.6, 0.55, 0.5], size = 0.6) {
           for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.6, 1.2), size * 0.5, size * 2, col[0], col[1], col[2], 0.5, -0.5, 1);
@@ -36093,7 +36135,27 @@ void main() {
     const t = -b - Math.sqrt(h);
     return t > 0 ? t : -1;
   }
-  var isFriendly, MAXPROJ, projVS, projFS, Projectile, Proj, _o, _d, Combat, PICK, pickGeo, Pickups;
+  function iconTex(type) {
+    if (iconTexCache[type]) return iconTexCache[type];
+    const rows = ICONS[type] || ICONS.ki, c = document.createElement("canvas");
+    c.width = c.height = 16;
+    const x = c.getContext("2d");
+    rows.forEach((row, j) => {
+      for (let i = 0; i < 16; i++) {
+        const ch = row[i];
+        if (ch === "." || !ICON_PAL[ch]) continue;
+        x.fillStyle = ICON_PAL[ch];
+        x.fillRect(i, j, 1, 1);
+      }
+    });
+    const t = new three_module_exports.CanvasTexture(c);
+    t.magFilter = three_module_exports.NearestFilter;
+    t.minFilter = three_module_exports.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = three_module_exports.SRGBColorSpace;
+    return iconTexCache[type] = t;
+  }
+  var isFriendly, MAXPROJ, projVS, projFS, Projectile, Proj, _o, _d, Combat, PICK, ICON_PAL, ICONS, iconTexCache, Pickups;
   var init_combat = __esm({
     "src/combat.js"() {
       init_core();
@@ -36433,26 +36495,28 @@ void main() {
         dragonball: { color: 16751136, size: 0.45 },
         intel: { color: 16777215, size: 0.35 }
       };
-      pickGeo = null;
+      ICON_PAL = { k: "#120c1a", w: "#f4f0e8", g: "#b8b4b0", r: "#e03030", R: "#8a1420", G: "#3ad060", D: "#1c7a3a", y: "#ffd040", Y: "#b07818", o: "#ff9a20", O: "#c05a10", b: "#40b0ff", B: "#1860c0", c: "#a0f0ff", n: "#8a6a2a", N: "#5a4018", s: "#d04020", p: "#d8d0c0", P: "#9a9080" };
+      ICONS = {
+        health: ["................", "....kkkkkkkk....", "...kwwwwwwwwk...", "..kwwwwrrwwwwk..", "..kwwwwrrwwwwk..", "..kwwrrrrrrwwk..", "..kwwrrrrrrwwk..", "..kwwwwrrwwwwk..", "..kwwwwrrwwwwk..", "..kggggggggggk..", "...kggggggggk...", "....kkkkkkkk....", "................", "................", "................", "................"],
+        armor: ["................", "..kkkkkkkkkkkk..", "..kccbbbbbbbbk..", "..kcbbbbbbbbBk..", "..kcbbbwwbbbBk..", "..kcbbwwwwbbBk..", "..kcbbbwwbbbBk..", "..kbbbbbbbbbBk..", "...kbbbbbbbBk...", "...kbbbbbbBBk...", "....kbbbbBBk....", ".....kbbBBk.....", "......kBBk......", ".......kk.......", "................", "................"],
+        ammo: ["................", "................", "...kk.kk.kk.....", "..kyYkyYkyYk....", "..kyYkyYkyYk....", ".kkkkkkkkkkkkk..", ".knnnnnnnnnnNk..", ".knyyynnnnnnNk..", ".knnnnnnnnnnNk..", ".knnnkkkknnnNk..", ".knnnkyykNnnNk..", ".knnnkkkkNnnNk..", ".kNNNNNNNNNNNk..", ".kkkkkkkkkkkkk..", "................", "................"],
+        ki: ["................", ".....kkkkkk.....", "...kkbbbbbbkk...", "..kbbcccbbbbbk..", "..kbccwwcbbbBk..", ".kbbcwwwcbbbBBk.", ".kbbccwcbbbbBBk.", ".kbbbccbbbbbBBk.", ".kbbbbbbbbbBBBk.", ".kbbbbbbbbBBBBk.", "..kbbbbbbBBBBk..", "..kBbbbBBBBBBk..", "...kkBBBBBBkk...", ".....kkkkkk.....", "................", "................"],
+        senzu: ["................", "................", "......kkkkk.....", "....kkGGGGGk....", "...kGGwGGGGDk...", "..kGGwGGGGGDk...", "..kGGGGGGGDDk...", "..kGGGGGGDDk....", "..kGGGGGDDk.....", "..kGGGGDDk......", "...kGDDDk.......", "....kkkk........", "................", "................", "................", "................"],
+        dragonball: ["................", ".....kkkkkk.....", "...kkooooookk...", "..kooyyoooooOk..", "..koyyooooooOk..", ".kooyoooroooOOk.", ".koooooorooooOk.", ".koooorrrrroOOk.", ".koooooorooOOOk.", ".kooooorororOOk.", "..koooooooOOOk..", "..kOooooOOOOOk..", "...kkOOOOOOkk...", ".....kkkkkk.....", "................", "................"],
+        intel: ["................", "................", "..kkkkkk........", ".kppppppkkkkkk..", ".kpPPPPPppppPk..", ".kppppppppppPk..", ".kpkkkkkkkkpPk..", ".kppppppppppPk..", ".kpkkkkkkpppPk..", ".kppppppppppPk..", ".kpkkkkkkkkpPk..", ".kppppppppsspk..", ".kPPPPPPPPssPk..", ".kkkkkkkkkkkkk..", "................", "................"]
+      };
+      ICONS.bigHealth = ICONS.health;
+      iconTexCache = {};
       Pickups = {
         list: [],
         spawn(type, pos, opts = {}) {
-          if (!pickGeo) pickGeo = { orb: new three_module_exports.IcosahedronGeometry(1, 1), box: new three_module_exports.BoxGeometry(1, 0.7, 0.7), bean: new three_module_exports.CapsuleGeometry(0.5, 0.6, 4, 8) };
           const d = PICK[type];
-          let mesh;
-          if (type === "ammo") mesh = new three_module_exports.Mesh(pickGeo.box, new three_module_exports.MeshStandardMaterial({ color: 9071146, emissive: 5583616, roughness: 0.5 }));
-          else if (type === "senzu") {
-            mesh = new three_module_exports.Mesh(pickGeo.bean, new three_module_exports.MeshStandardMaterial({ color: 5937712, emissive: 2113552 }));
-          } else if (type === "dragonball") {
-            mesh = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(1, 24, 16), new three_module_exports.MeshStandardMaterial({ color: 16751136, emissive: 16738816, emissiveIntensity: 0.7, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.92 }));
-            const star = new three_module_exports.Mesh(new three_module_exports.OctahedronGeometry(0.35), new three_module_exports.MeshBasicMaterial({ color: 13635600 }));
-            mesh.add(star);
-          } else mesh = new three_module_exports.Mesh(pickGeo.orb, new three_module_exports.MeshBasicMaterial({ color: d.color }));
-          mesh.scale.setScalar(d.size);
+          const mesh = new three_module_exports.Sprite(new three_module_exports.SpriteMaterial({ map: iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
+          mesh.scale.setScalar(d.size * 2.6);
           mesh.position.copy(pos);
           mesh.position.y = Math.max(pos.y, 0.6);
           G.scene.add(mesh);
-          const p = { type, mesh, pos: mesh.position, vel: opts.vel ? opts.vel.clone() : V3(rand(-2, 2), rand(3, 6), rand(-2, 2)), life: opts.life ?? 25, data: opts.data, t: 0, magnet: type !== "dragonball" && type !== "intel" };
+          const p = { type, mesh, col: new three_module_exports.Color(d.color), pos: mesh.position, vel: opts.vel ? opts.vel.clone() : V3(rand(-2, 2), rand(3, 6), rand(-2, 2)), life: opts.life ?? 25, data: opts.data, t: 0, magnet: type !== "dragonball" && type !== "intel" };
           this.list.push(p);
           return p;
         },
@@ -36469,10 +36533,9 @@ void main() {
               p.pos.y = floor;
               p.vel.set(0, 0, 0);
             }
-            p.mesh.rotation.y += dt * 2;
             const bob = Math.sin(p.t * 3) * 0.1;
             p.mesh.position.y += bob * dt * 3;
-            if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.mesh.material.color.r, p.mesh.material.color.g, p.mesh.material.color.b, 0.6);
+            if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.col.r, p.col.g, p.col.b, 0.6);
             if (P2 && !P2.dead) {
               const d = P2.center().distanceTo(p.pos);
               if (p.magnet && d < 5 && P2.wants(p.type)) {
@@ -37024,8 +37087,8 @@ void main() {
           this.setFrame(frame, row, idx > 0 && row !== 0 && row !== 4);
           if (this.flashT > 0) {
             this.flashT -= dt;
-            this.mat.color.setRGB(4, 4, 4);
-          } else this.mat.color.setRGB(this.tint.r * ambient, this.tint.g * ambient, this.tint.b * ambient);
+            this.mat.color.setRGB(2.4, 2.4, 2.4);
+          } else this.mat.color.setRGB(this.tint.r * ambient * 0.76, this.tint.g * ambient * 0.76, this.tint.b * ambient * 0.76);
         }
         flash(t = 0.06) {
           this.flashT = t;
@@ -44070,11 +44133,11 @@ void main() {
       }
       var TEST = { god: false };
       function stageSelect() {
-        const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map((m) => [m, "OPS \uFFFD " + m.title]), [ENDLESS, "ENDLESS WAR"], [BOSS_RUSH, "BOSS RUSH"]];
+        const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map((m) => [m, "OPS \u2014 " + m.title]), [ENDLESS, "ENDLESS WAR"], [BOSS_RUSH, "BOSS RUSH"]];
         let html = `<div class="panel wide"><h1>STAGE SELECT</h1><p>Test any stage. Progress still saves. Direct link: <code>index.html?stage=m5</code></p>
     <div class="row"><label><input type="checkbox" id="t_god" ${TEST.god ? "checked" : ""}> God mode</label></div><div class="missions">`;
         all.forEach(([m, label], i) => {
-          html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || "")} \uFFFD ${m.id}</span></button>`;
+          html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || "")} \xB7 ${m.id}</span></button>`;
         });
         html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
         UI.openMenu(html, (el2) => {
@@ -44267,7 +44330,7 @@ void main() {
       }
       window.DBG = { start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         G.player.maxHp = G.player.hp = 99999;
-      }, G, UI, Level, FX, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+      }, G, UI, Level, FX, Pickups, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
       boot().catch((e) => {
         console.error(e);
         $2("loadtxt").textContent = "Failed to start: " + e.message;

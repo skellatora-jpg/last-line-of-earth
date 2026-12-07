@@ -17,7 +17,7 @@ class ParticlePool {
     const mat = new THREE.ShaderMaterial({
       uniforms: { uScale: { value: window.innerHeight * 0.5 } },
       vertexShader: `attribute float size; attribute vec4 color; varying vec4 vC; varying float vN; uniform float uScale;
-        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uScale/max(0.1,-mv.z); vN=clamp(floor(gl_PointSize/(uScale/160.0)),3.0,48.0); gl_Position=projectionMatrix*mv; }`,
+        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uScale/max(0.1,-mv.z); vN=clamp(floor(gl_PointSize/(uScale/160.0)),3.0,48.0); vC.a*=clamp(1.7-gl_PointSize/(uScale*0.4),0.0,1.0); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: blending === 'add'
         ? `varying vec4 vC; varying float vN; void main(){ vec2 q=(floor(gl_PointCoord*vN)+0.5)/vN; vec2 c=q-0.5; float d=max(length(c), (abs(c.x)+abs(c.y))*0.72); float a=smoothstep(0.5,0.0,d); a=floor(a*4.0+0.35)/4.0; if(a<=0.0) discard; vec3 col=mix(vC.rgb, vec3(1.0), step(0.74,a)*0.65); gl_FragColor=vec4(col*a*vC.a*2.0, 1.0); }`
         : `varying vec4 vC; varying float vN; void main(){ vec2 q=(floor(gl_PointCoord*vN)+0.5)/vN; vec2 c=q-0.5; float d=length(c); if(d>0.47) discard; float sh=step(0.3,d)*step(0.0,c.y+c.x*0.3); vec3 col=vC.rgb*(1.0-sh*0.35)+step(d,0.18)*step(c.y,-0.05)*0.12; gl_FragColor=vec4(col, step(0.25,vC.a*1.2)*min(1.0,vC.a*1.6)); }`,
@@ -175,6 +175,17 @@ export const FX = {
   },
   blood(pos, n = 8, color = [0.6, 0.0, 0.6]) { // alien blood colors vary by faction
     for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-3, 3), rand(0, 5), rand(-3, 3), rand(0.4, 0.8), 0.25, 0.1, color[0], color[1], color[2], 1, 15, 1);
+    if (n >= 6 && pos.y < 3.5 && Math.random() < 0.6) this.splat(pos, color, rand(0.7, 1.5));
+  },
+  splat(pos, color, size) { // pixel-art splatter decal on the ground, tinted per faction
+    if (!this.splatTex) this.splatTex = [0, 1, 2].map(v => { const N = 24, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); const im = x.createImageData(N, N);
+      let sd = 7 + v * 31; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const blobs = [[12, 12, 5.5]]; for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = 4 + R() * 7; blobs.push([12 + Math.cos(a) * d, 12 + Math.sin(a) * d, 0.8 + R() * 2.2]); }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let m = 9; for (const [bx, by, br] of blobs) m = Math.min(m, Math.hypot(i + 0.5 - bx, j + 0.5 - by) / br); if (m > 1) continue; const k = (j * N + i) * 4; const l = m < 0.45 ? 150 : m < 0.8 ? 255 : 190; im.data[k] = im.data[k + 1] = im.data[k + 2] = l; im.data[k + 3] = 235; }
+      x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; });
+    const key = (color[0] * 255 | 0) << 16 | (color[1] * 255 | 0) << 8 | (color[2] * 255 | 0); this.splatMats = this.splatMats || {}; const v = Math.random() * 3 | 0;
+    const m = this.splatMats[key + '_' + v] || (this.splatMats[key + '_' + v] = new THREE.MeshBasicMaterial({ map: this.splatTex[v], color: new THREE.Color(color[0] * 0.8, color[1] * 0.8, color[2] * 0.8), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    const d = new THREE.Mesh(this.decalGeo, m); d.position.set(pos.x + rand(-0.5, 0.5), 0.035 + Math.random() * 0.01, pos.z + rand(-0.5, 0.5)); d.scale.set(size, 1, size); d.rotation.y = (Math.random() * 4 | 0) * Math.PI / 2;
+    G.scene.add(d); this.decals.push(d); if (this.decals.length > 60) G.scene.remove(this.decals.shift());
   },
   puff(pos, n = 4, col = [0.6, 0.55, 0.5], size = 0.6) {
     for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.6, 1.2), size * 0.5, size * 2, col[0], col[1], col[2], 0.5, -0.5, 1);

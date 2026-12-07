@@ -171,19 +171,34 @@ const PICK = {
   dragonball: { color: 0xff9a20, size: 0.45 },
   intel: { color: 0xffffff, size: 0.35 },
 };
+// 16x16 pixel-art pickup icons (k = outline). Drawn once to canvases, shown as camera-facing sprites.
+const ICON_PAL = { k: '#120c1a', w: '#f4f0e8', g: '#b8b4b0', r: '#e03030', R: '#8a1420', G: '#3ad060', D: '#1c7a3a', y: '#ffd040', Y: '#b07818', o: '#ff9a20', O: '#c05a10', b: '#40b0ff', B: '#1860c0', c: '#a0f0ff', n: '#8a6a2a', N: '#5a4018', s: '#d04020', p: '#d8d0c0', P: '#9a9080' };
+const ICONS = {
+  health: ['................', '....kkkkkkkk....', '...kwwwwwwwwk...', '..kwwwwrrwwwwk..', '..kwwwwrrwwwwk..', '..kwwrrrrrrwwk..', '..kwwrrrrrrwwk..', '..kwwwwrrwwwwk..', '..kwwwwrrwwwwk..', '..kggggggggggk..', '...kggggggggk...', '....kkkkkkkk....', '................', '................', '................', '................'],
+  armor: ['................', '..kkkkkkkkkkkk..', '..kccbbbbbbbbk..', '..kcbbbbbbbbBk..', '..kcbbbwwbbbBk..', '..kcbbwwwwbbBk..', '..kcbbbwwbbbBk..', '..kbbbbbbbbbBk..', '...kbbbbbbbBk...', '...kbbbbbbBBk...', '....kbbbbBBk....', '.....kbbBBk.....', '......kBBk......', '.......kk.......', '................', '................'],
+  ammo: ['................', '................', '...kk.kk.kk.....', '..kyYkyYkyYk....', '..kyYkyYkyYk....', '.kkkkkkkkkkkkk..', '.knnnnnnnnnnNk..', '.knyyynnnnnnNk..', '.knnnnnnnnnnNk..', '.knnnkkkknnnNk..', '.knnnkyykNnnNk..', '.knnnkkkkNnnNk..', '.kNNNNNNNNNNNk..', '.kkkkkkkkkkkkk..', '................', '................'],
+  ki: ['................', '.....kkkkkk.....', '...kkbbbbbbkk...', '..kbbcccbbbbbk..', '..kbccwwcbbbBk..', '.kbbcwwwcbbbBBk.', '.kbbccwcbbbbBBk.', '.kbbbccbbbbbBBk.', '.kbbbbbbbbbBBBk.', '.kbbbbbbbbBBBBk.', '..kbbbbbbBBBBk..', '..kBbbbBBBBBBk..', '...kkBBBBBBkk...', '.....kkkkkk.....', '................', '................'],
+  senzu: ['................', '................', '......kkkkk.....', '....kkGGGGGk....', '...kGGwGGGGDk...', '..kGGwGGGGGDk...', '..kGGGGGGGDDk...', '..kGGGGGGDDk....', '..kGGGGGDDk.....', '..kGGGGDDk......', '...kGDDDk.......', '....kkkk........', '................', '................', '................', '................'],
+  dragonball: ['................', '.....kkkkkk.....', '...kkooooookk...', '..kooyyoooooOk..', '..koyyooooooOk..', '.kooyoooroooOOk.', '.koooooorooooOk.', '.koooorrrrroOOk.', '.koooooorooOOOk.', '.kooooorororOOk.', '..koooooooOOOk..', '..kOooooOOOOOk..', '...kkOOOOOOkk...', '.....kkkkkk.....', '................', '................'],
+  intel: ['................', '................', '..kkkkkk........', '.kppppppkkkkkk..', '.kpPPPPPppppPk..', '.kppppppppppPk..', '.kpkkkkkkkkpPk..', '.kppppppppppPk..', '.kpkkkkkkpppPk..', '.kppppppppppPk..', '.kpkkkkkkkkpPk..', '.kppppppppsspk..', '.kPPPPPPPPssPk..', '.kkkkkkkkkkkkk..', '................', '................'],
+};
+ICONS.bigHealth = ICONS.health;
+const iconTexCache = {};
+function iconTex(type) {
+  if (iconTexCache[type]) return iconTexCache[type];
+  const rows = ICONS[type] || ICONS.ki, c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d');
+  rows.forEach((row, j) => { for (let i = 0; i < 16; i++) { const ch = row[i]; if (ch === '.' || !ICON_PAL[ch]) continue; x.fillStyle = ICON_PAL[ch]; x.fillRect(i, j, 1, 1); } });
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+  return (iconTexCache[type] = t);
+}
 let pickGeo = null;
 export const Pickups = {
   list: [],
   spawn(type, pos, opts = {}) {
-    if (!pickGeo) pickGeo = { orb: new THREE.IcosahedronGeometry(1, 1), box: new THREE.BoxGeometry(1, 0.7, 0.7), bean: new THREE.CapsuleGeometry(0.5, 0.6, 4, 8) };
-    const d = PICK[type]; let mesh;
-    if (type === 'ammo') mesh = new THREE.Mesh(pickGeo.box, new THREE.MeshStandardMaterial({ color: 0x8a6a2a, emissive: 0x553300, roughness: 0.5 }));
-    else if (type === 'senzu') { mesh = new THREE.Mesh(pickGeo.bean, new THREE.MeshStandardMaterial({ color: 0x5a9a30, emissive: 0x204010 })); }
-    else if (type === 'dragonball') { mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ color: 0xff9a20, emissive: 0xff6a00, emissiveIntensity: 0.7, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.92 })); const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), new THREE.MeshBasicMaterial({ color: 0xd01010 })); mesh.add(star); }
-    else mesh = new THREE.Mesh(pickGeo.orb, new THREE.MeshBasicMaterial({ color: d.color }));
-    mesh.scale.setScalar(d.size); mesh.position.copy(pos); mesh.position.y = Math.max(pos.y, 0.6);
+    const d = PICK[type]; const mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
+    mesh.scale.setScalar(d.size * 2.6); mesh.position.copy(pos); mesh.position.y = Math.max(pos.y, 0.6);
     G.scene.add(mesh);
-    const p = { type, mesh, pos: mesh.position, vel: opts.vel ? opts.vel.clone() : V3(rand(-2, 2), rand(3, 6), rand(-2, 2)), life: opts.life ?? 25, data: opts.data, t: 0, magnet: type !== 'dragonball' && type !== 'intel' };
+    const p = { type, mesh, col: new THREE.Color(d.color), pos: mesh.position, vel: opts.vel ? opts.vel.clone() : V3(rand(-2, 2), rand(3, 6), rand(-2, 2)), life: opts.life ?? 25, data: opts.data, t: 0, magnet: type !== 'dragonball' && type !== 'intel' };
     this.list.push(p); return p;
   },
   update(dt) {
@@ -193,8 +208,8 @@ export const Pickups = {
       p.vel.y -= 14 * dt; p.pos.addScaledVector(p.vel, dt);
       const floor = (G.world ? G.world.groundHeightAt(p.pos.x, p.pos.z, p.pos.y) : 0) + 0.5;
       if (p.pos.y < floor) { p.pos.y = floor; p.vel.set(0, 0, 0); }
-      p.mesh.rotation.y += dt * 2; const bob = Math.sin(p.t * 3) * 0.1; p.mesh.position.y += bob * dt * 3;
-      if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.mesh.material.color.r, p.mesh.material.color.g, p.mesh.material.color.b, 0.6);
+      const bob = Math.sin(p.t * 3) * 0.1; p.mesh.position.y += bob * dt * 3;
+      if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.col.r, p.col.g, p.col.b, 0.6);
       if (P && !P.dead) {
         const d = P.center().distanceTo(p.pos);
         if (p.magnet && d < 5 && P.wants(p.type)) { const k = P.center().sub(p.pos).normalize().multiplyScalar(18 * dt); p.pos.add(k); }

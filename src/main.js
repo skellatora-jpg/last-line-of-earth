@@ -189,10 +189,10 @@ function campaignMenu() {
 // Test menu: every stage unlocked, optional god mode, and a link per stage (index.html?stage=<id>[&god=1])
 const TEST = { god: false };
 function stageSelect() {
-  const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map(m => [m, 'OPS — ' + m.title]), [ENDLESS, 'ENDLESS WAR'], [BOSS_RUSH, 'BOSS RUSH']];
+  const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map(m => [m, 'OPS â€” ' + m.title]), [ENDLESS, 'ENDLESS WAR'], [BOSS_RUSH, 'BOSS RUSH']];
   let html = `<div class="panel wide"><h1>STAGE SELECT</h1><p>Test any stage. Progress still saves. Direct link: <code>index.html?stage=m5</code></p>
     <div class="row"><label><input type="checkbox" id="t_god" ${TEST.god ? 'checked' : ''}> God mode</label></div><div class="missions">`;
-  all.forEach(([m, label], i) => { html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || '')} · ${m.id}</span></button>`; });
+  all.forEach(([m, label], i) => { html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || '')} Â· ${m.id}</span></button>`; });
   html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
   UI.openMenu(html, el => {
     el.querySelector('#t_god').onchange = e => { TEST.god = e.target.checked; };
@@ -298,7 +298,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
