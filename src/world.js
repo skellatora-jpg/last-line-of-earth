@@ -156,6 +156,46 @@ export class World {
     if (dd.onDestroy) dd.onDestroy(dd);
     G.stats && G.stats.propsDestroyed++;
   }
+  // ----- natural terrain: terraced rock strata (walkable mounds, ridges, plateaus) -----
+  // Generated shortly after the mission has laid out its own geometry, so features only go where nothing else is.
+  buildTerrain() {
+    this.terrainDone = true;
+    const N = { wasteland: 14, ruins: 11, base: 6, harbor: 4 }[this.theme] || 0; if (!N || this.def.terrain === false) return;
+    const S = this.S, STEP = 0.45, rng = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng() * (b - a);
+    const tex = rockTex(this.theme === 'base' || this.theme === 'harbor' ? [150, 146, 136] : undefined);
+    const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+    const topT = groundTex(this.theme).clone(); topT.needsUpdate = true; const top = new THREE.MeshStandardMaterial({ map: topT, roughness: 0.95 });
+    const keep = []; const P = G.player; if (P) keep.push([P.pos.x, P.pos.z, 12]); const st = this.def.start || (G.mission && G.mission.start); if (st && st.pos) keep.push([st.pos.x, st.pos.z, 14]);
+    if (G.actors) for (const a of G.actors) keep.push([a.pos.x, a.pos.z, 4]);
+    const free = (x, z, rx, rz) => {
+      if (Math.abs(x) > S - rx - 6 || Math.abs(z) > S - rz - 6) return false;
+      for (const c of this.clear) if (Math.hypot(x - c.x, z - c.z) < c.r + Math.max(rx, rz)) return false;
+      for (const [kx, kz, kr] of keep) if (Math.abs(x - kx) < rx + kr && Math.abs(z - kz) < rz + kr) return false;
+      for (const c of this.colliders) { if (c.max.y > 150 || c.max.y - c.min.y < 0.2) continue; if (x + rx + 1.5 > c.min.x && x - rx - 1.5 < c.max.x && z + rz + 1.5 > c.min.z && z - rz - 1.5 < c.max.z) return false; }
+      return true;
+    };
+    let made = 0;
+    for (let tries = 0; tries < 1200 && made < N; tries++) {
+      const kind = rng(); const steps = kind < 0.45 ? 3 + (rng() * 5 | 0) : kind < 0.75 ? 2 + (rng() * 3 | 0) : 5 + (rng() * 5 | 0);
+      const topR = kind < 0.45 ? R(2, 4.5) : kind < 0.75 ? R(6, 11) : R(3, 6), run = R(0.95, 1.5), elong = kind < 0.45 && rng() < 0.5 ? R(1.5, 2.6) : 1, rot = rng() < 0.5;
+      const baseR = topR + steps * run, rx = baseR * (rot ? 1 : elong), rz = baseR * (rot ? elong : 1);
+      const x = R(-S, S), z = R(-S, S); if (!free(x, z, rx, rz)) continue;
+      const added = [], meshes = [];
+      for (let i = 0; i < steps; i++) {
+        const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
+        const g = new THREE.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1); g.scale(ex, 1, ez);
+        const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * Math.max(2, Math.round(r * 1.2)), uv.getY(k) * 0.25 + i * 0.25);
+        const m = new THREE.Mesh(g, [side, top, side]); m.position.set(x, y0 + STEP / 2, z); m.rotation.y = i * 0.31; m.castShadow = true; m.receiveShadow = true; this.root.add(m); meshes.push(m);
+        const k = 0.78; const c = this.addCollider(x - r * ex * k, y0 - (i ? 0 : 1), z - r * ez * k, x + r * ex * k, y1, z + r * ez * k); c.terrain = true; added.push(c);
+      }
+      keep.push([x, z, Math.max(rx, rz) * 0.6]); made++; (this.mounds = this.mounds || []).push({ x, z, r: Math.max(rx, rz), meshes });
+    }
+    this.terrainCount = made;
+  }
+  // cutscene cameras are scripted for flat ground: hide any hill the camera sits in or right behind
+  terrainCull(cam, cine) {
+    for (const m of this.mounds || []) { const v = !(cine && Math.hypot(cam.x - m.x, cam.z - m.z) < m.r + 5); if (m.vis !== v) { m.vis = v; for (const o of m.meshes) o.visible = v; } }
+  }
   // ----- physics queries -----
   // Resolve a vertical cylinder (feet position) against colliders. Returns {ground:bool, ceil:bool, wall:bool}
   collide(pos, vel, radius, height, step = 0.55) {
@@ -166,6 +206,7 @@ export class World {
       if (pos.y >= c.max.y || pos.y + height <= c.min.y) continue;
       // step up / land on top
       const up = c.max.y - pos.y;
+      if (c.terrain && pos.x > c.min.x && pos.x < c.max.x && pos.z > c.min.z && pos.z < c.max.z) { pos.y = c.max.y; if (vel.y < 0) vel.y = 0; res.ground = true; continue; } // anything that ends up inside a hill is lifted onto it
       if (up <= step && vel.y <= 0.5) { pos.y = c.max.y; if (vel.y < 0) vel.y = 0; res.ground = true; continue; }
       const down = pos.y + height - c.min.y;
       const px1 = c.max.x - (pos.x - radius), px2 = (pos.x + radius) - c.min.x;

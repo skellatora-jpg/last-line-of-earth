@@ -193,6 +193,7 @@ export class Actor {
     else frame = FRAMES.idle[0];
     if (this.aimT > 0) this.aimT -= dt;
     this.body.update(this.pos, this.facing, frame, dt, G.world.ambientLight || 1);
+    if (G.player && !hostile(this.team, 'player')) { const dx = this.pos.x - G.camera.position.x, dz = this.pos.z - G.camera.position.z; this.body.mesh.visible = dx * dx + dz * dz > 2.6; } // friendlies never block the view at point-blank range
     if (this.fly) this.body.shadow.position.y = -this.pos.y + 0.05; else this.body.shadow.position.y = 0.04;
   }
   updateWeapon(dt, tgt, tp, dist) {

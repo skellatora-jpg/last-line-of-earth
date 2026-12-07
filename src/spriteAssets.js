@@ -16,7 +16,7 @@ import a13 from './../assets/sprites/resistance.png';
 import a14 from './../assets/sprites/rrRobot.png';
 import a15 from './../assets/sprites/rrTrooper.png';
 import a16 from './../assets/sprites/saibaman.png';
-import a17 from './../assets/sprites/saiyan.png';
+import a17 from './../assets/sprites_ai/saiyan.png';
 import a18 from './../assets/sprites/voss.png';
 import a19 from './../assets/sprites/zorvath.png';
 import p0 from './../assets/sprites_ai/portrait_civilian.png';

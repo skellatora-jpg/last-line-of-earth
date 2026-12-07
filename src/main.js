@@ -57,7 +57,7 @@ function loop(now) {
       if (!G.camOverride) G.player.update(dt);
     }
     Level.update(dt); updateActors(dt); updateBosses(dt); Proj.update(dt); Pickups.update(dt); FX.update(dt);
-    if (G.world) G.world.updateEnv();
+    if (G.world) { G.world.updateEnv(); if (!G.world.terrainDone && G.mission && (G.world.age = (G.world.age || 0) + dt) > 0.35) G.world.buildTerrain(); G.world.terrainCull(G.camera.position, G.state === 'cutscene'); }
     UI.updateHUD();
     if (G.save) G.save.playTime += dt;
   } else if (G.state !== 'paused') {
