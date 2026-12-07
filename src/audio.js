@@ -20,7 +20,7 @@ export const Audio = {
   },
   applyVolumes() {
     if (!ctx) return; const s = G.settings || {};
-    master.gain.value = s.master ?? 0.8; sfxBus.gain.value = s.sfx ?? 0.8; musicBus.gain.value = (s.music ?? 0.5) * 0.55; voiceBus.gain.value = s.voice ?? 0.7;
+    master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8; sfxBus.gain.value = s.sfx ?? 0.8; musicBus.gain.value = (s.music ?? 0.5) * 0.55; voiceBus.gain.value = s.voice ?? 0.7;
   },
 };
 
@@ -357,13 +357,22 @@ function schedule() {
 import LOOPS from '../assets/music/final/loops.json';
 const decks = []; let deckI = 0;
 function deck() { if (!decks.length) for (let i = 0; i < 2; i++) { const a = new window.Audio(); a.preload = 'auto'; a._vol = 0; a._target = 0; decks.push(a); } return decks; }
-function musicVol() { const s = G.settings || {}; return (s.master ?? 0.8) * (s.music ?? 0.6); }
+const MUTE = /[?&]mute=1/.test(location.search); // ?mute=1 silences everything (used for automated test runs)
+let hiddenMute = false;
+function musicVol() { if (MUTE || hiddenMute) return 0; const s = G.settings || {}; return (s.master ?? 0.8) * (s.music ?? 0.6); }
+// a background tab / hidden window must not keep playing: pause the soundtrack and suspend SFX until it is visible again
+document.addEventListener('visibilitychange', () => {
+  hiddenMute = document.hidden;
+  for (const a of decks) { if (hiddenMute) { a._held = !a.paused; a.pause(); } else if (a._held && a._target > 0) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
+  if (ctx) { if (hiddenMute) ctx.suspend(); else ctx.resume(); }
+});
 let fadeTimer = null;
 function tickFade() {
   const mv = musicVol();
   for (const a of decks) {
     a._vol += (a._target - a._vol) * 0.12; if (Math.abs(a._target - a._vol) < 0.005) a._vol = a._target;
     a.volume = Math.max(0, Math.min(1, a._vol * mv));
+    if (a !== decks[deckI] || !Music.current) a._target = 0; // only the active deck may ever be audible: nothing else can linger under it
     if (a._target === 0 && a._vol === 0 && !a.paused) a.pause();
     const L = a._loop; if (L && !a.paused && a.currentTime >= L.end) a.currentTime = L.start + (L.loopFrom || 0);
   }
@@ -376,10 +385,12 @@ export const Music = {
     deck(); if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
     const old = decks[deckI]; old._target = 0;
     deckI = 1 - deckI; const a = decks[deckI];
+    if (old._vol < 0.02) { old._vol = 0; old.pause(); } // nothing audible to fade: cut it now
     a.src = 'music/' + name + '.mp3'; a._loop = L; a.currentTime = L.start; a._vol = 0; a._target = this.level();
     const p = a.play(); if (p && p.catch) p.catch(() => {});
     this.current = name;
   },
+  debug() { return decks.map(d => [d.src.split('/').pop(), d.paused, +d._vol.toFixed(2), d._target]); },
   level() { return 0.35 + 0.65 * Math.min(1, Math.max(0, this.intensity)); },
   stop() { for (const a of decks) a._target = 0; this.current = null; },
   setIntensity(i) { this.intensity = i; if (decks.length && this.current) decks[deckI]._target = this.level(); },

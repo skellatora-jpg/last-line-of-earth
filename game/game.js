@@ -33048,6 +33048,7 @@ void main() {
     return decks;
   }
   function musicVol() {
+    if (MUTE || hiddenMute) return 0;
     const s = G.settings || {};
     return (s.master ?? 0.8) * (s.music ?? 0.6);
   }
@@ -33057,12 +33058,13 @@ void main() {
       a._vol += (a._target - a._vol) * 0.12;
       if (Math.abs(a._target - a._vol) < 5e-3) a._vol = a._target;
       a.volume = Math.max(0, Math.min(1, a._vol * mv));
+      if (a !== decks[deckI] || !Music.current) a._target = 0;
       if (a._target === 0 && a._vol === 0 && !a.paused) a.pause();
       const L4 = a._loop;
       if (L4 && !a.paused && a.currentTime >= L4.end) a.currentTime = L4.start + (L4.loopFrom || 0);
     }
   }
-  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, lastPlay, SFX, VOX, VOICES, decks, deckI, fadeTimer, Music;
+  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, lastPlay, SFX, VOX, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
   var init_audio = __esm({
     "src/audio.js"() {
       init_core();
@@ -33098,7 +33100,7 @@ void main() {
         applyVolumes() {
           if (!ctx) return;
           const s = G.settings || {};
-          master.gain.value = s.master ?? 0.8;
+          master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8;
           sfxBus.gain.value = s.sfx ?? 0.8;
           musicBus.gain.value = (s.music ?? 0.5) * 0.55;
           voiceBus.gain.value = s.voice ?? 0.7;
@@ -33312,6 +33314,25 @@ void main() {
       };
       decks = [];
       deckI = 0;
+      MUTE = /[?&]mute=1/.test(location.search);
+      hiddenMute = false;
+      document.addEventListener("visibilitychange", () => {
+        hiddenMute = document.hidden;
+        for (const a of decks) {
+          if (hiddenMute) {
+            a._held = !a.paused;
+            a.pause();
+          } else if (a._held && a._target > 0) {
+            const p = a.play();
+            if (p && p.catch) p.catch(() => {
+            });
+          }
+        }
+        if (ctx) {
+          if (hiddenMute) ctx.suspend();
+          else ctx.resume();
+        }
+      });
       fadeTimer = null;
       Music = {
         current: null,
@@ -33327,6 +33348,10 @@ void main() {
           old._target = 0;
           deckI = 1 - deckI;
           const a = decks[deckI];
+          if (old._vol < 0.02) {
+            old._vol = 0;
+            old.pause();
+          }
           a.src = "music/" + name + ".mp3";
           a._loop = L4;
           a.currentTime = L4.start;
@@ -33336,6 +33361,9 @@ void main() {
           if (p && p.catch) p.catch(() => {
           });
           this.current = name;
+        },
+        debug() {
+          return decks.map((d) => [d.src.split("/").pop(), d.paused, +d._vol.toFixed(2), d._target]);
         },
         level() {
           return 0.35 + 0.65 * Math.min(1, Math.max(0, this.intensity));
@@ -44206,7 +44234,7 @@ void main() {
               Audio2.init();
               Audio2.applyVolumes();
               SFX.play("uiOk");
-              Music.play("title", 0.5);
+              Music.play("menu", 0.5);
               mainMenu();
             };
           }
@@ -44214,7 +44242,7 @@ void main() {
       }
       function mainMenu() {
         G.state = "menu";
-        if (Music.current !== "title" && Music.current !== "menu") Music.play("menu", 0.45);
+        Music.play("menu", 0.45);
         const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m5;
         const next = MISSIONS.find((m) => !G.save.completed[m.id]) || MISSIONS[0];
         UI.openMenu(
@@ -44451,7 +44479,7 @@ void main() {
       }
       window.DBG = { start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         G.player.maxHp = G.player.hp = 99999;
-      }, G, UI, Level, FX, Pickups, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+      }, G, UI, Level, FX, Pickups, Music, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
       boot().catch((e) => {
         console.error(e);
         $2("loadtxt").textContent = "Failed to start: " + e.message;

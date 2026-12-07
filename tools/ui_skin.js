@@ -9,6 +9,7 @@ const ICONS = {
   fuel: ['....kkkk....', '...kscsSk...', '...kscsSk...', '..kkscsSkk..', '.krkscsSkrk.', '.kRkscsSkRk.', '.kkkssSSkkk.', '...kkkkkk...', '....kook....', '...kyyook...', '....kyok....', '.....kk.....'],
   ammo: ['............', '.kk..kk..kk.', 'kddkkddkkddk', 'kdDkkdDkkdDk', 'kdDkkdDkkdDk', 'kkkkkkkkkkkk', 'ksSkksSkksSk', 'ksSkksSkksSk', 'ksSkksSkksSk', 'ksSkksSkksSk', 'kkkkkkkkkkkk', '............'],
   star: ['....kkkk....', '..kkooookk..', '.koyyooooOk.', '.kyyorrooOk.', 'koyorrrroOOk', 'kooorrrroOOk', 'koooorrooOOk', 'kooooooooOOk', '.koooooOOOk.', '.kOooOOOOOk.', '..kkOOOOkk..', '....kkkk....'],
+  lock: ['............', '....kkkk....', '...kssssk...', '..ksk..ksk..', '..ksk..ksk..', '.kkkkkkkkkk.', '.kddddddddk.', '.kdddkkdddk.', '.kdddkkdDDk.', '.kdDDDDDDDk.', '.kkkkkkkkkk.', '............'],
   obj: ['.....kk.....', '....kdDk....', '...kdyDDk...', '..kdyddDDk..', '.kdyddddDDk.', 'kdyddkkddDDk', 'kdDddkkddDDk', '.kDDddddDDk.', '..kDDddDDk..', '...kDDDDk...', '....kDDk....', '.....kk.....'],
 };
 function svg(rows) {

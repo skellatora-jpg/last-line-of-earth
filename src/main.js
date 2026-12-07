@@ -154,10 +154,10 @@ function titleScreen() {
     <div class="logo"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div><div class="star">★</div></div>
     <div class="press">CLICK TO BEGIN</div>
     <div class="fanfic">An unofficial, non-commercial <b>fan fiction</b> game. Dragon Ball is created by Akira Toriyama; all related names and concepts belong to their respective owners.<br>This project is not affiliated with or endorsed by them. Original characters and story.</div></div>`,
-    el => { el.querySelector('.title').onclick = () => { Audio.init(); Audio.applyVolumes(); SFX.play('uiOk'); Music.play('title', 0.5); mainMenu(); }; });
+    el => { el.querySelector('.title').onclick = () => { Audio.init(); Audio.applyVolumes(); SFX.play('uiOk'); Music.play('menu', 0.5); mainMenu(); }; });
 }
 function mainMenu() {
-  G.state = 'menu'; if (Music.current !== 'title' && Music.current !== 'menu') Music.play('menu', 0.45);
+  G.state = 'menu'; Music.play('menu', 0.45); // one menu theme for every menu screen
   const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m5;
   const next = MISSIONS.find(m => !G.save.completed[m.id]) || MISSIONS[0];
   UI.openMenu(`<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
@@ -298,7 +298,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, Music, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
