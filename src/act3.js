@@ -17,6 +17,7 @@ import { spawnBoss } from './bosses.js';
 import { Pickups } from './combat.js';
 import { Progress } from './progress.js';
 import { Level } from './level.js';
+import { buildTank } from './vehicles.js';
 
 const L = Level;
 const pts = (...a) => a.map(([x, z, y = 0]) => V3(x, y, z));
@@ -32,7 +33,7 @@ function glowOrb() { return new THREE.ShaderMaterial({ uniforms: { uTime: { valu
 function layoutM9() {
   const W = G.world, H = 5, m = L.metal([150, 145, 135]), red = L.mat(0xa02018);
   // facility shell (z -20..80) and the tall lab (z -58..-20)
-  L.room(0, 30, 120, 100, H, [{ side: 'n', at: 0, w: 6, h: 4.6 }], { wallMat: m, dark: true, roofMat: L.metal([60, 58, 60]) });
+  L.room(0, 30, 120, 100, H, [{ side: 'n', at: 0, w: 6, h: 4.6 }, { side: 's', at: 0, w: 4, h: 3.4 }], { wallMat: m, dark: true, roofMat: L.metal([60, 58, 60]) });
   L.room(0, -39, 60, 38, 12, [{ side: 's', at: 0, w: 6, h: 4.6 }], { wallMat: m, light: 0xff9080, lightI: 12 });
   // lobby
   wallX(64, -10, 10, [[-2, 2]], H, m); wallZ(-10, 64, 80, [], H, m); wallZ(10, 64, 80, [], H, m);
@@ -63,10 +64,32 @@ function layoutM9() {
   L.secret(V3(-8, 0, 53), 3, () => { L.pickups([['megaArmor', -8, 1, 52], ['ammo', -7, 1, 54], ['ki', -9, 1, 54], ['radar', -6, 1, 52]]); });
   L.secret(V3(-20, 0, -18), 1.6, () => { L.pickups([['senzu', -21, 1, -18.5]]); });
   W.addBox(24, 8, -54, 8, 0.4, 3, L.metal([100, 100, 110])); L.secret(V3(24, 8.4, -54), 2.4, () => { L.pickups([['bigArmor', 23, 9.4, -54], ['cells', 25, 9.4, -54]]); });
-  return { labDoor, alarm };
+  // ---------------- OUTSIDE: the approach (east yard -> motor pool -> south yard -> loading dock) ----------------
+  const dockDoor = L.door(0, 80, 4, 3.4, 'x', { key: 'blue' }); L.sign('LOADING DOCK B', V3(0, 4.2, 80.5), '#ffd040', 0.8).rotation.y = Math.PI;
+  L.box(59.7, -110, 60.3, -20, 7, m); L.box(-60.3, 80, -59.7, 110, 7, m); // yard walls: the east yard and south yard are one route
+  // drop point: rocks in the north-east corner
+  for (const [x, z, r] of [[96, -96, 3], [86, -100, 2.4], [102, -86, 2]]) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), L.rock()); b.position.set(x, r * 0.5, z); W.root.add(b); W.addCollider(x - r * 0.7, 0, z - r * 0.7, x + r * 0.7, r * 1.2, z + r * 0.7); }
+  // searchlight tower
+  W.addBox(84, 0, -44, 4, 8, 4, L.metal([110, 110, 100])); W.addBox(84, 8, -44, 6, 0.4, 6, red); L.stairs(84, -35.2, 0, -1, 8, 2.4);
+  for (const [dx, dz] of [[-2.8, -2.8], [2.8, -2.8], [-2.8, 2.8], [2.8, 2.8]]) W.addBox(84 + dx, 8.4, -44 + dz, 0.2, 1.1, 0.2, m, { collide: false });
+  const spot = new THREE.SpotLight(0xfff4d0, 40, 70, 0.22, 0.4, 1); spot.position.set(84, 10, -44); W.root.add(spot); W.root.add(spot.target);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(9, 40, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff4d0, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide })); cone.geometry.translate(0, -20, 0); cone.position.copy(spot.position); W.root.add(cone);
+  // motor pool fence across the yard (z -10) with a weak section to cut; exit open at the south end
+  const fenceM = new THREE.MeshStandardMaterial({ color: 0x9a9a90, metalness: 0.6, roughness: 0.5, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+  const fence = (x0, x1, z) => { L.box(x0, z - 0.1, x1, z + 0.1, 3.4, fenceM, { tile: 1 }); for (let x = x0; x <= x1; x += 4) W.addBox(x, 0, z, 0.15, 3.6, 0.15, m, { collide: false }); };
+  fence(60.3, 92, -10); fence(96, 110, -10);
+  const cut = L.gate(94, -10, 4.2, 'x', 3.4, 'sandbag'); // stand-in collider for the weak section (removed when cut)
+  W.addBox(94, 0, -10, 4, 3.4, 0.12, fenceM, { collide: false });
+  for (const [x, z] of [[70, 4], [82, 10], [72, 20]]) { const t = buildTank(false); t.position.set(x, 0, z); t.rotation.y = Math.PI / 2; W.root.add(t); W.addCollider(x - 3, 0, z - 1.8, x + 3, 2.4, z + 1.8); }
+  L.room(98, 18, 10, 8, 3.4, [{ side: 'w', at: 0, w: 2.4 }], { color: 0x8a8070, light: 0xffe0a0, lightI: 5 }); // guard hut: the dock pass
+  W.addBox(101, 0, 18, 1.4, 1, 3, L.mat(0x5a4430));
+  // south yard: crates and a patrol lane between the facility wall and the fence
+  for (const [x, z] of [[50, 92], [36, 98], [20, 90], [-14, 96], [-30, 90], [8, 102]]) W.addBox(x, 0, z, 2.6, 2.4, 2.6, L.mat(0x6a5a3a));
+  for (const [x, z] of [[40, 86], [0, 96], [70, 60]]) light(x, 4, z, 0xffd8a0, 4, 16);
+  return { labDoor, alarm, dockDoor, spot, cone, cut };
 }
 export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon Base Scarlet', brief: 'Infiltrate Base Scarlet. Three power junctions feed the Project LAST LINE lab; the lab itself needs a security keycard. Stay quiet: every alarm floods the halls.',
-  world: { theme: 'base', sky: 'night', seed: 909, size: 110, war: 0.3, bare: true, amb: 0.9 }, start: { pos: V3(0, 0, 76), yaw: 0 }, music: 'tense', rrHostile: true,
+  world: { theme: 'base', sky: 'night', seed: 909, size: 110, war: 0.3, bare: true, amb: 0.9 }, start: { pos: V3(92, 0, -92), yaw: Math.PI }, music: 'tense', rrHostile: true,
   *script(c) {
     Progress.unlockWeapon('cannon');
     const lay = layoutM9();
@@ -74,13 +97,36 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
     dball(6, V3(-20, 1, -18)); c.intel('last_line_file', V3(-24, 0, 55));
     c.music('tense', 0.4); G.sightMult = 0.55;
     yield* c.cine(function* (c) {
-      yield* c.cam(V3(0, 3.5, 79), V3(0, 2.6, 74), V3(0, 2, 60), V3(0, 2, 50), 3);
-      yield* c.say('dot', 'We\'re in. Three junctions — west wing, east wing, and one right by the lab. Wreck all three and Last Line is scrap.');
+      yield* c.cam(V3(98, 6, -100), V3(93, 3, -94), V3(84, 6, -44), V3(84, 8, -44), 3);
+      yield* c.say('dot', 'Shade\'s dropped us at the north-east fence. Searchlight tower first, then the motor pool, then round to Loading Dock B. Inside: three junctions — west wing, east wing, and one right by the lab. Wreck all three and Last Line is scrap.');
       yield* c.say('dot', 'The lab door wants a RED security card. Security office, west wing. And Kenji — they don\'t know we\'re here. Let\'s keep it that way. Vents are your friend: slide.');
       yield* c.say('ninja', 'Shade, Red Ribbon Infiltration. Not everyone in this army signed up for murder. I have the cameras on a loop for the next ten minutes. Don\'t waste them.');
       yield* c.say('dot', 'Oh, and I liberated one of their charge cannons for you. Hold fire to grow the orb. You\'re welcome.');
     });
     c.hint('NEW WEAPON: RR Charge Cannon [6] — hold fire to grow a massive plasma orb');
+    // ================= THE APPROACH =================
+    let outAlarm = G.time + 6; const outsideSpotted = () => { if (G.time < outAlarm) return; outAlarm = G.time + 30; SFX.play('alarm'); c.radio('dot', pick(['Spotted! Patrol coming your way!', 'They saw you, move!'])); const P = c.P.pos; L.group(['rrTrooper', 'rrTrooper', 'rrDrone'], [P.clone().add(V3(12, 0, 14)), P.clone().add(V3(-6, 0, 16)), P.clone().add(V3(4, 0, 18))]).forEach(a => a.alertNow && a.alertNow()); };
+    G.onSpotted = (a) => { if (a.team === 'rr') outsideSpotted(); };
+    let lightOn = true; const sweep = Tasks.run((function* () { let t = 0; while (lightOn) { t += G.dt; const tx = 84 + Math.sin(t * 0.5) * 20, tz = -20 + Math.cos(t * 0.37) * 18; lay.spot.target.position.set(tx, 0, tz); lay.cone.lookAt(tx, 0, tz); lay.cone.rotateX(-Math.PI / 2); const P = c.P.pos; if (Math.hypot(P.x - tx, P.z - tz) < 7) outsideSpotted(); yield null; } })());
+    L.group(['rrTrooper', 'rrTrooper'], pts([80, -60], [90, -30]));
+    c.objective('Kill the searchlight', 'Climb the tower, or shoot the lamp. Stay out of the beam');
+    const lamp = c.structure('device', V3(84, 8.4, -44), { team: 'rr', hp: 150, label: 'SEARCHLIGHT', collide: false, onDestroy: () => { lightOn = false; lay.spot.intensity = 0; lay.cone.visible = false; c.radio('dot', 'Light\'s out. They\'ll think it blew a fuse.'); } });
+    lamp.mk = UI.marker(() => lamp.dead ? null : lamp.center(), 'SEARCHLIGHT', '#ffd040');
+    yield () => lamp.dead; sweep.kill();
+    c.objective('Get through the motor pool fence', 'A weak section near the east end');
+    L.group(['rrTrooper', 'rrTrooper', 'rrRobot'], pts([76, 0], [88, 14], [70, 28]));
+    yield* c.interact(V3(94, 0, -12), 'CUT FENCE', 3, 2.6);
+    lay.cut.openUp(false); SFX.play('clang');
+    c.objective('Find a dock pass', 'The guard hut in the motor pool');
+    let pass = false; L.key('blue', V3(101, 1.3, 18), () => { pass = true; c.radio('dot', 'Dock pass. Loading Dock B is round the south side.'); });
+    yield () => pass;
+    c.objective('Reach Loading Dock B', 'West along the south yard. Patrols on the lane');
+    const lanePat = L.group('rrTrooper', pts([40, 92]))[0]; const lane = () => L.walk(lanePat, pts([40, 92], [-20, 92], [40, 92]), lane); lane();
+    L.group(['rrTrooper', 'rrBazooka'], pts([20, 100], [-10, 100]));
+    const ddm = UI.marker(() => lay.dockDoor.open ? null : V3(0, 2, 82), 'LOADING DOCK B', '#60c0ff');
+    yield () => lay.dockDoor.open; ddm.remove();
+    yield* c.reach(V3(0, 0, 76), 4, 'INSIDE');
+    c.radio('dot', 'We\'re in. Remember: vents are your friend.');
     Tasks.run((function* () { yield 8; c.hint('Guards spot you in light and at close range. Low vents (slide) bypass guarded rooms.'); })());
     // garrison
     const guards = [
@@ -298,7 +344,39 @@ function layoutM11() {
   L.box(44, -40, 48, -36, 8, m); L.breakWall(46, 0, -35.7, 4, 3, 0.6); L.box(44, -36.2, 48, -35.4, 5, m, { y: 3 }); L.secret(V3(46, 0, -34), 1.8, () => { L.pickups([['armor', 46, 1, -33.6], ['ammo', 45, 1, -33.6]]); });
   shipDressing.call(W, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || (Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72));
   shipDressing.call(W, m, [-46, -104, 46, -30], 34, (x, z) => (Math.abs(x) < 8 && z > -40) || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || (Math.abs(x) < 3 && Math.abs(z + 32) < 3) || (Math.abs(x) < 3 && z < -96));
-  return { d1, d2, lift };
+  // ---- reactor chamber side walls (it used to open onto the empty hull) and the ENGINE DECK beyond its east wall ----
+  wallZ(-50, -104, -26, [], 24, m); wallZ(50, -104, -26, [[-70, -62, 7]], 24, m);
+  const engDoor = L.door(50, -66, 8, 7, 'z', { scripted: true });
+  L.box(50, -104.3, 104, -103.7, 14, m); L.box(50, -30.3, 104, -29.7, 14, m); L.box(103.7, -104, 104.3, -30, 14, m); L.box(-50, -104.3, 50, -103.7, 24, m);
+  W.addBox(77, 14, -67, 54, 0.4, 74, m, { collide: false }); // ceiling
+  for (const x of [56, 66, 76, 86, 96]) { W.addBox(x, 13.4, -67, 0.8, 0.6, 72, m, { collide: false }); const strip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 70), new THREE.MeshBasicMaterial({ color: 0xd8c8ff })); strip.position.set(x, 13.05, -67); W.root.add(strip); }
+  for (const [x, z] of [[56, -100], [56, -78], [56, -54], [56, -34], [100, -78], [100, -54], [76, -33], [76, -100]]) light(x, 9, z, 0xd0c8ff, 7, 22);
+  // three engine cylinders lying east-west split the deck into lanes
+  const engM = L.metal([170, 165, 190], { metalness: 0.45, roughness: 0.5, emissive: 0x2c2448 }), glowE = new THREE.MeshBasicMaterial({ color: 0x9a60ff });
+  for (const z of [-90, -66, -42]) {
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 40, 20), engM); cyl.rotation.z = Math.PI / 2; cyl.position.set(78, 6, z); cyl.castShadow = true; W.root.add(cyl); W.addCollider(58, 0, z - 6, 98, 12, z + 6);
+    for (let k = 0; k < 4; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(6.1, 0.25, 6, 24), glowE); ring.rotation.y = Math.PI / 2; ring.position.set(62 + k * 10.5, 6, z); W.root.add(ring); }
+    light(78, 13, z, 0x9a60ff, 6, 26);
+  }
+  // south lane (z -60..-48): electrified deck plating with a catwalk above, stairs up from the hall
+  L.hazard(78, -54, 36, 11, 30, { type: 'electric', pulse: 2.2 });
+  W.addBox(78, 3.7, -54, 40, 0.3, 3, plat); L.stairs(52, -54, 1, 0, 4, 2.4);
+  for (const x of [62, 72, 82, 92]) W.addBox(x, 0, -55.6, 0.3, 3.7, 0.3, m, { collide: false });
+  // plasma barrier between the south lane and the lifeboat bay (north-east), two coolant valves drop it
+  L.box(91.7, -104, 92.3, -72, 14, m);
+  const barM = new THREE.MeshBasicMaterial({ color: 0xc060ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+  const barrier = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 7), barM); barrier.position.set(101, 3.5, -66); W.root.add(barrier);
+  const barCol = W.addCollider(98, 0, -66.3, 103.7, 7, -65.7);
+  for (const [x, y, z] of [[97, 4, -52.2], [100, 0, -33]]) W.addBox(x, y, z, 1.2, 1.4, 1.2, L.metal([60, 160, 200]));
+  // lifeboat bay
+  const boat = new THREE.Group(); const bm = L.metal([200, 200, 210]); const hullB = new THREE.Mesh(new THREE.CapsuleGeometry(2.2, 6, 6, 14), bm); hullB.rotation.x = Math.PI / 2; hullB.position.y = 2.4; boat.add(hullB);
+  const win = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x80c0ff })); win.position.set(0, 4, -2); boat.add(win);
+  boat.position.set(98, 0, -92); W.root.add(boat); W.addCollider(95.6, 0, -97, 100.4, 4.6, -87);
+  W.addBox(96, 0, -80, 1.2, 1.4, 1.2, L.metal([200, 60, 40])); // launch console
+  light(98, 10, -88, 0xffffff, 8, 24);
+  L.sign('LIFEBOAT 7', V3(92.4, 6, -88), '#ffffff', 0.8).rotation.y = Math.PI / 2;
+  L.pickups([['ammo', 54, 1, -40], ['health', 54, 1, -92], ['ammo', 80, 1, -78], ['bigArmor', 88, 4.3, -54]]);
+  return { d1, d2, lift, engDoor, boat, dropBarrier() { W.root.remove(barrier); const i = W.colliders.indexOf(barCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; } };
 }
 export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Force Flagship — Orbit', brief: 'Board Zorvath\'s flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor that powers the whole splinter fleet.',
   world: { theme: 'ship', sky: 'space', seed: 1111, size: 110, war: 0.2, fog: 0.004, bare: true }, start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'war', rrHostile: false,
@@ -364,6 +442,37 @@ export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Fo
       yield* c.cam(V3(0, 6, -30), V3(0, 4, -34), V3(0, 8, -66), V3(0, 8, -66), 3);
       for (let i = 0; i < 6; i++) { FX.explosion(V3(rand(-30, 30), rand(2, 15), rand(-90, -40)), 8); yield 0.3; }
       yield* c.say('tarra', 'The ship\'s going down! Zorvath\'s escape pod — it\'s heading for the wastes. This ends on Earth.');
+      yield* c.say('quarro', 'The way back to the hangar is burning. Engine deck, east door. The lifeboats are there.');
+    });
+    // ================= ENGINE DECK: get to the lifeboats =================
+    lay.engDoor.openNow(); c.music('war', 1);
+    const shake = Tasks.run((function* () { while (true) { yield rand(3, 6); G.shake = Math.max(G.shake, 0.5); const p = V3(rand(56, 100), rand(4, 12), rand(-100, -34)); FX.explosion(p, 3); SFX.play('distantBoom', p, 0.6); } })());
+    c.objective('Cross the engine deck', 'East door of the reactor chamber. The south lane is electrified: take the catwalk');
+    yield* c.reach(V3(54, 0, -66), 5, 'ENGINE DECK');
+    L.group(['ffSoldier', 'ffSoldier', 'ffHeavy'], pts([70, -78], [84, -76], [76, -82]));
+    L.group(['ffElite', 'ffSoldier'], [V3(74, 4.2, -54), V3(88, 4.2, -54)]);
+    c.radio('quarro', 'Lifeboat bay is the far north-east corner. There\'s a plasma barrier on it. Coolant valves should drop it.');
+    c.objective('Vent the coolant', '0 / 2 valves: one at the end of the catwalk, one on the deck below');
+    let vented = 0;
+    yield* c.interact(V3(97, 4, -53.6), 'VENT COOLANT', 2.5, 2.4); vented++; UI.objectiveSub('1 / 2 valves'); FX.puff(V3(97, 6, -52), 20, [0.8, 0.9, 1], 3);
+    c.pods(V3(80, 0, -36), ['saibaman', 'ffSoldier'], 4); c.radio('tarra', 'Pods punched straight through the hull. Persistent.');
+    yield* c.interact(V3(100, 0, -34.6), 'VENT COOLANT', 2.5, 2.4); vented++; FX.puff(V3(100, 2, -33), 20, [0.8, 0.9, 1], 3);
+    lay.dropBarrier(); SFX.play('clang'); c.radio('quarro', 'Barrier\'s down! Into the bay!');
+    c.objective('Reach Lifeboat 7');
+    yield* c.reach(V3(100, 0, -70), 5, 'LIFEBOAT BAY');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(100, 3, -68), V3(99, 3.5, -72), V3(98, 3, -90), V3(98, 3, -90), 2);
+      yield* c.say('zorvath', '(over the ship) You will not leave my ship alive, insects. My honour guard will see to it.', { radio: true });
+    });
+    L.group(['ffElite', 'ffElite', 'ffElite', 'ffHeavy'], pts([96, -84], [100, -98], [95, -100], [101, -82])).forEach(a => a.alertNow && a.alertNow());
+    c.objective('Defeat Zorvath\'s honour guard'); yield* c.waitClear(60, 0);
+    yield* c.interact(V3(96, 0, -78.6), 'LAUNCH LIFEBOAT', 2.5);
+    shake.kill();
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(90, 4, -76), V3(92, 4, -80), V3(98, 3, -92), V3(98, 8, -100), 2.4);
+      let v = 0; for (let t = 0; t < 2.5; t += G.dt) { v += G.dt * 14; lay.boat.position.z -= v * G.dt; lay.boat.position.y += v * 0.3 * G.dt; yield null; }
+      lay.boat.visible = false; FX.sphereBlast(V3(78, 8, -66), 30, 0xc080ff, 1.4); SFX.play('bigExplosion'); G.shake = 1.5;
+      yield* c.say('tarra', 'We\'re clear! And there goes the flagship. Now... Zorvath. The wastes.');
     });
   } };
 
