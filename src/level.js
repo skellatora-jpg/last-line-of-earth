@@ -371,7 +371,7 @@ export const Level = {
     const t = canvasTex(256, 64, (x, w, h) => { x.fillStyle = 'rgba(10,10,20,0.85)'; x.fillRect(0, 0, w, h); x.strokeStyle = color; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = color; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(4 * size, 1 * size), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.position.copy(pos); G.world.root.add(m); return m;
   },
-  pickups(list) { for (const [k, x, y, z] of list) Pickups.spawn(k, V3(x, y, z), { life: 1e9, vel: V3() }); },
+  pickups(list) { for (const [k, x, y, z, data] of list) Pickups.spawn(k, V3(x, y, z), { life: 1e9, vel: V3(), data }); },
   // open water north of shoreZ: piers/boats are safe; falling in = splash, damage, back to the last dry spot
   water(shoreZ, safe = []) {
     let last = null;

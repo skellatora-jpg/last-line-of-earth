@@ -9,35 +9,42 @@ import { WEAPON_URLS, WEAPON_META } from './spriteAssets.js';
 
 // ---------- Weapons ----------
 export const WEAPONS = {
-  blaster: { name: 'Ki Gauntlet', slot: 1, ammo: null, rate: 7, dmg: 11, kind: 'proj', speed: 75, color: 0x50c8ff, spread: 0.01, homing: 1.5, sfx: 'kiShot', desc: 'Captured Frieza Force wrist emitter. Infinite, fast, light homing.' },
-  rifle: { name: 'RR-9 Service Rifle', slot: 2, ammo: 'rifle', rate: 11, dmg: 14, kind: 'hitscan', spread: 0.012, sfx: 'rifle', tracer: 0xffd890, desc: 'Red Ribbon issue automatic. Accurate, reliable, headshots x2.' },
-  scatter: { name: 'Brakk Scatter Cannon', slot: 3, ammo: 'shells', rate: 1.35, dmg: 10, pellets: 11, kind: 'hitscan', spread: 0.075, sfx: 'scatter', tracer: 0xffaa60, desc: 'Brutal close-range pellet cannon.' },
-  plasma: { name: 'Plasma Launcher', slot: 4, ammo: 'cells', rate: 1.5, dmg: 85, kind: 'proj', speed: 48, color: 0xc060ff, explode: 4.5, sfx: 'plasma', desc: 'Frieza Force siege launcher. Explosive bolts.' },
-  rail: { name: 'GP Ki-Rail', slot: 5, ammo: 'rail', rate: 1.1, dmg: 150, kind: 'rail', charge: 0.5, sfx: 'rail', desc: 'Galactic Patrol charge rifle. Hold to charge, pierces everything.' },
-  cannon: { name: 'Arm Cannon Mk.V', slot: 6, ammo: 'cells', ammoCost: 3, rate: 0.7, dmg: 90, kind: 'chargeOrb', speed: 34, color: 0xffd040, sfx: 'plasma', desc: 'Heavy captured arm cannon. Hold to grow a massive ki orb.' },
+  blaster: { name: 'Ki Gauntlet', slot: 1, single: true, ammo: null, rate: 7, dmg: 11, kind: 'proj', speed: 75, color: 0x50c8ff, spread: 0.01, homing: 1.5, sfx: 'kiShot', desc: 'Captured Frieza Force wrist emitter. Infinite, fast, light homing.' },
+  rifle: { name: 'RR-9 Service Rifle', slot: 2, ammo: 'rifle', mag: 30, reload: 1.4, rate: 11, dmg: 14, kind: 'hitscan', spread: 0.012, sfx: 'rifle', tracer: 0xffd890, desc: 'Red Ribbon issue automatic. Accurate, reliable, headshots x2.' },
+  scatter: { name: 'Brakk Double-Barrel', slot: 3, ammo: 'shells', mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 10, pellets: 11, kind: 'hitscan', spread: 0.075, sfx: 'scatter', tracer: 0xffaa60, desc: 'Brutal close-range pellet cannon.' },
+  plasma: { name: 'Plasma Launcher', slot: 4, ammo: 'cells', mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 85, kind: 'proj', speed: 48, color: 0xc060ff, explode: 4.5, sfx: 'plasma', desc: 'Frieza Force siege launcher. Explosive bolts.' },
+  rail: { name: 'CC Ki-Rail', slot: 5, ammo: 'rail', mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 150, kind: 'rail', charge: 0.5, sfx: 'rail', desc: 'Capsule Corp charge rifle. Hold to charge, pierces everything.' },
+  cannon: { name: 'RR Charge Cannon', slot: 6, ammo: 'cells', ammoCost: 3, mag: 6, reload: 2.0, single: true, rate: 0.7, dmg: 90, kind: 'chargeOrb', speed: 34, color: 0xff5040, sfx: 'plasma', desc: 'Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb.' },
+  smg: { name: 'Hornet SMG', slot: 7, ammo: 'rifle', mag: 40, reload: 1.3, rate: 15, dmg: 9, kind: 'hitscan', spread: 0.028, sfx: 'rifle', tracer: 0xffd890, desc: 'Compact bullet hose. Shares rifle ammo.' },
+  rocket: { name: 'RR Bazooka', slot: 8, ammo: 'rockets', mag: 1, reload: 1.5, rate: 1.2, dmg: 150, kind: 'proj', speed: 42, color: 0xff9040, explode: 6, size: 0.3, sfx: 'plasma', single: true, desc: 'One rocket, one very bad day for whoever it hits.' },
+  minigun: { name: 'Thunder Minigun', slot: 9, ammo: 'rifle', mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: 'hitscan', spread: 0.045, spin: 0.35, sfx: 'rifle', tracer: 0xffe0a0, desc: 'Spins up, then shreds. Shares rifle ammo.' },
+  flamer: { name: 'Dragon Breath Flamer', slot: 10, ammo: 'fuel', mag: 60, reload: 2.0, rate: 14, dmg: 6, pellets: 2, kind: 'proj', speed: 24, life: 0.45, size: 0.32, color: 0xff7020, spread: 0.08, sfx: 'kiShot', desc: 'Short-range fire stream. Burns through crowds.' },
 };
-const AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24 };
-const AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5 };
+export const slotKey = W => 'Digit' + (W.slot % 10);
+const AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 240 };
+const AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 40 };
 
-// 2D pixel-art viewmodels (pre-rendered by tools/sprites/build_weapons.py + pixelize_weapons.py), drawn as a camera-space quad.
-const VM_Z = -0.5; // viewmodel plane distance; the render frame (see pixelize_weapons.py) is mapped onto the full screen height
-const VM_GLOW = { blaster: 0x50c8ff, rifle: 0xffcc66, scatter: 0xffaa50, plasma: 0xc060ff, rail: 0x40e0ff, cannon: 0xffd040 };
+// 2D pixel-art viewmodels from the hand-drawn gun sheet (tools/sprites/import_guns.py): a strip of 8 frames
+// (0 idle straight ahead, 1 firing, 2 cycling, 3-6 reload, 7 settle), drawn as a camera-space quad centred low on screen.
+const VM_Z = -0.5;
+const VM_PX = 0.0058;     // one sheet pixel, as a fraction of the screen height
+const VM_FLOOR = 0.19;    // the weapon rests on the top edge of the HUD's bottom panel (and tucks under it)
+const VM_GLOW = { blaster: 0x50c8ff, rifle: 0xffcc66, scatter: 0xffaa50, plasma: 0xc060ff, rail: 0x40e0ff, cannon: 0xff5040, smg: 0xffcc66, rocket: 0xff9040, minigun: 0xffcc66, flamer: 0xff7020 };
 function buildViewmodel(id) {
-  const g = new THREE.Group(); const meta = WEAPON_META[id] || { w: 200, h: 170, muzzle: [10, 10] };
-  const fr = meta.frame || [400, 270], at = meta.at || [200, 100];
-  const ph = meta.h / fr[1], pw = meta.w / fr[1]; // in frame-height units; scaled to the screen each frame
+  const g = new THREE.Group(); const meta = WEAPON_META[id] || { cw: 100, ch: 76, n: 8, muzzle: [50, 10] };
   const tex = new THREE.Texture(); const img = new Image();
   img.onload = () => { tex.image = img; tex.needsUpdate = true; }; img.src = WEAPON_URLS[id];
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.5, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat); quad.renderOrder = 998; g.add(quad);
+  const aspect = meta.cw / meta.ch; const geo = new THREE.PlaneGeometry(aspect, 1); geo.translate(0, 0.5, 0); // origin at bottom centre
+  const quad = new THREE.Mesh(geo, mat); quad.renderOrder = 998; g.add(quad);
   const glowC = VM_GLOW[id] || 0xffcc66;
-  const muzzle = V3((meta.muzzle[0] / meta.w - 0.5) * pw, (0.5 - meta.muzzle[1] / meta.h) * ph, 0.01);
-  const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.26), new THREE.MeshBasicMaterial({ map: flashTex(), color: glowC, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false }));
-  flash.position.copy(muzzle); flash.visible = false; flash.renderOrder = 999; g.add(flash);
-  // offset of the sprite centre from the frame centre, in frame-height units
-  const cx = (at[0] + meta.w / 2 - fr[0] / 2) / fr[1], cy = -(at[1] + meta.h / 2 - fr[1] / 2) / fr[1];
-  g.userData = { flash, muzzle, glow: glowC, quad, mat, coil: null, cx, cy, fa: fr[0] / fr[1] };
+  const muzzle = V3((meta.muzzle[0] / meta.cw - 0.5) * aspect, 1 - meta.muzzle[1] / meta.ch, 0.01);
+  const flash = new THREE.Object3D(); flash.visible = false; g.add(flash); // the firing frame carries its own flash art
+  const uv = geo.attributes.uv; let cur = -1;
+  const setFrame = f => { if (f === cur) return; cur = f; const u0 = f / meta.n, u1 = (f + 1) / meta.n; uv.setXY(0, u0, 1); uv.setXY(1, u1, 1); uv.setXY(2, u0, 0); uv.setXY(3, u1, 0); uv.needsUpdate = true; };
+  setFrame(0);
+  g.userData = { flash, muzzle, glow: glowC, quad, mat, coil: null, ch: meta.ch, setFrame };
   return g;
 }
 let _flashTex; function flashTex() { // pixel-art muzzle burst: 24x24 texels, 8-point star, banded white/yellow/orange
@@ -65,6 +72,7 @@ export class Player {
     this.ki = 60; this.maxKi = 100 + 25 * s('ki'); this.ult = 0;
     this.slideT = 0; this.sliding = false; this.pounding = false; this.jetting = false; this.jetTime = 0;
     this.grapple = null; this.weapons = Progress.unlockedWeapons(); this.ammo = Object.assign({}, G.save.ammoStart || { rifle: 180, shells: 20, cells: 16, rail: 10 });
+    this.mag = {}; for (const w in WEAPONS) if (WEAPONS[w].mag) this.mag[w] = WEAPONS[w].mag; this.reloadT = 0; this.reloadDur = 1; this.lastShot = -9; this.spinT = 0;
     this.cur = this.weapons.includes('rifle') ? 'rifle' : this.weapons[0]; this.fireT = 0; this.charge = 0; this.swapT = 0;
     this.bobT = 0; this.landDip = 0; this.recoil = 0; this.kick = 0; this.tilt = 0; this.fovKick = 0;
     this.vmRoot = new THREE.Group(); G.camera.add(this.vmRoot); this.vms = {};
@@ -84,6 +92,7 @@ export class Player {
     if (type === 'health' || type === 'bigHealth') return this.hp < this.maxHp;
     if (type === 'armor') return this.shield < this.maxShield * 1.5;
     if (type === 'ki') return this.ki < this.maxKi;
+    if (type === 'weapon') return true;
     if (type === 'ammo') return Object.keys(AMMO_MAX).some(k => this.ammo[k] < AMMO_MAX[k] * this.ammoMult());
     return true;
   }
@@ -96,6 +105,10 @@ export class Player {
       case 'ki': this.ki = Math.min(this.maxKi, this.ki + 25); SFX.play('pickup'); break;
       case 'ammo': for (const k in AMMO_MAX) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k]); SFX.play('pickup'); UI.toast('+AMMO', '#ffcc40'); break;
       case 'senzu': this.hp = this.maxHp; this.shield = this.maxShield; this.ki = this.maxKi; this.fuel = this.maxFuel; G.healFlash = 1; SFX.play('pickupBig'); UI.toast('SENZU BEAN — fully restored!', '#70ff40'); G.stats.senzu++; break;
+      case 'weapon': { const id = p.data, W = WEAPONS[id]; if (!W) break;
+        if (W.ammo) this.ammo[W.ammo] = Math.min(AMMO_MAX[W.ammo] * this.ammoMult(), (this.ammo[W.ammo] || 0) + (W.mag || 10) * 2);
+        if (!this.weapons.includes(id)) { Progress.unlockWeapon(id); UI.toast('NEW WEAPON — ' + W.name.toUpperCase() + '  [' + (W.slot % 10) + ']', '#ffe080', 2.2); SFX.play('pickupBig'); }
+        else { UI.toast('+' + W.name.toUpperCase() + ' AMMO', '#ffcc40'); SFX.play('pickup'); } break; }
       case 'dragonball': SFX.play('dragonBall'); Progress.collectDragonBall(p.data); break;
       case 'intel': SFX.play('pickupBig'); Progress.collectIntel(p.data); break;
     }
@@ -132,7 +145,7 @@ export class Player {
     if (!this.weapons.includes(id)) return;
     if (this.cur === id && !instant) return;
     this.vms[this.cur] && (this.vms[this.cur].visible = false);
-    this.cur = id; this.vms[id].visible = true; this.swapT = instant ? 0 : 0.25; this.charge = 0; if (!instant) SFX.play('swap');
+    this.cur = id; this.vms[id].visible = true; this.swapT = instant ? 0 : 0.25; this.reloadT = 0; this.spinT = 0; this.charge = 0; if (!instant) SFX.play('swap');
     UI.weaponChanged && UI.weaponChanged(id);
   }
   cycleWeapon(d) { const list = this.weapons.slice().sort((a, b) => WEAPONS[a].slot - WEAPONS[b].slot); let i = list.indexOf(this.cur); i = (i + d + list.length) % list.length; this.selectWeapon(list[i]); }
@@ -267,7 +280,7 @@ export class Player {
   // ---------- Combat ----------
   combat(dt) {
     if (this.frozen) return;
-    for (const w of Object.keys(WEAPONS)) if (Input.hit('Digit' + WEAPONS[w].slot)) this.selectWeapon(w);
+    for (const w of Object.keys(WEAPONS)) if (Input.hit(slotKey(WEAPONS[w]))) this.selectWeapon(w);
     if (Input.wheel) this.cycleWeapon(Input.wheel > 0 ? 1 : -1);
     if (Input.hit('KeyF')) this.melee();
     if (Input.hit('KeyG')) this.kiGrenade();
@@ -275,7 +288,11 @@ export class Player {
     if (Input.hit('KeyV')) this.ultimate();
     const W = WEAPONS[this.cur]; if (this.swapT > 0) return;
     const fire = Input.mouse[0] && G.state === 'play';
-    const hasAmmo = () => !W.ammo || (this.ammo[W.ammo] || 0) >= (W.ammoCost || 1);
+    if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) this.finishReload(); return; }
+    if (Input.hit('KeyR')) { this.startReload(); if (this.reloadT > 0) return; }
+    const hasAmmo = () => !W.ammo || (W.mag ? this.mag[this.cur] : this.ammo[W.ammo] || 0) >= (W.ammoCost || 1);
+    if (fire && W.mag && !hasAmmo() && (this.ammo[W.ammo] || 0) > 0) { this.startReload(); return; }
+    if (W.spin) { this.spinT = fire && hasAmmo() ? this.spinT + dt : Math.max(0, this.spinT - dt * 2); if (this.spinT < W.spin) return; }
     if (W.kind === 'rail' || W.kind === 'chargeOrb') {
       if (fire && hasAmmo() && this.fireT <= 0) { if (this.charge === 0) SFX.play('railCharge'); this.charge += dt; const c = this.muzzleWorld(); if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W.kind === 'rail' ? 0.3 : 1, W.kind === 'rail' ? 0.9 : 0.8, W.kind === 'rail' ? 1 : 0.3, 1); }
       else if (!fire && this.charge > 0) {
@@ -288,16 +305,32 @@ export class Player {
     if (fire && this.fireT <= 0) {
       if (!hasAmmo()) { if (Input.mousePressed[0]) { SFX.play('empty'); UI.toast('OUT OF AMMO', '#ff6040', 0.8); } return; }
       this.fireT = 1 / (W.rate * (1 + 0.05 * this.skill('marksman')));
-      if (W.ammo) this.ammo[W.ammo] -= W.ammoCost || 1;
+      if (W.mag) this.mag[this.cur] -= W.ammoCost || 1; else if (W.ammo) this.ammo[W.ammo] -= W.ammoCost || 1;
       this.fireWeapon(W);
     }
+  }
+  startReload() {
+    const W = WEAPONS[this.cur]; if (!W.mag || this.reloadT > 0 || this.mag[this.cur] >= W.mag || !(this.ammo[W.ammo] > 0)) return;
+    this.reloadDur = this.reloadT = W.reload / (1 + 0.1 * this.skill('marksman')); this.charge = 0; this.spinT = 0; SFX.play('swap');
+  }
+  finishReload() {
+    const W = WEAPONS[this.cur]; const n = Math.min(W.mag - this.mag[this.cur], Math.floor(this.ammo[W.ammo] || 0));
+    this.mag[this.cur] += n; this.ammo[W.ammo] -= n; this.reloadT = 0; SFX.play('pickup');
+  }
+  // which strip frame the viewmodel shows: reload sequence, firing frame, a cycling frame after single shots, idle
+  vmFrame() {
+    if (this.reloadT > 0) { const p = 1 - this.reloadT / this.reloadDur; return [2, 3, 4, 5, 6, 7][Math.min(5, Math.floor(p * 6))]; }
+    const W = WEAPONS[this.cur], since = G.time - this.lastShot;
+    if (since < (W.single ? 0.09 : Math.min(0.06, 0.5 / W.rate))) return 1;
+    if (W.single && since < 0.3 && W.mag) return 2;
+    return 0;
   }
   muzzleWorld() { const vm = this.vms[this.cur]; return vm.localToWorld(vm.userData.muzzle.clone()); }
   dmgMult() { return (1 + 0.1 * this.skill('marksman')) * (G.wishDamage || 1); }
   fireWeapon(W) {
     const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld();
     const moving = Math.hypot(this.vel.x, this.vel.z) > 10 || !this.grounded;
-    SFX.play(W.sfx); this.muzzleFlash(); G.stats.shots++;
+    SFX.play(W.sfx); this.muzzleFlash(); G.stats.shots++; this.lastShot = G.time;
     if (W.kind === 'hitscan') {
       const n = W.pellets || 1; const spr = W.spread * (moving && n === 1 ? 1.8 : 1);
       for (let i = 0; i < n; i++) {
@@ -308,13 +341,16 @@ export class Player {
       }
       this.recoil += n > 1 ? 0.12 : 0.025; this.kick = n > 1 ? 0.12 : 0.04; this.pitch += n > 1 ? 0.02 : 0.004;
     } else if (W.kind === 'proj') {
-      const tgt = Combat.hitscan(o, f, 200, 'player', null).point; const d = tgt.clone().sub(muzzle).normalize();
-      Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * this.dmgMult(), radius: W.explode ? 0.4 : 0.3, size: W.explode ? 0.35 : 0.14, color: W.color, explode: W.explode || 0, homing: W.homing || 0, owner: this, kind: W.explode ? 'explosive' : 'ki', life: 3 });
+      const tgt = Combat.hitscan(o, f, 200, 'player', null).point;
+      for (let i = 0; i < (W.pellets || 1); i++) {
+        const d = tgt.clone().sub(muzzle).normalize(); if (W.spread) { d.x += rand(-W.spread, W.spread); d.y += rand(-W.spread, W.spread); d.z += rand(-W.spread, W.spread); d.normalize(); }
+        Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * this.dmgMult(), radius: W.explode ? 0.4 : 0.3, size: W.size || (W.explode ? 0.35 : 0.14), color: W.color, explode: W.explode || 0, homing: W.homing || 0, owner: this, kind: W.explode ? 'explosive' : 'ki', life: W.life || 3 });
+      }
       this.recoil += W.explode ? 0.1 : 0.015; this.kick = W.explode ? 0.12 : 0.03;
     }
   }
   fireRail(W) {
-    if (W.ammo) this.ammo[W.ammo] -= 1; this.fireT = 1 / W.rate;
+    if (W.mag) this.mag[this.cur] -= 1; this.fireT = 1 / W.rate; this.lastShot = G.time;
     const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld(); SFX.play('rail'); this.muzzleFlash(); G.stats.shots++;
     const wh = G.world.raycast(o, f, 300); const end = wh ? wh.point : o.clone().addScaledVector(f, 300); const maxT = wh ? wh.t : 300;
     // pierce all actors & bosses along ray
@@ -325,13 +361,13 @@ export class Player {
     this.recoil += 0.15; this.kick = 0.2; this.pitch += 0.03; G.shake = Math.max(G.shake, 0.12);
   }
   fireOrb(W, c) {
-    const cost = W.ammoCost || 1; if (this.ammo[W.ammo] < cost) return; this.ammo[W.ammo] -= cost; this.fireT = 1 / W.rate;
+    const cost = W.ammoCost || 1; if (this.mag[this.cur] < cost) return; this.mag[this.cur] -= cost; this.fireT = 1 / W.rate; this.lastShot = G.time;
     const k = 0.4 + c / 1.5 * 1.6; const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld();
     const tgt = Combat.hitscan(o, f, 200, 'player', null).point; const d = tgt.clone().sub(muzzle).normalize();
     Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W.color, explode: 2.5 + k * 2.5, owner: this, kind: 'explosive', life: 4, pierce: k > 1.6 ? 3 : 0 });
     SFX.play('plasma'); this.muzzleFlash(); this.recoil += 0.1 * k; this.kick = 0.1 * k; G.stats.shots++;
   }
-  muzzleFlash() { const fl = this.vms[this.cur].userData.flash; fl.visible = true; fl.rotation.z = (Math.random() * 4 | 0) * Math.PI / 2; fl.scale.setScalar([0.85, 1, 1.2][Math.random() * 3 | 0]); this.flashT = 0.04; this.vmLight.color.set(this.vms[this.cur].userData.glow); this.vmLight.intensity = 6; }
+  muzzleFlash() { const fl = this.vms[this.cur].userData.flash; fl.rotation.z = (Math.random() * 4 | 0) * Math.PI / 2; fl.scale.setScalar([0.85, 1, 1.2][Math.random() * 3 | 0]); this.flashT = 0.04; this.vmLight.color.set(this.vms[this.cur].userData.glow); this.vmLight.intensity = 6; }
   melee() {
     if (this.meleeT > G.time) return; this.meleeT = G.time + 0.45;
     const o = this.eyePos(), f = this.forward(); SFX.play('melee'); this.kick = -0.25;
@@ -403,8 +439,10 @@ export class Player {
     const bobX = Math.cos(this.bobT * 0.5) * 0.018 * Math.min(1, hs / 9), bobY = Math.abs(Math.sin(this.bobT * 0.5)) * 0.018 * Math.min(1, hs / 9);
     const swap = Math.max(0, this.swapT) * 1.5;
     // sprite viewmodel: anchored bottom-right; bob, sway, recoil and sprint are 2D offsets / roll (no 3D tilt on a flat sprite)
-    const half = Math.tan(G.camera.fov * Math.PI / 360) * -VM_Z, sc = half * 2 * (G.camera.aspect < 1.2 ? G.camera.aspect / 1.2 : 1); // frame height = screen height; wide frame overflows the sides
-    vm.scale.setScalar(sc); const ax = vm.userData.cx * sc, ay = vm.userData.cy * sc - (half - sc / 2) * 1.04; // on tall/narrow screens the frame shrinks to fit the width: drop it so the art still runs off the bottom edge
+    const half = Math.tan(G.camera.fov * Math.PI / 360) * -VM_Z, scr = half * 2 * (G.camera.aspect < 1.2 ? G.camera.aspect / 1.2 : 1);
+    vm.userData.setFrame(this.vmFrame());
+    const sc = vm.userData.ch * VM_PX * scr; vm.scale.setScalar(sc);
+    const ax = 0, ay = -half + VM_FLOOR * half * 2 - 0.035 * sc; // centred, standing on the HUD panel
     vm.position.set(ax + bobX * 2 + this.vmSway.x * 1.4 + (sprinting ? 0.07 : 0) + this.kick * 0.3, ay - bobY * 2.2 - swap * 0.8 + this.vmSway.y * 1.4 - (sprinting ? 0.1 : 0) - this.landDip * 0.4 - this.kick * 0.6, VM_Z);
     vm.rotation.set(0, 0, (sprinting ? -0.22 : 0) + (this.sliding ? 0.12 : 0) - this.vmSway.x * 1.2 - this.kick * 0.6);
     vm.userData.mat.color.setScalar(this.flashT > 0 ? 1.45 : 1);

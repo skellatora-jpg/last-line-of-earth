@@ -82,8 +82,8 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
     // garrison
     const guards = [
       ...L.group('rrTrooper', pts([0, 56], [-2, 30])), ...L.group(['rrTrooper', 'rrTrooper'], pts([-38, 40], [-24, 50])),
-      ...L.group(['rrTrooper', 'rrRobot'], pts([-50, 25], [-54, 32])), ...L.group(['rrTrooper', 'rrTrooper', 'rrTrooper'], pts([20, 30], [28, 26], [34, 32])),
-      ...L.group(['rrRobot', 'rrTrooper'], pts([48, 30], [54, 38])), ...L.group(['rrTrooper', 'rrTrooper'], pts([12, -2], [-12, -2])),
+      ...L.group(['rrTrooper', 'rrRobot'], pts([-50, 25], [-54, 32])), ...L.group(['rrTrooper', 'rrBazooka', 'rrTrooper'], pts([20, 30], [28, 26], [34, 32])),
+      ...L.group(['rrTank', 'rrBazooka'], pts([48, 30], [54, 38])), ...L.group(['rrTrooper', 'rrTrooper', 'rrDrone'], pts([12, -2], [-12, -2], [0, 2])),
     ];
     const pat = L.group('rrTrooper', pts([0, 10]))[0]; const loop = () => L.walk(pat, pts([0, 10], [0, 40], [-30, 40], [0, 40]), loop); loop();
     // alarm: being seen sounds it; reinforcements pour in from the far end of the facility; it resets after 30s
@@ -133,7 +133,7 @@ function layoutM10() {
   // evac line at the south end
   for (const x of [-10, 10]) L.blockade(x, 88, 8, 'x', 2, 'sandbag');
   L.sign('EVACUATION — NORTH CITY SPACEPORT', V3(0, 5, 92), '#60ff90', 1.6);
-  L.pickups([['ammo', -4, 1, 30], ['ammo', 4, 1, 30], ['health', 0, 1, 34], ['ammo', 0, 1, -30], ['health', -30, 1, 0], ['health', 30, 1, 0]]);
+  L.pickups([['ammo', -4, 1, 30], ['ammo', 4, 1, 30], ['health', 0, 1, 34], ['weapon', 0, 1, 27, 'minigun'], ['ammo', 0, 1, -30], ['health', -30, 1, 0], ['health', 30, 1, 0]]);
   return { towers: T };
 }
 export const M10 = { id: 'm10', act: 3, title: 'Earth\'s Shield', loc: 'North City', brief: 'Admiral Zorvath descends on North City. He cannot be beaten, only distracted. Keep shooting him so he hunts you instead of the evacuation column, and get clear when the towers come down.',
@@ -230,7 +230,7 @@ function layoutM11() {
   for (const [x, z] of [[-22, -66], [22, -66], [0, -44], [0, -88]]) { W.addBox(x, 0, z, 6, 4, 6, plat); light(x, 7, z, 0xa060ff, 6, 16); }
   L.stairs(-22, -56.6, 0, -1, 4, 2.4); L.stairs(22, -56.6, 0, -1, 4, 2.4); L.stairs(-9.4, -44, 1, 0, 4, 2.4); L.stairs(9.4, -88, -1, 0, 4, 2.4);
   L.hazard(-30, -86, 10, 10, 30, { type: 'electric', pulse: 2.6 }); L.hazard(30, -46, 10, 10, 30, { type: 'electric', pulse: 2.6 });
-  L.pickups([['ammo', -10, 1, -32], ['health', 10, 1, -32], ['ammo', -40, 1, -66], ['ammo', 40, 1, -66], ['bigHealth', 0, 1, -100]]);
+  L.pickups([['ammo', -10, 1, -32], ['health', 10, 1, -32], ['weapon', 0, 1, -32, 'rocket'], ['ammo', -40, 1, -66], ['ammo', 40, 1, -66], ['bigHealth', 0, 1, -100]]);
   // secrets: atop a hangar fighter's wing, high debris ledge in the breach bay, behind the chamber's east pillar
   L.secret(V3(24, 2.8, 98), 2.5, () => { L.pickups([['armor', 24, 3.8, 98]]); });
   W.addBox(-30, 13.6, 14, 6, 0.4, 6, plat); L.secret(V3(-30, 14, 14), 3, () => { L.pickups([['senzu', -30, 15, 14], ['ki', -29, 15, 15]]); });
@@ -299,7 +299,7 @@ function layoutM12() {
   for (const [x, z] of [[0, 30], [-26, 0], [26, 0], [0, -30]]) L.hazard(x, z, 9, 9, 35, { type: 'fire' });
   // the crashed escape pod in the centre crater
   const pod = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), hull); pod.position.set(0, -1, -8); pod.rotation.x = 0.5; W.root.add(pod); W.addCollider(-4, 0, -12, 4, 4, -4); W.fires.push({ p: V3(0, 4, -8), s: 3, t: 0 });
-  L.pickups([['ammo', -4, 1, 48], ['health', 4, 1, 48], ['ammo', -40, 9, 40], ['ammo', 40, 9, -40], ['bigHealth', 0, 1, 44]]);
+  L.pickups([['ammo', -4, 1, 48], ['health', 4, 1, 48], ['weapon', 0, 1, 50, 'flamer'], ['ammo', -40, 9, 40], ['ammo', 40, 9, -40], ['bigHealth', 0, 1, 44]]);
   // secrets: on a debris slab, behind the east cliff, under the west wreck
   L.secret(V3(-6, 4, 62), 2.5, () => { L.pickups([['armor', -6, 5, 62]]); });
   W.addBox(30, 10, 70, 4, 0.5, 6, L.rock()); L.secret(V3(30, 10.5, 70), 2.5, () => { L.pickups([['senzu', 30, 11.5, 70]]); });

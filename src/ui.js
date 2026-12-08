@@ -2,6 +2,7 @@
 import { G, Input, clamp, V3, Tasks, THREE } from './core.js';
 import { SFX, blip, Audio, Music } from './audio.js';
 import { portrait, castName } from './sprites.js';
+import { UI_URLS } from './spriteAssets.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -25,7 +26,7 @@ export const UI = {
     const W = this.weaponDefs[P.cur]; $('wname').textContent = W.name;
     $('ammo').textContent = W.ammo ? Math.floor(P.ammo[W.ammo] || 0) : '∞';
     $('charge').style.width = P.charge > 0 ? Math.min(100, P.charge / (W.charge || 1.5) * 100) + '%' : '0%';
-    const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot}</i>`).join(''); }
+    const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot % 10}</i>`).join(''); }
     this.hud.classList.toggle('low', P.hp / P.maxHp < 0.3); this.hud.classList.toggle('kifull', P.ki >= P.maxKi);
     $('lvl').textContent = 'LV ' + G.save.level;
     $('xpbar').style.width = (G.save.xp / this.xpFor(G.save.level) * 100) + '%';
@@ -34,9 +35,54 @@ export const UI = {
     // damage direction indicators
     for (const d of this.dirs || []) { d.t -= G.dt; d.e.style.opacity = Math.max(0, d.t); const a = Math.atan2(d.p.x - P.pos.x, d.p.z - P.pos.z) - Math.atan2(-Math.sin(P.yaw), -Math.cos(P.yaw)); d.e.style.transform = `translate(-50%,-50%) rotate(${-a}rad) translateY(-140px)`; if (d.t <= 0) d.e.remove(); }
     this.dirs = (this.dirs || []).filter(d => d.t > 0);
+    this.updateFrame(P, W);
     this.updateMarkers(); this.updateBoss(); this.updateMap();
     if (Input.hit('Tab') || Input.hit('KeyO')) this.remind();
     if (this.remT > 0) this.updateRemind();
+  },
+  // ---------- hand-drawn HUD frame: live read-outs over the art ----------
+  updateFrame(P, W) {
+    const f = this.hf || (this.hf = this.initFrame()); if (!f) return;
+    const set = (k, v) => { if (f.last[k] !== v) { f.last[k] = v; f[k].textContent = v; } };
+    const m = G.mission || {}; const num = (m.id || '').match(/^([ms])(\d+)$/);
+    const stage = (num ? (num[1] === 's' ? 'SIDE OP ' : 'STAGE ') + num[2].padStart(2, '0') + ': ' : '') + (m.title || '').toUpperCase();
+    if (f.last.stage !== stage) { f.stage.style.fontSize = Math.min(2.51, 2.51 * 19 / Math.max(19, stage.length)) + 'vh'; }
+    set('stage', stage); set('score', 'SCORE: ' + String(Math.floor((G.stats && G.stats.xp || 0) * 10)).padStart(7, '0'));
+    // target read-out: the boss, else the nearest enemy that knows you are here
+    let tgt = null, td = 1e9, aware = 0;
+    for (const a of G.actors || []) { if (a.dead || !this.hostile || !this.hostile(a.team, 'player')) continue; const d = a.pos.distanceTo(P.pos); if (d < 45 && (a.aware || a.target)) aware++; if (d < 60 && d < td) { td = d; tgt = a; } }
+    const boss = (G.bosses || []).find(b => !b.dead);
+    set('target', boss ? 'TARGET POWER: ' + (boss.def.invulnerable ? '????' : Math.ceil(boss.hp)) : tgt ? 'TARGET POWER: ' + Math.round(tgt.maxHp * 22) : 'TARGET: NONE');
+    const threat = boss || aware >= 5 ? 'HIGH' : aware >= 2 ? 'MED' : 'LOW';
+    if (f.last.threat !== threat) { f.last.threat = threat; f.threat.innerHTML = `THREAT: <b class="${threat.toLowerCase()}">${threat}</b>`; }
+    const dbs = (G.save.dragonBalls || []).join(','); if (f.last.db !== dbs) { f.last.db = dbs; for (let i = 0; i < 7; i++) f.db[i].classList.toggle('got', G.save.dragonBalls.includes(i + 1)); }
+    set('ki', Math.round(P.ki / P.maxKi * 100) + '%'); f.kimask.style.width = (100 - P.ki / P.maxKi * 100) + '%';
+    const power = Math.round((800 + G.save.level * 450) * (0.55 + 0.45 * P.hp / P.maxHp) * (1 + 0.4 * P.ki / P.maxKi));
+    set('power', power.toLocaleString('en-US'));
+    f.rage.style.width = P.ult + '%'; f.rageW.classList.toggle('ready', P.ult >= 100);
+    set('hp', Math.max(0, Math.ceil(P.hp / P.maxHp * 100)) + '%'); set('armor', Math.ceil(P.shield / P.maxShield * 100) + '%');
+    set('ammo', W.ammo ? (W.mag ? P.mag[P.cur] + ' / ' + Math.floor(P.ammo[W.ammo] || 0) : Math.floor(P.ammo[W.ammo] || 0)) : '∞');
+    const cat = !W.ammo ? 'ki' : W.ammo === 'rockets' ? 'rockets' : (W.ammo === 'rifle' || W.ammo === 'shells') ? 'bullets' : 'plasma';
+    if (f.last.cat !== cat) { f.last.cat = cat; for (const k in f.cats) f.cats[k].classList.toggle('on', k === cat); }
+    set('wname', W.name.toUpperCase()); f.reload.classList.toggle('on', P.reloadT > 0);
+    let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; if (f.last.dash !== pips) { f.last.dash = pips; f.dash.innerHTML = pips; }
+    f.root.classList.toggle('low', P.hp / P.maxHp < 0.3);
+    // face: calm with the odd glance, shouting while firing hard, flinch on hits, bloodier as health drops
+    if (P.hp < (f.lastHp ?? P.hp)) f.hitT = 0.45; f.lastHp = P.hp; f.hitT = Math.max(0, (f.hitT || 0) - G.dt);
+    if (G.time > (f.glanceT || 0)) { f.glance = Math.random() < 0.55 ? 0 : Math.random() < 0.5 ? 1 : 2; f.glanceT = G.time + (f.glance ? 0.7 : 1.8 + Math.random() * 2); }
+    const firing = G.time - P.lastShot < 0.2; f.fireHold = firing ? (f.fireHold || 0) + G.dt : 0;
+    const r = P.hp / P.maxHp;
+    const face = P.dead ? 7 : r < 0.25 ? 6 : r < 0.5 ? 5 : f.hitT > 0 ? 4 : (f.fireHold > 0.7 || P.multiKill >= 2) ? 3 : f.glance;
+    if (f.last.face !== face) { f.last.face = face; f.face.style.backgroundImage = `url(${UI_URLS['face_' + face]})`; }
+    f.face.classList.toggle('hit', f.hitT > 0.3);
+  },
+  initFrame() {
+    const root = $('hudframe'); if (!root || !UI_URLS.hud_frame) return null;
+    root.style.backgroundImage = `url(${UI_URLS.hud_frame})`;
+    const g = id => $('hf-' + id); const radar = g('radar'); const mw = $('minimap'); if (mw) radar.appendChild(mw);
+    return { root, last: {}, stage: g('stage'), score: g('score'), target: g('target'), threat: g('threat'), db: [0, 1, 2, 3, 4, 5, 6].map(i => g('db' + i)),
+      ki: g('ki'), kimask: g('kimask').firstChild, face: g('face'), dash: g('dash'), power: g('power'), rage: g('rage').firstChild, rageW: g('rage'), hp: g('hp'), armor: g('armor'), ammo: g('ammo'),
+      cats: { bullets: g('c-bullets'), plasma: g('c-plasma'), rockets: g('c-rockets'), ki: g('c-ki') }, wname: g('wname'), reload: g('reload') };
   },
   // ---------- minimap: player-up radar. Static geometry is pre-rendered once per level, actors/markers drawn live ----------
   buildMapBase() {

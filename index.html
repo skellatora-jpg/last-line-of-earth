@@ -222,12 +222,74 @@ button.primary, button.gold { box-shadow:inset 0 0 0 1px #ffe9a0, inset 4px 0 0 
 #remind { top:10%; } #hud.boss #remind { top:150px; }
 
 /*ENDSKIN*/
+
+/* ---- hand-drawn HUD frame (assets/ui_user/hud_frame.png); boxes are in 1344x756 sheet pixels ---- */
+#hudframe { position:absolute; inset:0; pointer-events:none; background:0 0/100% 100% no-repeat; }
+#hudframe > * { position:absolute; box-sizing:border-box; overflow:hidden; white-space:nowrap; }
+#hf-stage { left:5.060%;top:8.201%;width:18.304%;height:3.571%; }
+#hf-score { left:5.060%;top:11.772%;width:18.304%;height:3.571%; }
+#hf-target { left:76.637%;top:8.201%;width:18.452%;height:3.571%; }
+#hf-threat { left:76.637%;top:11.772%;width:18.452%;height:3.571%; }
+#hf-ki { left:21.429%;top:84.524%;width:8.408%;height:5.952%; }
+#hf-kimask { left:17.262%;top:92.989%;width:12.500%;height:2.646%; }
+#hf-face { left:33.631%;top:80.952%;width:9.524%;height:18.519%; }
+#hf-power { left:45.908%;top:85.979%;width:13.095%;height:6.481%; }
+#hf-rage { left:49.851%;top:95.767%;width:9.375%;height:1.323%; }
+#hf-hp { left:67.336%;top:84.392%;width:7.068%;height:4.762%; }
+#hf-armor { left:67.336%;top:93.386%;width:7.068%;height:4.762%; }
+#hf-ammo { left:84.375%;top:82.011%;width:7.738%;height:3.571%; }
+#hf-c-bullets { left:79.241%;top:87.302%;width:9.301%;height:4.630%; }
+#hf-c-plasma { left:89.062%;top:87.302%;width:9.301%;height:4.630%; }
+#hf-c-rockets { left:79.241%;top:92.857%;width:9.301%;height:4.630%; }
+#hf-c-ki { left:89.062%;top:92.857%;width:9.301%;height:4.630%; }
+#hf-wname { left:77.381%;top:74.868%;width:21.577%;height:3.704%; }
+#hf-dash { left:33.631%;top:78.307%;width:9.524%;height:1.852%; }
+#hf-radar { left:3.199%;top:79.365%;width:8.482%;height:15.079%; }
+#hf-reload { left:38.839%;top:55.556%;width:22.321%;height:3.968%; }
+#hf-db0 { left:38.244%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db0.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db1 { left:41.667%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db1.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db2 { left:45.089%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db2.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db3 { left:48.512%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db3.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db4 { left:52.009%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db4.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db5 { left:55.506%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db5.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-db6 { left:58.929%;top:2.249%;width:2.679%;height:4.762%; border-radius:50%; background:rgba(8,8,14,.72); transition:background .4s; } #hf-db6.got { background:transparent; box-shadow:0 0 1.4vh rgba(255,170,40,.7); }
+#hf-stage,#hf-score,#hf-target,#hf-threat { font-size:2.513vh; font-family:Consolas,'Courier New',monospace; font-weight:700; color:#9df0b0; text-shadow:0 0 .6vh rgba(80,255,140,.6); display:flex; align-items:center; letter-spacing:.05em; }
+#hf-target,#hf-threat { justify-content:flex-end; } #hf-threat b { color:#ff6a50; font-weight:700; } #hf-threat b.low { color:#9df0b0; } #hf-threat b.med { color:#ffd040; }
+#hf-ki { font-family:Consolas,'Courier New',monospace; font-weight:700; line-height:1; display:flex; align-items:center; font-size:5.291vh; justify-content:flex-end; color:#7fe6ff; text-shadow:0 0 1vh #20b8ff; padding-right:.6vh; }
+#hf-kimask { display:flex; justify-content:flex-end; } #hf-kimask i { display:block; height:100%; background:rgba(6,10,18,.86); transition:width .15s; }
+#hf-face { background:#141a24 center/cover no-repeat; image-rendering:auto; } #hf-face.hit { filter:brightness(1.6) sepia(.6) hue-rotate(-30deg); }
+#hf-power { font-family:Consolas,'Courier New',monospace; font-weight:700; line-height:1; display:flex; align-items:center; font-size:5.291vh; justify-content:center; color:#8ef08e; text-shadow:0 0 1vh #30d050; }
+#hf-rage i { display:block; height:100%; background:linear-gradient(90deg,#e04020,#ffb040); box-shadow:0 0 .8vh #ff6020; } #hf-rage.ready i { background:linear-gradient(90deg,#ffe060,#fff); animation:pulse .5s infinite alternate; }
+#hf-hp { font-family:Consolas,'Courier New',monospace; font-weight:700; line-height:1; display:flex; align-items:center; font-size:4.497vh; justify-content:flex-end; color:#ff5a4a; text-shadow:0 0 1vh #ff2010; } #hudframe.low #hf-hp { animation:pulse .4s infinite alternate; }
+#hf-armor { font-family:Consolas,'Courier New',monospace; font-weight:700; line-height:1; display:flex; align-items:center; font-size:4.497vh; justify-content:flex-end; color:#ffc83a; text-shadow:0 0 1vh #ff9010; }
+#hf-ammo { font-family:Consolas,'Courier New',monospace; font-weight:700; line-height:1; display:flex; align-items:center; font-size:2.910vh; color:#ffe6a0; text-shadow:0 0 .6vh #ffb020; letter-spacing:.04em; }
+[id^=hf-c-] { border-radius:.8vh; opacity:1; transition:box-shadow .2s, background .2s; } [id^=hf-c-]:not(.on) { background:rgba(6,8,14,.5); } [id^=hf-c-].on { box-shadow:inset 0 0 0 .3vh #ffc83a, 0 0 1.2vh rgba(255,200,58,.6); }
+#hf-wname { font-size:2.646vh; text-align:right; font-family:var(--fh); letter-spacing:.08em; color:#ffe9a0; text-shadow:.2vh .2vh 0 #000, 0 0 .8vh #000; }
+#hf-dash { display:flex; justify-content:center; gap:.6vh; } #hf-dash i { width:2.2vh; height:1vh; background:rgba(255,255,255,.18); transform:skewX(-18deg); } #hf-dash i.on { background:#7fd8ff; box-shadow:0 0 .6vh #4ab0ff; }
+#hf-radar { border-radius:50%; } #hf-radar::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg, rgba(120,255,140,.45), rgba(120,255,140,0) 22%, transparent 100%); animation:radarsweep 2.4s linear infinite; mix-blend-mode:screen; }
+@keyframes radarsweep { to { transform:rotate(360deg); } }
+#hf-radar #minimap { width:100% !important; height:100% !important; display:block; image-rendering:pixelated; filter:sepia(1) hue-rotate(60deg) saturate(2.2) brightness(.95); }
+#hf-reload { text-align:center; font:2.6vh var(--fh); letter-spacing:.3em; color:#ffe9a0; text-shadow:.2vh .2vh 0 #000; display:none; } #hf-reload.on { display:block; animation:pulse .35s infinite alternate; }
+#hud .bars, #hud .weap, #hud .lvl, #hud #ultwrap, #hud #mapwrap { display:none !important; }
+#hud #slots { right:3.2%; left:auto; top:69.6%; bottom:auto; }
+#hud #objective { top:16.667%; left:4.464%; } #hud.boss #objective { top:16.667%; }
+#hud #toasts, #hud.boss #toasts { top:17.196%; right:4.762%; }
+#hud #crosshair, #hud #hitmarker { top:50.000%; }
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="ui">
   <div id="hud">
+    <div id="hudframe">
+      <div id="hf-stage"></div><div id="hf-score"></div><div id="hf-target"></div><div id="hf-threat"></div>
+      <div id="hf-db0"></div><div id="hf-db1"></div><div id="hf-db2"></div><div id="hf-db3"></div><div id="hf-db4"></div><div id="hf-db5"></div><div id="hf-db6"></div>
+      <div id="hf-radar"></div>
+      <div id="hf-ki"></div><div id="hf-kimask"><i></i></div><div id="hf-face"></div><div id="hf-dash"></div>
+      <div id="hf-power"></div><div id="hf-rage"><i></i></div><div id="hf-hp"></div><div id="hf-armor"></div><div id="hf-ammo"></div>
+      <div id="hf-c-bullets"></div><div id="hf-c-plasma"></div><div id="hf-c-rockets"></div><div id="hf-c-ki"></div>
+      <div id="hf-wname"></div><div id="hf-reload">RELOADING</div>
+    </div>
     <div id="crosshair"></div><div id="hitmarker"></div><div id="dmgdirs"></div>
     <div id="objective"></div><div id="markers"></div>
     <div id="bossbar" style="display:none"><div id="bossname"></div><div id="bosssub"></div><div class="bar"><div id="bossfill"></div></div><div id="bossphase"></div></div>

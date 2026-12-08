@@ -186,7 +186,7 @@ function evacPlaza() {
   const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.8, 32), new THREE.MeshBasicMaterial({ color: 0xffd040 })); ring.rotation.x = -Math.PI / 2; ring.position.set(20, 0.07, 60); W.root.add(ring);
   L.blockade(12, 50, 6, 'x', 2, 'sandbag'); L.blockade(28, 50, 6, 'x', 2, 'sandbag'); L.blockade(10, 66, 6, 'z', 2, 'sandbag');
   for (const [x, z] of [[28, 68], [13, 70]]) { const t = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.4, 4), L.mat(0x5a6a3a)); t.rotation.y = Math.PI / 4; t.position.set(x, 1.2, z); W.root.add(t); }
-  L.pickups([['ammo', 18, 1, 66], ['health', 22, 1, 66], ['ammo', 24, 1, 54]]);
+  L.pickups([['ammo', 18, 1, 66], ['health', 22, 1, 66], ['ammo', 24, 1, 54], ['weapon', 20, 1, 60, 'smg']]);
 }
 export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East City — Old Quarter', brief: 'Three distress beacons in the dark Old Quarter: an apartment block, a clinic and a shrine. Search them in any order, send the survivors to the evac plaza, then hold it until the shuttle lands.',
   world: { theme: 'city', sky: 'night', seed: 303, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72]], clear: [{ x: 0, z: 100, r: 8 }] },
@@ -280,7 +280,7 @@ function layoutM4() {
   // inside: relay, cover, two watchtowers with stairs
   for (const [x, z, a] of [[-10, -14, 'x'], [10, -14, 'x'], [-16, 0, 'z'], [16, 0, 'z'], [-10, 14, 'x'], [10, 14, 'x']]) L.blockade(x, z, 6, a, 2, 'sandbag');
   for (const [x, z] of [[-22, -22], [22, -22]]) { W.addBox(x, 0, z, 5, 6, 5, conc); W.addBox(x, 6, z, 6, 0.4, 6, red); L.stairs(x, z + 12.6, 0, -1, 6.4, 2.4); }
-  L.pickups([['ammo', -3, 1, 10], ['ammo', 3, 1, 10], ['health', 0, 1, 12]]);
+  L.pickups([['ammo', -3, 1, 10], ['ammo', 3, 1, 10], ['health', 0, 1, 12], ['weapon', 0, 1, 8, 'rocket']]);
   // outside the walls: storm drain to the west (escape route)
   const drain = new THREE.Mesh(new THREE.BoxGeometry(5, 0.2, 5), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8 })); drain.position.set(-80, 0.1, -70); W.root.add(drain);
   for (let i = 0; i < 5; i++) W.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
@@ -342,10 +342,10 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
     alive(a => a.type === 'rrLoyal' && a !== voss).forEach(a => { a.team = 'rr'; a.follow = null; a.alertNow(); });
     voss.remove();
     L.group(['rrTrooper', 'rrTrooper', 'rrTrooper'], pts([-6, 26], [0, 26], [6, 26])).forEach(a => a.alertNow());
-    L.group(['rrTrooper', 'rrRobot', 'rrTrooper'], pts([-50, 4], [-56, 0], [-50, -4]));
+    L.group(['rrTrooper', 'rrRobot', 'rrTrooper', 'rrDrone'], pts([-50, 4], [-56, 0], [-50, -4], [-46, 0]));
     yield* c.reach(V3(-34, 0, 0), 5, 'WEST GATE');
     c.objective('Reach the storm drain', 'Outside the walls, south-west'); c.radio('voss', 'Storm drain past the motor pool. It runs under the lower yards. Don\'t look back, Kenji.');
-    L.group(['rrTrooper', 'rrTrooper', 'rrRobot', 'rrTrooper'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50]));
+    L.group(['rrTrooper', 'rrBazooka', 'rrTank', 'rrTrooper'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50]));
     yield* c.reach(V3(-80, 0, -70), 3.5, 'STORM DRAIN');
     alarm.on(false);
   } };
@@ -376,7 +376,7 @@ function layoutM5() {
   const shut = [L.door(52, 95, 14, 8, 'z', { scripted: true, startOpen: true }), L.door(36, 20, 8, 6, 'z', { scripted: true, startOpen: true }), L.door(-4, -8, 16, 8, 'x', { scripted: true, startOpen: true })];
   const gate = L.door(-60, -60, 8, 8, 'x', { scripted: true });
   // secrets: a gap above the rail wagons, the hangar rafters, a cracked cell
-  L.secret(V3(46, 3.4, 74), 2.5, () => { L.pickups([['armor', 46, 4.4, 73], ['ammo', 46, 4.4, 76]]); });
+  L.secret(V3(46, 3.4, 74), 2.5, () => { L.pickups([['armor', 46, 4.4, 73], ['ammo', 46, 4.4, 76], ['weapon', 47.5, 4.4, 74.5, 'minigun']]); });
   W.addBox(30, 6, 26, 8, 0.4, 3, conc); L.secret(V3(30, 6.4, 26), 2.5, () => { L.pickups([['ki', 29, 7.4, 26], ['health', 31, 7.4, 26]]); });
   L.box(70, 80, 71, 87, 4, wall); L.box(78, 80, 79, 87, 4, wall); L.box(70, 79, 79, 80, 4, wall); L.breakWall(74.5, 0, 87.5, 7, 4, 0.6);
   L.secret(V3(74.5, 0, 83), 3, () => { L.pickups([['senzu', 74, 1, 82], ['armor', 76, 1, 82]]); });
@@ -419,7 +419,7 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     // checkpoints along the gauntlet; each shutter slams once you're past it
     L.group('rrTrooper', pts([70, 92], [64, 98], [58, 94]));
     yield* c.reach(V3(43, 0, 82), 6, 'RAIL YARD'); lay.shut[0].closeNow(); c.radio('quarro', 'Shutter\'s down behind you — that buys seconds, not minutes. North through the rail yard!');
-    L.group(['rrTrooper', 'rrTrooper', 'rrRobot'], pts([40, 50], [46, 46], [43, 30]));
+    L.group(['rrTrooper', 'rrBazooka', 'rrRobot'], pts([40, 50], [46, 46], [43, 30]));
     yield* c.reach(V3(43, 0, 26), 6, 'HANGAR');
     c.radio('quarro', 'Hangar! There\'s a security bulkhead halfway — SLIDE under it. The floor plates are arcing; time your run.');
     c.hint('Sprint, then CTRL to slide under low gaps');
@@ -427,14 +427,14 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     L.group(['rrTrooper', 'rrTrooper'], pts([10, 14], [8, 26]));
     yield* c.reach(V3(-4, 0, 16), 6, 'NORTH CORRIDOR');
     c.radio('quarro', 'Fuel fire in the north corridor — wait for it to gutter, then go!');
-    L.group(['rrTrooper', 'rrTrooper', 'rrTrooper'], pts([-8, -30], [0, -30], [-4, -38]));
+    L.group(['rrTrooper', 'rrDrone', 'rrTrooper', 'rrDrone'], pts([-8, -30], [0, -30], [-4, -38], [4, -36]));
     yield* c.reach(V3(-4, 0, -14), 4, 'CORRIDOR'); lay.shut[2].closeNow();
     yield* c.reach(V3(-16, 0, -40), 6, 'PARADE GROUND');
     // gate lock: stand and fight while the Hunter closes in
     c.objective('Shoot out the west gate lock', 'Hurry — it\'s coming!');
     let lockDead = false; const lock = c.structure('device', V3(-60, 0, -57), { team: 'rr', hp: 500, label: 'GATE LOCK', onDestroy: () => { lockDead = true; lay.gate.openNow(); } });
     UI.marker(() => lock.dead ? null : lock.center(), 'LOCK', '#ff4040');
-    L.group(['rrTrooper', 'rrRobot', 'rrTrooper', 'rrTrooper'], pts([-40, -50], [-50, -30], [-28, -28], [-56, -40]));
+    L.group(['rrTrooper', 'rrRobot', 'rrBazooka', 'rrTrooper'], pts([-40, -50], [-50, -30], [-28, -28], [-56, -40]));
     yield () => lockDead;
     c.objective('ESCAPE — reach the landing pad');
     yield* c.reach(V3(-60, 0, -88), 6, 'LANDING PAD');

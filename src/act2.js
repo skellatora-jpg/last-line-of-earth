@@ -134,7 +134,7 @@ function layoutM7() {
   L.sign('RELAY LIFT', V3(-57.5, 3, -20), '#40c0ff', 0.8).rotation.y = Math.PI / 2;
   // canyon walls bound the front east/west
   L.cliff(-100, -110, -88, 110, 20); L.cliff(88, -110, 100, 110, 20);
-  L.pickups([['ammo', -4, 1, 82], ['health', 4, 1, 82], ['ammo', -30, 1, 3], ['ammo', 30, 1, 3], ['health', 0, 1, 10]]);
+  L.pickups([['ammo', -4, 1, 82], ['health', 4, 1, 82], ['ammo', -30, 1, 3], ['ammo', 30, 1, 3], ['health', 0, 1, 10], ['weapon', 0, 1, 78, 'flamer']]);
   // secrets: atop the stair mesa's far corner, in a wreck, a ledge on the west canyon wall
   L.secret(V3(76, 14, -36), 2.5, () => { L.pickups([['armor', 76, 15, -36], ['ki', 75, 15, -35]]); });
   W.addBox(-88, 8, 0, 4, 0.5, 8, L.rock()); L.secret(V3(-87, 8.5, 0), 3, () => { L.pickups([['senzu', -87, 9.5, -1], ['ammo', -87, 9.5, 1]]); });
@@ -211,7 +211,7 @@ function crane(x, z) { // gantry with a lift in its legs and a walkway out over 
   W.addBox(x, H, z, 10, 0.6, 8, m); W.addBox(x, H, z - 18, 3, 0.5, 28, m); for (const s of [-1, 1]) W.addBox(x + s * 1.4, H + 0.5, z - 18, 0.15, 1, 28, m, { collide: false });
   W.addBox(x, H + 0.6, z + 3, 4, 3, 3, L.mat(0x305070)); // cab
   const lift = L.lift(x + 6.6, z, 3, 3, 0, H + 0.6, { color: 0x40ff80 }); W.addBox(x + 6.6, 0, z + 2, 3.4, H, 0.5, m, { collide: false });
-  L.pickups([['ammo', x - 3, H + 1.5, z - 2], ['health', x + 3, H + 1.5, z - 2]]);
+  L.pickups([['ammo', x - 3, H + 1.5, z - 2], ['health', x + 3, H + 1.5, z - 2], ['weapon', x, H + 1.5, z - 3, 'smg']]);
   return lift;
 }
 function layoutM8() {

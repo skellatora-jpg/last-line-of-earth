@@ -322,7 +322,7 @@ export const BOSSES = {
       { at: 1, title: 'SHIELDS ONLINE', attacks: [P('spiral', { arms: 4, duration: 4.5, speed: 12, color: 0xc060ff }), P('wall', { waves: 3, color: 0xc060ff }), P('cross', { duration: 5, arms: 4, color: 0xc060ff }), P('aoe', { mode: 'random', count: 10, radius: 4, pillar: true, spread: 35 })], pause: 1.0 },
       { at: 0.5, title: 'CORE CRITICAL', attacks: [P('spiral', { arms: 8, duration: 5, speed: 13, accelSpin: true, color: 0xff60ff }), P('ring', { count: 36, waves: 4 }), P('cross', { duration: 5, arms: 6, spin: 0.8 }), P('homing', { count: 16 }), P('aoe', { mode: 'rings', count: 16, radius: 4, pillar: true })], pause: 0.6 },
     ] },
-  zorvath2: { name: 'ADMIRAL ZORVATH', sub: 'Final Form — The Last Line', model: 'sprite', sprite: 'zorvath', scale: 1.3, move: 'hover', altitude: 7, orbitR: 17, speed: 11, hp: 7000, xp: 2000, vox: 'ffElite', aura: true, auraColor: [0.8, 0.2, 1],
+  zorvath2: { name: 'ADMIRAL ZORVATH', sub: 'Final Form — The Last Line', model: 'sprite', sprite: 'zorvath2', scale: 1.3, move: 'hover', altitude: 7, orbitR: 17, speed: 11, hp: 7000, xp: 2000, vox: 'ffElite', aura: true, auraColor: [0.8, 0.2, 1],
     phases: [
       { at: 1, attacks: [P('spiral', { arms: 5, duration: 4, color: 0xc040ff, speed: 16 }), P('beam', { charge: 1.3, duration: 2.4, radius: 2.0, color: 0xc040ff, track: 0.9 }), P('homing', { count: 12 }), P('sweep', { arc: 2, duration: 2, streams: 3, color: 0xff40c0 })], pause: 0.8 },
       { at: 0.66, title: 'SUPERNOVA — DISABLE THE ANCHORS', attacks: [], pause: 1 }, // scripted by mission

@@ -1,6 +1,6 @@
 // Actors: sprite-based soldiers, creatures, allies, civilians with lightweight squad AI.
 import { THREE, G, rand, randi, pick, clamp, V3, angleWrap } from './core.js';
-import { SpriteBody, FRAMES, LOOKS } from './sprites.js';
+import { SpriteBody, FRAMES, pickSprite, lookOf } from './sprites.js';
 import { FX } from './fx.js';
 import { SFX, creature } from './audio.js';
 import { Proj, Combat, Pickups, hostile, isFriendly } from './combat.js';
@@ -8,17 +8,20 @@ import { Proj, Combat, Pickups, hostile, isFriendly } from './combat.js';
 // ---------- Archetypes ----------
 // weapon: {kind:'ki'|'bullet'|'orb'|'rocket'|'melee'|'beam', dmg, rate, burst, burstGap, speed, spread, color, explode, homing}
 export const TYPES = {
-  ffSoldier: { sprite: 'ffSoldier', hp: 40, speed: 5.5, team: 'ff', ai: 'gunner', range: [10, 26], xp: 10, vox: 'ffSoldier', weapon: { kind: 'ki', dmg: 7, rate: 1.6, burst: 3, burstGap: 0.16, speed: 34, spread: 0.05, color: 0xff60ff } },
+  ffSoldier: { sprite: 'ffSoldier', blink: [6, 12], blinkChance: 0.35, hp: 40, speed: 5.5, team: 'ff', ai: 'gunner', range: [10, 26], xp: 10, vox: 'ffSoldier', weapon: { kind: 'ki', dmg: 7, rate: 1.6, burst: 3, burstGap: 0.16, speed: 34, spread: 0.05, color: 0xff60ff } },
   ffHeavy: { sprite: 'ffHeavy', hp: 170, speed: 3.4, team: 'ff', ai: 'heavy', range: [6, 18], xp: 30, vox: 'ffHeavy', radius: 0.75, height: 2.5, weapon: { kind: 'orb', dmg: 22, rate: 2.4, burst: 1, speed: 20, spread: 0.02, color: 0xff8030, explode: 3 } },
-  ffElite: { sprite: 'ffElite', hp: 130, speed: 9, team: 'ff', ai: 'flyer', range: [12, 28], xp: 45, vox: 'ffElite', weapon: { kind: 'ki', dmg: 8, rate: 2.2, burst: 7, burstGap: 0.07, speed: 30, spread: 0.22, color: 0xff40a0, fan: true } },
+  ffElite: { sprite: 'ffElite', blink: [2.8, 6], hp: 130, speed: 9, team: 'ff', ai: 'flyer', range: [12, 28], xp: 45, vox: 'ffElite', weapon: { kind: 'ki', dmg: 8, rate: 2.2, burst: 7, burstGap: 0.07, speed: 30, spread: 0.22, color: 0xff40a0, fan: true } },
   saibaman: { sprite: 'saibaman', hp: 26, speed: 10, team: 'ff', ai: 'rusher', xp: 8, vox: 'saibaman', radius: 0.4, height: 1.3, weapon: { kind: 'melee', dmg: 12, rate: 0.8 } },
   rrTrooper: { sprite: 'rrTrooper', hp: 45, speed: 5.5, team: 'rr', ai: 'gunner', range: [10, 30], xp: 10, vox: 'rrTrooper', weapon: { kind: 'bullet', dmg: 6, rate: 1.4, burst: 4, burstGap: 0.1, speed: 70, spread: 0.035, color: 0xffd060 } },
   rrRobot: { sprite: 'rrRobot', hp: 240, speed: 3, team: 'rr', ai: 'heavy', range: [8, 26], xp: 35, vox: 'rrRobot', radius: 0.7, height: 2.3, headMult: 1.5, weapon: { kind: 'rocket', dmg: 18, rate: 2.6, burst: 2, burstGap: 0.35, speed: 22, spread: 0.06, color: 0xff5020, explode: 3.5, homing: 1.2 } },
   gpOfficer: { sprite: 'gpOfficer', hp: 90, speed: 6, team: 'ally', ai: 'gunner', range: [8, 26], xp: 0, vox: 'ally', weapon: { kind: 'ki', dmg: 9, rate: 1.2, burst: 3, burstGap: 0.14, speed: 45, spread: 0.04, color: 0x40e0ff } },
   resistance: { sprite: 'resistance', hp: 70, speed: 6, team: 'ally', ai: 'gunner', range: [8, 26], xp: 0, vox: 'ally', weapon: { kind: 'bullet', dmg: 7, rate: 1.3, burst: 4, burstGap: 0.1, speed: 70, spread: 0.04, color: 0xffe080 } },
   rrLoyal: { sprite: 'rrTrooper', hp: 70, speed: 6, team: 'ally', ai: 'gunner', range: [8, 26], xp: 0, vox: 'ally', weapon: { kind: 'bullet', dmg: 7, rate: 1.3, burst: 4, burstGap: 0.1, speed: 70, spread: 0.04, color: 0xffe080 } },
-  saiyan: { sprite: 'saiyan', hp: 900, speed: 12, team: 'ally', ai: 'flyer', range: [6, 22], xp: 0, vox: 'ally', hero: true, weapon: { kind: 'ki', dmg: 30, rate: 0.9, burst: 6, burstGap: 0.06, speed: 55, spread: 0.12, color: 0xffe040, explode: 2.2 } },
+  saiyan: { sprite: 'saiyan', blink: [5, 9], hp: 900, speed: 12, team: 'ally', ai: 'flyer', range: [6, 22], xp: 0, vox: 'ally', hero: true, weapon: { kind: 'ki', dmg: 30, rate: 0.9, burst: 6, burstGap: 0.06, speed: 55, spread: 0.12, color: 0xffe040, explode: 2.2 } },
   namekian: { sprite: 'namekian', hp: 500, speed: 7, team: 'ally', ai: 'gunner', range: [8, 24], xp: 0, vox: 'ally', hero: true, weapon: { kind: 'ki', dmg: 25, rate: 1.5, burst: 2, burstGap: 0.3, speed: 50, spread: 0.02, color: 0xffff80, explode: 2.5 } },
+  rrBazooka: { sprite: 'rrBazooka', hp: 55, speed: 4.6, team: 'rr', ai: 'gunner', range: [14, 34], xp: 16, vox: 'rrTrooper', weapon: { kind: 'rocket', dmg: 20, rate: 3.4, burst: 1, speed: 24, spread: 0.03, color: 0xff7030, explode: 3.2 } },
+  rrTank: { sprite: 'rrTank', hp: 520, speed: 2.4, team: 'rr', ai: 'heavy', range: [12, 40], xp: 60, vox: 'rrRobot', radius: 1.7, height: 2.6, headMult: 1, weapon: { kind: 'rocket', dmg: 26, rate: 3.0, burst: 1, speed: 30, spread: 0.02, color: 0xffa040, explode: 4 } },
+  rrDrone: { sprite: 'rrDrone', hp: 32, speed: 8, team: 'rr', ai: 'flyer', range: [10, 26], xp: 12, vox: 'rrRobot', radius: 0.5, height: 1.0, headMult: 1, weapon: { kind: 'bullet', dmg: 5, rate: 1.6, burst: 3, burstGap: 0.12, speed: 90, spread: 0.03, color: 0xff3020 } },
   civilian: { sprite: 'civilian', hp: 25, speed: 4.5, team: 'civ', ai: 'civilian', xp: 0, vox: 'ally' },
 };
 
@@ -29,7 +32,8 @@ export class Actor {
     this.team = opts.team || T.team; this.hp = this.maxHp = Math.round(T.hp * (opts.hpMult || 1) * (!isFriendly(this.team) && this.team !== 'civ' ? G.difficultyHp || 1 : 1));
     this.pos = pos.clone(); this.vel = V3(); this.facing = rand(-Math.PI, Math.PI);
     this.radius = T.radius || 0.45; this.height = T.height || 1.85; this.headR = this.height * 0.12; this.headMult = T.headMult ?? 2;
-    this.body = new SpriteBody(opts.sprite || T.sprite, 0, opts.scale || 1); this.sprite = opts.sprite || T.sprite; G.scene.add(this.body.group);
+    this.sprite = opts.sprite || pickSprite(T.sprite); this.body = new SpriteBody(this.sprite, 0, opts.scale || 1); G.scene.add(this.body.group);
+    this.canBlink = !!T.blink && Math.random() < (T.blinkChance ?? 1); this.blinkT = rand(2, 5);
     this.dead = false; this.removed = false; this.state = 'idle'; this.target = null; this.thinkT = rand(0, 0.5);
     this.fireT = rand(0.5, 2); this.burstLeft = 0; this.burstT = 0; this.animT = 0; this.walkDist = 0; this.painT = 0; this.deathT = 0;
     this.moveGoal = null; this.strafeDir = Math.random() < 0.5 ? 1 : -1; this.strafeT = 0; this.grounded = true; this.stuckT = 0;
@@ -55,7 +59,7 @@ export class Actor {
     if (this.invuln) { this.body.flash(0.03); return; }
     if (this.hero) dmg *= 0.25;
     this.hp -= dmg; this.body.flash(); this.lastAttacker = src;
-    const look = LOOKS[this.sprite] || LOOKS.ffSoldier; if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
+    const look = lookOf(this.sprite); if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
     if (src === G.player) { G.player.onHitConfirm(head, this); this.aware = true; if (!this.target || Math.random() < 0.5) this.target = G.player; if (!this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); } }
     else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
     if (this.hp <= 0) { this.die(dmg, dir, src, kind); return; }
@@ -65,10 +69,10 @@ export class Actor {
   }
   die(dmg, dir, src, kind) {
     this.dead = true; this.hp = 0; this.deathT = 0; this.stagger = false;
-    const look = LOOKS[this.sprite] || LOOKS.ffSoldier;
+    const look = lookOf(this.sprite);
     const overkill = dmg > this.maxHp * 0.9 || kind === 'explosive';
     this.deathStyle = kind === 'beam' || kind === 'kiburst' ? 'dissolve' : overkill && this.T.ai !== 'heavy' && Math.random() < 0.7 ? 'gib' : 'fall';
-    if (this.sprite === 'rrRobot') this.deathStyle = 'explode';
+    if (this.sprite.startsWith('rrRobot') || this.sprite === 'rrTank' || this.sprite === 'rrDrone') this.deathStyle = 'explode';
     creature(this.pos, this.T.vox, 1, 'death');
     if (this.deathStyle === 'gib') { // Build-engine style gib burst
       const c = this.center(); FX.blood(c, 40, look.blood);
@@ -108,6 +112,29 @@ export class Actor {
     for (const b of G.bosses) { if (!b.dead && isFriendly(this.team) && b.allyTargetable !== false) { const d = b.pos.distanceTo(this.pos); if (d < 80 && d < bd) { bd = d; best = b; } } }
     if (best === P && !this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); }
     return best;
+  }
+  blink(tp) {
+    const W = G.world, [rmin, rmax] = this.T.range || [6, 16];
+    const base = Math.atan2(this.pos.x - tp.x, this.pos.z - tp.z);
+    for (let i = 0; i < 8; i++) {
+      const a = base + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.7), r = rand(rmin, Math.min(rmax, rmin + 10));
+      const x = tp.x + Math.sin(a) * r, z = tp.z + Math.cos(a) * r;
+      if (Math.abs(x) > W.S - 3 || Math.abs(z) > W.S - 3 || Math.hypot(x - this.pos.x, z - this.pos.z) > 16) continue;
+      const gy = W.groundHeightAt(x, z, this.pos.y + 4); if (Math.abs(gy - this.pos.y) > 4) continue;
+      const dest = V3(x, gy, z); const c = dest.clone(); c.y += this.height * 0.6;
+      if (W.pointInSolid(V3(x, gy + 0.9, z)) || W.pointInSolid(V3(x, gy + 1.7, z))) continue;
+      if (!W.lineOfSight(this.center(), c) || !W.lineOfSight(c, tp)) continue; // never through walls, always facing the fight
+      this.afterimage(); FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25); SFX.play('dash', this.pos, 0.5);
+      this.pos.copy(dest); this.vel.set(0, 0, 0); FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2);
+      if (this.fly) this.pos.y = Math.max(this.pos.y, gy + 2);
+      return true;
+    }
+    return false;
+  }
+  afterimage() {
+    const src = this.body.mesh; const geo = src.geometry.clone(); const mat = src.material.clone(); mat.transparent = true; mat.opacity = 0.55; mat.alphaTest = 0.05; mat.depthWrite = false;
+    const m = new THREE.Mesh(geo, mat); m.position.copy(this.body.group.position); m.rotation.copy(src.rotation); G.scene.add(m);
+    let t = 0; const step = () => { t += G.dt || 0.016; mat.opacity = 0.55 * (1 - t / 0.35); if (t < 0.35) requestAnimationFrame(step); else { G.scene.remove(m); geo.dispose(); mat.dispose(); } }; requestAnimationFrame(step);
   }
   alertNow() { this.aware = true; if (G.player && hostile(this.team, 'player')) this.target = G.player; }
   targetPos(t) { return t.center ? t.center() : t.pos; }
@@ -158,6 +185,8 @@ export class Actor {
     } else if (this.goal) {
       const d = V3(this.goal.x - this.pos.x, 0, this.goal.z - this.pos.z); if (d.length() > 3) { wish.copy(d.normalize()); this.facing = Math.atan2(d.x, d.z); } else if (this.onArrive) { const f = this.onArrive; this.onArrive = null; f(this); }
     }
+    // ki users flash-step: a short teleport to a new angle on their target, leaving a fading afterimage
+    if (this.canBlink && tgt && tp && !this.stagger && this.painT <= 0 && !(this.selfDestruct > 0) && G.state === 'play') { this.blinkT -= dt; if (this.blinkT <= 0) { this.blinkT = rand(this.T.blink[0], this.T.blink[1]); this.blink(tp); } }
     // wall following: after bumping an obstacle, slide along it for a moment (no navmesh)
     if (this.slideT > 0 && wish.lengthSq() > 0.05) { this.slideT -= dt; wish.set(this.slideDir.x + wish.x * 0.2, 0, this.slideDir.z + wish.z * 0.2); }
     // separation from other actors

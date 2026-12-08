@@ -3,6 +3,7 @@
 import { THREE, G, rand, V3, clamp, pick } from './core.js';
 import { FX } from './fx.js';
 import { SFX } from './audio.js';
+import { UI_URLS } from './spriteAssets.js';
 
 // ---------- Teams ----------
 export const isFriendly = t => t === 'player' || t === 'ally';
@@ -170,7 +171,18 @@ const PICK = {
   senzu: { color: 0x70ff40, size: 0.3 },
   dragonball: { color: 0xff9a20, size: 0.45 },
   intel: { color: 0xffffff, size: 0.35 },
+  weapon: { color: 0xffe080, size: 0.6 },
 };
+// hand-drawn pickup art (assets/ui_user); weapons use an 8-angle strip so they turn in place
+const ART = { health: 'pickup_health', bigHealth: 'pickup_bigHealth', ammo: 'pickup_ammo', ki: 'pickup_ki', armor: 'pickup_armor', senzu: 'pickup_senzu' };
+const artImg = {};
+function artTexture(key, frames, onAspect) {
+  const url = UI_URLS[key]; if (!url) return null;
+  const t = new THREE.Texture(); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.repeat.x = 1 / frames;
+  const done = img => { t.image = img; t.needsUpdate = true; onAspect(img.width / frames / img.height); };
+  const c = artImg[key]; if (c && c.complete) queueMicrotask(() => done(c)); else { const img = c || (artImg[key] = new Image()); img.addEventListener('load', () => done(img)); if (!c) img.src = url; }
+  return t;
+}
 // 16x16 pixel-art pickup icons (k = outline). Drawn once to canvases, shown as camera-facing sprites.
 const ICON_PAL = { k: '#120c1a', w: '#f4f0e8', g: '#b8b4b0', r: '#e03030', R: '#8a1420', G: '#3ad060', D: '#1c7a3a', y: '#ffd040', Y: '#b07818', o: '#ff9a20', O: '#c05a10', b: '#40b0ff', B: '#1860c0', c: '#a0f0ff', n: '#8a6a2a', N: '#5a4018', s: '#d04020', p: '#d8d0c0', P: '#9a9080' };
 const ICONS = {
@@ -195,8 +207,11 @@ let pickGeo = null;
 export const Pickups = {
   list: [],
   spawn(type, pos, opts = {}) {
-    const d = PICK[type]; const mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
-    mesh.scale.setScalar(d.size * 2.6); mesh.position.copy(pos); mesh.position.y = Math.max(pos.y, 0.6);
+    const d = PICK[type]; const sz = d.size * 2.6; let mesh;
+    const artKey = type === 'weapon' ? 'wpick_' + opts.data : ART[type];
+    const art = artKey && artTexture(artKey, type === 'weapon' ? 8 : 1, a => mesh.scale.set(sz * Math.max(1, a), sz * Math.min(1, 1 / a) * (type === 'weapon' ? 1 : 1), 1));
+    mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: art || iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
+    mesh.scale.setScalar(sz); mesh.position.copy(pos); mesh.position.y = Math.max(pos.y, 0.6);
     G.scene.add(mesh);
     const p = { type, mesh, col: new THREE.Color(d.color), pos: mesh.position, vel: opts.vel ? opts.vel.clone() : V3(rand(-2, 2), rand(3, 6), rand(-2, 2)), life: opts.life ?? 25, data: opts.data, t: 0, magnet: type !== 'dragonball' && type !== 'intel' };
     this.list.push(p); return p;
@@ -209,6 +224,7 @@ export const Pickups = {
       const floor = (G.world ? G.world.groundHeightAt(p.pos.x, p.pos.z, p.pos.y) : 0) + 0.5;
       if (p.pos.y < floor) { p.pos.y = floor; p.vel.set(0, 0, 0); }
       const bob = Math.sin(p.t * 3) * 0.1; p.mesh.position.y += bob * dt * 3;
+      if (p.type === 'weapon') p.mesh.material.map.offset.x = (Math.floor(p.t * 5) % 8) / 8;
       if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.col.r, p.col.g, p.col.b, 0.6);
       if (P && !P.dead) {
         const d = P.center().distanceTo(p.pos);

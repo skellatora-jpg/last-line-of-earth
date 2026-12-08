@@ -14,7 +14,7 @@ export const LOOKS = {
   saibaman: { blood: [0.3, 0.7, 0.2], scale: 0.75 }, rrTrooper: { blood: [0.6, 0.05, 0.05] }, rrRobot: { blood: [0.3, 0.3, 0.3], scale: 1.15, armor: '#b02020' },
   gpOfficer: { blood: [0.6, 0.05, 0.05] }, resistance: { blood: [0.6, 0.05, 0.05] }, saiyan: { blood: [0.6, 0.05, 0.05] }, namekian: { blood: [0.6, 0.2, 0.6] },
   civilian: { blood: [0.6, 0.05, 0.05] }, kragg: { blood: [0.6, 0.1, 0.3], scale: 1.6 }, nyx: { blood: [0.4, 0.1, 0.6], scale: 1.25 }, zorvath: { blood: [0.5, 0.1, 0.5], scale: 1.45 },
-  voss: { blood: [0.6, 0.05, 0.05] }, hollis: { blood: [0.6, 0.05, 0.05] }, quarro: { blood: [0.6, 0.05, 0.05] }, linshui: { blood: [0.6, 0.05, 0.05] }, dot: { blood: [0.6, 0.05, 0.05] },
+  voss: { blood: [0.6, 0.05, 0.05] }, zorvath2: { blood: [0.5, 0.1, 0.5], scale: 1.5 }, rrBazooka: { blood: [0.6, 0.05, 0.05] }, rrDrone: { blood: [0.3, 0.3, 0.3], scale: 1.2 }, rrTank: { blood: [0.3, 0.3, 0.3], scale: 2.6, armor: '#808060' }, hollis: { blood: [0.6, 0.05, 0.05] }, quarro: { blood: [0.6, 0.05, 0.05] }, linshui: { blood: [0.6, 0.05, 0.05] }, dot: { blood: [0.6, 0.05, 0.05] },
 };
 
 // ---------- Loading ----------
@@ -29,15 +29,21 @@ export function preloadSprites() {
   return Promise.all(jobs);
 }
 export function getAtlas(type) { return ATLAS[type] || ATLAS.ffSoldier; }
+// Look variants: an atlas named '<sprite>_<n>' is another face for the same unit (e.g. ffSoldier_3).
+export function pickSprite(base) {
+  const pool = Object.keys(ATLAS).filter(k => k === base || (k.startsWith(base + '_') && /^\d+$/.test(k.slice(base.length + 1))));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : base;
+}
+export function lookOf(key) { return LOOKS[key] || LOOKS[key.replace(/_\d+$/, '')] || {}; }
 
 // ---------- Portraits ----------
 export const CAST = {
   kenji: { p: 'kenji', name: 'Pvt. Kenji Akagi' }, voss: { p: 'voss', name: 'Sgt. Mara Voss' }, hollis: { p: 'hollis', name: 'General Hollis' },
   quarro: { p: 'quarro', name: 'Inspector Quarro' }, tarra: { p: 'saiyan', name: 'Tarra' }, kesh: { p: 'namekian', name: 'Kesh' },
   linshui: { p: 'linshui', name: 'Master Lin Shui' }, dot: { p: 'dot', name: 'Dot' }, zorvath: { p: 'zorvath', name: 'Admiral Zorvath' },
-  nyx: { p: 'nyx', name: 'Captain Nyx' }, kragg: { p: 'kragg', name: 'Kragg the Breaker' }, command: { p: 'rrTrooper', name: 'RR Command' },
-  radio: { p: 'gpOfficer', name: 'Radio' }, okafor: { p: 'rrTrooper', name: 'Cpl. Okafor' }, sato: { p: 'rrTrooper', name: 'Pvt. Sato' }, grell: { p: 'rrTrooper', name: 'Pvt. Grell' },
-  mom: { p: null, name: 'Mom (phone)' }, brandt: { p: 'rrTrooper', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' },
+  nyx: { p: 'nyx', name: 'Captain Nyx' }, kragg: { p: 'kragg', name: 'Kragg the Breaker' }, command: { p: 'command', name: 'RR Command' },
+  radio: { p: 'radio', name: 'Radio' }, okafor: { p: 'okafor', name: 'Cpl. Okafor' }, sato: { p: 'sato', name: 'Pvt. Sato' }, grell: { p: 'grell', name: 'Pvt. Grell' },
+  mom: { p: null, name: 'Mom (phone)' }, brandt: { p: 'brandt', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' },
 };
 export function portrait(id) { const c = CAST[id]; return c && c.p ? PORTRAIT_URLS[c.p] || null : null; }
 export function castName(id) { return CAST[id] ? CAST[id].name : id; }
@@ -45,7 +51,7 @@ export function castName(id) { return CAST[id] ? CAST[id].name : id; }
 // ---------- Billboard ----------
 export class SpriteBody {
   constructor(type, variant = 0, scale = 1) {
-    this.atlas = getAtlas(type); const look = LOOKS[type] || {}; const s = (look.scale || 1) * scale; this.scale = s;
+    this.atlas = getAtlas(type); const look = lookOf(type); const s = (look.scale || 1) * scale; this.scale = s;
     this.w = CW / PPM * s; this.h = CH / PPM * s;
     const geo = new THREE.PlaneGeometry(this.w, this.h); geo.translate(0, this.h / 2 - 6 / PPM * s, 0);
     this.mat = new THREE.MeshBasicMaterial({ map: this.atlas.tex, alphaTest: 0.5, side: THREE.DoubleSide, fog: true });

@@ -49,7 +49,7 @@ export class Ctx {
   boss(id, pos, o = {}) { const b = spawnBoss(id, pos, o); UI.setBoss(b, o.objectiveText); Music.play(o.music || 'boss', 1); return b; }
   dragonBall(n, pos) { if (!G.save.dragonBalls.includes(n)) { const p = Pickups.spawn('dragonball', pos.clone().setY(1), { life: 1e9, data: n, vel: V3() }); p.magnet = false; } }
   intel(id, pos) { if (!G.save.intel.includes(id)) { const p = Pickups.spawn('intel', pos.clone().setY(1), { life: 1e9, data: id, vel: V3() }); } }
-  supply(pos) { Pickups.spawn('bigHealth', pos.clone().setY(1), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(1, 1, 0)), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(-1, 1, 0)), { life: 1e9, vel: V3() }); }
+  supply(pos) { Pickups.spawn('bigHealth', pos.clone().setY(1), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(1, 1, 0)), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(-1, 1, 0)), { life: 1e9, vel: V3() }); const ws = ['smg', 'rocket', 'minigun', 'flamer']; Pickups.spawn('weapon', pos.clone().add(V3(0, 1, 1.6)), { life: 1e9, vel: V3(), data: ws[Math.floor(Math.random() * ws.length)] }); }
   // cutscene: freezes play, letterbox, script drives the camera
   *cine(fn) {
     const prev = G.state; G.state = 'cutscene'; G.camOverride = true; UI.letterbox(true); if (this.P) this.P.frozen = true;
