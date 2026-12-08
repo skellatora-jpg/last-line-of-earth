@@ -90,9 +90,7 @@ CHARS = {
     'nyx':      ('bosses', 3, 0, 'bosses', 3, 0, R(BOSS, kiThrow=('a', 12), charge=('a', 10), powerUp=('a', 9)), HUMAN, V7),
     'zorvath2': ('bosses', 4, 0, 'bosses', 4, 0, R(BOSS, kiThrow=('a', 12), powerUp=('a', 9), hover=('a', 8)), HUMAN, V7),
     # --- Red Ribbon army
-    'rrTrooper':   ('soldiers', 0, 0, 'soldiers', 0, 0, SOLDIER, HUMAN, V8),
-    'rrTrooper_2': ('soldiers', 2, 0, 'soldiers', 2, 0, SOLDIER, HUMAN, V8),
-    'rrTrooper_3': ('soldiers', 3, 0, 'soldiers', 3, 0, SOLDIER, HUMAN, V8),
+    # rrTrooper / rrTrooper_2 now come from import_user2.py (beret trooper and officer sheet)
     'rrBazooka':   ('soldiers', 1, 0, 'soldiers', 1, 0, SOLDIER, HUMAN, V8),
     'voss':        ('soldiers', 4, 0, 'soldiers', 4, 0, SOLDIER, HUMAN * 0.97, V8),
     'hollis':      ('soldiers', 5, 0, 'soldiers', 5, 0, SOLDIER, HUMAN, V8),
