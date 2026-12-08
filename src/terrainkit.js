@@ -253,9 +253,11 @@ export function sandbagArc(x, z, r, a0, a1) { // half ring of sandbags on a crat
 
 // ---- rubble barricade: an uneven heap with slabs, spill-out debris on both sides, rebar and dust ----
 const rebarM = new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: 0.7, metalness: 0.5 });
-export function rubbleWall(x, z, len, axis, h) {
+export function rubbleWall(x, z, len, axis, h, natural = false) {
   const W = G.world, ax = axis === 'x', at = (t, o) => ax ? [x + t, z + o] : [x + o, z + t];
-  const concM = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95, flatShading: true }), darkM = new THREE.MeshStandardMaterial({ color: 0x3a3532, roughness: 1, flatShading: true });
+  // each heap gets a palette: grey office concrete, red brick, pale plaster, or fire-blackened
+  const [cc, dc] = natural ? [0x9a6a4a, 0x5a3a2a] : pick([[0x8e8a82, 0x3a3532], [0x8e8a82, 0x3a3532], [0xa0604a, 0x4a2a22], [0xc0b8a8, 0x6a6258], [0x625e58, 0x221e1c]]);
+  const concM = new THREE.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new THREE.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
   const chunks = [], slabs = [];
   // core: columns of uneven height (a heap, not a hedge)
   const cols = Math.ceil(len / 1.1);
@@ -280,6 +282,36 @@ export function rubbleWall(x, z, len, axis, h) {
   // dust stain under the spill
   const dust = new THREE.Mesh(new THREE.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new THREE.MeshBasicMaterial({ color: 0x6a645c, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   dust.rotation.x = -Math.PI / 2; dust.position.set(x, 0.03, z); W.root.add(dust);
+  if (!natural) rubbleJunk(x, z, len, axis, h, at);
+}
+// Man-made wreckage mixed into a rubble heap so it reads as a fallen building rather than a rock pile:
+// steel I-beams jutting out at angles, bent pipes, broken window frames with glass, AC units, tyres, a toppled sign.
+const steelM = new THREE.MeshStandardMaterial({ color: 0x5e4a40, roughness: 0.55, metalness: 0.6, flatShading: true });
+const steelM2 = new THREE.MeshStandardMaterial({ color: 0x3e4a52, roughness: 0.5, metalness: 0.7, flatShading: true });
+const pipeM = new THREE.MeshStandardMaterial({ color: 0x8a8c88, roughness: 0.45, metalness: 0.6 });
+const frameM = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.6 }), glassM = new THREE.MeshStandardMaterial({ color: 0x5a8ab8, metalness: 0.6, roughness: 0.1, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
+const acM = new THREE.MeshStandardMaterial({ color: 0xc8c6be, roughness: 0.6, metalness: 0.2 }), tyreM = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+function iBeam(l, m) { const g = new THREE.Group(); const w = 0.42, t = 0.07; for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, t, l), m); f.position.y = s * (w / 2 - t / 2); g.add(f); } g.add(new THREE.Mesh(new THREE.BoxGeometry(t, w, l), m)); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; }
+export function rubbleJunk(x, z, len, axis, h, at) {
+  const W = G.world; at = at || ((t, o) => axis === 'x' ? [x + t, z + o] : [x + o, z + t]); const yaw = axis === 'x' ? 0 : Math.PI / 2;
+  // I-beams: lean out of the heap, some resting on the spill
+  for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) {
+    const b = iBeam(rand(3, 6.5), Math.random() < 0.6 ? steelM : steelM2); const [px, pz] = at(rand(-len / 2 + 1, len / 2 - 1), rand(-1.5, 1.5));
+    b.position.set(px, rand(h * 0.3, h * 0.75), pz); b.rotation.set(rand(-0.7, 0.7), yaw + rand(-1.2, 1.2), rand(-0.5, 0.5)); W.root.add(b);
+  }
+  // pipes and conduit
+  for (let k = 0; k < Math.round(len / 5); k++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, rand(1.6, 3.2), 8), pipeM); const [px, pz] = at(rand(-len / 2, len / 2), rand(-2, 2)); p.position.set(px, rand(0.3, h * 0.5), pz); p.rotation.set(rand(0.6, 1.5), rand(0, 3), rand(-0.4, 0.4)); p.castShadow = true; W.root.add(p); }
+  // broken window frames (some glass left in)
+  for (let k = 0; k < Math.round(len / 6); k++) {
+    const g = new THREE.Group(), fw = rand(1.2, 1.8), fh = rand(1.4, 2);
+    for (const [w, hh, ox, oy] of [[fw, 0.1, 0, fh / 2], [fw, 0.1, 0, -fh / 2], [0.1, fh, fw / 2, 0], [0.1, fh, -fw / 2, 0], [0.06, fh, 0, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 0.1), frameM); m.position.set(ox, oy, 0); g.add(m); }
+    if (Math.random() < 0.7) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(fw * 0.45, fh * rand(0.4, 0.9)), glassM); gl.position.set(-fw / 4, -fh * 0.1, 0); g.add(gl); }
+    const [px, pz] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(0.8, 2.4)); g.position.set(px, rand(0.4, h * 0.5), pz); g.rotation.set(rand(-1.2, -0.3), rand(0, 6), rand(-0.4, 0.4)); W.root.add(g);
+  }
+  // AC units, tyres, the odd toppled street sign
+  for (let k = 0; k < Math.round(len / 7); k++) { const a = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 0.7), acM); const [px, pz] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1, 3)); a.position.set(px, 0.4, pz); a.rotation.set(rand(-0.3, 0.3), rand(0, 3), rand(-0.5, 0.5)); a.castShadow = true; W.root.add(a); const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 12), steelM2); gr.rotation.z = Math.PI / 2; gr.position.set(0.56, 0, 0); a.add(gr); }
+  for (let k = 0; k < Math.round(len / 9); k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.16, 6, 12), tyreM); const [px, pz] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.2, 3.4)); t.position.set(px, 0.2, pz); t.rotation.set(Math.PI / 2 + rand(-0.3, 0.3), 0, rand(0, 3)); W.root.add(t); }
+  if (len > 9 && Math.random() < 0.6) { const g = new THREE.Group(); const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 6), pipeM); post.position.y = 1.3; g.add(post); const plate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.04), new THREE.MeshStandardMaterial({ color: pick([0x2a7a3a, 0xc8a020, 0x2a4a9a, 0xb02020]), roughness: 0.5 })); plate.position.y = 2.5; plate.rotation.z = Math.PI / 4; g.add(plate); const [px, pz] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.5, 3)); g.position.set(px, 0.1, pz); g.rotation.set(rand(1.1, 1.4), rand(0, 6), 0); W.root.add(g); }
 }
 // ---- desert: wind-rippled sand floor and smooth dunes. Each dune is one smooth mesh; underneath, stacked 0.45 m
 // collider slabs follow its contour lines, so you can walk up it like any stepped hill. Rotation is 0 or 90 degrees

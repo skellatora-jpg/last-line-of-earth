@@ -11,6 +11,7 @@ import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
+import { buildCar } from './vehicles.js';
 
 const P = () => G.player;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
@@ -26,10 +27,30 @@ function layout() {
   tank.position.set(7, 0, 98); tank.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(tank); W.addCollider(5, 0, 95, 9, 2.8, 101);
   // route shaping: the firebase street only opens north
   L.blockade(-21, 90, 40, 'z', 5); L.blockade(21, 90, 40, 'z', 5); // run to the map edge so the firebase can't be left sideways
-  // --- collapsed tower blocks Hoi-Poi Avenue at the 40th street intersection ---
-  L.blockade(0, 48, 18, 'x', 7); L.blockade(0, 32, 18, 'x', 7); L.blockade(-11, 40, 18, 'z', 7);
-  const fallen = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 30, 16), new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.8 })); fallen.rotation.z = Math.PI / 2 - 0.15; fallen.rotation.y = 0.5; fallen.position.set(-2, 3.5, 44); fallen.castShadow = true; W.root.add(fallen);
-  W.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+  // --- Capsule Corp office tower on the 40th Street corner: standing at the start, a pod takes out its base during the
+  //     first fight and it topples across Hoi-Poi Avenue, burying the intersection (collapseTower below) ---
+  const towerG = new THREE.Group(); towerG.position.set(-13, 0, 47); towerG.rotation.order = 'YXZ'; towerG.rotation.y = 0.26;
+  { const cream = new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.8 }), glass = new THREE.MeshStandardMaterial({ color: 0x4a7ab0, metalness: 0.5, roughness: 0.2, emissive: 0x0a1424 }), trim = new THREE.MeshStandardMaterial({ color: 0xc04030, roughness: 0.6 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.4, 30, 16), cream); body.position.y = 15; towerG.add(body);
+    for (let k = 0; k < 7; k++) { const band = new THREE.Mesh(new THREE.CylinderGeometry(4.08 + (k < 1 ? 0.3 : 0), 4.08 + (k < 1 ? 0.3 : 0), 1.3, 16, 1, true), glass); band.position.y = 3 + k * 3.9; towerG.add(band); }
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(4.6, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass); crown.position.y = 30; towerG.add(crown);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.35, 6, 20), trim); ring.rotation.x = Math.PI / 2; ring.position.y = 30; towerG.add(ring);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6), trim); mast.position.y = 36; towerG.add(mast);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3020 })); lamp.position.y = 39; towerG.add(lamp); }
+  towerG.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(towerG);
+  const towerCol = W.addCollider(-17, 0, 43, -9, 30, 51); L.sign('CAPSULE CORP. EAST', V3(-8.8, 5, 47), '#ffffff', 0.8).rotation.y = Math.PI / 2;
+  const collapseTower = () => Tasks.run((function* () {
+    W.addCollider(-9, 0, 47, 9, 7, 49); // seal the avenue at once so nobody sprints under it
+    FX.explosion(V3(-10, 2, 47), 6); SFX.play('bigExplosion', V3(-10, 2, 47)); G.shake = 0.9;
+    for (let i = 0; i < 3; i++) { FX.puff(V3(-13 + rand(-3, 3), rand(1, 4), 47 + rand(-3, 3)), 14, [0.6, 0.55, 0.5], 3); yield 0.25; }
+    SFX.play('debris', V3(-13, 10, 47)); let t = 0; const D = 2.4, END = -(Math.PI / 2 - 0.12);
+    while (t < D) { t = Math.min(D, t + G.dt); const k = t / D; towerG.rotation.z = END * k * k; if (Math.random() < 0.5) FX.debris.spawn(V3(-13 + rand(-2, 6), rand(4, 20) * (1 - k), 47 + rand(-3, 3)), V3(rand(-3, 6), rand(0, 4), rand(-3, 3)), rand(0.3, 0.9), 0xe8dcc8); yield null; }
+    const i = W.colliders.indexOf(towerCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true;
+    G.shake = 1.6; SFX.play('bigExplosion', V3(0, 2, 42)); FX.explosion(V3(8, 2, 40), 8);
+    for (let n = 0; n < 10; n++) FX.puff(V3(rand(-14, 16), rand(0.5, 3), 40 + rand(-8, 8)), 16, [0.62, 0.58, 0.52], 4);
+    L.blockade(0, 48, 18, 'x', 7); L.blockade(0, 32, 18, 'x', 7); L.blockade(-11, 40, 18, 'z', 7);
+    W.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+  })());
   // --- Kame Mart (enterable interior) fills the block east of the avenue ---
   L.room(20, 60, 23, 23, 6, [{ side: 'w', at: 0, w: 4 }, { side: 'n', at: -1, w: 4 }], { color: 0xf0e4c8, light: 0xfff4e0 });
   const shelfM = new THREE.MeshStandardMaterial({ color: 0xd04030, roughness: 0.6 }), goods = [0xf0c030, 0x40a0e0, 0x50c060, 0xf07090].map(c => new THREE.MeshStandardMaterial({ color: c }));
@@ -55,9 +76,16 @@ function layout() {
   L.secret(V3(28, 0, 32), 1.6, () => { Pickups.spawn('intel', V3(28, 1, 31.5), { life: 1e9, data: 'ff_orders', vel: V3() }); Pickups.spawn('armor', V3(27, 1, 32.5), { life: 1e9, vel: V3() }); });
   // --- RR security gate on 40th Ave (needs the RED key) ---
   const gate = L.door(40, 14, 19, 6, 'x', { key: 'red' });
-  L.blockade(40, -12, 18, 'x', 7); L.blockade(52, 0, 18, 'z', 7);
+  L.blockade(52, 0, 18, 'z', 7);
+  // --- the plaza road is a wall of burning fuel trucks: the squad loops north up 40th Avenue ---
+  L.blockade(27, 0, 10, 'z', 4, 'sandbag'); for (const z of [-3, 3]) { const tr = buildCar(z < 0 ? 0xb01a14 : 0xd8d0c0, true); tr.scale.set(1.3, 1.5, 1.6); tr.position.set(30, 0, z); tr.rotation.y = Math.PI / 2 + z * 0.08; W.root.add(tr); W.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2); W.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 }); }
+  L.blockade(52, -40, 18, 'z', 7); L.blockade(40, -52, 18, 'x', 7); L.blockade(-12, -40, 18, 'z', 7); L.blockade(0, -52, 18, 'x', 7);
+  // stranded city bus on 40th (civilians pinned inside)
+  const busM = new THREE.MeshStandardMaterial({ color: 0xe8b020, roughness: 0.6 }), glass = new THREE.MeshStandardMaterial({ color: 0x1a2a38, roughness: 0.2, metalness: 0.4 });
+  W.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 }); W.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
+  W.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
   // --- Central Plaza: fountain, hero statue, East City Tower landmark ---
-  L.blockade(0, -30, 18, 'x', 7); L.blockade(-30, 0, 18, 'z', 7);
+  L.blockade(-30, 0, 18, 'z', 7);
   const whiteT = pxConcrete('#ecebe4').clone(); whiteT.repeat.set(0.25, 0.25); whiteT.needsUpdate = true;
   const white = new THREE.MeshStandardMaterial({ map: whiteT, roughness: 0.4 });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(6, 0.6, 8, 40), white); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.6, 6); W.root.add(ring);
@@ -77,7 +105,7 @@ function layout() {
   tower.position.set(-14, 0, -14); tower.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(tower); W.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
   // --- other secret: firebase watchtower roof (jet / grapple up) ---
   L.secret(V3(-8, 9.5, 96), 3, () => { Pickups.spawn('armor', V3(-8, 10.5, 95), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', V3(-7, 10.5, 97), { life: 1e9, vel: V3() }); Pickups.spawn('ki', V3(-9, 10.5, 97), { life: 1e9, vel: V3() }); });
-  return { gate, closet };
+  return { gate, closet, collapseTower };
 }
 
 // streaking meteor-like pod impacts for the prologue (no enemies)
@@ -85,7 +113,7 @@ function* podRain(n, center, spread) { for (let i = 0; i < n; i++) { Level.podDr
 
 export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', brief: 'Six hours ago, Earth\'s great fighters vanished from the planet. Two hours ago, the Frieza Force arrived. Red Ribbon Army Fireteam Crane holds the south gate of East City. Two million civilians are behind them.',
   world: { theme: 'city', sky: 'day', seed: 101, size: 110, war: 0.75, solidLots: true, noParks: true,
-    clear: [{ x: 0, z: 96, r: 14 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }] },
+    clear: [{ x: 0, z: 96, r: 14 }, { x: -13, z: 47, r: 6 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }, { x: 40, z: -40, r: 12 }, { x: 0, z: -40, r: 13 }, { x: 40, z: -20, r: 7 }, { x: 0, z: -20, r: 7 }, { x: 20, z: -40, r: 7 }] },
   start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'war', prologue: true,
   *script(c) {
     const lay = layout();
@@ -152,14 +180,16 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
     yield* c.reach(V3(0, 0, 70), 9, 'AVENUE');
     c.radio('voss', 'Contact! Pods incoming — light them up!');
     c.objective('Clear Hoi-Poi Avenue');
-    for (let i = 0; i < 5; i++) Tasks.run((function* () { yield i * 0.4; Level.podDrop(V3(rand(-5, 5), 0, 52 + rand(-3, 6)), 'ffSoldier'); })());
+    for (let i = 0; i < 5; i++) Tasks.run((function* () { yield i * 0.4; Level.podDrop(V3(rand(-5, 5), 0, 54 + rand(-2, 6)), 'ffSoldier'); })());
+    // one pod comes in wide and slams into the base of the Capsule Corp tower: it topples across 40th
+    Tasks.run((function* () { yield 1.2; Level.podDrop(V3(-9.5, 0, 46), null, { noTele: true, dur: 1.1 }); yield 1.15; lay.collapseTower(); c.radio('okafor', 'The TOWER— get back, get back! It\'s coming down!'); })());
     yield 3;
     for (let i = 0; i < 6; i++) { const cv = spawn('civilian', V3(rand(-6, 6), 0, rand(58, 64)), {}); cv.goal = V3(rand(-4, 4), 0, 104); cv.onArrive = a => a.remove(); }
     c.radio('sato', 'Civilians running our way — watch your fire!');
     yield* c.waitClear(60, 0);
     yield* c.cine(function* (c) {
       yield* c.cam(V3(3, 3, 62), V3(1, 3.5, 56), V3(0, 4, 44), V3(0, 4, 44), 2.5);
-      yield* c.say('okafor', 'Avenue\'s blocked. A whole tower came down across 40th.');
+      yield* c.say('okafor', 'That pod took the whole Capsule Corp tower down across 40th. Avenue\'s buried.');
       yield* c.say('voss', 'Then we go through. Kame Mart — east side. In through the front, out the north loading door.');
     });
 
@@ -209,12 +239,56 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
     yield 6; yield* c.waitClear(80, 1);
     c.objective('Open the RR security gate', 'Use the RED keycard');
     yield () => lay.gate.open;
-    c.radio('voss', 'Gate\'s open. Brandt can file a complaint.'); c.objective('Head for Central Plaza', 'Through the gate, then west');
-    yield* c.reach(V3(40, 0, 2), 7, 'PLAZA ROAD');
-    // scouter moment
-    const elite = spawn('ffElite', V3(28, 0, 0), {}); elite.facing = -Math.PI / 2; elite.passive = true;
+    c.radio('voss', 'Gate\'s open. Brandt can file a complaint.'); c.objective('Head for Central Plaza', 'Through the gate');
+    yield* c.reach(V3(40, 0, 5), 7, 'GATE');
     yield* c.cine(function* (c) {
-      yield* c.cam(V3(36, 2.2, 3), V3(35, 2, 2), V3(28, 2, 0), V3(28, 2.2, 0), 2);
+      yield* c.cam(V3(41, 3, 9), V3(40, 3.2, 6), V3(30, 3, 0), V3(29, 3, 0), 2.2);
+      yield* c.say('voss', 'Plaza road\'s a wall of burning fuel trucks. We loop north up 40th and come down on the plaza from the far side.');
+      yield* c.say('okafor', 'Scenic route. My favourite.');
+    });
+
+    // ================= 40TH AVENUE: THE STRANDED BUS =================
+    c.objective('Loop north up 40th Avenue', 'The plaza road is on fire');
+    yield* c.reach(V3(40, 0, -22), 8, '40TH AVE');
+    const busCivs = []; for (let i = 0; i < 6; i++) { const cv = spawn('civilian', V3(39.2 + rand(-0.4, 0.6), 0, -42 + i * 1.6), { passive: true }); cv.facing = Math.PI / 2; busCivs.push(cv); }
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(43, 3, -24), V3(42, 3, -28), V3(37, 2, -38), V3(37, 2, -38), 2.2);
+      yield* c.say('sato', 'A city bus — there are people in there! They\'re pinned down!');
+      yield* c.say('voss', 'Then that\'s our line. Nothing purple touches that bus.');
+    });
+    c.objective('Protect the stranded bus', 'Civilians are pinned inside');
+    c.music('war', 0.9);
+    yield* c.waves([
+      { at: V3(44, 0, -46), types: ['ffSoldier', 'saibaman', 'ffSoldier'], n: 5, pods: true, say: ['voss', 'Pods! Keep them off the bus!'] },
+      { at: V3(26, 0, -40), types: ['ffSoldier', 'ffSoldier', 'saibaman', 'ffHeavy'], n: 5, drop: true, say: ['okafor', 'Dropship on the cross street — and a heavy with it!'] },
+      { at: V3(40, 0, -46), types: ['saibaman'], n: 7, pods: true, say: ['sato', 'Saibamen! Don\'t let them reach the windows!'] },
+    ]);
+    busCivs.forEach(cv => { if (!cv.dead) { cv.passive = false; cv.goal = V3(40, 0, 34); cv.onArrive = a => a.remove(); } });
+    c.radio('sato', 'Go, go! South through the gate — the firebase will take you in!');
+    c.supply(V3(44, 0, -30));
+    yield 3;
+
+    // ================= LOTUS STREET: THE POD BEACON =================
+    c.objective('Head west on Lotus Street');
+    yield* c.reach(V3(22, 0, -40), 7, 'LOTUS ST');
+    let beaconDown = false; const bcn = c.structure('pylon', V3(0, 0, -45), { team: 'ff', hp: 700, label: 'POD BEACON', onDestroy: () => beaconDown = true });
+    bcn.mk = UI.marker(() => bcn.dead ? null : bcn.center(), 'POD BEACON 100%', '#ff60ff');
+    Level.group(['ffSoldier', 'ffSoldier', 'saibaman', 'ffSoldier'], [V3(-4, 0, -38), V3(5, 0, -40), V3(0, 0, -34), V3(3, 0, -50)]);
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(18, 3, -38), V3(14, 3.5, -39), V3(0, 6, -45), V3(0, 7, -45), 2.4);
+      yield* c.say('voss', 'That spire\'s a homing beacon. Every pod in the sky is steering for it. Knock it down!');
+    });
+    c.objective('Destroy the pod beacon', 'Pods keep landing while it stands');
+    const podT = Tasks.run((function* () { while (!beaconDown) { yield 5.5; if (!beaconDown) Level.podDrop(G.world.randomOpenPoint(0, -40, 5, 14), pick(['ffSoldier', 'saibaman', 'saibaman'])); } })());
+    yield () => beaconDown; podT.kill();
+    c.radio('voss', 'Beacon\'s down! Now south — the plaza\'s right below us.');
+    yield* c.waitClear(40, 1);
+    c.objective('Head for Central Plaza', 'South down Hoi-Poi Avenue');
+    yield* c.reach(V3(0, 0, -26), 7, 'PLAZA ROAD');
+    // scouter moment
+    const elite = spawn('ffElite', V3(0, 0, -14), {}); elite.facing = 0; elite.passive = true;
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(2, 2.2, -22), V3(1.5, 2, -21), V3(0, 2, -14), V3(0, 2.2, -14), 2);
       yield* c.say('ff', '*beep beep* ...Power level: five. FIVE! Is this really all Earth has left?', { hold: 1.5 });
       yield* c.say('voss', 'Five plus a rifle, freak.');
     });
@@ -223,7 +297,7 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
 
     // ================= CENTRAL PLAZA: CARRIER BOSS =================
     c.objective('Reach Central Plaza');
-    yield* c.reach(V3(22, 0, 0), 9, 'PLAZA');
+    yield* c.reach(V3(0, 0, -12), 9, 'PLAZA');
     yield* c.cine(function* (c) {
       yield* c.cam(V3(20, 3, 6), V3(14, 5, 10), V3(0, 10, 0), V3(0, 24, -6), 3);
       yield* c.say('voss', 'That\'s a siege carrier. Its turrets will level the district. Hit the turrets, then the core!');

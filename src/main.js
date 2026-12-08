@@ -337,7 +337,7 @@ DBG.auto = (id, o = {}) => {
       if (o.kill !== false) for (const a of G.actors) if (!a.dead && hostile(a.team, 'player') && a.team !== 'civ') a.damage(99999, a.center(), null, null, 'beam');
       for (const s of (G.structures || [])) if (!s.dead && s.team !== 'ally' && !s.invuln && s.team !== 'none' && s.pos.distanceTo(G.player.pos) < 16) s.damage(99999, s.center());
       if (o.boss !== false) for (const b of G.bosses) if (!b.dead && !b.def.invulnerable && !b.invulnerable) { b._t0 = b._t0 || G.time; if (G.time - b._t0 > 3) b.die(); }
-      const m = o.tp !== false && (UI.markerList.find(m => m.getPos() && /KEY/.test(m.label)) || UI.markerList.find(m => m.getPos()));
+      const m = o.tp !== false && (UI.markerList.find(m => m.getPos() && /KEY/.test(m.label)) || [...UI.markerList].reverse().find(m => m.getPos()));
       if (m) { const p = m.getPos(); if (G.player.pos.distanceTo(p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
         for (const dd of G.world.destructibles) if (dd.explosive && dd.hp > 0 && dd.pos.distanceTo(p) < 5) G.world.destroyProp(dd); }
     } catch (e) { H.log.push('ERR ' + e.message); }

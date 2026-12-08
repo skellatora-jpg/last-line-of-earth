@@ -25,14 +25,29 @@ function tower(x, z, h = 8) { const W = G.world, m = L.mat(0x4a5a32), c = L.mat(
 // ======================================================================= M2
 function layoutM2() {
   const W = G.world;
-  road(-7, -110, 7, 110); for (let z = -106; z < 110; z += 9) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 4), new THREE.MeshBasicMaterial({ color: 0xd8c050 })); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.05, z); W.root.add(l); }
+  road(-7, -140, 7, 140); for (let z = -136; z < 140; z += 9) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 4), new THREE.MeshBasicMaterial({ color: 0xd8c050 })); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.05, z); W.root.add(l); }
   // canyon walls. West: secret cave at z -24..-16, low shelf at z 60..90 (jet up for a secret)
-  L.cliff(-44, -110, -22, -24, 22); L.cliff(-44, -16, -22, 60, 22); L.cliff(-44, 60, -24, 90, 10); L.cliff(-44, 90, -22, 110, 22);
+  L.cliff(-44, -140, -22, -24, 22); L.cliff(-44, -16, -22, 60, 22); L.cliff(-44, 60, -24, 90, 10); L.cliff(-44, 90, -22, 140, 22);
+  // the Narrows (z -128..-114): the canyon pinches to 26 m under a natural rock arch — the demolition target
+  L.cliff(-22, -130, -13, -114, 22); L.cliff(13, -130, 22, -114, 22);
+  const archM = L.rock().clone(); archM.color = new THREE.Color(0xf0c890); archM.emissive = new THREE.Color(0x3a2010);
+  const arch = [W.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
+  const archL = new THREE.PointLight(0xffb070, 6, 30); archL.position.set(0, 8, -112); W.root.add(archL); arch.push(archL);
+  for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1.5, 2.6), 0), archM); b.position.set(-12 + i * 4, 15.4 + rand(-0.3, 0.6), -121 + rand(-1, 1)); b.rotation.set(rand(0, 3), rand(0, 3), 0); W.root.add(b); arch.push(b); }
+  // Demo team Kilo's truck, burnt out at the arch
+  const kilo = buildCar(0x4a5a32, true); kilo.scale.set(1.3, 1.5, 1.8); kilo.position.set(4, 0, -108); kilo.rotation.y = 0.5; W.root.add(kilo); W.addCollider(2, 0, -111, 6, 2.2, -105); W.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
+  W.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(0x6a6a60)); tankWreck(-8, -96, 0.9); tankWreck(9, -78, -1.3);
+  L.blockade(-9, -70, 7, 'x', 2, 'sandbag'); L.blockade(10, -66, 6, 'x', 2, 'sandbag');
+  const blowArch = () => {
+    for (const m of arch) { W.root.remove(m); const i = W.colliders.findIndex(c => c.mesh === m); if (i >= 0) W.colliders.splice(i, 1); }
+    W.gridDirty = true; L.blockade(0, -121, 26, 'x', 9, 'rock');
+    for (let i = 0; i < 40; i++) FX.debris.spawn(V3(rand(-12, 12), rand(4, 14), -121 + rand(-2, 2)), V3(rand(-8, 8), rand(2, 12), rand(-6, 10)), rand(0.4, 1.4), 0x7a6a5a);
+  };
   L.box(-44, -24, -34, -16, 22, L.rock()); L.box(-34, -24, -22, -16, 14, L.rock(), { y: 8 });
   const caveL = new THREE.PointLight(0xffa040, 8, 14); caveL.position.set(-28, 3, -20); W.root.add(caveL);
   L.breakWall(-22.4, 0, -20, 1, 8, 8);
   // East: the gully (z -4..4) cuts deep into the cliff; enemies flank through it
-  L.cliff(22, -110, 64, -4, 22); L.cliff(22, 4, 64, 110, 22); L.box(58, -4, 64, 4, 22, L.rock());
+  L.cliff(22, -140, 64, -4, 22); L.cliff(22, 4, 64, 140, 22); L.box(58, -4, 64, 4, 22, L.rock());
   const tanks = []; let sealed = false;
   for (const z of [-2, 2]) { const tm = new THREE.MeshStandardMaterial({ color: 0xc8a030, metalness: 0.4, roughness: 0.5 }); W.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 0xc8a030 }); const dd = W.destructibles[W.destructibles.length - 1]; tanks.push(dd); dd.onDestroy = () => { if (sealed) return; sealed = true; Tasks.run((function* () { yield 0.4; L.blockade(30, 0, 9, 'z', 9); FX.explosion(V3(30, 3, 0), 9); SFX.play('bigExplosion', V3(30, 2, 0)); G.shake = 1; UI.toast('GULLY SEALED', '#ffc040', 2.5); })()); }; }
   L.sign('FUEL — FLAMMABLE', V3(27, 4.4, 0), '#ffb020', 0.8).rotation.y = -Math.PI / 2;
@@ -61,14 +76,14 @@ function layoutM2() {
   jersey(-8.6, 86, 0, 3); jersey(8.6, 70, 0, 2); jersey(-8.6, -8, 0, 2); jersey(8.6, -54, 0, 3); jersey(-4, -90, Math.PI / 2 + 0.3, 2);
   tent(-16, 18, Math.PI / 2); tent(-16, 30, Math.PI / 2 + 0.2); tent(17, 74, -Math.PI / 2); tent(-16, 76, Math.PI / 2);
   for (const [x, z] of [[-16, 10], [15, 14], [-17, 66], [16, 82], [-15, -40], [16, -26]]) crateStack(x, z);
-  roadDebris(-6.5, -108, 6.5, 108, 70);
-  for (let i = 0; i < 40; i++) { const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-105, 105); if (W.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3)); }
+  roadDebris(-6.5, -136, 6.5, 136, 90); lampPost(-8.2, -100, Math.PI / 2, false); lampPost(8.2, -88, -Math.PI / 2, true);
+  for (let i = 0; i < 52; i++) { const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-112, 135); if (W.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3)); }
   for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
-  return { tanks, sealed: () => sealed };
+  return { tanks, sealed: () => sealed, blowArch };
 }
 
 export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9 — Diablo Wastes', brief: 'The enemy main column is pushing toward East City through the canyon highway. Hold three fallback lines, give ground only when ordered, and make them pay for every metre.',
-  world: { theme: 'wasteland', sky: 'dusk', seed: 202, size: 110, war: 1, bare: true }, start: { pos: V3(0, 0, 96), yaw: 0 }, music: 'war',
+  world: { theme: 'wasteland', sky: 'dusk', seed: 202, size: 140, war: 1, bare: true, clear: [{ x: 0, z: -112, r: 18 }, { x: 0, z: -84, r: 14 }, { x: 0, z: -125, r: 14 }] }, start: { pos: V3(0, 0, 96), yaw: 0 }, music: 'war',
   *script(c) {
     const lay = layoutM2();
     const voss = spawn('rrLoyal', V3(3, 0, 92), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' });
@@ -85,9 +100,47 @@ export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9
       yield* c.say('kenji', 'Whatever they are, they\'re throwing beams the size of buildings.');
       yield* c.say('voss', 'Not our fight. Ours is the column coming down this canyon. Three lines — forward trench, the tank graveyard, the overpass. We hold each one until I say fall back.');
       yield* c.say('okafor', 'And if they break the overpass?');
-      yield* c.say('voss', 'Then East City finds out what we were worth. Move up!');
+      yield* c.say('voss', 'Then East City finds out what we were worth.');
+      yield* c.say('command', 'Voss, before you dig in — demo team Kilo went dark at the Narrows. That arch has to come down or their armour rolls straight through.');
+      yield* c.say('voss', 'Copy. Akagi, with me — up past the lines to the Narrows. We finish Kilo\'s job.');
     });
-    // ---------------- LINE A ----------------
+    // ---------------- THE NARROWS (forward demolition) ----------------
+    c.objective('Push up to the Narrows', 'Find demo team Kilo at the rock arch, 200 m north');
+    yield* c.reach(V3(0, 0, -40), 10, 'LINE A');
+    c.radio('sato', 'Line A\'s empty. Kilo came through here an hour ago.');
+    const scouts = L.group(['ffSoldier', 'saibaman', 'ffSoldier', 'saibaman', 'ffSoldier'], pts([-9, -74], [10, -70], [-4, -80], [6, -82], [11, -64]), {});
+    yield* c.reach(V3(0, 0, -60), 9, 'NARROWS');
+    scouts.forEach(a => a.alertNow && a.alertNow());
+    c.radio('voss', 'Contact! Scouts behind the bags — clear them!');
+    yield* c.waitClear(40, 1);
+    yield* c.reach(V3(0, 0, -100), 9, 'NARROWS');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-6, 3, -96), V3(-3, 4, -100), V3(4, 1, -108), V3(0, 9, -121), 3.5);
+      yield* c.say('okafor', 'Kilo\'s truck... they didn\'t make it. Saibamen got them before they could wire the arch.');
+      yield* c.say('voss', 'Charges are still in the back. Grab them, set one on each pillar, then we run. Clock\'s ticking — I hear engines.');
+    });
+    c.objective('Recover Kilo\'s charges', 'The burnt-out truck by the arch');
+    yield* c.interact(V3(5.5, 0, -105.5), 'RECOVER CHARGES', 2);
+    c.objective('Plant the charges', 'One on each pillar of the arch');
+    c.pods(V3(0, 0, -112), 'saibaman', 5); c.radio('sato', 'Pods! Right on top of us!');
+    const charges = []; const charge = (x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xff2a20 })); m.position.set(x, 1.4, -118.8); G.world.root.add(m); charges.push(m); Tasks.run((function* () { while (m.parent) { m.visible = !m.visible; yield 0.35; } })()); };
+    yield* c.interact(V3(-9.5, 0, -118), 'PLANT WEST CHARGE', 3); charge(-9.5);
+    c.drop(V3(4, 0, -95), ['ffSoldier', 'ffSoldier', 'saibaman'], 6); c.radio('voss', 'Dropship behind us — cover the plant!');
+    yield* c.interact(V3(9.5, 0, -118), 'PLANT EAST CHARGE', 3); charge(9.5);
+    c.objective('Get clear of the blast', 'Fall back at least 40 m from the arch');
+    c.radio('voss', 'Both set! Back down the canyon — GO GO GO!');
+    yield* c.reach(V3(0, 0, -78), 8, 'BLAST SAFE');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(4, 4, -74), V3(2, 5, -78), V3(0, 8, -121), V3(0, 6, -121), 1.6);
+      yield* c.say('voss', 'Fire in the hole!');
+      FX.explosion(V3(-9.5, 3, -119), 9); FX.explosion(V3(9.5, 3, -119), 9); SFX.play('bigExplosion', V3(0, 4, -118)); G.shake = 1.4;
+      yield 0.35; lay.blowArch(); charges.forEach(m => G.world.root.remove(m)); FX.explosion(V3(0, 12, -121), 12); FX.puff(V3(0, 6, -121), 40, [0.6, 0.55, 0.5], 9); SFX.play('bigExplosion', V3(0, 8, -121));
+      yield 2.2;
+      yield* c.say('command', 'Seismic confirms — the Narrows are sealed. Their armour is stuck on the far side. Good work.');
+      yield* c.say('voss', 'Their infantry can fly, Command. They\'ll be over that rubble in minutes. Back to Line A, everyone!');
+    });
+    // keep the retreat a fight: flyers come over the rubble while the squad falls back
+    c.pods(V3(0, 0, -96), ['saibaman', 'ffSoldier'], 6);
     c.objective('Man the forward line', 'Line A — the sandbags at the canyon mouth');
     yield* c.reach(V3(0, 0, -28), 10, 'LINE A');
     c.objective('Hold Line A'); c.music('war', 0.9);
@@ -195,6 +248,23 @@ function temple() { // NW: walled courtyard + pagoda; cracked back wall hides a 
   L.sign('KAMI-NO-TERA SHRINE', V3(-20, 7.2, 31.2), '#ff9060', 1.2);
   return { inside: V3(-20, 0, 17), door: V3(-20, 0, 33), path: pts([-20, 24], [-20, 34], [-2, 36], [-2, 60], [18, 60]), court: V3(-20, 0, 25) };
 }
+function metro() { // SW past the district fence: station concourse with turnstiles and a platform stair; the school group hides at the back
+  const W = G.world, tile = L.mat(0xc8d0c8);
+  L.room(-20, -60, 20, 20, 5, [{ side: 's', at: 0, w: 4 }], { color: 0xb8c4bc, flicker: true, lightI: 3 });
+  for (let i = 0; i < 5; i++) W.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
+  W.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180])); // ticket counter
+  W.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(0x101014, { plain: true }), { collide: false }); // stairwell mouth, dark
+  for (let k = 0; k < 4; k++) W.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(0xe0c040, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
+  W.addBox(-27, 0, -64, 1.2, 2.2, 4, tile); W.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
+  L.closet(-10.6, -58, 'z', ['saibaman', 'saibaman', 'ffSoldier'], 3, { dir: -1, h: 3.5, color: 0xb8c4bc, triggerPos: V3(-18, 0, -60), triggerR: 3.5 });
+  L.sign('METRO', V3(-20, 4.2, -49.6), '#ffd040', 1.3);
+  // bus wreck plugging the north road at the fence (blown open later)
+  const busM = L.mat(0xd8a020, { plain: true }); const bus = [W.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(0x223040, { plain: true }), { collide: false }), W.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(0x223040, { plain: true }), { collide: false })];
+  L.sign('QUARANTINE', V3(0, 4, 5.4), '#ff6040', 1);
+  const openBus = () => { for (const m of bus) { W.root.remove(m); const i = W.colliders.findIndex(c => c.mesh === m); if (i >= 0) W.colliders.splice(i, 1); } W.gridDirty = true; FX.explosion(V3(0, 2, 4), 7); SFX.play('bigExplosion', V3(0, 2, 4)); G.shake = 0.8; for (let i = 0; i < 20; i++) FX.debris.spawn(V3(rand(-5, 5), 2, 4), V3(rand(-6, 6), rand(3, 9), rand(-6, 6)), rand(0.3, 0.8), 0xd8a020); };
+  L.pickups([['ammo', -24, 1, -52], ['health', -16, 1, -52]]);
+  return { inside: V3(-20, 0, -63), door: V3(-20, 0, -50), path: pts([-20, -56], [-20, -46], [-18, -40], [0, -38], [0, -2], [1, 12], [2, 38], [2, 60], [18, 60]), guards: pts([-24, -58], [-16, -60], [-20, -46]), openBus };
+}
 function evacPlaza() {
   const W = G.world; const pad = new THREE.Mesh(new THREE.CircleGeometry(7, 32), new THREE.MeshStandardMaterial({ color: 0x404850, roughness: 0.8 })); pad.rotation.x = -Math.PI / 2; pad.position.set(20, 0.05, 60); W.root.add(pad);
   const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.8, 32), new THREE.MeshBasicMaterial({ color: 0xffd040 })); ring.rotation.x = -Math.PI / 2; ring.position.set(20, 0.07, 60); W.root.add(ring);
@@ -203,11 +273,11 @@ function evacPlaza() {
   L.pickups([['ammo', 18, 1, 66], ['health', 22, 1, 66], ['ammo', 24, 1, 54], ['weapon', 20, 1, 60, 'smg']]);
 }
 export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East City — Old Quarter', brief: 'Three distress beacons in the dark Old Quarter: an apartment block, a clinic and a shrine. Search them in any order, send the survivors to the evac plaza, then hold it until the shuttle lands.',
-  world: { theme: 'city', sky: 'night', seed: 303, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72]], clear: [{ x: 0, z: 100, r: 8 }] },
+  world: { theme: 'city', sky: 'night', seed: 303, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72], [-32, -72, -8, -48]], clear: [{ x: 0, z: 100, r: 8 }, { x: 0, z: -2, r: 8 }, { x: -20, z: -42, r: 6 }] },
   start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'tense',
   *script(c) {
     // district fence
-    L.blockade(0, 4, 12, 'x', 7); L.blockade(-37, 40, 12, 'z', 7); L.blockade(37, 40, 12, 'z', 7); L.blockade(-37, 80, 12, 'z', 7); L.blockade(37, 80, 12, 'z', 7);
+    const MT = metro(); L.blockade(-37, 40, 12, 'z', 7); L.blockade(37, 40, 12, 'z', 7); L.blockade(-37, 80, 12, 'z', 7); L.blockade(37, 80, 12, 'z', 7);
     const B = [apartments(), clinic(), temple()]; evacPlaza();
     const names = ['APARTMENTS', 'CLINIC', 'SHRINE'];
     const voss = spawn('rrLoyal', V3(3, 0, 96), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' });
@@ -241,6 +311,34 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
     }, { flat: false });
     yield () => found >= 3;
     yield () => groupsOut >= 3 && civs.every(cv => cv.dead || cv.removed);
+    // ---------------- the fourth beacon: metro station past the fence ----------------
+    yield* c.cine(function* (c) {
+      yield* c.radioWait('sato', 'Akagi — a fourth beacon just lit up. Weak. South of the quarantine fence... the old Metro station.');
+      yield* c.radioWait('civ', '(static) ...school trip... six children with me... they\'re scratching at the shutters... please...');
+      yield* c.radioWait('voss', 'Kids. Right. The bus wreck is blocking the north road — I\'ll blow it. Akagi, take point.');
+    });
+    c.objective('Breach the quarantine fence', 'Get to the bus wreck — Voss will blow it');
+    yield* c.reach(V3(0, 0, 12), 6, 'FENCE');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(6, 3, 18), V3(4, 3, 16), V3(0, 2, 4), V3(0, 2, 4), 1.5);
+      yield* c.say('voss', 'Charge set. Back up — fire in the hole!');
+      MT.openBus(); yield 1.2;
+    });
+    const metroMk = UI.marker(() => MT.inside.clone().setY(2), 'METRO', '#60ff90');
+    c.objective('Find the school group', 'Old Quarter Metro — the south-west block'); c.music('tense', 0.6);
+    L.group(['ffSoldier', 'saibaman', 'ffSoldier', 'ffHeavy'], pts([-3, -20], [3, -24], [-2, -30], [2, -36])).forEach(a => a.alertNow && a.alertNow());
+    L.group(['saibaman', 'ffSoldier', 'saibaman'], MT.guards);
+    let metroIn = false; Level.trigger(MT.inside, 4, () => metroIn = true, { flat: false });
+    yield () => metroIn; metroMk.remove(); SFX.play('objective');
+    c.radio('civ', 'You came! Stay together, everyone — hold hands, just like we practised!');
+    yield* c.waitClear(20, 2);
+    const kids = []; let kidsLost = 0;
+    for (let k = 0; k < 6; k++) { const cv = spawn('civilian', MT.inside.clone().add(V3(rand(-2, 2), 0, rand(-1.5, 1.5)))); kids.push(cv); cv.onDeath = () => { kidsLost++; lost++; }; Tasks.run((function* () { yield 1 + k * 0.7; L.walk(cv, MT.path, a => { saved++; a.remove(); }); })()); }
+    c.objective('Escort the school group to the plaza', 'Stay ahead of them — keep the road clear');
+    c.hint('The children follow the road north. Clear anything in their way.');
+    Tasks.run((function* () { yield 9; L.group(['ffSoldier', 'saibaman', 'saibaman'], pts([-30, -40], [-32, -36], [-28, -44])).forEach(a => a.alertNow && a.alertNow()); yield 12; c.pods(V3(0, 0, -14), 'saibaman', 4); c.radio('voss', 'Pods on the road ahead of the kids!'); yield 14; L.group(['ffSoldier', 'ffElite'], pts([8, 20], [10, 24])).forEach(a => a.alertNow && a.alertNow()); })());
+    yield () => kids.every(cv => cv.dead || cv.removed);
+    c.radio('sato', kidsLost ? `Got them — ${6 - kidsLost} of them. Kami...` : 'All of them! Every single kid made it. Nice work, Akagi.');
     // ---------------- the turn: RR Security at the plaza ----------------
     c.objective('Report to the evac plaza'); yield* c.reach(V3(14, 0, 60), 9, 'EVAC');
     const rr = L.group('rrTrooper', pts([24, 54], [26, 58], [24, 64], [27, 61]), { team: 'ally', passive: true });
@@ -261,7 +359,7 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
       const W = [[V3(0, 0, 14), ['ffSoldier', 'saibaman', 'ffSoldier']], [V3(-30, 0, 40), ['ffSoldier', 'ffHeavy']], [V3(0, 0, 18), ['saibaman', 'saibaman', 'ffElite']], [V3(-28, 0, 80), ['ffSoldier', 'ffSoldier', 'ffHeavy']]];
       for (let i = 0; ; i++) { const [p, t] = W[i % W.length]; L.group(t, [0, 1, 2, 3].map(k => p.clone().add(V3((k % 2) * 3 - 1.5, 0, Math.floor(k / 2) * 3)))).forEach(a => a.alertNow()); yield 11; }
     })());
-    yield* c.survive(60, 'SHUTTLE ETA'); assault.kill();
+    yield* c.survive(80, 'SHUTTLE ETA'); assault.kill();
     G.world.dropship(V3(20, 0, 60), 'rr', null); c.radio('sato', 'Shuttle\'s down! Everyone aboard — GO!');
     yield* c.waitClear(25, 2);
     c.music('sad', 0.5);
@@ -332,6 +430,21 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
       yield* c.say('kenji', 'And the relay?');
       yield* c.say('voss', 'The relay is the only reason this base still matters. Towers in the corners give you a view of all three gates. Use them.');
     });
+    // ---------------- PREP: bring the relay online (pods probe the compound) ----------------
+    { const W = G.world; W.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80])); const lamp = new THREE.PointLight(0x60ff80, 3, 8); lamp.position.set(-10, 3, 49); W.root.add(lamp); W.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120])); W.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120])); }
+    c.objective('Bring the relay online', 'Generator in the HQ, then the relay console, then align the dish on the NW tower');
+    c.radio('voss', 'Place has been running on batteries for a day. Kick the generator first — HQ, back room.');
+    yield* c.interact(V3(-10, 0, 48.6), 'START GENERATOR', 2.5);
+    c.pods(V3(0, 0, -12), ['saibaman', 'saibaman', 'ffSoldier'], 4); c.radio('voss', 'Pods inside the walls! Scouts — they heard the generator!');
+    yield* c.interact(V3(0, 0, 5), 'RELAY CONSOLE', 3);
+    c.pods(V3(-14, 0, -18), ['saibaman', 'ffSoldier'], 4);
+    yield* c.interact(V3(-22, 6.4, -22.2), 'ALIGN DISH', 3, 2.6);
+    yield* c.waitClear(25, 1);
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-18, 10, -14), V3(-14, 8, -10), V3(0, 6, 0), V3(0, 7, -2), 2.5);
+      yield* c.say('command', 'Base Crimson, we have your carrier. Uplink at twelve percent and climbing. Keep it alive.');
+      yield* c.say('voss', 'And here they come. Dust clouds — north, east, west. Places, Akagi!');
+    });
     c.objective('Defend the comm relay', 'Plug each breach — watch the gates'); c.music('war', 0.8);
     const sched = Tasks.run((function* () {
       yield 4; breach(c, g.N, V3(0, 0, -50)); yield 24; breach(c, g.E, V3(50, 0, 0)); yield 24; breach(c, g.W, V3(-50, 0, 0));
@@ -348,7 +461,14 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
       yield* c.say('voss', 'I heard static, Private. Hold your position.');
     });
     c.radio('kenji', 'They SOLD us out. The whole invasion — the General let it happen!');
-    yield* c.survive(40, 'RELAY UPLINK');
+    yield 4; SFX.play('bigExplosion', V3(-10, 2, 50)); G.shake = 0.7; FX.explosion(V3(-6, 8, 48), 5);
+    c.radio('voss', 'Mortar hit the HQ — generator\'s down! Uplink is dropping! Akagi, get it running!');
+    c.objective('Restart the generator', 'HQ back room — the uplink is dying');
+    c.pods(V3(0, 0, 36), ['saibaman', 'ffSoldier', 'saibaman'], 4);
+    yield* c.interact(V3(-10, 0, 48.6), 'RESTART GENERATOR', 4);
+    c.radio('voss', 'Power\'s back! Get back to the relay!');
+    c.objective('Defend the comm relay', 'Last push — hold until the upload finishes');
+    yield* c.survive(50, 'RELAY UPLINK');
     sched.kill(); yield* c.waitClear(30, 2);
     // ---------------- LOCKDOWN ----------------
     const alarm = L.alarm([V3(-30, 8.6, -30), V3(30, 8.6, -30), V3(-30, 8.6, 30), V3(30, 8.6, 30)]);
@@ -369,7 +489,13 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
     yield* c.reach(V3(-34, 0, 0), 5, 'WEST GATE');
     c.objective('Reach the storm drain', 'Outside the walls, south-west'); c.radio('voss', 'Storm drain past the motor pool. It runs under the lower yards. Don\'t look back, Kenji.');
     L.group(['rrTrooper', 'rrBazooka', 'rrTank', 'rrTrooper', 'rrHeli'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50], [-68, -46]));
-    yield* c.reach(V3(-80, 0, -70), 3.5, 'STORM DRAIN');
+    yield* c.reach(V3(-80, 0, -70), 4, 'STORM DRAIN');
+    c.radio('kenji', 'The grate\'s welded shut! Of course it is...');
+    c.objective('Cut through the grate', 'Your ki can burn through it — hold position while it cuts');
+    const hunters = Tasks.run((function* () { yield 3; c.drop(V3(-60, 0, -56), ['rrTrooper', 'rrTrooper', 'rrBazooka', 'rrRobot'], 6, 'rr'); c.radio('command', 'Deserter located at the storm drain. All units converge.'); yield 10; L.group(['rrTrooper', 'rrDrone', 'rrTrooper'], pts([-56, -80], [-58, -84], [-60, -78])).forEach(a => a.alertNow && a.alertNow()); yield 10; L.group(['rrTank', 'rrTrooper'], pts([-50, -66], [-52, -70])).forEach(a => a.alertNow && a.alertNow()); })());
+    yield* c.interact(V3(-80, 0, -70), 'CUTTING GRATE', 14, 3.2);
+    hunters.kill(); FX.sparks(V3(-80, 0.3, -70), 30, [1, 0.8, 0.4], 8); SFX.play('clang', V3(-80, 0, -70));
+    c.objective('Drop into the storm drain'); yield 1.2;
     alarm.on(false);
   } };
 
@@ -394,7 +520,13 @@ function layoutM5() {
   // C5 parade ground + west gate + pad corridor
   w(-71, -61, -64, -60); w(-56, -61, -12, -60); w(-71, -20, -12, -19); w(-71, -60, -70, -20);
   for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
-  w(-71, -101, -70, -60); w(-50, -101, -49, -61); w(-71, -102, -49, -101);
+  w(-71, -101, -70, -87); w(-71, -75, -70, -60); w(-50, -101, -49, -61); w(-71, -102, -49, -101);
+  // C6 flak yard west of the pad (behind a blast door): two AA guns guard the landing approach
+  const flakDoor = L.door(-70.5, -81, 12, 8, 'z', { scripted: true });
+  w(-106, -102, -71, -101); w(-106, -101, -105, -40); w(-106, -41, -71, -40);
+  for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+  for (const [x, z] of [[-90, -86], [-88, -52]]) { W.addBox(x, 0, z, 7, 1.2, 7, L.mat(0x6a6a5a)); L.blockade(x, z - 5, 8, 'x', 2, 'sandbag'); }
+  const yardLamp = new THREE.PointLight(0xff6040, 5, 40); yardLamp.position.set(-88, 10, -70); W.root.add(yardLamp);
   const pad = new THREE.Mesh(new THREE.CircleGeometry(7, 32), new THREE.MeshStandardMaterial({ color: 0x404850 })); pad.rotation.x = -Math.PI / 2; pad.position.set(-60, 0.05, -90); W.root.add(pad);
   const shut = [L.door(52, 95, 14, 8, 'z', { scripted: true, startOpen: true }), L.door(36, 20, 8, 6, 'z', { scripted: true, startOpen: true }), L.door(-4, -8, 16, 8, 'x', { scripted: true, startOpen: true })];
   const gate = L.door(-60, -60, 8, 8, 'x', { scripted: true });
@@ -403,7 +535,7 @@ function layoutM5() {
   W.addBox(30, 6, 26, 8, 0.4, 3, conc); L.secret(V3(30, 6.4, 26), 2.5, () => { L.pickups([['ki', 29, 7.4, 26], ['health', 31, 7.4, 26]]); });
   L.box(70, 80, 71, 87, 4, wall); L.box(78, 80, 79, 87, 4, wall); L.box(70, 79, 79, 80, 4, wall); L.breakWall(74.5, 0, 87.5, 7, 4, 0.6);
   L.secret(V3(74.5, 0, 83), 3, () => { L.pickups([['senzu', 74, 1, 82], ['armor', 76, 1, 82]]); });
-  return { shut, gate, zap };
+  return { shut, gate, zap, flakDoor };
 }
 export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson — Lower Yards', brief: 'Hunted by your own army. A Galactic Patrol signal promises extraction at the north pad, but the Hunter Mk.IX is between you and everything. Do not stop moving.',
   world: { theme: 'base', sky: 'storm', seed: 505, size: 110, war: 0.4, bare: true }, start: { pos: V3(92, 0, 95), yaw: Math.PI / 2 }, music: 'tense', rrHostile: true,
@@ -422,12 +554,13 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     // the Hunter follows an authored rail behind the player and smashes through shutters
     const rail = pts([99, 95], [43, 95], [43, 20], [20, 20], [-4, 20], [-4, -40], [-40, -40], [-60, -48], [-60, -90]);
     const shutAt = [[52, 95, 0], [36, 20, 1], [-4, -8, 2]];
-    let seg = 0, chaseOn = true; const pos = rail[0].clone();
+    let seg = 0, chaseOn = true, free = false; const pos = rail[0].clone();
     const chase = Tasks.run((function* () {
       yield 2.5;
       while (chaseOn) {
-        const dt = G.dt; const tgt = rail[Math.min(seg + 1, rail.length - 1)]; const d = tgt.clone().sub(pos).setY(0); const dist = d.length();
-        const pd = c.P.pos.distanceTo(pos); const sp = pd > 40 ? 15 : pd > 22 ? 9.5 : 6.5;
+        const dt = G.dt; const tgt = free ? c.P.pos.clone().setY(0) : rail[Math.min(seg + 1, rail.length - 1)]; const d = tgt.clone().sub(pos).setY(0); const dist = d.length();
+        const pd = c.P.pos.distanceTo(pos); const sp = free ? (pd > 30 ? 9 : 4.8) : pd > 40 ? 15 : pd > 22 ? 9.5 : 6.5;
+        if (free && dist < 3) { b.pos.copy(pos); b.facing = Math.atan2(c.P.pos.x - pos.x, c.P.pos.z - pos.z); if (pd < 4.5) c.P.damage(80 * dt, b.center(), null, b); yield null; continue; }
         // blocked by a closed shutter? stop and pound on it
         const s = shutAt.find(([x, z, i]) => Math.hypot(pos.x - x, pos.z - z) < 4.5 && !lay.shut[i].open && lay.shut[i].locked);
         if (s) { const door = lay.shut[s[2]]; G.shake = Math.max(G.shake, 0.25); FX.sparks(door.mesh.position, 6, [1, 0.6, 0.3], 8); if (!door.poundT) { door.poundT = G.time; SFX.play('clang', door.mesh.position, 1); } if (G.time - door.poundT > (s[2] === 2 ? 9 : 3)) { FX.explosion(door.mesh.position.clone(), 6); SFX.play('bigExplosion', door.mesh.position); door.mesh.visible = false; door.locked = false; door.openNow(); UI.toast('IT\'S THROUGH!', '#ff4030', 1.5); } }
@@ -462,6 +595,29 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     L.group(['rrTrooper', 'rrRobot', 'rrTrooper'], pts([-44, -52], [-52, -30], [-30, -28]));
     yield () => lockDead;
     c.objective('ESCAPE — reach the landing pad');
+    yield* c.reach(V3(-60, 0, -88), 6, 'LANDING PAD');
+    // ---------------- C6: the flak yard ----------------
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-56, 3, -80), V3(-58, 3.5, -84), V3(-60, 30, -130), V3(-80, 18, -80), 2.5);
+      for (let i = 0; i < 6; i++) FX.explosion(V3(rand(-90, -40), rand(30, 50), rand(-130, -100)), 3);
+      SFX.play('distantBoom'); G.shake = 0.4;
+      yield* c.say('quarro', 'Flak! Two AA guns in the yard west of the pad have me bracketed — I can\'t set down!');
+      yield* c.say('kenji', 'Then I\'ll shut them up. Open that blast door!');
+      yield* c.say('quarro', 'Stand back — I\'m putting a round through it.');
+      FX.explosion(V3(-70.5, 3, -81), 7); SFX.play('bigExplosion', V3(-70.5, 3, -81)); lay.flakDoor.openNow(); G.shake = 0.9;
+      yield 0.8;
+    });
+    seg = rail.length - 2; free = true; // the Hunter stops following its rail and stalks the player through the yard
+    const flakGun = (x, z) => { const s = c.structure('device', V3(x, 1.2, z), { team: 'rr', hp: 650, label: 'FLAK GUN' }); s.vol = [[1, 2.2], [3, 2]]; s.warned = true; const bm = L.metal([90, 95, 80]); for (const dx of [-0.5, 0.5]) { const br = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 4.5, 8), bm); br.rotation.x = -0.9; br.position.set(dx, 3.4, -1.4); s.group.add(br); } s.mk = UI.marker(() => s.dead ? null : s.center(), 'FLAK GUN 100%', '#ff4040'); return s; };
+    const flaks = [flakGun(-90, -86), flakGun(-88, -52)];
+    const flakFire = Tasks.run((function* () { while (true) { yield 1.1; for (const f of flaks) if (!f.dead) { FX.explosion(V3(f.pos.x + rand(-20, 20), rand(28, 46), f.pos.z + rand(-40, -10)), 2.5, { silent: true }); SFX.play('distantBoom', f.pos, 0.3); } } })());
+    c.objective('Destroy the flak guns', '0 / 2 — the Hunter is still on you!');
+    L.group(['rrTrooper', 'rrBazooka', 'rrTrooper', 'rrRobot'], pts([-84, -78], [-96, -86], [-92, -62], [-80, -64]));
+    L.group(['rrTrooper', 'rrHeli', 'rrDrone'], pts([-90, -46], [-84, -48], [-96, -54]));
+    Tasks.run((function* () { yield 18; c.drop(V3(-88, 0, -70), ['rrTrooper', 'rrTrooper', 'rrBazooka'], 5, 'rr'); })());
+    yield () => { const n = flaks.filter(f => f.dead).length; UI.objectiveSub(`${n} / 2 — the Hunter is still on you!`); return n >= 2; };
+    flakFire.kill(); c.radio('quarro', 'Skies are clear! Back to the pad — I\'m coming in hot!');
+    c.objective('ESCAPE — get back to the landing pad');
     yield* c.reach(V3(-60, 0, -88), 6, 'LANDING PAD');
     chaseOn = false; chase.kill(); b.remove(); UI.setBoss(null);
     yield* c.cine(function* (c) {

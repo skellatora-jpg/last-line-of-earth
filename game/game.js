@@ -38168,9 +38168,10 @@ void main() {
       if (row === 0) W2.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
     }
   }
-  function rubbleWall(x, z, len, axis, h) {
+  function rubbleWall(x, z, len, axis, h, natural = false) {
     const W2 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
-    const concM = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95, flatShading: true }), darkM = new three_module_exports.MeshStandardMaterial({ color: 3814706, roughness: 1, flatShading: true });
+    const [cc, dc] = natural ? [10119754, 5913130] : pick([[9341570, 3814706], [9341570, 3814706], [10510410, 4860450], [12630184, 6971992], [6446680, 2235932]]);
+    const concM = new three_module_exports.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new three_module_exports.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
     const chunks = [], slabs = [];
     const cols = Math.ceil(len / 1.1);
     for (let i = 0; i < cols; i++) {
@@ -38232,6 +38233,91 @@ void main() {
     dust.rotation.x = -Math.PI / 2;
     dust.position.set(x, 0.03, z);
     W2.root.add(dust);
+    if (!natural) rubbleJunk(x, z, len, axis, h, at);
+  }
+  function iBeam(l, m) {
+    const g = new three_module_exports.Group();
+    const w = 0.42, t = 0.07;
+    for (const s of [-1, 1]) {
+      const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, t, l), m);
+      f.position.y = s * (w / 2 - t / 2);
+      g.add(f);
+    }
+    g.add(new three_module_exports.Mesh(new three_module_exports.BoxGeometry(t, w, l), m));
+    g.traverse((o) => {
+      if (o.isMesh) o.castShadow = true;
+    });
+    return g;
+  }
+  function rubbleJunk(x, z, len, axis, h, at) {
+    const W2 = G.world;
+    at = at || ((t, o) => axis === "x" ? [x + t, z + o] : [x + o, z + t]);
+    const yaw = axis === "x" ? 0 : Math.PI / 2;
+    for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) {
+      const b = iBeam(rand(3, 6.5), Math.random() < 0.6 ? steelM : steelM2);
+      const [px2, pz2] = at(rand(-len / 2 + 1, len / 2 - 1), rand(-1.5, 1.5));
+      b.position.set(px2, rand(h * 0.3, h * 0.75), pz2);
+      b.rotation.set(rand(-0.7, 0.7), yaw + rand(-1.2, 1.2), rand(-0.5, 0.5));
+      W2.root.add(b);
+    }
+    for (let k = 0; k < Math.round(len / 5); k++) {
+      const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.14, 0.14, rand(1.6, 3.2), 8), pipeM);
+      const [px2, pz2] = at(rand(-len / 2, len / 2), rand(-2, 2));
+      p.position.set(px2, rand(0.3, h * 0.5), pz2);
+      p.rotation.set(rand(0.6, 1.5), rand(0, 3), rand(-0.4, 0.4));
+      p.castShadow = true;
+      W2.root.add(p);
+    }
+    for (let k = 0; k < Math.round(len / 6); k++) {
+      const g = new three_module_exports.Group(), fw = rand(1.2, 1.8), fh = rand(1.4, 2);
+      for (const [w, hh, ox, oy] of [[fw, 0.1, 0, fh / 2], [fw, 0.1, 0, -fh / 2], [0.1, fh, fw / 2, 0], [0.1, fh, -fw / 2, 0], [0.06, fh, 0, 0]]) {
+        const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, hh, 0.1), frameM);
+        m.position.set(ox, oy, 0);
+        g.add(m);
+      }
+      if (Math.random() < 0.7) {
+        const gl = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(fw * 0.45, fh * rand(0.4, 0.9)), glassM);
+        gl.position.set(-fw / 4, -fh * 0.1, 0);
+        g.add(gl);
+      }
+      const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(0.8, 2.4));
+      g.position.set(px2, rand(0.4, h * 0.5), pz2);
+      g.rotation.set(rand(-1.2, -0.3), rand(0, 6), rand(-0.4, 0.4));
+      W2.root.add(g);
+    }
+    for (let k = 0; k < Math.round(len / 7); k++) {
+      const a = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.1, 0.8, 0.7), acM);
+      const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1, 3));
+      a.position.set(px2, 0.4, pz2);
+      a.rotation.set(rand(-0.3, 0.3), rand(0, 3), rand(-0.5, 0.5));
+      a.castShadow = true;
+      W2.root.add(a);
+      const gr = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.28, 0.28, 0.05, 12), steelM2);
+      gr.rotation.z = Math.PI / 2;
+      gr.position.set(0.56, 0, 0);
+      a.add(gr);
+    }
+    for (let k = 0; k < Math.round(len / 9); k++) {
+      const t = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.38, 0.16, 6, 12), tyreM);
+      const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.2, 3.4));
+      t.position.set(px2, 0.2, pz2);
+      t.rotation.set(Math.PI / 2 + rand(-0.3, 0.3), 0, rand(0, 3));
+      W2.root.add(t);
+    }
+    if (len > 9 && Math.random() < 0.6) {
+      const g = new three_module_exports.Group();
+      const post = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.06, 0.06, 2.6, 6), pipeM);
+      post.position.y = 1.3;
+      g.add(post);
+      const plate = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.9, 0.9, 0.04), new three_module_exports.MeshStandardMaterial({ color: pick([2783802, 13148192, 2771610, 11542560]), roughness: 0.5 }));
+      plate.position.y = 2.5;
+      plate.rotation.z = Math.PI / 4;
+      g.add(plate);
+      const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.5, 3));
+      g.position.set(px2, 0.1, pz2);
+      g.rotation.set(rand(1.1, 1.4), rand(0, 6), 0);
+      W2.root.add(g);
+    }
   }
   function sandTex() {
     const N = 64, c = document.createElement("canvas");
@@ -38324,7 +38410,7 @@ void main() {
     }
     return placed;
   }
-  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM, rustM, barbM, scorchTex, _bagGeo, _bagMat, bagM, rebarM, _sandMat;
+  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM, rustM, barbM, scorchTex, _bagGeo, _bagMat, bagM, rebarM, steelM, steelM2, pipeM, frameM, glassM, acM, tyreM, _sandMat;
   var init_terrainkit = __esm({
     "src/terrainkit.js"() {
       init_core();
@@ -38348,6 +38434,13 @@ void main() {
       _bagMat = null;
       bagM = new three_module_exports.MeshStandardMaterial({ color: 9075288, roughness: 1, flatShading: true });
       rebarM = new three_module_exports.MeshStandardMaterial({ color: 5913128, roughness: 0.7, metalness: 0.5 });
+      steelM = new three_module_exports.MeshStandardMaterial({ color: 6179392, roughness: 0.55, metalness: 0.6, flatShading: true });
+      steelM2 = new three_module_exports.MeshStandardMaterial({ color: 4082258, roughness: 0.5, metalness: 0.7, flatShading: true });
+      pipeM = new three_module_exports.MeshStandardMaterial({ color: 9079944, roughness: 0.45, metalness: 0.6 });
+      frameM = new three_module_exports.MeshStandardMaterial({ color: 14210252, roughness: 0.6 });
+      glassM = new three_module_exports.MeshStandardMaterial({ color: 5933752, metalness: 0.6, roughness: 0.1, transparent: true, opacity: 0.7, side: three_module_exports.DoubleSide });
+      acM = new three_module_exports.MeshStandardMaterial({ color: 13158078, roughness: 0.6, metalness: 0.2 });
+      tyreM = new three_module_exports.MeshStandardMaterial({ color: 1710618, roughness: 0.9 });
       _sandMat = null;
     }
   });
@@ -38638,7 +38731,7 @@ void main() {
     }
     W2.gridDirty = true;
   }
-  var TEX, RC, txt, ART, mats, art, mat, capM, pipeM, ventM, deco, FIX, FIXTURES, FM, HUG, FLOOR, TRIM, THEMES, SIZE;
+  var TEX, RC, txt, ART, mats, art, mat, capM, pipeM2, ventM, deco, FIX, FIXTURES, FM, HUG, FLOOR, TRIM, THEMES, SIZE;
   var init_props = __esm({
     "src/props.js"() {
       init_core();
@@ -38848,7 +38941,7 @@ void main() {
       art = (k) => k.startsWith("graffiti") ? ART.graffiti(k) : ART[k]();
       mat = (k, glow) => mats[k] || (mats[k] = new three_module_exports.MeshStandardMaterial({ map: art(k), transparent: true, alphaTest: 0.4, roughness: 0.9, side: three_module_exports.DoubleSide, emissive: glow ? 16777215 : 0, emissiveMap: glow ? art(k) : null, emissiveIntensity: glow ? 0.35 : 0, polygonOffset: true, polygonOffsetFactor: -2 }));
       capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
-      pipeM = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
+      pipeM2 = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
       ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
       deco = (W2, o) => {
         o.userData.decor = true;
@@ -38861,7 +38954,7 @@ void main() {
       FIX = {
         pipe: (W2) => (x, y, z, ry, c) => {
           const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
-          const m = col === 6972512 ? pipeM : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
+          const m = col === 6972512 ? pipeM2 : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
           for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
             const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r, r, top, 8), m);
             p.position.set(dx, top / 2 - y, 0.2);
@@ -38881,7 +38974,7 @@ void main() {
           const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
           g.add(f);
           for (let i = 0; i < 5; i++) {
-            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, 0.05, 0.08), pipeM);
+            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, 0.05, 0.08), pipeM2);
             s.position.set(0, -0.25 + i * 0.125, 0.06);
             s.rotation.x = -0.5;
             g.add(s);
@@ -39165,7 +39258,7 @@ void main() {
     const darkM = new three_module_exports.MeshStandardMaterial({ map: metalTex([50, 44, 70]), roughness: 0.4, metalness: 0.7 });
     const scrM = [11559167, 4251903, 16728192].map((c) => new three_module_exports.MeshBasicMaterial({ color: c }));
     const podM = new three_module_exports.MeshStandardMaterial({ color: 697e4, roughness: 0.3, metalness: 0.8 });
-    const glassM = new three_module_exports.MeshStandardMaterial({ color: 6356912, emissive: 2138208, transparent: true, opacity: 0.55, roughness: 0.1 });
+    const glassM2 = new three_module_exports.MeshStandardMaterial({ color: 6356912, emissive: 2138208, transparent: true, opacity: 0.55, roughness: 0.1 });
     const grateM = new three_module_exports.MeshStandardMaterial({ map: pxGrate(), roughness: 0.6, metalness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
     const cableM = new three_module_exports.MeshStandardMaterial({ color: 1578015, roughness: 0.8 });
     for (let i = 0; i < count; i++) {
@@ -39204,7 +39297,7 @@ void main() {
         const base = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(1.1, 1.3, 0.5, 12), podM);
         base.position.set(x, 0.25, z);
         this.root.add(base);
-        const gl = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.9, 0.9, 2.4, 12, 1, true), glassM);
+        const gl = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.9, 0.9, 2.4, 12, 1, true), glassM2);
         gl.position.set(x, 1.7, z);
         this.root.add(gl);
         const cap = base.clone();
@@ -45852,7 +45945,7 @@ void main() {
           const sand = new three_module_exports.MeshStandardMaterial({ color: 11573352, roughness: 1 });
           const n = Math.ceil(len / 2.2);
           if (style === "sandbag") sandbagWall(x, z, len, axis, 6, 2);
-          else if (style === "rubble") rubbleWall(x, z, len, axis, h);
+          else if (style === "rubble" || style === "rock") rubbleWall(x, z, len, axis, h, style === "rock");
           else for (let i = 0; i < n; i++) {
             const t = -len / 2 + (i + 0.5) * len / n;
             const px2 = axis === "x" ? x + t : x, pz2 = axis === "x" ? z : z + t;
@@ -46309,16 +46402,71 @@ void main() {
     W2.addCollider(5, 0, 95, 9, 2.8, 101);
     L4.blockade(-21, 90, 40, "z", 5);
     L4.blockade(21, 90, 40, "z", 5);
-    L4.blockade(0, 48, 18, "x", 7);
-    L4.blockade(0, 32, 18, "x", 7);
-    L4.blockade(-11, 40, 18, "z", 7);
-    const fallen = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(4, 4, 30, 16), new three_module_exports.MeshStandardMaterial({ color: 15260872, roughness: 0.8 }));
-    fallen.rotation.z = Math.PI / 2 - 0.15;
-    fallen.rotation.y = 0.5;
-    fallen.position.set(-2, 3.5, 44);
-    fallen.castShadow = true;
-    W2.root.add(fallen);
-    W2.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+    const towerG = new three_module_exports.Group();
+    towerG.position.set(-13, 0, 47);
+    towerG.rotation.order = "YXZ";
+    towerG.rotation.y = 0.26;
+    {
+      const cream = new three_module_exports.MeshStandardMaterial({ color: 15260872, roughness: 0.8 }), glass2 = new three_module_exports.MeshStandardMaterial({ color: 4881072, metalness: 0.5, roughness: 0.2, emissive: 660516 }), trim = new three_module_exports.MeshStandardMaterial({ color: 12599344, roughness: 0.6 });
+      const body = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(4, 4.4, 30, 16), cream);
+      body.position.y = 15;
+      towerG.add(body);
+      for (let k = 0; k < 7; k++) {
+        const band = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(4.08 + (k < 1 ? 0.3 : 0), 4.08 + (k < 1 ? 0.3 : 0), 1.3, 16, 1, true), glass2);
+        band.position.y = 3 + k * 3.9;
+        towerG.add(band);
+      }
+      const crown = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(4.6, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass2);
+      crown.position.y = 30;
+      towerG.add(crown);
+      const ring2 = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(4.5, 0.35, 6, 20), trim);
+      ring2.rotation.x = Math.PI / 2;
+      ring2.position.y = 30;
+      towerG.add(ring2);
+      const mast = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.15, 0.15, 6), trim);
+      mast.position.y = 36;
+      towerG.add(mast);
+      const lamp = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.45, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 16724e3 }));
+      lamp.position.y = 39;
+      towerG.add(lamp);
+    }
+    towerG.traverse((o) => {
+      if (o.isMesh) o.castShadow = true;
+    });
+    W2.root.add(towerG);
+    const towerCol = W2.addCollider(-17, 0, 43, -9, 30, 51);
+    L4.sign("CAPSULE CORP. EAST", V3(-8.8, 5, 47), "#ffffff", 0.8).rotation.y = Math.PI / 2;
+    const collapseTower = () => Tasks.run((function* () {
+      W2.addCollider(-9, 0, 47, 9, 7, 49);
+      FX.explosion(V3(-10, 2, 47), 6);
+      SFX.play("bigExplosion", V3(-10, 2, 47));
+      G.shake = 0.9;
+      for (let i2 = 0; i2 < 3; i2++) {
+        FX.puff(V3(-13 + rand(-3, 3), rand(1, 4), 47 + rand(-3, 3)), 14, [0.6, 0.55, 0.5], 3);
+        yield 0.25;
+      }
+      SFX.play("debris", V3(-13, 10, 47));
+      let t = 0;
+      const D2 = 2.4, END = -(Math.PI / 2 - 0.12);
+      while (t < D2) {
+        t = Math.min(D2, t + G.dt);
+        const k = t / D2;
+        towerG.rotation.z = END * k * k;
+        if (Math.random() < 0.5) FX.debris.spawn(V3(-13 + rand(-2, 6), rand(4, 20) * (1 - k), 47 + rand(-3, 3)), V3(rand(-3, 6), rand(0, 4), rand(-3, 3)), rand(0.3, 0.9), 15260872);
+        yield null;
+      }
+      const i = W2.colliders.indexOf(towerCol);
+      if (i >= 0) W2.colliders.splice(i, 1);
+      W2.gridDirty = true;
+      G.shake = 1.6;
+      SFX.play("bigExplosion", V3(0, 2, 42));
+      FX.explosion(V3(8, 2, 40), 8);
+      for (let n = 0; n < 10; n++) FX.puff(V3(rand(-14, 16), rand(0.5, 3), 40 + rand(-8, 8)), 16, [0.62, 0.58, 0.52], 4);
+      L4.blockade(0, 48, 18, "x", 7);
+      L4.blockade(0, 32, 18, "x", 7);
+      L4.blockade(-11, 40, 18, "z", 7);
+      W2.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+    })());
     L4.room(20, 60, 23, 23, 6, [{ side: "w", at: 0, w: 4 }, { side: "n", at: -1, w: 4 }], { color: 15787208, light: 16774368 });
     const shelfM = new three_module_exports.MeshStandardMaterial({ color: 13647920, roughness: 0.6 }), goods = [15777840, 4235488, 5292128, 15757456].map((c) => new three_module_exports.MeshStandardMaterial({ color: c }));
     for (let r = 0; r < 3; r++) {
@@ -46371,9 +46519,25 @@ void main() {
       Pickups.spawn("armor", V3(27, 1, 32.5), { life: 1e9, vel: V3() });
     });
     const gate = L4.door(40, 14, 19, 6, "x", { key: "red" });
-    L4.blockade(40, -12, 18, "x", 7);
     L4.blockade(52, 0, 18, "z", 7);
-    L4.blockade(0, -30, 18, "x", 7);
+    L4.blockade(27, 0, 10, "z", 4, "sandbag");
+    for (const z of [-3, 3]) {
+      const tr = buildCar(z < 0 ? 11541012 : 14209216, true);
+      tr.scale.set(1.3, 1.5, 1.6);
+      tr.position.set(30, 0, z);
+      tr.rotation.y = Math.PI / 2 + z * 0.08;
+      W2.root.add(tr);
+      W2.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
+      W2.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
+    }
+    L4.blockade(52, -40, 18, "z", 7);
+    L4.blockade(40, -52, 18, "x", 7);
+    L4.blockade(-12, -40, 18, "z", 7);
+    L4.blockade(0, -52, 18, "x", 7);
+    const busM = new three_module_exports.MeshStandardMaterial({ color: 15249440, roughness: 0.6 }), glass = new three_module_exports.MeshStandardMaterial({ color: 1714744, roughness: 0.2, metalness: 0.4 });
+    W2.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
+    W2.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
+    W2.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
     L4.blockade(-30, 0, 18, "z", 7);
     const whiteT = pxConcrete("#ecebe4").clone();
     whiteT.repeat.set(0.25, 0.25);
@@ -46450,7 +46614,7 @@ void main() {
       Pickups.spawn("ammo", V3(-7, 10.5, 97), { life: 1e9, vel: V3() });
       Pickups.spawn("ki", V3(-9, 10.5, 97), { life: 1e9, vel: V3() });
     });
-    return { gate, closet };
+    return { gate, closet, collapseTower };
   }
   function* podRain(n, center, spread) {
     for (let i = 0; i < n; i++) {
@@ -46469,6 +46633,7 @@ void main() {
       init_actors();
       init_combat();
       init_level();
+      init_vehicles();
       npc = (sprite, pos, facing = Math.PI, type = "rrLoyal", name) => {
         const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: "ally", name });
         a.facing = facing;
@@ -46488,7 +46653,7 @@ void main() {
           war: 0.75,
           solidLots: true,
           noParks: true,
-          clear: [{ x: 0, z: 96, r: 14 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }]
+          clear: [{ x: 0, z: 96, r: 14 }, { x: -13, z: 47, r: 6 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }, { x: 40, z: -40, r: 12 }, { x: 0, z: -40, r: 13 }, { x: 40, z: -20, r: 7 }, { x: 0, z: -20, r: 7 }, { x: 20, z: -40, r: 7 }]
         },
         start: { pos: V3(0, 0, 100), yaw: 0 },
         music: "war",
@@ -46561,7 +46726,14 @@ void main() {
           c.objective("Clear Hoi-Poi Avenue");
           for (let i = 0; i < 5; i++) Tasks.run((function* () {
             yield i * 0.4;
-            Level.podDrop(V3(rand(-5, 5), 0, 52 + rand(-3, 6)), "ffSoldier");
+            Level.podDrop(V3(rand(-5, 5), 0, 54 + rand(-2, 6)), "ffSoldier");
+          })());
+          Tasks.run((function* () {
+            yield 1.2;
+            Level.podDrop(V3(-9.5, 0, 46), null, { noTele: true, dur: 1.1 });
+            yield 1.15;
+            lay.collapseTower();
+            c.radio("okafor", "The TOWER\u2014 get back, get back! It's coming down!");
           })());
           yield 3;
           for (let i = 0; i < 6; i++) {
@@ -46573,7 +46745,7 @@ void main() {
           yield* c.waitClear(60, 0);
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(3, 3, 62), V3(1, 3.5, 56), V3(0, 4, 44), V3(0, 4, 44), 2.5);
-            yield* c2.say("okafor", "Avenue's blocked. A whole tower came down across 40th.");
+            yield* c2.say("okafor", "That pod took the whole Capsule Corp tower down across 40th. Avenue's buried.");
             yield* c2.say("voss", "Then we go through. Kame Mart \u2014 east side. In through the front, out the north loading door.");
           });
           c.objective("Cut through the Kame Mart", "Enter from the avenue");
@@ -46636,20 +46808,78 @@ void main() {
           c.objective("Open the RR security gate", "Use the RED keycard");
           yield () => lay.gate.open;
           c.radio("voss", "Gate's open. Brandt can file a complaint.");
-          c.objective("Head for Central Plaza", "Through the gate, then west");
-          yield* c.reach(V3(40, 0, 2), 7, "PLAZA ROAD");
-          const elite = spawn("ffElite", V3(28, 0, 0), {});
-          elite.facing = -Math.PI / 2;
+          c.objective("Head for Central Plaza", "Through the gate");
+          yield* c.reach(V3(40, 0, 5), 7, "GATE");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(41, 3, 9), V3(40, 3.2, 6), V3(30, 3, 0), V3(29, 3, 0), 2.2);
+            yield* c2.say("voss", "Plaza road's a wall of burning fuel trucks. We loop north up 40th and come down on the plaza from the far side.");
+            yield* c2.say("okafor", "Scenic route. My favourite.");
+          });
+          c.objective("Loop north up 40th Avenue", "The plaza road is on fire");
+          yield* c.reach(V3(40, 0, -22), 8, "40TH AVE");
+          const busCivs = [];
+          for (let i = 0; i < 6; i++) {
+            const cv = spawn("civilian", V3(39.2 + rand(-0.4, 0.6), 0, -42 + i * 1.6), { passive: true });
+            cv.facing = Math.PI / 2;
+            busCivs.push(cv);
+          }
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(43, 3, -24), V3(42, 3, -28), V3(37, 2, -38), V3(37, 2, -38), 2.2);
+            yield* c2.say("sato", "A city bus \u2014 there are people in there! They're pinned down!");
+            yield* c2.say("voss", "Then that's our line. Nothing purple touches that bus.");
+          });
+          c.objective("Protect the stranded bus", "Civilians are pinned inside");
+          c.music("war", 0.9);
+          yield* c.waves([
+            { at: V3(44, 0, -46), types: ["ffSoldier", "saibaman", "ffSoldier"], n: 5, pods: true, say: ["voss", "Pods! Keep them off the bus!"] },
+            { at: V3(26, 0, -40), types: ["ffSoldier", "ffSoldier", "saibaman", "ffHeavy"], n: 5, drop: true, say: ["okafor", "Dropship on the cross street \u2014 and a heavy with it!"] },
+            { at: V3(40, 0, -46), types: ["saibaman"], n: 7, pods: true, say: ["sato", "Saibamen! Don't let them reach the windows!"] }
+          ]);
+          busCivs.forEach((cv) => {
+            if (!cv.dead) {
+              cv.passive = false;
+              cv.goal = V3(40, 0, 34);
+              cv.onArrive = (a) => a.remove();
+            }
+          });
+          c.radio("sato", "Go, go! South through the gate \u2014 the firebase will take you in!");
+          c.supply(V3(44, 0, -30));
+          yield 3;
+          c.objective("Head west on Lotus Street");
+          yield* c.reach(V3(22, 0, -40), 7, "LOTUS ST");
+          let beaconDown = false;
+          const bcn = c.structure("pylon", V3(0, 0, -45), { team: "ff", hp: 700, label: "POD BEACON", onDestroy: () => beaconDown = true });
+          bcn.mk = UI.marker(() => bcn.dead ? null : bcn.center(), "POD BEACON 100%", "#ff60ff");
+          Level.group(["ffSoldier", "ffSoldier", "saibaman", "ffSoldier"], [V3(-4, 0, -38), V3(5, 0, -40), V3(0, 0, -34), V3(3, 0, -50)]);
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(18, 3, -38), V3(14, 3.5, -39), V3(0, 6, -45), V3(0, 7, -45), 2.4);
+            yield* c2.say("voss", "That spire's a homing beacon. Every pod in the sky is steering for it. Knock it down!");
+          });
+          c.objective("Destroy the pod beacon", "Pods keep landing while it stands");
+          const podT = Tasks.run((function* () {
+            while (!beaconDown) {
+              yield 5.5;
+              if (!beaconDown) Level.podDrop(G.world.randomOpenPoint(0, -40, 5, 14), pick(["ffSoldier", "saibaman", "saibaman"]));
+            }
+          })());
+          yield () => beaconDown;
+          podT.kill();
+          c.radio("voss", "Beacon's down! Now south \u2014 the plaza's right below us.");
+          yield* c.waitClear(40, 1);
+          c.objective("Head for Central Plaza", "South down Hoi-Poi Avenue");
+          yield* c.reach(V3(0, 0, -26), 7, "PLAZA ROAD");
+          const elite = spawn("ffElite", V3(0, 0, -14), {});
+          elite.facing = 0;
           elite.passive = true;
           yield* c.cine(function* (c2) {
-            yield* c2.cam(V3(36, 2.2, 3), V3(35, 2, 2), V3(28, 2, 0), V3(28, 2.2, 0), 2);
+            yield* c2.cam(V3(2, 2.2, -22), V3(1.5, 2, -21), V3(0, 2, -14), V3(0, 2.2, -14), 2);
             yield* c2.say("ff", "*beep beep* ...Power level: five. FIVE! Is this really all Earth has left?", { hold: 1.5 });
             yield* c2.say("voss", "Five plus a rifle, freak.");
           });
           elite.passive = false;
           yield* c.waitClear(40, 0);
           c.objective("Reach Central Plaza");
-          yield* c.reach(V3(22, 0, 0), 9, "PLAZA");
+          yield* c.reach(V3(0, 0, -12), 9, "PLAZA");
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(20, 3, 6), V3(14, 5, 10), V3(0, 10, 0), V3(0, 24, -6), 3);
             yield* c2.say("voss", "That's a siege carrier. Its turrets will level the district. Hit the turrets, then the core!");
@@ -46872,25 +47102,64 @@ void main() {
   }
   function layoutM2() {
     const W2 = G.world;
-    road(-7, -110, 7, 110);
-    for (let z = -106; z < 110; z += 9) {
+    road(-7, -140, 7, 140);
+    for (let z = -136; z < 140; z += 9) {
       const l = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(0.35, 4), new three_module_exports.MeshBasicMaterial({ color: 14205008 }));
       l.rotation.x = -Math.PI / 2;
       l.position.set(0, 0.05, z);
       W2.root.add(l);
     }
-    L.cliff(-44, -110, -22, -24, 22);
+    L.cliff(-44, -140, -22, -24, 22);
     L.cliff(-44, -16, -22, 60, 22);
     L.cliff(-44, 60, -24, 90, 10);
-    L.cliff(-44, 90, -22, 110, 22);
+    L.cliff(-44, 90, -22, 140, 22);
+    L.cliff(-22, -130, -13, -114, 22);
+    L.cliff(13, -130, 22, -114, 22);
+    const archM = L.rock().clone();
+    archM.color = new three_module_exports.Color(15779984);
+    archM.emissive = new three_module_exports.Color(3809296);
+    const arch = [W2.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W2.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W2.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
+    const archL = new three_module_exports.PointLight(16756848, 6, 30);
+    archL.position.set(0, 8, -112);
+    W2.root.add(archL);
+    arch.push(archL);
+    for (let i = 0; i < 7; i++) {
+      const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(1.5, 2.6), 0), archM);
+      b.position.set(-12 + i * 4, 15.4 + rand(-0.3, 0.6), -121 + rand(-1, 1));
+      b.rotation.set(rand(0, 3), rand(0, 3), 0);
+      W2.root.add(b);
+      arch.push(b);
+    }
+    const kilo = buildCar(4872754, true);
+    kilo.scale.set(1.3, 1.5, 1.8);
+    kilo.position.set(4, 0, -108);
+    kilo.rotation.y = 0.5;
+    W2.root.add(kilo);
+    W2.addCollider(2, 0, -111, 6, 2.2, -105);
+    W2.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
+    W2.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(6974048));
+    tankWreck(-8, -96, 0.9);
+    tankWreck(9, -78, -1.3);
+    L.blockade(-9, -70, 7, "x", 2, "sandbag");
+    L.blockade(10, -66, 6, "x", 2, "sandbag");
+    const blowArch = () => {
+      for (const m of arch) {
+        W2.root.remove(m);
+        const i = W2.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W2.colliders.splice(i, 1);
+      }
+      W2.gridDirty = true;
+      L.blockade(0, -121, 26, "x", 9, "rock");
+      for (let i = 0; i < 40; i++) FX.debris.spawn(V3(rand(-12, 12), rand(4, 14), -121 + rand(-2, 2)), V3(rand(-8, 8), rand(2, 12), rand(-6, 10)), rand(0.4, 1.4), 8022618);
+    };
     L.box(-44, -24, -34, -16, 22, L.rock());
     L.box(-34, -24, -22, -16, 14, L.rock(), { y: 8 });
     const caveL = new three_module_exports.PointLight(16752704, 8, 14);
     caveL.position.set(-28, 3, -20);
     W2.root.add(caveL);
     L.breakWall(-22.4, 0, -20, 1, 8, 8);
-    L.cliff(22, -110, 64, -4, 22);
-    L.cliff(22, 4, 64, 110, 22);
+    L.cliff(22, -140, 64, -4, 22);
+    L.cliff(22, 4, 64, 140, 22);
     L.box(58, -4, 64, 4, 22, L.rock());
     const tanks = [];
     let sealed = false;
@@ -46967,13 +47236,15 @@ void main() {
     tent(17, 74, -Math.PI / 2);
     tent(-16, 76, Math.PI / 2);
     for (const [x, z] of [[-16, 10], [15, 14], [-17, 66], [16, 82], [-15, -40], [16, -26]]) crateStack(x, z);
-    roadDebris(-6.5, -108, 6.5, 108, 70);
-    for (let i = 0; i < 40; i++) {
-      const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-105, 105);
+    roadDebris(-6.5, -136, 6.5, 136, 90);
+    lampPost(-8.2, -100, Math.PI / 2, false);
+    lampPost(8.2, -88, -Math.PI / 2, true);
+    for (let i = 0; i < 52; i++) {
+      const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-112, 135);
       if (W2.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
     }
     for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W2.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
-    return { tanks, sealed: () => sealed };
+    return { tanks, sealed: () => sealed, blowArch };
   }
   function apartments() {
     const W2 = G.world, m = L.mat(15259840);
@@ -47050,6 +47321,35 @@ void main() {
     });
     L.sign("KAMI-NO-TERA SHRINE", V3(-20, 7.2, 31.2), "#ff9060", 1.2);
     return { inside: V3(-20, 0, 17), door: V3(-20, 0, 33), path: pts([-20, 24], [-20, 34], [-2, 36], [-2, 60], [18, 60]), court: V3(-20, 0, 25) };
+  }
+  function metro() {
+    const W2 = G.world, tile = L.mat(13160648);
+    L.room(-20, -60, 20, 20, 5, [{ side: "s", at: 0, w: 4 }], { color: 12108988, flicker: true, lightI: 3 });
+    for (let i = 0; i < 5; i++) W2.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
+    W2.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180]));
+    W2.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(1052692, { plain: true }), { collide: false });
+    for (let k = 0; k < 4; k++) W2.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(14729280, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
+    W2.addBox(-27, 0, -64, 1.2, 2.2, 4, tile);
+    W2.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
+    L.closet(-10.6, -58, "z", ["saibaman", "saibaman", "ffSoldier"], 3, { dir: -1, h: 3.5, color: 12108988, triggerPos: V3(-18, 0, -60), triggerR: 3.5 });
+    L.sign("METRO", V3(-20, 4.2, -49.6), "#ffd040", 1.3);
+    const busM = L.mat(14196768, { plain: true });
+    const bus = [W2.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W2.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false }), W2.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false })];
+    L.sign("QUARANTINE", V3(0, 4, 5.4), "#ff6040", 1);
+    const openBus = () => {
+      for (const m of bus) {
+        W2.root.remove(m);
+        const i = W2.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W2.colliders.splice(i, 1);
+      }
+      W2.gridDirty = true;
+      FX.explosion(V3(0, 2, 4), 7);
+      SFX.play("bigExplosion", V3(0, 2, 4));
+      G.shake = 0.8;
+      for (let i = 0; i < 20; i++) FX.debris.spawn(V3(rand(-5, 5), 2, 4), V3(rand(-6, 6), rand(3, 9), rand(-6, 6)), rand(0.3, 0.8), 14196768);
+    };
+    L.pickups([["ammo", -24, 1, -52], ["health", -16, 1, -52]]);
+    return { inside: V3(-20, 0, -63), door: V3(-20, 0, -50), path: pts([-20, -56], [-20, -46], [-18, -40], [0, -38], [0, -2], [1, 12], [2, 38], [2, 60], [18, 60]), guards: pts([-24, -58], [-16, -60], [-20, -46]), openBus };
   }
   function evacPlaza() {
     const W2 = G.world;
@@ -47169,9 +47469,22 @@ void main() {
     w(-71, -20, -12, -19);
     w(-71, -60, -70, -20);
     for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W2.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
-    w(-71, -101, -70, -60);
+    w(-71, -101, -70, -87);
+    w(-71, -75, -70, -60);
     w(-50, -101, -49, -61);
     w(-71, -102, -49, -101);
+    const flakDoor = L.door(-70.5, -81, 12, 8, "z", { scripted: true });
+    w(-106, -102, -71, -101);
+    w(-106, -101, -105, -40);
+    w(-106, -41, -71, -40);
+    for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W2.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+    for (const [x, z] of [[-90, -86], [-88, -52]]) {
+      W2.addBox(x, 0, z, 7, 1.2, 7, L.mat(6974042));
+      L.blockade(x, z - 5, 8, "x", 2, "sandbag");
+    }
+    const yardLamp = new three_module_exports.PointLight(16736320, 5, 40);
+    yardLamp.position.set(-88, 10, -70);
+    W2.root.add(yardLamp);
     const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(7, 32), new three_module_exports.MeshStandardMaterial({ color: 4212816 }));
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(-60, 0.05, -90);
@@ -47192,7 +47505,7 @@ void main() {
     L.secret(V3(74.5, 0, 83), 3, () => {
       L.pickups([["senzu", 74, 1, 82], ["armor", 76, 1, 82]]);
     });
-    return { shut, gate, zap };
+    return { shut, gate, zap, flakDoor };
   }
   var L, pts, M2, M3, M4, M5;
   var init_act1 = __esm({
@@ -47215,7 +47528,7 @@ void main() {
         title: "Hold the Highway",
         loc: "Highway 9 \u2014 Diablo Wastes",
         brief: "The enemy main column is pushing toward East City through the canyon highway. Hold three fallback lines, give ground only when ordered, and make them pay for every metre.",
-        world: { theme: "wasteland", sky: "dusk", seed: 202, size: 110, war: 1, bare: true },
+        world: { theme: "wasteland", sky: "dusk", seed: 202, size: 140, war: 1, bare: true, clear: [{ x: 0, z: -112, r: 18 }, { x: 0, z: -84, r: 14 }, { x: 0, z: -125, r: 14 }] },
         start: { pos: V3(0, 0, 96), yaw: 0 },
         music: "war",
         *script(c) {
@@ -47235,8 +47548,69 @@ void main() {
             yield* c2.say("kenji", "Whatever they are, they're throwing beams the size of buildings.");
             yield* c2.say("voss", "Not our fight. Ours is the column coming down this canyon. Three lines \u2014 forward trench, the tank graveyard, the overpass. We hold each one until I say fall back.");
             yield* c2.say("okafor", "And if they break the overpass?");
-            yield* c2.say("voss", "Then East City finds out what we were worth. Move up!");
+            yield* c2.say("voss", "Then East City finds out what we were worth.");
+            yield* c2.say("command", "Voss, before you dig in \u2014 demo team Kilo went dark at the Narrows. That arch has to come down or their armour rolls straight through.");
+            yield* c2.say("voss", "Copy. Akagi, with me \u2014 up past the lines to the Narrows. We finish Kilo's job.");
           });
+          c.objective("Push up to the Narrows", "Find demo team Kilo at the rock arch, 200 m north");
+          yield* c.reach(V3(0, 0, -40), 10, "LINE A");
+          c.radio("sato", "Line A's empty. Kilo came through here an hour ago.");
+          const scouts = L.group(["ffSoldier", "saibaman", "ffSoldier", "saibaman", "ffSoldier"], pts([-9, -74], [10, -70], [-4, -80], [6, -82], [11, -64]), {});
+          yield* c.reach(V3(0, 0, -60), 9, "NARROWS");
+          scouts.forEach((a) => a.alertNow && a.alertNow());
+          c.radio("voss", "Contact! Scouts behind the bags \u2014 clear them!");
+          yield* c.waitClear(40, 1);
+          yield* c.reach(V3(0, 0, -100), 9, "NARROWS");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(-6, 3, -96), V3(-3, 4, -100), V3(4, 1, -108), V3(0, 9, -121), 3.5);
+            yield* c2.say("okafor", "Kilo's truck... they didn't make it. Saibamen got them before they could wire the arch.");
+            yield* c2.say("voss", "Charges are still in the back. Grab them, set one on each pillar, then we run. Clock's ticking \u2014 I hear engines.");
+          });
+          c.objective("Recover Kilo's charges", "The burnt-out truck by the arch");
+          yield* c.interact(V3(5.5, 0, -105.5), "RECOVER CHARGES", 2);
+          c.objective("Plant the charges", "One on each pillar of the arch");
+          c.pods(V3(0, 0, -112), "saibaman", 5);
+          c.radio("sato", "Pods! Right on top of us!");
+          const charges = [];
+          const charge = (x) => {
+            const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.9, 0.6, 0.5), new three_module_exports.MeshBasicMaterial({ color: 16722464 }));
+            m.position.set(x, 1.4, -118.8);
+            G.world.root.add(m);
+            charges.push(m);
+            Tasks.run((function* () {
+              while (m.parent) {
+                m.visible = !m.visible;
+                yield 0.35;
+              }
+            })());
+          };
+          yield* c.interact(V3(-9.5, 0, -118), "PLANT WEST CHARGE", 3);
+          charge(-9.5);
+          c.drop(V3(4, 0, -95), ["ffSoldier", "ffSoldier", "saibaman"], 6);
+          c.radio("voss", "Dropship behind us \u2014 cover the plant!");
+          yield* c.interact(V3(9.5, 0, -118), "PLANT EAST CHARGE", 3);
+          charge(9.5);
+          c.objective("Get clear of the blast", "Fall back at least 40 m from the arch");
+          c.radio("voss", "Both set! Back down the canyon \u2014 GO GO GO!");
+          yield* c.reach(V3(0, 0, -78), 8, "BLAST SAFE");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(4, 4, -74), V3(2, 5, -78), V3(0, 8, -121), V3(0, 6, -121), 1.6);
+            yield* c2.say("voss", "Fire in the hole!");
+            FX.explosion(V3(-9.5, 3, -119), 9);
+            FX.explosion(V3(9.5, 3, -119), 9);
+            SFX.play("bigExplosion", V3(0, 4, -118));
+            G.shake = 1.4;
+            yield 0.35;
+            lay.blowArch();
+            charges.forEach((m) => G.world.root.remove(m));
+            FX.explosion(V3(0, 12, -121), 12);
+            FX.puff(V3(0, 6, -121), 40, [0.6, 0.55, 0.5], 9);
+            SFX.play("bigExplosion", V3(0, 8, -121));
+            yield 2.2;
+            yield* c2.say("command", "Seismic confirms \u2014 the Narrows are sealed. Their armour is stuck on the far side. Good work.");
+            yield* c2.say("voss", "Their infantry can fly, Command. They'll be over that rubble in minutes. Back to Line A, everyone!");
+          });
+          c.pods(V3(0, 0, -96), ["saibaman", "ffSoldier"], 6);
           c.objective("Man the forward line", "Line A \u2014 the sandbags at the canyon mouth");
           yield* c.reach(V3(0, 0, -28), 10, "LINE A");
           c.objective("Hold Line A");
@@ -47336,11 +47710,11 @@ void main() {
         title: "Search and Rescue",
         loc: "East City \u2014 Old Quarter",
         brief: "Three distress beacons in the dark Old Quarter: an apartment block, a clinic and a shrine. Search them in any order, send the survivors to the evac plaza, then hold it until the shuttle lands.",
-        world: { theme: "city", sky: "night", seed: 303, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72]], clear: [{ x: 0, z: 100, r: 8 }] },
+        world: { theme: "city", sky: "night", seed: 303, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72], [-32, -72, -8, -48]], clear: [{ x: 0, z: 100, r: 8 }, { x: 0, z: -2, r: 8 }, { x: -20, z: -42, r: 6 }] },
         start: { pos: V3(0, 0, 100), yaw: 0 },
         music: "tense",
         *script(c) {
-          L.blockade(0, 4, 12, "x", 7);
+          const MT = metro();
           L.blockade(-37, 40, 12, "z", 7);
           L.blockade(37, 40, 12, "z", 7);
           L.blockade(-37, 80, 12, "z", 7);
@@ -47408,6 +47782,61 @@ void main() {
           }, { flat: false });
           yield () => found >= 3;
           yield () => groupsOut >= 3 && civs.every((cv) => cv.dead || cv.removed);
+          yield* c.cine(function* (c2) {
+            yield* c2.radioWait("sato", "Akagi \u2014 a fourth beacon just lit up. Weak. South of the quarantine fence... the old Metro station.");
+            yield* c2.radioWait("civ", "(static) ...school trip... six children with me... they're scratching at the shutters... please...");
+            yield* c2.radioWait("voss", "Kids. Right. The bus wreck is blocking the north road \u2014 I'll blow it. Akagi, take point.");
+          });
+          c.objective("Breach the quarantine fence", "Get to the bus wreck \u2014 Voss will blow it");
+          yield* c.reach(V3(0, 0, 12), 6, "FENCE");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(6, 3, 18), V3(4, 3, 16), V3(0, 2, 4), V3(0, 2, 4), 1.5);
+            yield* c2.say("voss", "Charge set. Back up \u2014 fire in the hole!");
+            MT.openBus();
+            yield 1.2;
+          });
+          const metroMk = UI.marker(() => MT.inside.clone().setY(2), "METRO", "#60ff90");
+          c.objective("Find the school group", "Old Quarter Metro \u2014 the south-west block");
+          c.music("tense", 0.6);
+          L.group(["ffSoldier", "saibaman", "ffSoldier", "ffHeavy"], pts([-3, -20], [3, -24], [-2, -30], [2, -36])).forEach((a) => a.alertNow && a.alertNow());
+          L.group(["saibaman", "ffSoldier", "saibaman"], MT.guards);
+          let metroIn = false;
+          Level.trigger(MT.inside, 4, () => metroIn = true, { flat: false });
+          yield () => metroIn;
+          metroMk.remove();
+          SFX.play("objective");
+          c.radio("civ", "You came! Stay together, everyone \u2014 hold hands, just like we practised!");
+          yield* c.waitClear(20, 2);
+          const kids = [];
+          let kidsLost = 0;
+          for (let k = 0; k < 6; k++) {
+            const cv = spawn("civilian", MT.inside.clone().add(V3(rand(-2, 2), 0, rand(-1.5, 1.5))));
+            kids.push(cv);
+            cv.onDeath = () => {
+              kidsLost++;
+              lost++;
+            };
+            Tasks.run((function* () {
+              yield 1 + k * 0.7;
+              L.walk(cv, MT.path, (a) => {
+                saved++;
+                a.remove();
+              });
+            })());
+          }
+          c.objective("Escort the school group to the plaza", "Stay ahead of them \u2014 keep the road clear");
+          c.hint("The children follow the road north. Clear anything in their way.");
+          Tasks.run((function* () {
+            yield 9;
+            L.group(["ffSoldier", "saibaman", "saibaman"], pts([-30, -40], [-32, -36], [-28, -44])).forEach((a) => a.alertNow && a.alertNow());
+            yield 12;
+            c.pods(V3(0, 0, -14), "saibaman", 4);
+            c.radio("voss", "Pods on the road ahead of the kids!");
+            yield 14;
+            L.group(["ffSoldier", "ffElite"], pts([8, 20], [10, 24])).forEach((a) => a.alertNow && a.alertNow());
+          })());
+          yield () => kids.every((cv) => cv.dead || cv.removed);
+          c.radio("sato", kidsLost ? `Got them \u2014 ${6 - kidsLost} of them. Kami...` : "All of them! Every single kid made it. Nice work, Akagi.");
           c.objective("Report to the evac plaza");
           yield* c.reach(V3(14, 0, 60), 9, "EVAC");
           const rr = L.group("rrTrooper", pts([24, 54], [26, 58], [24, 64], [27, 61]), { team: "ally", passive: true });
@@ -47439,7 +47868,7 @@ void main() {
               yield 11;
             }
           })());
-          yield* c.survive(60, "SHUTTLE ETA");
+          yield* c.survive(80, "SHUTTLE ETA");
           assault.kill();
           G.world.dropship(V3(20, 0, 60), "rr", null);
           c.radio("sato", "Shuttle's down! Everyone aboard \u2014 GO!");
@@ -47482,6 +47911,29 @@ void main() {
             yield* c2.say("kenji", "And the relay?");
             yield* c2.say("voss", "The relay is the only reason this base still matters. Towers in the corners give you a view of all three gates. Use them.");
           });
+          {
+            const W2 = G.world;
+            W2.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80]));
+            const lamp = new three_module_exports.PointLight(6356864, 3, 8);
+            lamp.position.set(-10, 3, 49);
+            W2.root.add(lamp);
+            W2.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120]));
+            W2.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120]));
+          }
+          c.objective("Bring the relay online", "Generator in the HQ, then the relay console, then align the dish on the NW tower");
+          c.radio("voss", "Place has been running on batteries for a day. Kick the generator first \u2014 HQ, back room.");
+          yield* c.interact(V3(-10, 0, 48.6), "START GENERATOR", 2.5);
+          c.pods(V3(0, 0, -12), ["saibaman", "saibaman", "ffSoldier"], 4);
+          c.radio("voss", "Pods inside the walls! Scouts \u2014 they heard the generator!");
+          yield* c.interact(V3(0, 0, 5), "RELAY CONSOLE", 3);
+          c.pods(V3(-14, 0, -18), ["saibaman", "ffSoldier"], 4);
+          yield* c.interact(V3(-22, 6.4, -22.2), "ALIGN DISH", 3, 2.6);
+          yield* c.waitClear(25, 1);
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(-18, 10, -14), V3(-14, 8, -10), V3(0, 6, 0), V3(0, 7, -2), 2.5);
+            yield* c2.say("command", "Base Crimson, we have your carrier. Uplink at twelve percent and climbing. Keep it alive.");
+            yield* c2.say("voss", "And here they come. Dust clouds \u2014 north, east, west. Places, Akagi!");
+          });
           c.objective("Defend the comm relay", "Plug each breach \u2014 watch the gates");
           c.music("war", 0.8);
           const sched = Tasks.run((function* () {
@@ -47508,7 +47960,17 @@ void main() {
             yield* c2.say("voss", "I heard static, Private. Hold your position.");
           });
           c.radio("kenji", "They SOLD us out. The whole invasion \u2014 the General let it happen!");
-          yield* c.survive(40, "RELAY UPLINK");
+          yield 4;
+          SFX.play("bigExplosion", V3(-10, 2, 50));
+          G.shake = 0.7;
+          FX.explosion(V3(-6, 8, 48), 5);
+          c.radio("voss", "Mortar hit the HQ \u2014 generator's down! Uplink is dropping! Akagi, get it running!");
+          c.objective("Restart the generator", "HQ back room \u2014 the uplink is dying");
+          c.pods(V3(0, 0, 36), ["saibaman", "ffSoldier", "saibaman"], 4);
+          yield* c.interact(V3(-10, 0, 48.6), "RESTART GENERATOR", 4);
+          c.radio("voss", "Power's back! Get back to the relay!");
+          c.objective("Defend the comm relay", "Last push \u2014 hold until the upload finishes");
+          yield* c.survive(50, "RELAY UPLINK");
           sched.kill();
           yield* c.waitClear(30, 2);
           const alarm = L.alarm([V3(-30, 8.6, -30), V3(30, 8.6, -30), V3(-30, 8.6, 30), V3(30, 8.6, 30)]);
@@ -47543,7 +48005,24 @@ void main() {
           c.objective("Reach the storm drain", "Outside the walls, south-west");
           c.radio("voss", "Storm drain past the motor pool. It runs under the lower yards. Don't look back, Kenji.");
           L.group(["rrTrooper", "rrBazooka", "rrTank", "rrTrooper", "rrHeli"], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50], [-68, -46]));
-          yield* c.reach(V3(-80, 0, -70), 3.5, "STORM DRAIN");
+          yield* c.reach(V3(-80, 0, -70), 4, "STORM DRAIN");
+          c.radio("kenji", "The grate's welded shut! Of course it is...");
+          c.objective("Cut through the grate", "Your ki can burn through it \u2014 hold position while it cuts");
+          const hunters = Tasks.run((function* () {
+            yield 3;
+            c.drop(V3(-60, 0, -56), ["rrTrooper", "rrTrooper", "rrBazooka", "rrRobot"], 6, "rr");
+            c.radio("command", "Deserter located at the storm drain. All units converge.");
+            yield 10;
+            L.group(["rrTrooper", "rrDrone", "rrTrooper"], pts([-56, -80], [-58, -84], [-60, -78])).forEach((a) => a.alertNow && a.alertNow());
+            yield 10;
+            L.group(["rrTank", "rrTrooper"], pts([-50, -66], [-52, -70])).forEach((a) => a.alertNow && a.alertNow());
+          })());
+          yield* c.interact(V3(-80, 0, -70), "CUTTING GRATE", 14, 3.2);
+          hunters.kill();
+          FX.sparks(V3(-80, 0.3, -70), 30, [1, 0.8, 0.4], 8);
+          SFX.play("clang", V3(-80, 0, -70));
+          c.objective("Drop into the storm drain");
+          yield 1.2;
           alarm.on(false);
         }
       };
@@ -47574,17 +48053,24 @@ void main() {
           b.def.move = "static";
           const rail = pts([99, 95], [43, 95], [43, 20], [20, 20], [-4, 20], [-4, -40], [-40, -40], [-60, -48], [-60, -90]);
           const shutAt = [[52, 95, 0], [36, 20, 1], [-4, -8, 2]];
-          let seg = 0, chaseOn = true;
+          let seg = 0, chaseOn = true, free = false;
           const pos = rail[0].clone();
           const chase = Tasks.run((function* () {
             yield 2.5;
             while (chaseOn) {
               const dt = G.dt;
-              const tgt = rail[Math.min(seg + 1, rail.length - 1)];
+              const tgt = free ? c.P.pos.clone().setY(0) : rail[Math.min(seg + 1, rail.length - 1)];
               const d = tgt.clone().sub(pos).setY(0);
               const dist = d.length();
               const pd = c.P.pos.distanceTo(pos);
-              const sp = pd > 40 ? 15 : pd > 22 ? 9.5 : 6.5;
+              const sp = free ? pd > 30 ? 9 : 4.8 : pd > 40 ? 15 : pd > 22 ? 9.5 : 6.5;
+              if (free && dist < 3) {
+                b.pos.copy(pos);
+                b.facing = Math.atan2(c.P.pos.x - pos.x, c.P.pos.z - pos.z);
+                if (pd < 4.5) c.P.damage(80 * dt, b.center(), null, b);
+                yield null;
+                continue;
+              }
               const s = shutAt.find(([x, z, i]) => Math.hypot(pos.x - x, pos.z - z) < 4.5 && !lay.shut[i].open && lay.shut[i].locked);
               if (s) {
                 const door = lay.shut[s[2]];
@@ -47641,6 +48127,62 @@ void main() {
           L.group(["rrTrooper", "rrRobot", "rrTrooper"], pts([-44, -52], [-52, -30], [-30, -28]));
           yield () => lockDead;
           c.objective("ESCAPE \u2014 reach the landing pad");
+          yield* c.reach(V3(-60, 0, -88), 6, "LANDING PAD");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(-56, 3, -80), V3(-58, 3.5, -84), V3(-60, 30, -130), V3(-80, 18, -80), 2.5);
+            for (let i = 0; i < 6; i++) FX.explosion(V3(rand(-90, -40), rand(30, 50), rand(-130, -100)), 3);
+            SFX.play("distantBoom");
+            G.shake = 0.4;
+            yield* c2.say("quarro", "Flak! Two AA guns in the yard west of the pad have me bracketed \u2014 I can't set down!");
+            yield* c2.say("kenji", "Then I'll shut them up. Open that blast door!");
+            yield* c2.say("quarro", "Stand back \u2014 I'm putting a round through it.");
+            FX.explosion(V3(-70.5, 3, -81), 7);
+            SFX.play("bigExplosion", V3(-70.5, 3, -81));
+            lay.flakDoor.openNow();
+            G.shake = 0.9;
+            yield 0.8;
+          });
+          seg = rail.length - 2;
+          free = true;
+          const flakGun = (x, z) => {
+            const s = c.structure("device", V3(x, 1.2, z), { team: "rr", hp: 650, label: "FLAK GUN" });
+            s.vol = [[1, 2.2], [3, 2]];
+            s.warned = true;
+            const bm = L.metal([90, 95, 80]);
+            for (const dx of [-0.5, 0.5]) {
+              const br = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.22, 0.22, 4.5, 8), bm);
+              br.rotation.x = -0.9;
+              br.position.set(dx, 3.4, -1.4);
+              s.group.add(br);
+            }
+            s.mk = UI.marker(() => s.dead ? null : s.center(), "FLAK GUN 100%", "#ff4040");
+            return s;
+          };
+          const flaks = [flakGun(-90, -86), flakGun(-88, -52)];
+          const flakFire = Tasks.run((function* () {
+            while (true) {
+              yield 1.1;
+              for (const f of flaks) if (!f.dead) {
+                FX.explosion(V3(f.pos.x + rand(-20, 20), rand(28, 46), f.pos.z + rand(-40, -10)), 2.5, { silent: true });
+                SFX.play("distantBoom", f.pos, 0.3);
+              }
+            }
+          })());
+          c.objective("Destroy the flak guns", "0 / 2 \u2014 the Hunter is still on you!");
+          L.group(["rrTrooper", "rrBazooka", "rrTrooper", "rrRobot"], pts([-84, -78], [-96, -86], [-92, -62], [-80, -64]));
+          L.group(["rrTrooper", "rrHeli", "rrDrone"], pts([-90, -46], [-84, -48], [-96, -54]));
+          Tasks.run((function* () {
+            yield 18;
+            c.drop(V3(-88, 0, -70), ["rrTrooper", "rrTrooper", "rrBazooka"], 5, "rr");
+          })());
+          yield () => {
+            const n = flaks.filter((f) => f.dead).length;
+            UI.objectiveSub(`${n} / 2 \u2014 the Hunter is still on you!`);
+            return n >= 2;
+          };
+          flakFire.kill();
+          c.radio("quarro", "Skies are clear! Back to the pad \u2014 I'm coming in hot!");
+          c.objective("ESCAPE \u2014 get back to the landing pad");
           yield* c.reach(V3(-60, 0, -88), 6, "LANDING PAD");
           chaseOn = false;
           chase.kill();
@@ -49075,6 +49617,21 @@ void main() {
           mk.remove();
           SFX.play("objective");
         }
+        // stand in a spot for a few seconds (plant a charge, hack a terminal); leaving the circle pauses the progress
+        *interact(pos, label = "USE", secs = 2.5, r = 2.8) {
+          const mk = UI.marker(() => pos.clone().setY(pos.y + 1.5), label, "#ffd040");
+          let t = 0;
+          yield () => {
+            const inside = this.P.pos.distanceTo(pos) < r;
+            if (inside) t += G.dt;
+            const n = Math.round(Math.min(1, t / secs) * 10);
+            UI.objectiveSub(inside ? `${label}: <b>${"\u25A0".repeat(n)}${"\u25A1".repeat(10 - n)}</b>` : `Get to the marker \u2014 ${label}`);
+            return t >= secs;
+          };
+          mk.remove();
+          SFX.play("objective");
+          UI.objectiveSub("");
+        }
         *survive(seconds, label = "SURVIVE") {
           const t0 = G.time;
           const tick = () => {
@@ -49988,7 +50545,7 @@ void main() {
                 if (G.time - b._t0 > 3) b.die();
               }
             }
-            const m = o.tp !== false && (UI.markerList.find((m2) => m2.getPos() && /KEY/.test(m2.label)) || UI.markerList.find((m2) => m2.getPos()));
+            const m = o.tp !== false && (UI.markerList.find((m2) => m2.getPos() && /KEY/.test(m2.label)) || [...UI.markerList].reverse().find((m2) => m2.getPos()));
             if (m) {
               const p = m.getPos();
               if (G.player.pos.distanceTo(p.clone().setY(G.player.pos.y)) > 2.5) {

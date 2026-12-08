@@ -247,7 +247,7 @@ export const Level = {
     const sand = new THREE.MeshStandardMaterial({ color: 0xb09868, roughness: 1 });
     const n = Math.ceil(len / 2.2);
     if (style === 'sandbag') sandbagWall(x, z, len, axis, 6, 2);
-    else if (style === 'rubble') rubbleWall(x, z, len, axis, h);
+    else if (style === 'rubble' || style === 'rock') rubbleWall(x, z, len, axis, h, style === 'rock');
     else for (let i = 0; i < n; i++) {
       const t = -len / 2 + (i + 0.5) * len / n; const px = axis === 'x' ? x + t : x, pz = axis === 'x' ? z : z + t;
       for (let l = 0; l < Math.ceil(h / 1.6); l++) { const s = rand(0.9, 1.6); const rb = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), Math.random() < 0.4 ? burnt : conc); rb.position.set(px + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz + rand(-0.6, 0.6)); rb.rotation.set(rand(0, 3), rand(0, 3), 0); rb.castShadow = true; W.root.add(rb); }

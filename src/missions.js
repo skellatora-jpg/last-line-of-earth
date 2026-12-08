@@ -35,6 +35,12 @@ export class Ctx {
   *wait(t) { yield t; }
   *waitClear(max = 999, leftover = 0) { const t0 = G.time; yield () => hostilesAlive() <= leftover || G.time - t0 > max; }
   *reach(pos, r = 5, label = 'GO') { const mk = UI.marker(() => pos.clone().setY(pos.y + 2), label); yield () => this.P.pos.distanceTo(pos) < r; mk.remove(); SFX.play('objective'); }
+  // stand in a spot for a few seconds (plant a charge, hack a terminal); leaving the circle pauses the progress
+  *interact(pos, label = 'USE', secs = 2.5, r = 2.8) {
+    const mk = UI.marker(() => pos.clone().setY(pos.y + 1.5), label, '#ffd040'); let t = 0;
+    yield () => { const inside = this.P.pos.distanceTo(pos) < r; if (inside) t += G.dt; const n = Math.round(Math.min(1, t / secs) * 10); UI.objectiveSub(inside ? `${label}: <b>${'■'.repeat(n)}${'□'.repeat(10 - n)}</b>` : `Get to the marker — ${label}`); return t >= secs; };
+    mk.remove(); SFX.play('objective'); UI.objectiveSub('');
+  }
   *survive(seconds, label = 'SURVIVE') { const t0 = G.time; const tick = () => { const left = Math.max(0, seconds - (G.time - t0)); UI.objectiveSub(`${label}: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</b>`); return left <= 0; }; yield tick; }
   *waves(list, opts = {}) { // list of {at:pos, types, n, drop:true|pods}
     const osEl = UI.obj.querySelector('.os'), base = osEl && !/^Wave \d/.test(osEl.textContent) ? osEl.innerHTML : ''; // keep the objective's own instruction
