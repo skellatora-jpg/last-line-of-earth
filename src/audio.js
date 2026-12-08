@@ -61,43 +61,63 @@ function noise(dur, vol, pos, filt = 'lowpass', f0 = 3000, f1 = 300, q = 0.8, a 
   s.start(t, Math.random()); s.stop(t + a + dur + 0.05); return s;
 }
 
+function vib(o, rate, depth) { const t = now(); const l = ctx.createOscillator(); l.frequency.value = rate; const g = ctx.createGain(); g.gain.value = depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + 4); return o; }
+// filtered noise with a square-wave flutter: the crackling, rolling rumble of anime explosions and ki auras
+function rumble(dur, vol, pos, f0, f1, rate = 18, depth = 0.6, a = 0.004) {
+  const t = now(); const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  const tg = ctx.createGain(); tg.gain.value = 1 - depth / 2; const l = ctx.createOscillator(); l.type = 'square'; l.frequency.setValueAtTime(rate, t); l.frequency.linearRampToValueAtTime(rate * 0.4, t + dur);
+  const lg = ctx.createGain(); lg.gain.value = depth / 2; l.connect(lg); lg.connect(tg.gain);
+  const g = ctx.createGain(); env(g, t, a, 1, dur); s.connect(f); f.connect(tg); tg.connect(g); out(g, pos, vol);
+  s.start(t, Math.random()); s.stop(t + a + dur + 0.05); l.start(t); l.stop(t + a + dur + 0.05);
+}
+const later = (ms, fn) => setTimeout(() => { try { if (ctx) fn(); } catch (e) {} }, ms);
+
 // ---------- SFX library ----------
 const lastPlay = {};
 function throttle(key, ms) { const t = performance.now(); if (lastPlay[key] && t - lastPlay[key] < ms) return true; lastPlay[key] = t; return false; }
 
 export const SFX = {
   play(name, pos, vol = 1) { if (!ctx || !this[name]) return; try { this[name](pos, vol); } catch (e) {} },
-  rifle(p, v = 1) { noise(0.09, 0.5 * v, p, 'bandpass', 2400, 600, 1.2); osc('square', 220, 70, 0.07, 0.25 * v, p); },
-  scatter(p, v = 1) { noise(0.35, 0.9 * v, p, 'lowpass', 4000, 200, 0.7); osc('sawtooth', 120, 40, 0.2, 0.4 * v, p); },
-  rail(p, v = 1) { osc('sawtooth', 1800, 90, 0.45, 0.35 * v, p); noise(0.3, 0.4 * v, p, 'highpass', 6000, 1500, 2); osc('sine', 60, 30, 0.5, 0.6 * v, p); },
+  rifle(p, v = 1) { if (throttle('rf', 45)) return; noise(0.07, 0.6 * v, p, 'bandpass', 3000, 700, 1); osc('square', 180, 60, 0.06, 0.3 * v, p); noise(0.2, 0.16 * v, p, 'highpass', 5200, 2000, 0.7); },
+  scatter(p, v = 1) { noise(0.42, 1.0 * v, p, 'lowpass', 5200, 150, 0.7); osc('sine', 110, 32, 0.32, 0.75 * v, p); rumble(0.6, 0.25 * v, p, 1800, 120, 26, 0.5); later(420, () => { noise(0.04, 0.3 * v, null, 'highpass', 2500, 1800, 2); later(110, () => noise(0.05, 0.35 * v, null, 'bandpass', 1400, 900, 2)); }); },
+  rail(p, v = 1) { vib(osc('square', 2600, 1700, 0.5, 0.13 * v, p), 60, 220); osc('sawtooth', 1800, 90, 0.45, 0.3 * v, p); noise(0.35, 0.4 * v, p, 'highpass', 7000, 1500, 2); osc('sine', 60, 30, 0.5, 0.6 * v, p); },
   railCharge(p, v = 1) { osc('sine', 200, 1400, 0.6, 0.18 * v, p, 0.05); },
-  plasma(p, v = 1) { osc('sine', 600, 120, 0.25, 0.4 * v, p); noise(0.2, 0.3 * v, p, 'bandpass', 1200, 400, 3); },
-  kiShot(p, v = 1) { if (throttle('ki', 25)) return; osc('triangle', 900, 300, 0.12, 0.25 * v, p); osc('sine', 1800, 600, 0.08, 0.1 * v, p); },
-  enemyShot(p, v = 1) { if (throttle('es', 35)) return; osc('square', 700, 200, 0.1, 0.12 * v, p); },
-  bossShot(p, v = 1) { if (throttle('bs', 50)) return; osc('triangle', 500, 900, 0.12, 0.18 * v, p); },
-  explosion(p, v = 1) { noise(1.4, 1.1 * v, p, 'lowpass', 1800, 60, 0.6, 0.002); osc('sine', 90, 25, 1.0, 0.9 * v, p); },
-  bigExplosion(p, v = 1) { noise(2.8, 1.4 * v, p, 'lowpass', 1200, 40, 0.5, 0.004); osc('sine', 60, 18, 2.2, 1.2 * v, p); noise(0.5, 0.6 * v, p, 'highpass', 5000, 800, 1); },
-  distantBoom(p, v = 1) { noise(1.8, 0.35 * v, null, 'lowpass', 400, 40, 0.5, 0.05); },
-  hit(p, v = 1) { if (throttle('hit', 30)) return; osc('square', 1400, 900, 0.04, 0.12 * v); },
+  plasma(p, v = 1) { vib(osc('sawtooth', 900, 140, 0.36, 0.2 * v, p), 22, 90); osc('sine', 500, 110, 0.3, 0.35 * v, p); noise(0.25, 0.3 * v, p, 'bandpass', 1500, 400, 2.5); },
+  kiShot(p, v = 1) { if (throttle('ki', 25)) return; vib(osc('square', 1600, 300, 0.16, 0.12 * v, p), 45, 120); osc('sine', 2400, 500, 0.12, 0.12 * v, p); noise(0.16, 0.25 * v, p, 'bandpass', 4200, 800, 1.5); },
+  enemyShot(p, v = 1) { if (throttle('es', 35)) return; vib(osc('square', 1100, 340, 0.11, 0.09 * v, p), 50, 80); noise(0.08, 0.12 * v, p, 'bandpass', 3000, 900, 1.5); },
+  bossShot(p, v = 1) { if (throttle('bs', 50)) return; vib(osc('sawtooth', 620, 170, 0.24, 0.15 * v, p), 30, 60); noise(0.2, 0.2 * v, p, 'bandpass', 2000, 500, 1.5); },
+  explosion(p, v = 1) { noise(0.15, 0.8 * v, p, 'highpass', 3200, 800, 0.7); rumble(1.9, 1.15 * v, p, 2600, 70, 22, 0.7); osc('sine', 85, 22, 1.2, 0.9 * v, p); later(90, () => rumble(1.1, 0.35 * v, p, 6000, 900, 38, 0.8)); },
+  bigExplosion(p, v = 1) { noise(0.25, 1.0 * v, p, 'highpass', 2600, 600, 0.6); rumble(3.6, 1.5 * v, p, 2200, 45, 16, 0.8, 0.01); osc('sine', 55, 16, 2.8, 1.3 * v, p); later(150, () => rumble(2.6, 0.6 * v, p, 6500, 400, 34, 0.7)); later(700, () => rumble(2.2, 0.5 * v, p, 900, 40, 9, 0.6, 0.2)); },
+  distantBoom(p, v = 1) { rumble(2.4, 0.38 * v, null, 520, 40, 12, 0.6, 0.05); },
+  smg(p, v = 1) { if (throttle('smg', 40)) return; noise(0.05, 0.45 * v, p, 'bandpass', 3600, 1000, 1); osc('square', 240, 90, 0.04, 0.2 * v, p); },
+  minigun(p, v = 1) { if (throttle('mg', 38)) return; noise(0.05, 0.5 * v, p, 'bandpass', 2600, 800, 1); osc('square', 150, 60, 0.04, 0.22 * v, p); },
+  cannon(p, v = 1) { vib(osc('sawtooth', 320, 80, 0.6, 0.32 * v, p), 12, 40); rumble(0.55, 0.5 * v, p, 2600, 200, 30, 0.5); osc('sine', 1600, 300, 0.25, 0.1 * v, p); },
+  rocket(p, v = 1) { noise(0.65, 0.7 * v, p, 'bandpass', 800, 2600, 1.2); osc('sawtooth', 90, 50, 0.3, 0.4 * v, p); noise(0.1, 0.5 * v, p, 'lowpass', 3000, 300, 0.8); },
+  flamer(p, v = 1) { if (throttle('fl', 90)) return; rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02); },
+  teleport(p, v = 1) { osc('sine', 3200, 900, 0.06, 0.16 * v, p); noise(0.1, 0.4 * v, p, 'highpass', 8000, 3000, 2); noise(0.14, 0.35 * v, p, 'lowpass', 900, 200, 1); later(80, () => osc('sine', 1100, 3400, 0.07, 0.12 * v, p)); },
+  reload(p, v = 1) { noise(0.03, 0.3 * v, null, 'highpass', 3000, 2000, 2); osc('square', 420, 380, 0.03, 0.08 * v); later(200, () => { noise(0.04, 0.3 * v, null, 'bandpass', 1800, 1200, 2); osc('square', 600, 520, 0.03, 0.1 * v); }); },
+  reloadDone(p, v = 1) { noise(0.04, 0.35 * v, null, 'bandpass', 2400, 1600, 2); osc('square', 900, 800, 0.03, 0.12 * v); },
+  hit(p, v = 1) { if (throttle('hit', 30)) return; noise(0.05, 0.3 * v, null, 'bandpass', 2600, 1200, 1.5); osc('square', 1400, 700, 0.04, 0.08 * v); },
   headshot(p, v = 1) { osc('square', 2000, 1200, 0.06, 0.15 * v); osc('sine', 3000, 3000, 0.05, 0.08 * v); },
   kill(p, v = 1) { osc('triangle', 600, 1200, 0.1, 0.15 * v); },
   hurt(p, v = 1) { if (throttle('hurt', 120)) return; noise(0.15, 0.5 * v, null, 'lowpass', 900, 200, 1); osc('sawtooth', 160, 90, 0.15, 0.25 * v); },
   shieldBreak(p, v = 1) { osc('sawtooth', 1200, 100, 0.4, 0.3 * v); noise(0.4, 0.4 * v, null, 'highpass', 4000, 1000, 2); },
-  shieldUp(p, v = 1) { osc('sine', 300, 1200, 0.35, 0.18 * v, null, 0.05); },
-  dash(p, v = 1) { noise(0.25, 0.6 * v, null, 'bandpass', 600, 3000, 1.5, 0.02); },
+  shieldUp(p, v = 1) { vib(osc('sine', 300, 1200, 0.35, 0.18 * v, null, 0.05), 20, 40); noise(0.35, 0.12 * v, null, 'bandpass', 2000, 5000, 3, 0.05); },
+  dash(p, v = 1) { noise(0.24, 0.6 * v, p, 'bandpass', 500, 4200, 2, 0.01); vib(osc('sine', 300, 1400, 0.16, 0.08 * v, p), 30, 40); },
   jump(p, v = 1) { noise(0.12, 0.25 * v, null, 'bandpass', 500, 1200, 1); },
   land(p, v = 1) { noise(0.12, 0.35 * v, null, 'lowpass', 600, 100, 1); },
   slide(p, v = 1) { noise(0.5, 0.3 * v, null, 'bandpass', 1500, 500, 0.8, 0.02); },
   grapple(p, v = 1) { osc('square', 300, 1500, 0.15, 0.2 * v); noise(0.2, 0.25 * v, null, 'highpass', 3000, 6000, 1); },
-  melee(p, v = 1) { noise(0.12, 0.6 * v, p, 'lowpass', 2000, 200, 1); osc('sine', 140, 50, 0.15, 0.6 * v, p); },
+  melee(p, v = 1) { noise(0.08, 0.35 * v, p, 'bandpass', 1200, 3500, 1.2); later(55, () => { noise(0.11, 0.9 * v, p, 'lowpass', 4500, 200, 1); osc('sine', 160, 45, 0.18, 0.9 * v, p); osc('square', 240, 90, 0.06, 0.3 * v, p); }); },
   pickup(p, v = 1) { osc('sine', 880, 1760, 0.12, 0.2 * v); },
   pickupBig(p, v = 1) { osc('sine', 523, 523, 0.1, 0.2 * v); setTimeout(() => osc('sine', 784, 784, 0.1, 0.2 * v), 90); setTimeout(() => osc('sine', 1046, 1046, 0.2, 0.2 * v), 180); },
   levelUp(p, v = 1) { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => osc('triangle', f, f, 0.25, 0.25 * v), i * 110)); },
   objective(p, v = 1) { [660, 880].forEach((f, i) => setTimeout(() => osc('triangle', f, f, 0.2, 0.22 * v), i * 140)); },
   warn(p, v = 1) { if (throttle('warn', 140)) return; osc('square', 980, 980, 0.09, 0.14 * v, p); setTimeout(() => osc('square', 740, 740, 0.09, 0.14 * v, p), 110); },
-  beamWarn(p, v = 1) { osc('sawtooth', 120, 600, 1.1, 0.2 * v, p, 0.3); },
-  charge(p, v = 1) { osc('sine', 150, 900, 1.2, 0.25 * v, p, 0.2); noise(1.2, 0.2 * v, p, 'bandpass', 300, 2500, 4, 0.2); },
-  beam(p, v = 1) { osc('sawtooth', 70, 50, 1.6, 0.45 * v, p, 0.02); noise(1.6, 0.5 * v, p, 'bandpass', 900, 500, 1, 0.02); osc('square', 140, 110, 1.6, 0.15 * v, p); },
+  beamWarn(p, v = 1) { vib(osc('sawtooth', 120, 700, 1.1, 0.18 * v, p, 0.3), 7, 20); rumble(1.1, 0.25 * v, p, 400, 2200, 20, 0.6, 0.3); },
+  charge(p, v = 1) { vib(osc('sawtooth', 90, 420, 1.3, 0.16 * v, p, 0.25), 8, 15); rumble(1.3, 0.35 * v, p, 600, 2600, 25, 0.6, 0.3); vib(osc('sine', 800, 2400, 1.2, 0.05 * v, p, 0.3), 14, 120); },
+  beam(p, v = 1) { noise(0.3, 0.6 * v, p, 'highpass', 1500, 6000, 1, 0.02); rumble(1.9, 0.85 * v, p, 1300, 500, 28, 0.5, 0.03); vib(osc('sawtooth', 110, 70, 1.7, 0.38 * v, p, 0.02), 9, 8); osc('square', 220, 160, 1.6, 0.13 * v, p); },
   thud(p, v = 1) { osc('sine', 70, 30, 0.4, 0.9 * v, p); noise(0.3, 0.5 * v, p, 'lowpass', 400, 60, 1); },
   clang(p, v = 1) { osc('square', 900, 850, 0.25, 0.15 * v, p); osc('square', 1430, 1400, 0.2, 0.1 * v, p); },
   debris(p, v = 1) { if (throttle('deb', 60)) return; noise(0.4, 0.4 * v, p, 'bandpass', 900, 200, 2); },

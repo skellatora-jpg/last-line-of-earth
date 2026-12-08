@@ -99,6 +99,54 @@ class DebrisPool {
 }
 
 // ---------- Glow material for beams/rings ----------
+
+// ---------- anime screen effects: radial speed lines, one-frame impact inversions, star flares ----------
+const Anime = { cv: null, x: null, lines: 0, inv: null, white: null, impactT: 0, last: -9 };
+function animeLayer() {
+  if (Anime.cv) return true;
+  const host = document.getElementById('game'); if (!host) return false;
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  const inv = document.createElement('div'); inv.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:#fff;mix-blend-mode:difference;display:none';
+  const white = document.createElement('div'); white.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:#fff8e0;opacity:0';
+  host.append(cv, inv, white); Anime.cv = cv; Anime.x = cv.getContext('2d'); Anime.inv = inv; Anime.white = white; return true;
+}
+function animeUpdate(dt) {
+  if (!animeLayer()) return;
+  const S = G.settings || {}, cv = Anime.cv, x = Anime.x;
+  const P = G.player; let want = 0;
+  if (P && P.vel && G.state === 'play') { const sp = Math.hypot(P.vel.x, P.vel.z); want = clamp((sp - 15.5) / 12, 0, 0.7); }
+  Anime.lines = Math.max(want, Anime.lines - dt * 3.2);
+  const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  x.clearRect(0, 0, w, h);
+  if (S.speedLines !== false && Anime.lines > 0.02) {
+    const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), n = Math.round(40 + 50 * Anime.lines);
+    x.fillStyle = `rgba(255,255,255,${0.16 + 0.34 * Anime.lines})`;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, r0 = R * (0.92 - 0.42 * Anime.lines * Math.random()), wd = 0.004 + Math.random() * 0.012;
+      x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      x.lineTo(cx + Math.cos(a - wd) * R * 1.05, cy + Math.sin(a - wd) * R * 1.05); x.lineTo(cx + Math.cos(a + wd) * R * 1.05, cy + Math.sin(a + wd) * R * 1.05); x.fill();
+    }
+  }
+  if (Anime.impactT > 0) {
+    Anime.impactT -= dt; const t = Anime.impactT;
+    Anime.inv.style.display = t > 0.13 ? 'block' : 'none';
+    Anime.white.style.opacity = t > 0 && t <= 0.13 ? (t / 0.13 * 0.35).toFixed(3) : '0';
+  }
+}
+let _star = null;
+function starTex() {
+  if (_star) return _star;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = '#fff';
+  for (const [l, wd] of [[62, 5], [40, 3]]) for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + (wd === 3 ? Math.PI / 4 : 0);
+    x.beginPath(); x.moveTo(64 + Math.cos(a) * l, 64 + Math.sin(a) * l); x.lineTo(64 + Math.cos(a + 1.5708) * wd, 64 + Math.sin(a + 1.5708) * wd); x.lineTo(64 - Math.cos(a) * 4, 64 - Math.sin(a) * 4); x.lineTo(64 + Math.cos(a - 1.5708) * wd, 64 + Math.sin(a - 1.5708) * wd); x.fill();
+  }
+  _star = new THREE.CanvasTexture(c); _star.colorSpace = THREE.SRGBColorSpace; return _star;
+}
+
 export function glowMat(color, opacity = 1, side = THREE.FrontSide) {
   return new THREE.ShaderMaterial({
     uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uTime: { value: 0 } },
@@ -168,6 +216,7 @@ export const FX = {
     this.lights.forEach(l => { l.intensity = 0; l.userData.life = 0; });
   },
   update(dt) {
+    animeUpdate(dt);
     this.add.update(dt); this.smoke.update(dt); this.debris.update(dt);
     for (const l of this.lights) { if (l.userData.life > 0) { l.userData.life -= dt; l.intensity = Math.max(0, l.userData.peak * (l.userData.life / l.userData.max)); } else l.intensity = 0; }
     for (let i = this.transient.length - 1; i >= 0; i--) {
@@ -176,6 +225,22 @@ export const FX = {
       if (t.update) t.update(t, 1 - t.life / t.max, dt);
       if (t.life <= 0) { G.scene.remove(t.obj); if (t.dispose) t.dispose(); this.transient.splice(i, 1); }
     }
+  },
+  // anime FX API
+  speedLines(k = 1) { Anime.lines = Math.max(Anime.lines, k); },
+  impactFrame(force = false) {
+    const S = G.settings || {}; if (S.impactFlash === false) return;
+    if (!force && G.time - Anime.last < 1.2) return; Anime.last = G.time; Anime.impactT = 0.18;
+  },
+  star(pos, color = 0xffffff, size = 2, life = 0.22) {
+    const m = new THREE.SpriteMaterial({ map: starTex(), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+    const s = new THREE.Sprite(m); s.position.copy(pos); s.renderOrder = 998; m.rotation = Math.random() * 0.6 - 0.3;
+    this.addTransient(s, life, (t, k) => { const e = k < 0.25 ? k / 0.25 : 1; s.scale.setScalar(size * (0.4 + 0.9 * e)); m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7); }, () => m.dispose());
+  },
+  zip(pos, height = 3, color = 0xd8ecff, life = 0.25) { // flash-step streak: a thin vertical slash of light
+    const m = new THREE.SpriteMaterial({ map: starTex(), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const s = new THREE.Sprite(m); s.position.copy(pos);
+    this.addTransient(s, life, (t, k) => { s.scale.set(0.5 * (1 - k) + 0.05, height * (1 + k * 0.8), 1); m.opacity = 1 - k; }, () => m.dispose());
   },
   addTransient(obj, life, update, dispose) { G.scene.add(obj); const t = { obj, life, max: life, update, dispose }; this.transient.push(t); return t; },
   flash(pos, color = 0xffaa55, intensity = 40, life = 0.25, dist = 30) {
@@ -234,6 +299,8 @@ export const FX = {
     this.sparks(pos, 20, [1, 0.8, 0.4], radius * 4, 0.12);
     this.flash(pos, opts.light || 0xff8833, 60 * Math.min(3, radius / 3), 0.4, radius * 8);
     this.shockwave(pos, radius * 2.5, opts.ring || 0xffaa55, 0.4);
+    this.star(pos.clone().setY(pos.y + radius * 0.3), 0xfff0c0, radius * 2.2, 0.2);
+    if (radius > 7 && G.camera.position.distanceTo(pos) < radius * 7) this.impactFrame();
     if (!opts.noDebris) for (let i = 0; i < Math.min(14, radius * 2); i++) this.debris.spawn(pos, V3(rand(-1, 1) * radius * 3, rand(4, 12), rand(-1, 1) * radius * 3), rand(0.15, 0.5), opts.debrisColor || 0x555044);
     if (pos.y < 2 && !opts.noScorch) this.scorch(pos, radius * 1.6);
     if (!opts.silent) SFX.play(radius > 7 ? 'bigExplosion' : 'explosion', pos);

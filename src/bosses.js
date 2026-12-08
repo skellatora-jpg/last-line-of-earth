@@ -164,7 +164,7 @@ export class Boss {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill(); this.clearPartMarks();
+    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill(); this.clearPartMarks(); FX.impactFrame(true);
     const self = this;
     Tasks.run((function* () {
       self.setAnim('death'); creature(self.pos, self.vox, 1.4, 'death');

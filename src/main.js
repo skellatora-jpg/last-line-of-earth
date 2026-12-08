@@ -260,7 +260,7 @@ function settingsMenu(back) {
   UI.openMenu(`<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl('master', 'Master', 0, 1, 0.05)}${sl('sfx', 'Effects', 0, 1, 0.05)}${sl('music', 'Music', 0, 1, 0.05)}${sl('voice', 'Voice blips', 0, 1, 0.05)}${ck('blips', 'Dialogue blips')}</div>
     <div><h2>Controls & View</h2>${sl('sensitivity', 'Mouse sensitivity', 0.2, 3, 0.05)}${ck('invertY', 'Invert Y')}${sl('fov', 'Field of view', 70, 120, 1)}${sl('shake', 'Screen shake', 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}${ck('speedLines', 'Anime speed lines')}${ck('impactFlash', 'Impact flash frames')}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? 'disabled' : ''}>${d.name}${i === 3 && !legend ? ' (locked)' : ''}</option>`).join('')}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
@@ -298,7 +298,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, Pickups, Music, spawn: spawnActor, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, spawn: spawnActor, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

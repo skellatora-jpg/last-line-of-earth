@@ -126,8 +126,8 @@ export class Actor {
       const dest = V3(x, gy, z); const c = dest.clone(); c.y += this.height * 0.6;
       if (W.pointInSolid(V3(x, gy + 0.9, z)) || W.pointInSolid(V3(x, gy + 1.7, z))) continue;
       if (!W.lineOfSight(this.center(), c) || !W.lineOfSight(c, tp)) continue; // never through walls, always facing the fight
-      this.afterimage(); FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25); SFX.play('dash', this.pos, 0.5);
-      this.pos.copy(dest); this.vel.set(0, 0, 0); FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2);
+      this.afterimage(); FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25); FX.zip(this.center(), this.height * 1.6); SFX.play('teleport', this.pos, 0.5);
+      this.pos.copy(dest); this.vel.set(0, 0, 0); FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2); FX.zip(this.center(), this.height * 1.6);
       if (this.fly) this.pos.y = Math.max(this.pos.y, gy + 2);
       return true;
     }

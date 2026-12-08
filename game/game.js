@@ -32907,6 +32907,49 @@ void main() {
     s.stop(t + a + dur + 0.05);
     return s;
   }
+  function vib(o, rate, depth) {
+    const t = now2();
+    const l = ctx.createOscillator();
+    l.frequency.value = rate;
+    const g = ctx.createGain();
+    g.gain.value = depth;
+    l.connect(g);
+    g.connect(o.frequency);
+    l.start(t);
+    l.stop(t + 4);
+    return o;
+  }
+  function rumble(dur, vol, pos, f0, f1, rate = 18, depth = 0.6, a = 4e-3) {
+    const t = now2();
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.Q.value = 0.7;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    const tg = ctx.createGain();
+    tg.gain.value = 1 - depth / 2;
+    const l = ctx.createOscillator();
+    l.type = "square";
+    l.frequency.setValueAtTime(rate, t);
+    l.frequency.linearRampToValueAtTime(rate * 0.4, t + dur);
+    const lg = ctx.createGain();
+    lg.gain.value = depth / 2;
+    l.connect(lg);
+    lg.connect(tg.gain);
+    const g = ctx.createGain();
+    env(g, t, a, 1, dur);
+    s.connect(f);
+    f.connect(tg);
+    tg.connect(g);
+    out(g, pos, vol);
+    s.start(t, Math.random());
+    s.stop(t + a + dur + 0.05);
+    l.start(t);
+    l.stop(t + a + dur + 0.05);
+  }
   function throttle(key, ms) {
     const t = performance.now();
     if (lastPlay[key] && t - lastPlay[key] < ms) return true;
@@ -33064,7 +33107,7 @@ void main() {
       if (L4 && !a.paused && a.currentTime >= L4.end) a.currentTime = L4.start + (L4.loopFrom || 0);
     }
   }
-  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, lastPlay, SFX, VOX, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
+  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, SFX, VOX, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
   var init_audio = __esm({
     "src/audio.js"() {
       init_core();
@@ -33106,6 +33149,12 @@ void main() {
           voiceBus.gain.value = s.voice ?? 0.7;
         }
       };
+      later = (ms, fn) => setTimeout(() => {
+        try {
+          if (ctx) fn();
+        } catch (e) {
+        }
+      }, ms);
       lastPlay = {};
       SFX = {
         play(name, pos, vol = 1) {
@@ -33116,53 +33165,112 @@ void main() {
           }
         },
         rifle(p, v = 1) {
-          noise(0.09, 0.5 * v, p, "bandpass", 2400, 600, 1.2);
-          osc("square", 220, 70, 0.07, 0.25 * v, p);
+          if (throttle("rf", 45)) return;
+          noise(0.07, 0.6 * v, p, "bandpass", 3e3, 700, 1);
+          osc("square", 180, 60, 0.06, 0.3 * v, p);
+          noise(0.2, 0.16 * v, p, "highpass", 5200, 2e3, 0.7);
         },
         scatter(p, v = 1) {
-          noise(0.35, 0.9 * v, p, "lowpass", 4e3, 200, 0.7);
-          osc("sawtooth", 120, 40, 0.2, 0.4 * v, p);
+          noise(0.42, 1 * v, p, "lowpass", 5200, 150, 0.7);
+          osc("sine", 110, 32, 0.32, 0.75 * v, p);
+          rumble(0.6, 0.25 * v, p, 1800, 120, 26, 0.5);
+          later(420, () => {
+            noise(0.04, 0.3 * v, null, "highpass", 2500, 1800, 2);
+            later(110, () => noise(0.05, 0.35 * v, null, "bandpass", 1400, 900, 2));
+          });
         },
         rail(p, v = 1) {
-          osc("sawtooth", 1800, 90, 0.45, 0.35 * v, p);
-          noise(0.3, 0.4 * v, p, "highpass", 6e3, 1500, 2);
+          vib(osc("square", 2600, 1700, 0.5, 0.13 * v, p), 60, 220);
+          osc("sawtooth", 1800, 90, 0.45, 0.3 * v, p);
+          noise(0.35, 0.4 * v, p, "highpass", 7e3, 1500, 2);
           osc("sine", 60, 30, 0.5, 0.6 * v, p);
         },
         railCharge(p, v = 1) {
           osc("sine", 200, 1400, 0.6, 0.18 * v, p, 0.05);
         },
         plasma(p, v = 1) {
-          osc("sine", 600, 120, 0.25, 0.4 * v, p);
-          noise(0.2, 0.3 * v, p, "bandpass", 1200, 400, 3);
+          vib(osc("sawtooth", 900, 140, 0.36, 0.2 * v, p), 22, 90);
+          osc("sine", 500, 110, 0.3, 0.35 * v, p);
+          noise(0.25, 0.3 * v, p, "bandpass", 1500, 400, 2.5);
         },
         kiShot(p, v = 1) {
           if (throttle("ki", 25)) return;
-          osc("triangle", 900, 300, 0.12, 0.25 * v, p);
-          osc("sine", 1800, 600, 0.08, 0.1 * v, p);
+          vib(osc("square", 1600, 300, 0.16, 0.12 * v, p), 45, 120);
+          osc("sine", 2400, 500, 0.12, 0.12 * v, p);
+          noise(0.16, 0.25 * v, p, "bandpass", 4200, 800, 1.5);
         },
         enemyShot(p, v = 1) {
           if (throttle("es", 35)) return;
-          osc("square", 700, 200, 0.1, 0.12 * v, p);
+          vib(osc("square", 1100, 340, 0.11, 0.09 * v, p), 50, 80);
+          noise(0.08, 0.12 * v, p, "bandpass", 3e3, 900, 1.5);
         },
         bossShot(p, v = 1) {
           if (throttle("bs", 50)) return;
-          osc("triangle", 500, 900, 0.12, 0.18 * v, p);
+          vib(osc("sawtooth", 620, 170, 0.24, 0.15 * v, p), 30, 60);
+          noise(0.2, 0.2 * v, p, "bandpass", 2e3, 500, 1.5);
         },
         explosion(p, v = 1) {
-          noise(1.4, 1.1 * v, p, "lowpass", 1800, 60, 0.6, 2e-3);
-          osc("sine", 90, 25, 1, 0.9 * v, p);
+          noise(0.15, 0.8 * v, p, "highpass", 3200, 800, 0.7);
+          rumble(1.9, 1.15 * v, p, 2600, 70, 22, 0.7);
+          osc("sine", 85, 22, 1.2, 0.9 * v, p);
+          later(90, () => rumble(1.1, 0.35 * v, p, 6e3, 900, 38, 0.8));
         },
         bigExplosion(p, v = 1) {
-          noise(2.8, 1.4 * v, p, "lowpass", 1200, 40, 0.5, 4e-3);
-          osc("sine", 60, 18, 2.2, 1.2 * v, p);
-          noise(0.5, 0.6 * v, p, "highpass", 5e3, 800, 1);
+          noise(0.25, 1 * v, p, "highpass", 2600, 600, 0.6);
+          rumble(3.6, 1.5 * v, p, 2200, 45, 16, 0.8, 0.01);
+          osc("sine", 55, 16, 2.8, 1.3 * v, p);
+          later(150, () => rumble(2.6, 0.6 * v, p, 6500, 400, 34, 0.7));
+          later(700, () => rumble(2.2, 0.5 * v, p, 900, 40, 9, 0.6, 0.2));
         },
         distantBoom(p, v = 1) {
-          noise(1.8, 0.35 * v, null, "lowpass", 400, 40, 0.5, 0.05);
+          rumble(2.4, 0.38 * v, null, 520, 40, 12, 0.6, 0.05);
+        },
+        smg(p, v = 1) {
+          if (throttle("smg", 40)) return;
+          noise(0.05, 0.45 * v, p, "bandpass", 3600, 1e3, 1);
+          osc("square", 240, 90, 0.04, 0.2 * v, p);
+        },
+        minigun(p, v = 1) {
+          if (throttle("mg", 38)) return;
+          noise(0.05, 0.5 * v, p, "bandpass", 2600, 800, 1);
+          osc("square", 150, 60, 0.04, 0.22 * v, p);
+        },
+        cannon(p, v = 1) {
+          vib(osc("sawtooth", 320, 80, 0.6, 0.32 * v, p), 12, 40);
+          rumble(0.55, 0.5 * v, p, 2600, 200, 30, 0.5);
+          osc("sine", 1600, 300, 0.25, 0.1 * v, p);
+        },
+        rocket(p, v = 1) {
+          noise(0.65, 0.7 * v, p, "bandpass", 800, 2600, 1.2);
+          osc("sawtooth", 90, 50, 0.3, 0.4 * v, p);
+          noise(0.1, 0.5 * v, p, "lowpass", 3e3, 300, 0.8);
+        },
+        flamer(p, v = 1) {
+          if (throttle("fl", 90)) return;
+          rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02);
+        },
+        teleport(p, v = 1) {
+          osc("sine", 3200, 900, 0.06, 0.16 * v, p);
+          noise(0.1, 0.4 * v, p, "highpass", 8e3, 3e3, 2);
+          noise(0.14, 0.35 * v, p, "lowpass", 900, 200, 1);
+          later(80, () => osc("sine", 1100, 3400, 0.07, 0.12 * v, p));
+        },
+        reload(p, v = 1) {
+          noise(0.03, 0.3 * v, null, "highpass", 3e3, 2e3, 2);
+          osc("square", 420, 380, 0.03, 0.08 * v);
+          later(200, () => {
+            noise(0.04, 0.3 * v, null, "bandpass", 1800, 1200, 2);
+            osc("square", 600, 520, 0.03, 0.1 * v);
+          });
+        },
+        reloadDone(p, v = 1) {
+          noise(0.04, 0.35 * v, null, "bandpass", 2400, 1600, 2);
+          osc("square", 900, 800, 0.03, 0.12 * v);
         },
         hit(p, v = 1) {
           if (throttle("hit", 30)) return;
-          osc("square", 1400, 900, 0.04, 0.12 * v);
+          noise(0.05, 0.3 * v, null, "bandpass", 2600, 1200, 1.5);
+          osc("square", 1400, 700, 0.04, 0.08 * v);
         },
         headshot(p, v = 1) {
           osc("square", 2e3, 1200, 0.06, 0.15 * v);
@@ -33181,10 +33289,12 @@ void main() {
           noise(0.4, 0.4 * v, null, "highpass", 4e3, 1e3, 2);
         },
         shieldUp(p, v = 1) {
-          osc("sine", 300, 1200, 0.35, 0.18 * v, null, 0.05);
+          vib(osc("sine", 300, 1200, 0.35, 0.18 * v, null, 0.05), 20, 40);
+          noise(0.35, 0.12 * v, null, "bandpass", 2e3, 5e3, 3, 0.05);
         },
         dash(p, v = 1) {
-          noise(0.25, 0.6 * v, null, "bandpass", 600, 3e3, 1.5, 0.02);
+          noise(0.24, 0.6 * v, p, "bandpass", 500, 4200, 2, 0.01);
+          vib(osc("sine", 300, 1400, 0.16, 0.08 * v, p), 30, 40);
         },
         jump(p, v = 1) {
           noise(0.12, 0.25 * v, null, "bandpass", 500, 1200, 1);
@@ -33200,8 +33310,12 @@ void main() {
           noise(0.2, 0.25 * v, null, "highpass", 3e3, 6e3, 1);
         },
         melee(p, v = 1) {
-          noise(0.12, 0.6 * v, p, "lowpass", 2e3, 200, 1);
-          osc("sine", 140, 50, 0.15, 0.6 * v, p);
+          noise(0.08, 0.35 * v, p, "bandpass", 1200, 3500, 1.2);
+          later(55, () => {
+            noise(0.11, 0.9 * v, p, "lowpass", 4500, 200, 1);
+            osc("sine", 160, 45, 0.18, 0.9 * v, p);
+            osc("square", 240, 90, 0.06, 0.3 * v, p);
+          });
         },
         pickup(p, v = 1) {
           osc("sine", 880, 1760, 0.12, 0.2 * v);
@@ -33223,16 +33337,19 @@ void main() {
           setTimeout(() => osc("square", 740, 740, 0.09, 0.14 * v, p), 110);
         },
         beamWarn(p, v = 1) {
-          osc("sawtooth", 120, 600, 1.1, 0.2 * v, p, 0.3);
+          vib(osc("sawtooth", 120, 700, 1.1, 0.18 * v, p, 0.3), 7, 20);
+          rumble(1.1, 0.25 * v, p, 400, 2200, 20, 0.6, 0.3);
         },
         charge(p, v = 1) {
-          osc("sine", 150, 900, 1.2, 0.25 * v, p, 0.2);
-          noise(1.2, 0.2 * v, p, "bandpass", 300, 2500, 4, 0.2);
+          vib(osc("sawtooth", 90, 420, 1.3, 0.16 * v, p, 0.25), 8, 15);
+          rumble(1.3, 0.35 * v, p, 600, 2600, 25, 0.6, 0.3);
+          vib(osc("sine", 800, 2400, 1.2, 0.05 * v, p, 0.3), 14, 120);
         },
         beam(p, v = 1) {
-          osc("sawtooth", 70, 50, 1.6, 0.45 * v, p, 0.02);
-          noise(1.6, 0.5 * v, p, "bandpass", 900, 500, 1, 0.02);
-          osc("square", 140, 110, 1.6, 0.15 * v, p);
+          noise(0.3, 0.6 * v, p, "highpass", 1500, 6e3, 1, 0.02);
+          rumble(1.9, 0.85 * v, p, 1300, 500, 28, 0.5, 0.03);
+          vib(osc("sawtooth", 110, 70, 1.7, 0.38 * v, p, 0.02), 9, 8);
+          osc("square", 220, 160, 1.6, 0.13 * v, p);
         },
         thud(p, v = 1) {
           osc("sine", 70, 30, 0.4, 0.9 * v, p);
@@ -35018,6 +35135,82 @@ void main() {
     t.userData.aspect = 1;
     return artTex[name] = t;
   }
+  function animeLayer() {
+    if (Anime.cv) return true;
+    const host = document.getElementById("game");
+    if (!host) return false;
+    const cv = document.createElement("canvas");
+    cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    const inv = document.createElement("div");
+    inv.style.cssText = "position:absolute;inset:0;pointer-events:none;background:#fff;mix-blend-mode:difference;display:none";
+    const white = document.createElement("div");
+    white.style.cssText = "position:absolute;inset:0;pointer-events:none;background:#fff8e0;opacity:0";
+    host.append(cv, inv, white);
+    Anime.cv = cv;
+    Anime.x = cv.getContext("2d");
+    Anime.inv = inv;
+    Anime.white = white;
+    return true;
+  }
+  function animeUpdate(dt) {
+    if (!animeLayer()) return;
+    const S = G.settings || {}, cv = Anime.cv, x = Anime.x;
+    const P2 = G.player;
+    let want = 0;
+    if (P2 && P2.vel && G.state === "play") {
+      const sp = Math.hypot(P2.vel.x, P2.vel.z);
+      want = clamp2((sp - 15.5) / 12, 0, 0.7);
+    }
+    Anime.lines = Math.max(want, Anime.lines - dt * 3.2);
+    const w = Math.round(innerWidth / 2), h = Math.round(innerHeight / 2);
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
+    x.clearRect(0, 0, w, h);
+    if (S.speedLines !== false && Anime.lines > 0.02) {
+      const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), n = Math.round(40 + 50 * Anime.lines);
+      x.fillStyle = `rgba(255,255,255,${0.16 + 0.34 * Anime.lines})`;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, r0 = R * (0.92 - 0.42 * Anime.lines * Math.random()), wd = 4e-3 + Math.random() * 0.012;
+        x.beginPath();
+        x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        x.lineTo(cx + Math.cos(a - wd) * R * 1.05, cy + Math.sin(a - wd) * R * 1.05);
+        x.lineTo(cx + Math.cos(a + wd) * R * 1.05, cy + Math.sin(a + wd) * R * 1.05);
+        x.fill();
+      }
+    }
+    if (Anime.impactT > 0) {
+      Anime.impactT -= dt;
+      const t = Anime.impactT;
+      Anime.inv.style.display = t > 0.13 ? "block" : "none";
+      Anime.white.style.opacity = t > 0 && t <= 0.13 ? (t / 0.13 * 0.35).toFixed(3) : "0";
+    }
+  }
+  function starTex() {
+    if (_star) return _star;
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 30);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#fff";
+    for (const [l, wd] of [[62, 5], [40, 3]]) for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 + (wd === 3 ? Math.PI / 4 : 0);
+      x.beginPath();
+      x.moveTo(64 + Math.cos(a) * l, 64 + Math.sin(a) * l);
+      x.lineTo(64 + Math.cos(a + 1.5708) * wd, 64 + Math.sin(a + 1.5708) * wd);
+      x.lineTo(64 - Math.cos(a) * 4, 64 - Math.sin(a) * 4);
+      x.lineTo(64 + Math.cos(a - 1.5708) * wd, 64 + Math.sin(a - 1.5708) * wd);
+      x.fill();
+    }
+    _star = new three_module_exports.CanvasTexture(c);
+    _star.colorSpace = three_module_exports.SRGBColorSpace;
+    return _star;
+  }
   function glowMat(color, opacity = 1, side = three_module_exports.FrontSide) {
     return new three_module_exports.ShaderMaterial({
       uniforms: { uColor: { value: new three_module_exports.Color(color) }, uOpacity: { value: opacity }, uTime: { value: 0 } },
@@ -35060,7 +35253,7 @@ void main() {
       side: three_module_exports.DoubleSide
     });
   }
-  var artTex, BOOM, MAXP, ParticlePool, MAXD, DebrisPool, NLIGHTS, FX;
+  var artTex, BOOM, MAXP, ParticlePool, MAXD, DebrisPool, Anime, _star, NLIGHTS, FX;
   var init_fx = __esm({
     "src/fx.js"() {
       init_core();
@@ -35227,6 +35420,8 @@ void main() {
           this.mesh.instanceMatrix.needsUpdate = true;
         }
       };
+      Anime = { cv: null, x: null, lines: 0, inv: null, white: null, impactT: 0, last: -9 };
+      _star = null;
       NLIGHTS = 6;
       FX = {
         init() {
@@ -35297,6 +35492,7 @@ void main() {
           });
         },
         update(dt) {
+          animeUpdate(dt);
           this.add.update(dt);
           this.smoke.update(dt);
           this.debris.update(dt);
@@ -35317,6 +35513,38 @@ void main() {
               this.transient.splice(i, 1);
             }
           }
+        },
+        // anime FX API
+        speedLines(k = 1) {
+          Anime.lines = Math.max(Anime.lines, k);
+        },
+        impactFrame(force = false) {
+          const S = G.settings || {};
+          if (S.impactFlash === false) return;
+          if (!force && G.time - Anime.last < 1.2) return;
+          Anime.last = G.time;
+          Anime.impactT = 0.18;
+        },
+        star(pos, color = 16777215, size = 2, life = 0.22) {
+          const m = new three_module_exports.SpriteMaterial({ map: starTex(), color, transparent: true, blending: three_module_exports.AdditiveBlending, depthWrite: false, depthTest: false });
+          const s = new three_module_exports.Sprite(m);
+          s.position.copy(pos);
+          s.renderOrder = 998;
+          m.rotation = Math.random() * 0.6 - 0.3;
+          this.addTransient(s, life, (t, k) => {
+            const e = k < 0.25 ? k / 0.25 : 1;
+            s.scale.setScalar(size * (0.4 + 0.9 * e));
+            m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7);
+          }, () => m.dispose());
+        },
+        zip(pos, height = 3, color = 14216447, life = 0.25) {
+          const m = new three_module_exports.SpriteMaterial({ map: starTex(), color, transparent: true, blending: three_module_exports.AdditiveBlending, depthWrite: false });
+          const s = new three_module_exports.Sprite(m);
+          s.position.copy(pos);
+          this.addTransient(s, life, (t, k) => {
+            s.scale.set(0.5 * (1 - k) + 0.05, height * (1 + k * 0.8), 1);
+            m.opacity = 1 - k;
+          }, () => m.dispose());
         },
         addTransient(obj, life, update, dispose) {
           G.scene.add(obj);
@@ -35457,6 +35685,8 @@ void main() {
           this.sparks(pos, 20, [1, 0.8, 0.4], radius * 4, 0.12);
           this.flash(pos, opts.light || 16746547, 60 * Math.min(3, radius / 3), 0.4, radius * 8);
           this.shockwave(pos, radius * 2.5, opts.ring || 16755285, 0.4);
+          this.star(pos.clone().setY(pos.y + radius * 0.3), 16773312, radius * 2.2, 0.2);
+          if (radius > 7 && G.camera.position.distanceTo(pos) < radius * 7) this.impactFrame();
           if (!opts.noDebris) for (let i = 0; i < Math.min(14, radius * 2); i++) this.debris.spawn(pos, V3(rand(-1, 1) * radius * 3, rand(4, 12), rand(-1, 1) * radius * 3), rand(0.15, 0.5), opts.debrisColor || 5591108);
           if (pos.y < 2 && !opts.noScorch) this.scorch(pos, radius * 1.6);
           if (!opts.silent) SFX.play(radius > 7 ? "bigExplosion" : "explosion", pos);
@@ -39299,10 +39529,12 @@ void main() {
             if (!W2.lineOfSight(this.center(), c) || !W2.lineOfSight(c, tp)) continue;
             this.afterimage();
             FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25);
-            SFX.play("dash", this.pos, 0.5);
+            FX.zip(this.center(), this.height * 1.6);
+            SFX.play("teleport", this.pos, 0.5);
             this.pos.copy(dest);
             this.vel.set(0, 0, 0);
             FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2);
+            FX.zip(this.center(), this.height * 1.6);
             if (this.fly) this.pos.y = Math.max(this.pos.y, gy + 2);
             return true;
           }
@@ -40741,7 +40973,7 @@ void main() {
       init_audio();
       init_ui();
       KEY = "dbllo_save_v1";
-      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
+      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
       SKILLS = [
         { id: "vitality", name: "Saiyan Conditioning", max: 3, cost: 1, desc: "+20 max health per rank." },
         { id: "shield", name: "GP Shield Capacitor", max: 3, cost: 1, desc: "+25 shield, faster recharge per rank." },
@@ -41286,6 +41518,7 @@ void main() {
           this.hp = 0;
           this.loop && this.loop.kill();
           this.clearPartMarks();
+          FX.impactFrame(true);
           const self2 = this;
           Tasks.run((function* () {
             self2.setAnim("death");
@@ -41861,11 +42094,11 @@ void main() {
         scatter: { name: "Brakk Double-Barrel", slot: 3, ammo: "shells", mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 10, pellets: 11, kind: "hitscan", spread: 0.075, sfx: "scatter", tracer: 16755296, desc: "Brutal close-range pellet cannon." },
         plasma: { name: "Plasma Launcher", slot: 4, ammo: "cells", mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 85, kind: "proj", speed: 48, color: 12607743, explode: 4.5, sfx: "plasma", desc: "Frieza Force siege launcher. Explosive bolts." },
         rail: { name: "CC Ki-Rail", slot: 5, ammo: "rail", mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 150, kind: "rail", charge: 0.5, sfx: "rail", desc: "Capsule Corp charge rifle. Hold to charge, pierces everything." },
-        cannon: { name: "RR Charge Cannon", slot: 6, ammo: "cells", ammoCost: 3, mag: 6, reload: 2, single: true, rate: 0.7, dmg: 90, kind: "chargeOrb", speed: 34, color: 16732224, sfx: "plasma", desc: "Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb." },
-        smg: { name: "Hornet SMG", slot: 7, ammo: "rifle", mag: 40, reload: 1.3, rate: 15, dmg: 9, kind: "hitscan", spread: 0.028, sfx: "rifle", tracer: 16767120, desc: "Compact bullet hose. Shares rifle ammo." },
-        rocket: { name: "RR Bazooka", slot: 8, ammo: "rockets", mag: 1, reload: 1.5, rate: 1.2, dmg: 150, kind: "proj", speed: 42, color: 16748608, explode: 6, size: 0.3, sfx: "plasma", single: true, desc: "One rocket, one very bad day for whoever it hits." },
-        minigun: { name: "Thunder Minigun", slot: 9, ammo: "rifle", mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: "hitscan", spread: 0.045, spin: 0.35, sfx: "rifle", tracer: 16769184, desc: "Spins up, then shreds. Shares rifle ammo." },
-        flamer: { name: "Dragon Breath Flamer", slot: 10, ammo: "fuel", mag: 60, reload: 2, rate: 14, dmg: 6, pellets: 2, kind: "proj", speed: 24, life: 0.45, size: 0.32, color: 16740384, spread: 0.08, sfx: "kiShot", desc: "Short-range fire stream. Burns through crowds." }
+        cannon: { name: "RR Charge Cannon", slot: 6, ammo: "cells", ammoCost: 3, mag: 6, reload: 2, single: true, rate: 0.7, dmg: 90, kind: "chargeOrb", speed: 34, color: 16732224, sfx: "cannon", desc: "Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb." },
+        smg: { name: "Hornet SMG", slot: 7, ammo: "rifle", mag: 40, reload: 1.3, rate: 15, dmg: 9, kind: "hitscan", spread: 0.028, sfx: "smg", tracer: 16767120, desc: "Compact bullet hose. Shares rifle ammo." },
+        rocket: { name: "RR Bazooka", slot: 8, ammo: "rockets", mag: 1, reload: 1.5, rate: 1.2, dmg: 150, kind: "proj", speed: 42, color: 16748608, explode: 6, size: 0.3, sfx: "rocket", single: true, desc: "One rocket, one very bad day for whoever it hits." },
+        minigun: { name: "Thunder Minigun", slot: 9, ammo: "rifle", mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: "hitscan", spread: 0.045, spin: 0.35, sfx: "minigun", tracer: 16769184, desc: "Spins up, then shreds. Shares rifle ammo." },
+        flamer: { name: "Dragon Breath Flamer", slot: 10, ammo: "fuel", mag: 60, reload: 2, rate: 14, dmg: 6, pellets: 2, kind: "proj", speed: 24, life: 0.45, size: 0.32, color: 16740384, spread: 0.08, sfx: "flamer", desc: "Short-range fire stream. Burns through crowds." }
       };
       slotKey = (W2) => "Digit" + W2.slot % 10;
       AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 240 };
@@ -42139,6 +42372,11 @@ void main() {
         onHitConfirm(head, actor) {
           UI.hitMarker(head, false);
           SFX.play(head ? "headshot" : "hit");
+          if (head && actor) {
+            const c = actor.center();
+            c.y += actor.height * 0.35;
+            FX.star(c, 16777215, 1.1, 0.14);
+          }
         }
         onKill(actor, kind) {
           UI.hitMarker(false, true);
@@ -42257,6 +42495,7 @@ void main() {
             SFX.play("dash");
             this.fovKick = 12;
             G.stats.dashes++;
+            FX.speedLines(1);
             if (this.skill("afterimage") > 0) {
               const c = this.center();
               FX.kiBurst(c, [0.5, 0.8, 1], 15, 3, 0.4);
@@ -42470,7 +42709,7 @@ void main() {
           this.reloadDur = this.reloadT = W2.reload / (1 + 0.1 * this.skill("marksman"));
           this.charge = 0;
           this.spinT = 0;
-          SFX.play("swap");
+          SFX.play("reload");
         }
         finishReload() {
           const W2 = WEAPONS[this.cur];
@@ -42478,7 +42717,7 @@ void main() {
           this.mag[this.cur] += n;
           this.ammo[W2.ammo] -= n;
           this.reloadT = 0;
-          SFX.play("pickup");
+          SFX.play("reloadDone");
         }
         // which strip frame the viewmodel shows: reload sequence, firing frame, a cycling frame after single shots, idle
         vmFrame() {
@@ -42633,6 +42872,8 @@ void main() {
               this.iframes = 0.6;
               FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5);
               G.shake = 0.4;
+              FX.star(best.center(), 16773296, 4, 0.25);
+              FX.impactFrame();
               SFX.play("explosion", best.pos, 0.5);
               UI.toast("FINISHER", "#ffb040", 0.6);
               G.stats.finishers++;
@@ -42641,6 +42882,7 @@ void main() {
               best.knock(f.clone().setY(0.4).multiplyScalar(10));
               FX.kiBurst(best.center(), [0.6, 0.8, 1], 12, 5, 0.3);
               G.shake = 0.15;
+              FX.star(best.center(), 13691135, 2.2, 0.16);
             }
           }
           for (const b of G.bosses) {
@@ -42699,6 +42941,8 @@ void main() {
             const from = self2.muzzleWorld();
             const h = FX.beam(from, from.clone().addScaledVector(self2.forward(), 120), 1.6, 6336767, 2.6);
             SFX.play("beam");
+            FX.impactFrame(true);
+            FX.speedLines(1.2);
             let t = 0;
             while (t < 2.5) {
               t += G.dt;
@@ -47083,7 +47327,7 @@ void main() {
           `<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl("master", "Master", 0, 1, 0.05)}${sl("sfx", "Effects", 0, 1, 0.05)}${sl("music", "Music", 0, 1, 0.05)}${sl("voice", "Voice blips", 0, 1, 0.05)}${ck("blips", "Dialogue blips")}</div>
     <div><h2>Controls & View</h2>${sl("sensitivity", "Mouse sensitivity", 0.2, 3, 0.05)}${ck("invertY", "Invert Y")}${sl("fov", "Field of view", 70, 120, 1)}${sl("shake", "Screen shake", 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}${ck("speedLines", "Anime speed lines")}${ck("impactFlash", "Impact flash frames")}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? "disabled" : ""}>${d.name}${i === 3 && !legend ? " (locked)" : ""}</option>`).join("")}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
@@ -47148,7 +47392,7 @@ void main() {
       }
       window.DBG = { start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         G.player.maxHp = G.player.hp = 99999;
-      }, G, UI, Level, FX, Pickups, Music, spawn, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+      }, G, UI, Level, FX, SFX, Pickups, Music, spawn, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
       boot().catch((e) => {
         console.error(e);
         $2("loadtxt").textContent = "Failed to start: " + e.message;
