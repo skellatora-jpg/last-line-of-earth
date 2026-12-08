@@ -2,11 +2,23 @@
 import { G, Input, clamp, V3, Tasks, THREE } from './core.js';
 import { SFX, blip, Audio, Music } from './audio.js';
 import { portrait, castName } from './sprites.js';
-import { UI_URLS } from './spriteAssets.js';
+import { UI_URLS, PORTRAIT_URLS } from './spriteAssets.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 
+const BOSS_CARD = {
+  carrier: { tag: 'SIEGE-CLASS', unit: 'THREAT', pl: 'SIEGE-CLASS', col: '#d050ff' },
+  kragg: { p: 'kragg', pl: 24000, col: '#ff7030' },
+  hunter: { tag: 'PURSUIT UNIT', unit: 'ARMOR', pl: 'UNBREAKABLE', col: '#ff3020' },
+  nyx: { p: 'nyx', pl: 31000, col: '#40ffe0' },
+  oozaru: { p: 'saiyan', pl: 180000, col: '#ffcc30' },
+  gunship: { tag: 'ORBITAL', unit: 'THREAT', pl: 'ORBITAL BOMBARDMENT', col: '#ff60ff' },
+  voss: { p: 'voss', pl: 19500, col: '#ffb040' },
+  zorvath1: { p: 'zorvath', pl: 530000, col: '#c040ff' },
+  reactor: { tag: 'CORE', unit: 'OUTPUT', pl: 'CRITICAL', col: '#c060ff' },
+  zorvath2: { p: 'zorvath2', pl: 'SCOUTER OVERLOAD', col: '#ff40ff' },
+};
 export const UI = {
   init() {
     this.root = $('ui'); this.hud = $('hud'); this.menuEl = $('menu'); this.dlg = $('dialog'); this.toasts = $('toasts');
@@ -136,6 +148,28 @@ export const UI = {
   weaponChanged(id) { const e = $('wname'); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); },
   hitMarker(head, kill) { this.hitT = kill ? 0.35 : 0.15; this.hitm.className = kill ? 'kill' : head ? 'head' : ''; },
   damageDir(p) { const e = el('div', 'dmgdir'); this.dmgDirs.appendChild(e); (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 }); },
+  // anime boss intro splash: slashed bands, portrait slam, name, title and a scouter reading
+  bossCard(b) {
+    const id = b.def.id, info = BOSS_CARD[id] || {}; if ((G.settings || {}).bossCards === false || G.state !== 'play') return;
+    this._cards = this._cards || {}; if (this._cards[id] && G.time - this._cards[id] < 60) return; this._cards[id] = G.time;
+    const ac = b.def.auraColor || [1, 0.35, 0.2], col = info.col || `rgb(${ac.map(v => Math.round(60 + v * 195)).join(',')})`;
+    const p = info.p && PORTRAIT_URLS[info.p];
+    const e = document.createElement('div'); e.className = 'bosscard'; e.style.setProperty('--bc', col);
+    e.innerHTML = `<div class="bc-flash"></div><div class="bc-band bc-b1"></div><div class="bc-band bc-b2"></div><div class="bc-lines"></div>`
+      + (p ? `<div class="bc-por"><img src="${p}"></div>` : `<div class="bc-por bc-lock"><i></i><i></i><b>${info.tag || 'TARGET'}</b></div>`)
+      + `<div class="bc-txt"><div class="bc-vs">— WARNING —</div><div class="bc-name">${b.def.name}</div><div class="bc-sub">${b.def.sub}</div><div class="bc-pl">${info.unit || 'POWER LEVEL'} <span>0</span></div></div>`;
+    document.getElementById('game').appendChild(e); document.body.classList.add('carding');
+    const pl = e.querySelector('.bc-pl span'), target = info.pl || 0, t0 = performance.now();
+    const tick = () => { if (!e.isConnected) return; const k = Math.min(1, (performance.now() - t0 - 500) / 900);
+      if (typeof target === 'string') pl.textContent = k < 1 ? String(Math.floor(Math.random() * 999999)).padStart(6, '0') : target;
+      else pl.textContent = Math.max(0, Math.round(target * (1 - Math.pow(1 - k, 3)))).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    SFX.play('teleport'); setTimeout(() => SFX.play('distantBoom'), 380);
+    const prev = G.timeScale; if (prev === 1) G.timeScale = 0.12;
+    setTimeout(() => { if (G.timeScale === 0.12) G.timeScale = 1; e.classList.add('out'); }, 2300);
+    setTimeout(() => { e.remove(); document.body.classList.remove('carding'); }, 2800);
+  },
   shout(text, color = '#ffe040') { // anime shout lettering that slams in near the crosshair
     const e = el('div', 'shout', text); e.style.color = color; this.hud.appendChild(e); setTimeout(() => e.remove(), 950);
   },

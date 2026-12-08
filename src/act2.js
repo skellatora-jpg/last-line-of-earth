@@ -10,6 +10,7 @@ import { FX } from './fx.js';
 import { SFX, creature } from './audio.js';
 import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
+import { battlefront } from './battlefront.js';
 import { Pickups } from './combat.js';
 import { buildTank } from './vehicles.js';
 import { pxConcrete } from './pixeltex.js';
@@ -163,6 +164,7 @@ export const M7 = { id: 'm7', act: 2, title: 'The Wasteland Line', loc: 'Diablo 
     Progress.unlockWeapon('plasma');
     const lay = layoutM7();
     const quarro = c.hero('gpOfficer', 'quarro'); c.allies(['resistance', 'gpOfficer', 'rrLoyal'], 8);
+    battlefront({ I: 1.2, allies: ['resistance', 'gpOfficer', 'rrLoyal'], enemies: ['ffSoldier', 'rrTrooper', 'saibaman'], nAllies: 5, nEnemies: 6 });
     dball(5, V3(-87, 9.5, 0));
     c.music('war', 1); c.hint('NEW WEAPON: Frieza Force Plasma Launcher [4]');
     yield* c.cine(function* (c) {
@@ -297,6 +299,7 @@ export const M8 = { id: 'm8', act: 2, title: 'Harbor Exodus', loc: 'Port Ginger 
     Progress.unlockWeapon('rail');
     const lay = layoutM8();
     const kesh = c.hero('namekian', 'namekian'); const quarro = c.hero('gpOfficer', 'quarro'); c.allies(['resistance', 'gpOfficer'], 5);
+    battlefront({ I: 0.9, allies: ['resistance', 'gpOfficer'], enemies: ['ffSoldier', 'saibaman'], nAllies: 3, nEnemies: 4, drops: false });
     yield* c.cine(function* (c) {
       yield* c.cam(V3(30, 15, 90), V3(10, 6, 70), V3(0, 5, -20), V3(0, 3, 0), 4);
       yield* c.say('kesh', 'I am Kesh, of Namek. My people know what it means to lose a world. Not this one. I will shield the shuttles; you must silence the Barge\'s guns.');

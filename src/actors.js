@@ -295,5 +295,5 @@ export function updateActors(dt) {
   G.actors = G.actors.filter(a => !a.removed);
 }
 export function clearActors() { G.actors.forEach(a => a.remove()); G.actors = []; }
-export const alive = (filter) => G.actors.filter(a => !a.dead && (!filter || filter(a)));
-export const hostilesAlive = () => G.actors.filter(a => !a.dead && hostile(a.team, 'player') && a.team !== 'civ').length;
+export const alive = (filter) => G.actors.filter(a => !a.dead && !a.extra && (!filter || filter(a)));
+export const hostilesAlive = () => G.actors.filter(a => !a.dead && !a.extra && hostile(a.team, 'player') && a.team !== 'civ').length;

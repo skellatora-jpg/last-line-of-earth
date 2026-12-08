@@ -41007,8 +41007,8 @@ void main() {
           }
         }
       };
-      alive = (filter) => G.actors.filter((a) => !a.dead && (!filter || filter(a)));
-      hostilesAlive = () => G.actors.filter((a) => !a.dead && hostile(a.team, "player") && a.team !== "civ").length;
+      alive = (filter) => G.actors.filter((a) => !a.dead && !a.extra && (!filter || filter(a)));
+      hostilesAlive = () => G.actors.filter((a) => !a.dead && !a.extra && hostile(a.team, "player") && a.team !== "civ").length;
     }
   });
 
@@ -41476,7 +41476,7 @@ void main() {
   });
 
   // src/ui.js
-  var $, el, UI;
+  var $, el, BOSS_CARD, UI;
   var init_ui = __esm({
     "src/ui.js"() {
       init_core();
@@ -41489,6 +41489,18 @@ void main() {
         if (cls) e.className = cls;
         if (html !== void 0) e.innerHTML = html;
         return e;
+      };
+      BOSS_CARD = {
+        carrier: { tag: "SIEGE-CLASS", unit: "THREAT", pl: "SIEGE-CLASS", col: "#d050ff" },
+        kragg: { p: "kragg", pl: 24e3, col: "#ff7030" },
+        hunter: { tag: "PURSUIT UNIT", unit: "ARMOR", pl: "UNBREAKABLE", col: "#ff3020" },
+        nyx: { p: "nyx", pl: 31e3, col: "#40ffe0" },
+        oozaru: { p: "saiyan", pl: 18e4, col: "#ffcc30" },
+        gunship: { tag: "ORBITAL", unit: "THREAT", pl: "ORBITAL BOMBARDMENT", col: "#ff60ff" },
+        voss: { p: "voss", pl: 19500, col: "#ffb040" },
+        zorvath1: { p: "zorvath", pl: 53e4, col: "#c040ff" },
+        reactor: { tag: "CORE", unit: "OUTPUT", pl: "CRITICAL", col: "#c060ff" },
+        zorvath2: { p: "zorvath2", pl: "SCOUTER OVERLOAD", col: "#ff40ff" }
       };
       UI = {
         init() {
@@ -41882,6 +41894,43 @@ void main() {
           this.dmgDirs.appendChild(e);
           (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 });
         },
+        // anime boss intro splash: slashed bands, portrait slam, name, title and a scouter reading
+        bossCard(b) {
+          const id = b.def.id, info = BOSS_CARD[id] || {};
+          if ((G.settings || {}).bossCards === false || G.state !== "play") return;
+          this._cards = this._cards || {};
+          if (this._cards[id] && G.time - this._cards[id] < 60) return;
+          this._cards[id] = G.time;
+          const ac = b.def.auraColor || [1, 0.35, 0.2], col = info.col || `rgb(${ac.map((v) => Math.round(60 + v * 195)).join(",")})`;
+          const p = info.p && PORTRAIT_URLS[info.p];
+          const e = document.createElement("div");
+          e.className = "bosscard";
+          e.style.setProperty("--bc", col);
+          e.innerHTML = `<div class="bc-flash"></div><div class="bc-band bc-b1"></div><div class="bc-band bc-b2"></div><div class="bc-lines"></div>` + (p ? `<div class="bc-por"><img src="${p}"></div>` : `<div class="bc-por bc-lock"><i></i><i></i><b>${info.tag || "TARGET"}</b></div>`) + `<div class="bc-txt"><div class="bc-vs">\u2014 WARNING \u2014</div><div class="bc-name">${b.def.name}</div><div class="bc-sub">${b.def.sub}</div><div class="bc-pl">${info.unit || "POWER LEVEL"} <span>0</span></div></div>`;
+          document.getElementById("game").appendChild(e);
+          document.body.classList.add("carding");
+          const pl = e.querySelector(".bc-pl span"), target = info.pl || 0, t0 = performance.now();
+          const tick = () => {
+            if (!e.isConnected) return;
+            const k = Math.min(1, (performance.now() - t0 - 500) / 900);
+            if (typeof target === "string") pl.textContent = k < 1 ? String(Math.floor(Math.random() * 999999)).padStart(6, "0") : target;
+            else pl.textContent = Math.max(0, Math.round(target * (1 - Math.pow(1 - k, 3)))).toLocaleString("en-US");
+            if (k < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+          SFX.play("teleport");
+          setTimeout(() => SFX.play("distantBoom"), 380);
+          const prev = G.timeScale;
+          if (prev === 1) G.timeScale = 0.12;
+          setTimeout(() => {
+            if (G.timeScale === 0.12) G.timeScale = 1;
+            e.classList.add("out");
+          }, 2300);
+          setTimeout(() => {
+            e.remove();
+            document.body.classList.remove("carding");
+          }, 2800);
+        },
         shout(text, color = "#ffe040") {
           const e = el("div", "shout", text);
           e.style.color = color;
@@ -42116,7 +42165,7 @@ void main() {
       init_audio();
       init_ui();
       KEY = "dbllo_save_v1";
-      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
+      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
       SKILLS = [
         { id: "vitality", name: "Saiyan Conditioning", max: 3, cost: 1, desc: "+20 max health per rank." },
         { id: "shield", name: "GP Shield Capacitor", max: 3, cost: 1, desc: "+25 shield, faster recharge per rank." },
@@ -42304,7 +42353,7 @@ void main() {
     return t;
   }
   function spawnBoss(id, pos, opts) {
-    const def = Object.assign({}, BOSSES[id], { phases: BOSSES[id].phases.map((p) => Object.assign({}, p)) });
+    const def = Object.assign({ id }, BOSSES[id], { phases: BOSSES[id].phases.map((p) => Object.assign({}, p)) });
     return new Boss(def, pos, opts);
   }
   function updateBosses(dt) {
@@ -45644,6 +45693,163 @@ void main() {
     }
   });
 
+  // src/battlefront.js
+  function blocked(a, b) {
+    const W2 = G.world;
+    _d2.subVectors(b, a);
+    for (const c of W2.colliders) {
+      if (c.max.y < 1.5 || c.min.y > 30) continue;
+      let t0 = 0, t1 = 1, ok = true;
+      for (const ax of ["x", "y", "z"]) {
+        const d = _d2[ax], o = a[ax], lo = c.min[ax], hi = c.max[ax];
+        if (Math.abs(d) < 1e-6) {
+          if (o < lo || o > hi) {
+            ok = false;
+            break;
+          }
+          continue;
+        }
+        let u0 = (lo - o) / d, u1 = (hi - o) / d;
+        if (u0 > u1) [u0, u1] = [u1, u0];
+        t0 = Math.max(t0, u0);
+        t1 = Math.min(t1, u1);
+        if (t0 > t1) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function battlefront(cfg = {}) {
+    const I = cfg.I ?? 1, dir = cfg.dir ?? -1, W2 = G.world, S = W2.S - 6;
+    const inMap = (p) => Math.abs(p.x) < S && Math.abs(p.z) < S;
+    const P2 = () => G.player.pos;
+    const allyPt = () => {
+      const p = P2();
+      return V3(p.x + rand(-60, 60), 1.3, p.z - dir * rand(-6, 22));
+    };
+    const enemyPt = () => {
+      const p = P2();
+      return V3(p.x + rand(-70, 70), 1.3, p.z + dir * rand(45, 95));
+    };
+    const far = (p, r) => p.distanceTo(P2()) > r;
+    let tTr = 0, tShell = 2, tAir = rand(10, 18), tDrop = rand(16, 26), tReinf = 3;
+    const extras = [];
+    const t = Tasks.run((function* () {
+      while (true) {
+        const dt = G.dt;
+        yield null;
+        if (G.state !== "play") continue;
+        const bossOn = !!UI.boss && !UI.boss.dead;
+        if (cfg.tracers !== false && (tTr -= dt) <= 0) {
+          tTr = rand(0.05, 0.16) / I;
+          for (let k = 0; k < 3; k++) {
+            const ally = Math.random() < 0.55, a = ally ? allyPt() : enemyPt(), b = ally ? enemyPt() : allyPt();
+            if (!inMap(a) || !inMap(b) || !far(a, 20) || blocked(a, b)) continue;
+            b.y = rand(0.6, 2.4);
+            if (ally || Math.random() < 0.5) {
+              const from = a.clone(), to = b.clone(), col = ally ? 16765040 : 16732224;
+              for (let n = 0; n < (ally ? 3 : 2); n++) setTimeout(() => FX.tracer(from, to.clone().add(V3(rand(-1, 1), rand(-0.4, 0.4), rand(-1, 1))), col, 0.05, 0.07), n * 70);
+            } else kiBolt(a, b);
+            if (Math.random() < 0.3) FX.sparks(b, 4, [1, 0.8, 0.4], 6, 0.12);
+            break;
+          }
+        }
+        if ((tShell -= dt) <= 0) {
+          tShell = rand(1.2, 3.2) / I;
+          const p = Math.random() < 0.7 ? enemyPt() : allyPt();
+          p.y = 0.4;
+          if (inMap(p) && far(p, 28)) {
+            FX.explosion(p, rand(2.5, 4), { color: [1, 0.6, 0.25] });
+            FX.puff(p, 10, [0.45, 0.4, 0.35], 2.5);
+            SFX.play("distantBoom", p, 0.5);
+          }
+        }
+        if (cfg.air !== false && (tAir -= dt) <= 0) {
+          tAir = rand(28, 48) / I;
+          airStrike();
+        }
+        if (cfg.drops !== false && (tDrop -= dt) <= 0) {
+          tDrop = rand(30, 50) / I;
+          const p = enemyPt();
+          p.z += dir * 30;
+          p.y = 0;
+          if (inMap(p)) W2.dropship(p, "ff", null);
+        }
+        if ((tReinf -= dt) <= 0) {
+          tReinf = 6;
+          for (let i = extras.length - 1; i >= 0; i--) if (extras[i].dead || extras[i].removed) extras.splice(i, 1);
+          if (!bossOn || cfg.duringBoss) {
+            const na = extras.filter((a) => a.team === "ally").length, ne = extras.length - na;
+            if (cfg.allies && na < (cfg.nAllies ?? 4)) for (let i = 0; i < 2; i++) {
+              const p = P2(), q = W2.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
+              if (!inMap(q) || !far(q, 10)) continue;
+              const a = spawn(pick(cfg.allies), q, { team: "ally", follow: G.player, followOffset: V3(rand(-12, 12), 0, rand(-6, 10)) });
+              a.extra = true;
+              extras.push(a);
+            }
+            if (cfg.enemies && ne < (cfg.nEnemies ?? 5)) for (let i = 0; i < 2; i++) {
+              const p = P2(), q = W2.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
+              if (!inMap(q) || !far(q, 40)) continue;
+              const e = spawn(pick(cfg.enemies), q, { goal: V3(p.x + rand(-15, 15), 0, p.z + dir * rand(8, 20)) });
+              e.extra = true;
+              extras.push(e);
+            }
+          }
+        }
+      }
+    })());
+    function kiBolt(a, b) {
+      const from = a.clone(), dir3 = b.clone().sub(a), len = dir3.length();
+      dir3.normalize();
+      const sp = 70;
+      Tasks.run((function* () {
+        let s = 0;
+        while (s < len) {
+          s += sp * G.dt;
+          const p = from.clone().addScaledVector(dir3, Math.min(s, len));
+          FX.add.emit(p.x, p.y, p.z, 0, 0, 0, 0.12, 0.9, 0.3, 1, 0.35, 0.9, 1);
+          yield null;
+        }
+        FX.add.emit(b.x, b.y, b.z, 0, 0, 0, 0.25, 2.2, 0.2, 1, 0.5, 1, 1);
+      })());
+    }
+    function airStrike() {
+      const p = P2(), z = p.z + dir * rand(55, 85), x0 = -W2.S - 140, x1 = W2.S + 140, y = rand(26, 36), flip = Math.random() < 0.5;
+      const from = V3(flip ? x1 : x0, y, z), to = V3(flip ? x0 : x1, y, z), speed = 95;
+      W2.flyover({ faction: "gp", from, to, y, speed });
+      W2.flyover({ faction: "gp", from: from.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), to: to.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), y, speed });
+      SFX.play("dash", null, 0.5);
+      const dur = from.distanceTo(to) / speed;
+      for (let k = 0; k < 9; k++) {
+        const x = -S + 2 * S * (k + rand(0, 0.6)) / 9, frac = (flip ? x1 - x : x - x0) / (x1 - x0);
+        setTimeout(() => {
+          if (G.world !== W2) return;
+          const q = V3(x, 0.4, z + rand(-6, 6));
+          if (!inMap(q) || !far(q, 25)) return;
+          FX.explosion(q, rand(3.5, 5), { color: [1, 0.55, 0.2] });
+          FX.puff(q, 14, [0.4, 0.36, 0.32], 3);
+          SFX.play("distantBoom", q, 0.8);
+          G.shake = Math.max(G.shake, 0.08);
+        }, (frac * dur + 0.6) * 1e3);
+      }
+    }
+    return { kill: () => t.kill(), extras };
+  }
+  var _d2;
+  var init_battlefront = __esm({
+    "src/battlefront.js"() {
+      init_core();
+      init_fx();
+      init_audio();
+      init_actors();
+      init_ui();
+      _d2 = new three_module_exports.Vector3();
+    }
+  });
+
   // src/act1.js
   function road(x0, z0, x1, z1, color = 3421242) {
     const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0)), new three_module_exports.MeshStandardMaterial({ color, roughness: 0.95 }));
@@ -46004,6 +46210,7 @@ void main() {
       init_audio();
       init_ui();
       init_actors();
+      init_battlefront();
       init_combat();
       init_level();
       init_vehicles();
@@ -46026,6 +46233,7 @@ void main() {
           spawn("rrLoyal", V3(5, 0, 94), { follow: c.P, hero: true, invuln: true, name: "Pvt. Sato", followOffset: V3(3, 0, 3) });
           c.allies("rrLoyal", 4);
           c.squad("rrRobot", 2, V3(0, 0, 84), { team: "ally", follow: c.P });
+          battlefront({ I: 0.8, allies: ["rrLoyal", "rrTrooper"], enemies: ["ffSoldier", "saibaman"], nAllies: 3, nEnemies: 4 });
           dball(2, V3(-31, 1, -19));
           c.music("war", 0.6);
           yield* c.cine(function* (c2) {
@@ -46745,6 +46953,7 @@ void main() {
       init_audio();
       init_ui();
       init_actors();
+      init_battlefront();
       init_combat();
       init_vehicles();
       init_pixeltex();
@@ -46875,6 +47084,7 @@ void main() {
           const lay = layoutM7();
           const quarro = c.hero("gpOfficer", "quarro");
           c.allies(["resistance", "gpOfficer", "rrLoyal"], 8);
+          battlefront({ I: 1.2, allies: ["resistance", "gpOfficer", "rrLoyal"], enemies: ["ffSoldier", "rrTrooper", "saibaman"], nAllies: 5, nEnemies: 6 });
           dball2(5, V3(-87, 9.5, 0));
           c.music("war", 1);
           c.hint("NEW WEAPON: Frieza Force Plasma Launcher [4]");
@@ -46986,6 +47196,7 @@ void main() {
           const kesh = c.hero("namekian", "namekian");
           const quarro = c.hero("gpOfficer", "quarro");
           c.allies(["resistance", "gpOfficer"], 5);
+          battlefront({ I: 0.9, allies: ["resistance", "gpOfficer"], enemies: ["ffSoldier", "saibaman"], nAllies: 3, nEnemies: 4, drops: false });
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(30, 15, 90), V3(10, 6, 70), V3(0, 5, -20), V3(0, 3, 0), 4);
             yield* c2.say("kesh", "I am Kesh, of Namek. My people know what it means to lose a world. Not this one. I will shield the shuttles; you must silence the Barge's guns.");
@@ -47294,6 +47505,7 @@ void main() {
       init_audio();
       init_ui();
       init_actors();
+      init_battlefront();
       init_bosses();
       init_combat();
       init_progress();
@@ -47440,6 +47652,7 @@ void main() {
           const voss = spawn("rrLoyal", V3(4, 0, 40), { sprite: "voss", follow: c.P, hero: true, invuln: true, name: "Sgt. Voss" });
           const tarra = c.hero("saiyan", "saiyan");
           c.allies(["resistance", "gpOfficer", "rrLoyal"], 6);
+          battlefront({ I: 1, allies: ["resistance", "gpOfficer"], enemies: ["ffSoldier", "saibaman"], nAllies: 3, nEnemies: 3, duringBoss: true });
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(0, 10, 70), V3(0, 4, 52), V3(0, 30, -10), V3(0, 10, 0), 4);
             yield* c2.say("zorvath", `So this is Earth's "last line." A deserter, a traitor's sergeant, a half-trained Saiyan girl and a handful of gun-toting monkeys.`);
@@ -47644,6 +47857,7 @@ void main() {
           const tarra = c.hero("saiyan", "saiyan");
           const kesh = c.hero("namekian", "namekian");
           c.allies(["gpOfficer", "resistance", "rrLoyal"], 6);
+          battlefront({ I: 1.1, allies: ["gpOfficer", "resistance", "rrLoyal"], enemies: ["ffSoldier", "ffHeavy", "saibaman"], nAllies: 4, nEnemies: 5 });
           c.music("war", 0.9);
           c.objective("Fight through the debris field", "The crater is past the wreckage");
           L3.group(["ffSoldier", "ffSoldier", "ffHeavy", "saibaman", "ffElite"], pts3([-10, 76], [8, 68], [0, 60], [-16, 56], [14, 52]));
@@ -47886,6 +48100,7 @@ void main() {
         boss(id, pos, o = {}) {
           const b = spawnBoss(id, pos, o);
           UI.setBoss(b, o.objectiveText);
+          UI.bossCard(b);
           Music.play(o.music || "boss", 1);
           return b;
         }
@@ -48623,7 +48838,7 @@ void main() {
           `<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl("master", "Master", 0, 1, 0.05)}${sl("sfx", "Effects", 0, 1, 0.05)}${sl("music", "Music", 0, 1, 0.05)}${sl("voice", "Voice blips", 0, 1, 0.05)}${ck("blips", "Dialogue blips")}</div>
     <div><h2>Controls & View</h2>${sl("sensitivity", "Mouse sensitivity", 0.2, 3, 0.05)}${ck("invertY", "Invert Y")}${sl("fov", "Field of view", 70, 120, 1)}${sl("shake", "Screen shake", 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}${ck("speedLines", "Anime speed lines")}${ck("impactFlash", "Impact flash frames")}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}${ck("speedLines", "Anime speed lines")}${ck("impactFlash", "Impact flash frames")}${ck("bossCards", "Boss intro cards")}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? "disabled" : ""}>${d.name}${i === 3 && !legend ? " (locked)" : ""}</option>`).join("")}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,

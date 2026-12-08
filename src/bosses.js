@@ -344,7 +344,7 @@ export const BOSSES = {
       { at: 0.33, title: 'DESPERATION', attacks: [P('cross', { duration: 5, arms: 5, color: 0xc040ff, spin: 0.9 }), P('spiral', { arms: 8, duration: 5, accelSpin: true, color: 0xff40ff }), P('wall', { waves: 3, rows: 4, gaps: 1, wideGaps: true }), P('rain', { count: 30 }), P('beam', { charge: 1.0, duration: 3, radius: 2.6, track: 1.2, color: 0xffffff })], pause: 0.5 },
     ] },
 };
-export function spawnBoss(id, pos, opts) { const def = Object.assign({}, BOSSES[id], { phases: BOSSES[id].phases.map(p => Object.assign({}, p)) }); return new Boss(def, pos, opts); }
+export function spawnBoss(id, pos, opts) { const def = Object.assign({ id }, BOSSES[id], { phases: BOSSES[id].phases.map(p => Object.assign({}, p)) }); return new Boss(def, pos, opts); }
 export function updateBosses(dt) {
   for (const b of G.bosses) b.update(dt);
   if (G.structures) G.structures.forEach(s => s.update(dt));

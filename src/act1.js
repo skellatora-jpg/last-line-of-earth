@@ -8,6 +8,7 @@ import { FX } from './fx.js';
 import { SFX, creature } from './audio.js';
 import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
+import { battlefront } from './battlefront.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
 import { buildCar, buildTank } from './vehicles.js';
@@ -74,6 +75,7 @@ export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9
     spawn('rrLoyal', V3(-3, 0, 92), { follow: c.P, hero: true, invuln: true, name: 'Cpl. Okafor', followOffset: V3(-3, 0, 2) });
     spawn('rrLoyal', V3(5, 0, 94), { follow: c.P, hero: true, invuln: true, name: 'Pvt. Sato', followOffset: V3(3, 0, 3) });
     c.allies('rrLoyal', 4); c.squad('rrRobot', 2, V3(0, 0, 84), { team: 'ally', follow: c.P });
+    battlefront({ I: 0.8, allies: ['rrLoyal', 'rrTrooper'], enemies: ['ffSoldier', 'saibaman'], nAllies: 3, nEnemies: 4 });
     dball(2, V3(-31, 1, -19));
     c.music('war', 0.6);
     yield* c.cine(function* (c) {

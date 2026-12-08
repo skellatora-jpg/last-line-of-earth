@@ -12,6 +12,7 @@ import { shipDressing } from './world.js';
 import { SFX, creature, Music } from './audio.js';
 import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
+import { battlefront } from './battlefront.js';
 import { spawnBoss } from './bosses.js';
 import { Pickups } from './combat.js';
 import { Progress } from './progress.js';
@@ -145,6 +146,7 @@ export const M10 = { id: 'm10', act: 3, title: 'Earth\'s Shield', loc: 'North Ci
     G.rrHostile = false;
     const lay = layoutM10();
     const voss = spawn('rrLoyal', V3(4, 0, 40), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' }); const tarra = c.hero('saiyan', 'saiyan'); c.allies(['resistance', 'gpOfficer', 'rrLoyal'], 6);
+    battlefront({ I: 1, allies: ['resistance', 'gpOfficer'], enemies: ['ffSoldier', 'saibaman'], nAllies: 3, nEnemies: 3, duringBoss: true });
     yield* c.cine(function* (c) {
       yield* c.cam(V3(0, 10, 70), V3(0, 4, 52), V3(0, 30, -10), V3(0, 10, 0), 4);
       yield* c.say('zorvath', 'So this is Earth\'s "last line." A deserter, a traitor\'s sergeant, a half-trained Saiyan girl and a handful of gun-toting monkeys.');
@@ -315,6 +317,7 @@ export const M12 = { id: 'm12', act: 3, title: 'Last Line of Earth', loc: 'Diabl
     G.rrHostile = false;
     layoutM12();
     const tarra = c.hero('saiyan', 'saiyan'); const kesh = c.hero('namekian', 'namekian'); c.allies(['gpOfficer', 'resistance', 'rrLoyal'], 6);
+    battlefront({ I: 1.1, allies: ['gpOfficer', 'resistance', 'rrLoyal'], enemies: ['ffSoldier', 'ffHeavy', 'saibaman'], nAllies: 4, nEnemies: 5 });
     c.music('war', 0.9);
     c.objective('Fight through the debris field', 'The crater is past the wreckage');
     L.group(['ffSoldier', 'ffSoldier', 'ffHeavy', 'saibaman', 'ffElite'], pts([-10, 76], [8, 68], [0, 60], [-16, 56], [14, 52]));

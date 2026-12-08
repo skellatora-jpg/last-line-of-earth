@@ -4,7 +4,7 @@ import { SFX, Audio } from './audio.js';
 import { UI } from './ui.js';
 
 const KEY = 'dbllo_save_v1';
-export const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
+export const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
 
 export const SKILLS = [
   { id: 'vitality', name: 'Saiyan Conditioning', max: 3, cost: 1, desc: '+20 max health per rank.' },
