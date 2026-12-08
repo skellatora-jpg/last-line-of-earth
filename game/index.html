@@ -65,7 +65,7 @@ html,body { margin:0; height:100%; overflow:hidden; background:#000; color:#eee;
 #subtitle img { width:96px; height:96px; } #subtitle .tx { font-size:20px; } #subtitle.narr { background:none; justify-content:center; text-align:center; } #subtitle.narr .tx { font-style:italic; color:#f0e0c0; font-size:22px; }
 #skiphint { display:none; position:fixed; right:28px; bottom:14px; z-index:70; color:#cfc6b0; font:700 12px var(--fh); letter-spacing:2px; opacity:.75; } #letterbox.on #skiphint { display:block; } #skiphint i { display:block; height:3px; margin-top:4px; background:rgba(255,255,255,.15); } #skiphint b { display:block; height:100%; width:0; background:#ffd040; }
 #letterbox::before,#letterbox::after { content:''; position:fixed; left:0; right:0; height:0; background:#000; transition:height .6s; z-index:5; } #letterbox::before { top:0; } #letterbox::after { bottom:0; } #letterbox.on::before,#letterbox.on::after { height:11vh; }
-#fade { inset:0; background:#000; opacity:0; z-index:6; }
+#fade { inset:0; background:#000; opacity:0; z-index:6; } #story::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 55%, rgba(0,0,0,.7)); }
 #subtitle, #card, #radio, #banner { z-index:7; }
 
 /* ---------- Menus ---------- */

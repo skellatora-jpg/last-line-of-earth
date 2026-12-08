@@ -100,17 +100,28 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
     // ================= PROLOGUE =================
     yield* c.cine(function* (c) {
       UI.setFade(1); c.music('sad', 0.3);
+      UI.story('story/legends.jpg', 12);
       yield* c.say('narrator', 'Every child on Earth knows the stories. Monsters from the stars. Androids. Demons in pink and gold.', { hold: 3 });
       yield* c.say('narrator', 'And the fighters who always stopped them — somewhere far away, in a blur of light.', { hold: 3 });
+      UI.story('story/vanish.jpg', 11);
+      yield* c.say('narrator', 'Six hours ago, every one of them vanished. No warning. No goodbye. Just light, going up into the sky.', { hold: 3 });
+      UI.story('story/lab.jpg', 12);
+      yield* c.say('narrator', 'But someone had been getting ready. For years, the Red Ribbon Army built weapons in secret —', { hold: 2 });
+      yield* c.say('narrator', 'ki-reactive rounds, charged cells, armour-piercing tech made to punch through even an alien’s hide.', { hold: 3 });
+      UI.story('story/army.jpg', 11);
+      yield* c.say('narrator', 'For the first time, ordinary soldiers — people with no power at all — could hurt the things that fall from the sky.', { hold: 3 });
+      UI.story('story/invasion.jpg', 9);
+      yield* c.say('narrator', 'Two hours ago, the sky over East City turned violet.', { hold: 3 });
+      UI.story('story/lastline.jpg', 10);
       yield* c.say('narrator', 'Nobody tells the stories about the people standing in the streets below.', { hold: 3 });
-      UI.card('DRAGON BALL', 'LAST LINE OF EARTH', 4);
+      UI.card('DRAGON BALL', 'LAST LINE OF EARTH', 4); yield 2.5;
+      UI.storyEnd(); yield 1;
       yield* UI.fadeTo(0, 2.5);
       // the sky turns violet: pods rain on East City
       G.world.flyover({ faction: 'ff', y: 70, speed: 45 }); G.world.flyover({ faction: 'ff', y: 90, speed: 40 });
       Tasks.run(podRain(14, V3(0, 0, -10), 70));
       yield* c.cam(V3(-60, 70, 60), V3(10, 45, 110), V3(0, 10, -20), V3(0, 6, 40), 6);
-      yield* c.say('narrator', 'Six hours ago, every great fighter on Earth vanished. No warning. No goodbye.', { hold: 2.5 });
-      yield* c.say('narrator', 'Two hours ago, the sky over East City turned violet.', { hold: 2.5 });
+      yield 1.5;
       c.music('tense', 0.4);
       // the phone call
       kenjiNpc.facing = 0;

@@ -10,7 +10,7 @@ import { podMesh, crater } from './city.js';
 import { brickTex, metalTex, rockTex } from './world.js';
 import { pxConcrete, pxTileFloor } from './pixeltex.js';
 import { Tasks } from './core.js';
-import { queueCliff } from './terrainkit.js';
+import { queueCliff, sandbagWall, rubbleWall } from './terrainkit.js';
 import { Pickups } from './combat.js';
 
 const KEYC = { red: 0xff3030, blue: 0x3a90ff, yellow: 0xffd030 };
@@ -246,13 +246,14 @@ export const Level = {
     const conc = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 }), burnt = new THREE.MeshStandardMaterial({ color: 0x2c2826, roughness: 1, flatShading: true });
     const sand = new THREE.MeshStandardMaterial({ color: 0xb09868, roughness: 1 });
     const n = Math.ceil(len / 2.2);
-    for (let i = 0; i < n; i++) {
+    if (style === 'sandbag') sandbagWall(x, z, len, axis, 6, 2);
+    else if (style === 'rubble') rubbleWall(x, z, len, axis, h);
+    else for (let i = 0; i < n; i++) {
       const t = -len / 2 + (i + 0.5) * len / n; const px = axis === 'x' ? x + t : x, pz = axis === 'x' ? z : z + t;
-      if (style === 'sandbag') { for (let l = 0; l < 3; l++) { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 1.2, 3, 8), sand); b.rotation.z = Math.PI / 2; if (axis !== 'x') b.rotation.y = Math.PI / 2; b.position.set(px, 0.35 + l * 0.6, pz); b.castShadow = true; W.root.add(b); } }
-      else for (let l = 0; l < Math.ceil(h / 1.6); l++) { const s = rand(0.9, 1.6); const rb = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), Math.random() < 0.4 ? burnt : conc); rb.position.set(px + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz + rand(-0.6, 0.6)); rb.rotation.set(rand(0, 3), rand(0, 3), 0); rb.castShadow = true; W.root.add(rb); }
+      for (let l = 0; l < Math.ceil(h / 1.6); l++) { const s = rand(0.9, 1.6); const rb = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), Math.random() < 0.4 ? burnt : conc); rb.position.set(px + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz + rand(-0.6, 0.6)); rb.rotation.set(rand(0, 3), rand(0, 3), 0); rb.castShadow = true; W.root.add(rb); }
     }
-    const hh = style === 'sandbag' ? 1.8 : h;
-    if (axis === 'x') W.addCollider(x - len / 2, 0, z - 1.2, x + len / 2, hh, z + 1.2); else W.addCollider(x - 1.2, 0, z - len / 2, x + 1.2, hh, z + len / 2);
+    const hh = style === 'sandbag' ? 1.5 : h, hw = style === 'sandbag' ? 0.6 : 1.2;
+    if (axis === 'x') W.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw); else W.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
   },
   // simple steps up to a ledge (accessible route; grapple/jet are faster)
   stairs(x, z, dirX, dirZ, height, width = 3) {

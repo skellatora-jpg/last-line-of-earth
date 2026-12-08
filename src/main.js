@@ -7,6 +7,7 @@ import { Proj, Pickups, hostile } from './combat.js';
 import { updateActors, clearActors, spawn as spawnActor } from './actors.js';
 import { updateBosses, clearBosses } from './bosses.js';
 import { Player, WEAPONS } from './player.js';
+import { PRELUDES } from './preludes.js';
 import { Progress, SKILLS, WISHES, DIFFICULTIES } from './progress.js';
 import { UI } from './ui.js';
 import { preloadSprites } from './sprites.js';
@@ -60,7 +61,7 @@ function loop(now) {
     if (Input.hit('Escape') && G.state !== 'dead') pause();
     Tasks.update(dt);
     if (G.player) {
-      G.player.vmRoot.visible = G.state !== 'cutscene';
+      G.player.vmRoot.visible = G.state === 'play';
       if (!G.camOverride) G.player.update(dt);
     }
     Level.update(dt); updateActors(dt); updateBosses(dt); Proj.update(dt); Pickups.update(dt); FX.update(dt);
@@ -68,6 +69,7 @@ function loop(now) {
     UI.updateHUD();
     if (G.save) G.save.playTime += dt;
   } else if (G.state !== 'paused') {
+    if (G.player && G.player.vmRoot) G.player.vmRoot.visible = false;
     // title / menus: orbiting camera over the war-torn backdrop
     titleT += dt; Tasks.update(dt); FX.update(dt);
     const c = G.camera; c.position.set(Math.sin(titleT * 0.05) * 60, 14 + Math.sin(titleT * 0.13) * 3, Math.cos(titleT * 0.05) * 60); c.lookAt(0, 8, 0); c.fov = 70; c.updateProjectionMatrix();
@@ -103,10 +105,17 @@ function startMission(m, opts = {}) {
   G.player = new Player(m.start.pos, m.start.yaw || 0);
   G.state = 'play'; Input.lock();
   const c = new Ctx(m); G.missionCtx = c; c.t0 = G.time;
-  if (!m.prologue) UI.card(m.title.toUpperCase(), (m.act ? `ACT ${['I', 'II', 'III'][m.act - 1]} — ` : '') + m.loc, 3.5);
+  const pre = !m.prologue && PRELUDES[m.id];
+  if (!m.prologue) UI.card(m.title.toUpperCase(), (m.act ? `ACT ${['I', 'II', 'III'][m.act - 1]} — ` : '') + m.loc, pre ? 4 : 3.5);
   Music.play(m.music || 'war', 0.5);
   missionTask = Tasks.run((function* () {
-    UI.setFade(1); if (!m.prologue) yield* UI.fadeTo(0, 1.2);
+    UI.setFade(1);
+    if (pre) yield* c.cine(function* (c) { // the story so far, over a painting, before the mission's own opening
+      UI.story(pre.arts[0], 15); yield 4.2;
+      for (const [i, line] of pre.lines.entries()) { if (i === pre.lines.length - 1 && pre.arts[1]) UI.story(pre.arts[1], 10); yield* c.say('narrator', line, { hold: 2.4 }); }
+      UI.storyEnd(); yield 0.9;
+    });
+    if (!m.prologue) yield* UI.fadeTo(0, 1.2);
     yield* m.script(c);
     if (!c.failed && G.state !== 'dead') missionComplete();
   })());
@@ -305,7 +314,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

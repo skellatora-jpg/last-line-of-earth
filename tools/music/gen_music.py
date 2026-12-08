@@ -13,7 +13,7 @@ TRACKS = {
   'final': (BASE + 'epic power metal final battle theme, full orchestra and choir, virtuoso guitar shred, galloping drums, heroic and desperate, climactic last stand, transformation power up', 188, 'F# minor', 160),
   'tense': ('instrumental, no vocals, anime soundtrack, dark tense suspense music, low synth drones, taiko drums, ticking percussion, distorted guitar swells, stealth, danger approaching, cinematic', 96, 'C minor', 140),
   'hope': (BASE + 'triumphant uplifting anime rock, victory theme, melodic twin guitar harmonies, bright major key, hopeful, heroes rising, emotional but powerful', 138, 'G major', 120),
-  'menu': ('instrumental, no vocals, 90s anime soundtrack, mellow rock ballad, clean electric guitar arpeggios, warm bass, soft drums, nostalgic, calm before the storm, reflective', 88, 'A major', 120),
+  'menu': ('instrumental, no vocals, 90s anime opening theme song, japanese heavy metal anthem, energetic power metal, fast distorted electric guitar riffs, heroic soaring guitar lead melody, brass stabs, pounding double bass drums, driving bass guitar, shounen martial arts battle anime opening, epic, exciting, professional mix', 152, 'E minor', 120),
   'sad': ('instrumental, no vocals, anime soundtrack, melancholic sad theme, solo piano, emotional strings, gentle clean guitar, loss and sacrifice, tearful farewell', 68, 'A minor', 110),
 }
 

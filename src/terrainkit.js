@@ -199,12 +199,141 @@ export function scorch(x, z, r) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: scorchMap(), transparent: true, depthWrite: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.rotation.set(-Math.PI / 2, 0, rand(0, 6.28)); m.position.set(x, 0.05, z); G.world.root.add(m);
 }
+// ---- sandbags: pillow-shaped burlap bags with pinched, tied ends, laid in a staggered brick bond ----
+let _bagGeo = null, _bagMat = null;
+function bagTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 32; const x = c.getContext('2d');
+  x.fillStyle = '#a89064'; x.fillRect(0, 0, 64, 32);
+  for (let i = 0; i < 64; i += 2) { x.fillStyle = 'rgba(70,52,30,0.18)'; x.fillRect(i, 0, 1, 32); }
+  for (let j = 0; j < 32; j += 2) { x.fillStyle = 'rgba(255,240,200,0.10)'; x.fillRect(0, j, 64, 1); }
+  for (let k = 0; k < 140; k++) { x.fillStyle = `rgba(${60 + Math.random() * 60 | 0},${45 + Math.random() * 40 | 0},25,${Math.random() * 0.25})`; x.fillRect(Math.random() * 64 | 0, Math.random() * 32 | 0, 2, 1); }
+  x.fillStyle = 'rgba(60,44,24,0.55)'; x.fillRect(0, 15, 64, 2); // seam
+  x.fillStyle = 'rgba(50,36,20,0.6)'; x.fillRect(2, 0, 3, 32); x.fillRect(59, 0, 3, 32); // tied ends
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function sandbagGeo() {
+  if (_bagGeo) return _bagGeo;
+  const L = 0.86, H = 0.26, D = 0.46, g = new THREE.BoxGeometry(L, H, D, 10, 3, 5), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const nx = x / (L / 2), nz = z / (D / 2), ny = y / (H / 2);
+    const pinch = 1 - 0.5 * Math.pow(Math.abs(nx), 5);
+    const puff = (1 - nx * nx * 0.6) * (1 - nz * nz * 0.7);
+    y = ny * (H / 2) * pinch * (0.75 + 0.35 * puff) - (ny < 0 ? 0 : 0.02 * nx * nx);
+    z = nz * (D / 2) * pinch * (0.9 + 0.12 * (1 - ny * ny));
+    x = nx * (L / 2) * (1 - 0.08 * (1 - Math.abs(ny)) * (1 - Math.abs(nz)));
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals(); g.translate(0, 0.11, 0); return (_bagGeo = g);
+}
+export function sandbagMat() { return _bagMat || (_bagMat = new THREE.MeshStandardMaterial({ map: bagTex(), roughness: 1, color: 0xffffff })); }
+// one instanced wall of bags along a line: rows high, two bags deep, joints staggered
+export function sandbagWall(x, z, len, axis, rows = 5, deep = 2) {
+  const W = G.world, perRow = Math.ceil(len / 0.84) + 1, list = [];
+  for (let r = 0; r < rows; r++) for (let d = 0; d < deep - (r === rows - 1 ? 1 : 0); d++) for (let i = 0; i < perRow; i++) {
+    const t = -len / 2 + (i + (r % 2 ? 0.5 : 0)) * 0.84; if (t > len / 2 - 0.2) continue;
+    const off = (d - (deep - 1) / 2) * 0.46 * (r === rows - 1 ? 0 : 1);
+    list.push([t + rand(-0.05, 0.05), r * 0.245, off + rand(-0.04, 0.04), rand(-0.08, 0.08), rand(-0.05, 0.05)]);
+  }
+  const m = new THREE.InstancedMesh(sandbagGeo(), sandbagMat(), list.length); const o = new THREE.Object3D(), col = new THREE.Color();
+  list.forEach(([t, y, off, ry, rz], k) => {
+    o.position.set(axis === 'x' ? x + t : x + off, y, axis === 'x' ? z + off : z + t); o.rotation.set(0, (axis === 'x' ? 0 : Math.PI / 2) + ry, rz); o.updateMatrix(); m.setMatrixAt(k, o.matrix);
+    const v = rand(0.82, 1.08); m.setColorAt(k, col.setRGB(v, v * rand(0.96, 1.02), v * rand(0.9, 1)));
+  });
+  m.castShadow = true; m.receiveShadow = true; W.root.add(m); return m;
+}
 const bagM = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 1, flatShading: true });
 export function sandbagArc(x, z, r, a0, a1) { // half ring of sandbags on a crater lip: cover to crouch behind
   const W = G.world, n = Math.round((a1 - a0) * r / 0.75);
-  for (let row = 0; row < 2; row++) for (let i = 0; i <= n - row; i++) {
-    const a = a0 + (i + row * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
-    const b = new THREE.Mesh(rockGeo(0.78, 0.3, 0.42, 0.12, bx + bz + row), bagM); b.position.set(bx, 0.15 + row * 0.29, bz); b.rotation.y = -a + Math.PI / 2; b.castShadow = true; W.root.add(b);
-    if (row === 0) W.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.6, bz + 0.4);
+  for (let row = 0; row < 3; row++) for (let i = 0; i <= n - (row % 2); i++) {
+    const a = a0 + (i + (row % 2) * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+    const b = new THREE.Mesh(sandbagGeo(), sandbagMat()); b.position.set(bx, row * 0.245, bz); b.rotation.y = -a + Math.PI / 2; b.castShadow = true; W.root.add(b);
+    if (row === 0) W.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
   }
+}
+
+// ---- rubble barricade: an uneven heap with slabs, spill-out debris on both sides, rebar and dust ----
+const rebarM = new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: 0.7, metalness: 0.5 });
+export function rubbleWall(x, z, len, axis, h) {
+  const W = G.world, ax = axis === 'x', at = (t, o) => ax ? [x + t, z + o] : [x + o, z + t];
+  const concM = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95, flatShading: true }), darkM = new THREE.MeshStandardMaterial({ color: 0x3a3532, roughness: 1, flatShading: true });
+  const chunks = [], slabs = [];
+  // core: columns of uneven height (a heap, not a hedge)
+  const cols = Math.ceil(len / 1.1);
+  for (let i = 0; i < cols; i++) {
+    const t = -len / 2 + (i + 0.5) * len / cols, ch = h * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + x * 0.3))) * rand(0.85, 1.1);
+    for (let y = 0; y < ch; y += rand(0.7, 1.1)) { const s = rand(0.55, 1.15) * (1 - y / (ch + 2) * 0.4); chunks.push([t + rand(-0.5, 0.5), y + s * 0.35, rand(-0.6, 0.6), s]); }
+    if (Math.random() < 0.45) slabs.push([t + rand(-0.4, 0.4), rand(0.4, ch * 0.8), rand(-0.5, 0.5), rand(1.6, 2.6), rand(0.18, 0.3), rand(0.9, 1.5)]);
+  }
+  // spill-out: smaller pieces fanning out on both sides, thinning with distance
+  const spill = Math.round(len * 3.2);
+  for (let k = 0; k < spill; k++) { const side = Math.random() < 0.5 ? -1 : 1, d = 1.0 + Math.pow(Math.random(), 1.6) * 4.2, s = rand(0.12, 0.6) * (1.2 - d / 6); chunks.push([rand(-len / 2 - 1, len / 2 + 1), s * 0.3, side * d, Math.max(0.1, s)]); }
+  for (let k = 0; k < Math.round(len / 3); k++) { const side = Math.random() < 0.5 ? -1 : 1; slabs.push([rand(-len / 2, len / 2), 0.08, side * rand(1.3, 3.2), rand(1, 2), rand(0.12, 0.22), rand(0.7, 1.3), true]); }
+  const geo = new THREE.DodecahedronGeometry(1, 0), o = new THREE.Object3D(), col = new THREE.Color();
+  const lightC = chunks.filter(() => true);
+  const mk = (list, material) => { const m = new THREE.InstancedMesh(geo, material, list.length); list.forEach(([t, y, off, s], k) => { const [px, pz] = at(t, off); o.position.set(px, y, pz); o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); o.scale.set(s * rand(0.8, 1.25), s * rand(0.55, 0.9), s * rand(0.8, 1.25)); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const v = rand(0.8, 1.1); m.setColorAt(k, col.setRGB(v, v, v * rand(0.95, 1.02))); }); m.castShadow = true; m.receiveShadow = true; W.root.add(m); };
+  mk(lightC.filter((_, k) => k % 3 !== 0), concM); mk(lightC.filter((_, k) => k % 3 === 0), darkM);
+  const slabGeo = new THREE.BoxGeometry(1, 1, 1), sm = new THREE.InstancedMesh(slabGeo, concM, slabs.length);
+  slabs.forEach(([t, y, off, w, th, d, flat], k) => { const [px, pz] = at(t, off); o.position.set(px, y, pz); o.rotation.set(flat ? rand(-0.15, 0.15) : rand(-0.6, 0.6), rand(0, 3), flat ? rand(-0.15, 0.15) : rand(-0.9, 0.9)); o.scale.set(w, th, d); o.updateMatrix(); sm.setMatrixAt(k, o.matrix); });
+  sm.castShadow = true; W.root.add(sm);
+  // twisted rebar poking out of the heap
+  for (let k = 0; k < Math.round(len / 2.5); k++) { const [px, pz] = at(rand(-len / 2, len / 2), rand(-0.6, 0.6)); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM); r.position.set(px, rand(h * 0.4, h * 0.8), pz); r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1)); W.root.add(r); }
+  // dust stain under the spill
+  const dust = new THREE.Mesh(new THREE.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new THREE.MeshBasicMaterial({ color: 0x6a645c, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  dust.rotation.x = -Math.PI / 2; dust.position.set(x, 0.03, z); W.root.add(dust);
+}
+// ---- desert: wind-rippled sand floor and smooth dunes. Each dune is one smooth mesh; underneath, stacked 0.45 m
+// collider slabs follow its contour lines, so you can walk up it like any stepped hill. Rotation is 0 or 90 degrees
+// only, because colliders are axis-aligned boxes.
+let _sandMat = null;
+function sandTex() {
+  const N = 64, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  x.fillStyle = '#c99a5e'; x.fillRect(0, 0, N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const r = Math.sin((j + Math.sin(i * 0.2) * 2.2) * 0.78); // ripples across the wind
+    if (r > 0.72) { x.fillStyle = 'rgba(255,226,170,0.35)'; x.fillRect(i, j, 1, 1); } else if (r < -0.8) { x.fillStyle = 'rgba(120,80,40,0.22)'; x.fillRect(i, j, 1, 1); }
+    if (hash(i, j, 3) > 0.94) { x.fillStyle = `rgba(${hash(i, j, 5) > 0.5 ? '90,62,34' : '240,214,160'},0.45)`; x.fillRect(i, j, 1, 1); }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function sandMat() { return _sandMat || (_sandMat = new THREE.MeshStandardMaterial({ map: sandTex(), roughness: 1 })); }
+export function sandFloor(size, pads = []) { // pads: [x0, z0, x1, z1] rectangles that stay paved
+  const W = G.world, m = sandMat().clone(); m.map = sandTex(); m.map.repeat.set(size / 5, size / 5);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); g.rotation.x = -Math.PI / 2; g.position.y = 0.012; g.receiveShadow = true; W.root.add(g);
+  for (const [x0, z0, x1, z1] of pads) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), W.concMat || new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.9 }));
+    p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, 0.02, (z0 + z1) / 2); p.receiveShadow = true; W.root.add(p);
+  }
+}
+export function dune(x, z, rx, rz, h) {
+  const W = G.world, prof = d => d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
+  const seg = Math.max(12, Math.min(40, Math.round(Math.max(rx, rz) / 1.6)));
+  const g = new THREE.PlaneGeometry(rx * 2, rz * 2, seg, seg); g.rotateX(-Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const lx = p.getX(i), lz = p.getZ(i), d = Math.hypot(lx / rx, lz / rz);
+    const ripple = 0.08 * Math.sin(lx * 0.9 + Math.sin(lz * 0.3) * 2) * prof(d);
+    p.setY(i, h * prof(d) + ripple - (d >= 0.98 ? 0.06 : 0)); uv.setXY(i, (lx + x) / 5, (lz + z) / 5);
+  }
+  g.computeVertexNormals();
+  const mat = sandMat(); if (!mat.map.wrapS) mat.map.wrapS = mat.map.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.Mesh(g, mat); m.position.set(x, 0, z); m.receiveShadow = true; m.castShadow = h > 3; W.root.add(m);
+  const STEP = 0.45;
+  for (let k = 1; k * STEP <= h + 0.01; k++) {
+    const d = Math.acos(Math.max(-1, Math.min(1, 2 * (k * STEP - STEP * 0.5) / h - 1))) / Math.PI, s = 0.8 * d; if (s < 0.04) break;
+    const c = W.addCollider(x - rx * s, (k - 1) * STEP - (k === 1 ? 1 : 0), z - rz * s, x + rx * s, k * STEP, z + rz * s); c.terrain = true;
+  }
+  return m;
+}
+// scatter dunes in a ring around (cx, cz), skipping anything near keep points [x, z, r]
+export function duneField(cx, cz, r0, r1, n, keep = [], seed = 1) {
+  let sd = seed * 9301 + 49297; const R = (a, b) => a + ((sd = (sd * 16807) % 2147483647) / 2147483647) * (b - a);
+  const placed = [], S = G.world.S;
+  for (let tries = 0; tries < n * 30 && placed.length < n; tries++) {
+    const a = R(0, Math.PI * 2), rr = R(r0, r1), x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+    const edge = Math.max(Math.abs(x), Math.abs(z)) > S - 18; const big = edge ? 1.6 : 1;
+    const rx0 = R(9, 18) * big, rz0 = R(6, 11) * big, flip = R(0, 1) < 0.5, rx = flip ? rz0 : rx0, rz = flip ? rx0 : rz0, h = R(2.2, 4.5) * big;
+    if (keep.some(([kx, kz, kr]) => Math.abs(x - kx) < rx + kr && Math.abs(z - kz) < rz + kr)) continue;
+    if (placed.some(([px, pz, prx, prz]) => Math.abs(x - px) < (rx + prx) * 0.7 && Math.abs(z - pz) < (rz + prz) * 0.7)) continue;
+    dune(x, z, rx, rz, h); placed.push([x, z, rx, rz]);
+  }
+  return placed;
 }

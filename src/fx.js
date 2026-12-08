@@ -233,15 +233,18 @@ export const FX = {
     if (!force && G.time - Anime.last < 1.2) return; Anime.last = G.time; Anime.impactT = 0.18;
   },
   star(pos, color = 0xffffff, size = 2, life = 0.22) {
-    const m = new THREE.SpriteMaterial({ map: starTex(), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
-    const s = new THREE.Sprite(m); s.position.copy(pos); s.renderOrder = 998; m.rotation = Math.random() * 0.6 - 0.3;
-    this.addTransient(s, life, (t, k) => { const e = k < 0.25 ? k / 0.25 : 1; s.scale.setScalar(size * (0.4 + 0.9 * e)); m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7); }, () => m.dispose());
+    const s = this.take('star', () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); s.renderOrder = 998; return s; });
+    const m = s.material; m.color.set(color); m.opacity = 1; s.position.copy(pos); s.scale.setScalar(size * 0.4); m.rotation = Math.random() * 0.6 - 0.3;
+    this.addTransient(s, life, (t, k) => { const e = k < 0.25 ? k / 0.25 : 1; s.scale.setScalar(size * (0.4 + 0.9 * e)); m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7); }, () => this.give('star', s));
   },
   zip(pos, height = 3, color = 0xd8ecff, life = 0.25) { // flash-step streak: a thin vertical slash of light
-    const m = new THREE.SpriteMaterial({ map: starTex(), color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-    const s = new THREE.Sprite(m); s.position.copy(pos);
-    this.addTransient(s, life, (t, k) => { s.scale.set(0.5 * (1 - k) + 0.05, height * (1 + k * 0.8), 1); m.opacity = 1 - k; }, () => m.dispose());
+    const s = this.take('zip', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const m = s.material; m.color.set(color); m.opacity = 1; s.position.copy(pos); s.scale.set(0.55, height, 1);
+    this.addTransient(s, life, (t, k) => { s.scale.set(0.5 * (1 - k) + 0.05, height * (1 + k * 0.8), 1); m.opacity = 1 - k; }, () => this.give('zip', s));
   },
+  // reusable effect objects: one material per pooled object, made once, so shots and kills never build shaders, geometry or textures mid-fight
+  take(key, make) { const p = (this.pools || (this.pools = {}))[key] || (this.pools[key] = []); return p.pop() || make(); },
+  give(key, o) { const p = this.pools[key]; if (p.length < 96) p.push(o); else if (o.material) o.material.dispose(); },
   addTransient(obj, life, update, dispose) { G.scene.add(obj); const t = { obj, life, max: life, update, dispose }; this.transient.push(t); return t; },
   flash(pos, color = 0xffaa55, intensity = 40, life = 0.25, dist = 30) {
     let best = this.lights[0]; for (const l of this.lights) if (l.userData.life < best.userData.life) best = l;
@@ -273,19 +276,20 @@ export const FX = {
   // flipbook explosion from the drawn frames: fireball -> blast -> smoke -> dust
   boomSprite(pos, radius, tint) {
     const frames = BOOM.map(fxTex); if (!frames[0]) return;
-    const mat = new THREE.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false });
-    if (tint) mat.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45);
-    const s = new THREE.Sprite(mat); s.position.copy(pos); s.position.y += radius * 0.25; const sz = radius * 2.3; s.scale.set(sz, sz, 1); s.renderOrder = 12;
+    const s = this.take('boom', () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false })); s.renderOrder = 12; return s; });
+    const mat = s.material; mat.map = frames[0]; mat.opacity = 1;
+    if (tint) mat.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45); else mat.color.setRGB(1, 1, 1);
+    s.position.copy(pos); s.position.y += radius * 0.25; const sz = radius * 2.3; s.scale.set(sz, sz, 1); s.renderOrder = 12;
     const life = 0.55 + radius * 0.06;
-    this.addTransient(s, life, (t, k) => { const f = Math.min(frames.length - 1, Math.floor(k * frames.length)); if (mat.map !== frames[f]) { mat.map = frames[f]; mat.needsUpdate = true; } const g = sz * (0.8 + k * 0.6); s.scale.set(g, g, 1); mat.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1; s.position.y += 0.6 * G.dt; }, () => mat.dispose());
-    if (radius > 5.5 && fxTex('smokeRing')) { const rm = new THREE.SpriteMaterial({ map: fxTex('smokeRing'), transparent: true, depthWrite: false, fog: true }); const r = new THREE.Sprite(rm); r.position.copy(pos); r.position.y += 0.5; this.addTransient(r, 0.7, (t, k) => { const g = radius * (1.5 + k * 3); r.scale.set(g, g * 0.5, 1); rm.opacity = 1 - k; }, () => rm.dispose()); }
+    this.addTransient(s, life, (t, k) => { const f = Math.min(frames.length - 1, Math.floor(k * frames.length)); if (mat.map !== frames[f]) mat.map = frames[f]; const g = sz * (0.8 + k * 0.6); s.scale.set(g, g, 1); mat.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1; s.position.y += 0.6 * G.dt; }, () => this.give('boom', s));
+    if (radius > 5.5 && fxTex('smokeRing')) { const r = this.take('ring', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex('smokeRing'), transparent: true, depthWrite: false, fog: true }))); const rm = r.material; rm.opacity = 1; r.scale.set(radius * 1.5, radius * 0.75, 1); r.position.copy(pos); r.position.y += 0.5; this.addTransient(r, 0.7, (t, k) => { const g = radius * (1.5 + k * 3); r.scale.set(g, g * 0.5, 1); rm.opacity = 1 - k; }, () => this.give('ring', r)); }
   },
   // small hit burst (projectile impacts)
   hitSprite(pos, color, size = 0.7) {
-    const tex = fxTex(color && color.r > 0.8 && color.g < 0.4 ? 'sparkRed' : 'burst'); if (!tex) return;
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
-    const s = new THREE.Sprite(mat); s.position.copy(pos); s.material.rotation = Math.random() * 6.28; s.scale.set(size, size, 1);
-    this.addTransient(s, 0.12, (t, k) => { s.scale.setScalar(size * (1 + k)); mat.opacity = 1 - k; }, () => mat.dispose());
+    const key = color && color.r > 0.8 && color.g < 0.4 ? 'sparkRed' : 'burst', tex = fxTex(key); if (!tex) return;
+    const s = this.take('hs' + key, () => new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })));
+    const mat = s.material; mat.opacity = 1; s.position.copy(pos); mat.rotation = Math.random() * 6.28; s.scale.set(size, size, 1);
+    this.addTransient(s, 0.12, (t, k) => { s.scale.setScalar(size * (1 + k)); mat.opacity = 1 - k; }, () => this.give('hs' + key, s));
   },
   explosion(pos, radius = 4, opts = {}) {
     const col = opts.color || [1, 0.55, 0.15];
@@ -307,13 +311,15 @@ export const FX = {
     const d = G.camera.position.distanceTo(pos); G.shake = Math.max(G.shake, clamp((radius * 3) / (d + 2), 0, 1.2));
   },
   shockwave(pos, radius, color = 0xffffff, life = 0.5, y = null) {
-    const geo = new THREE.RingGeometry(0.85, 1, 48); geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, glowMat(color, 1, THREE.DoubleSide)); m.position.copy(pos); if (y !== null) m.position.y = y; else m.position.y = Math.max(0.15, pos.y);
-    this.addTransient(m, life, (t, k) => { const s = 0.5 + radius * k; m.scale.set(s, 1, s); m.material.uniforms.uOpacity.value = 1 - k; }, () => { geo.dispose(); m.material.dispose(); });
+    if (!this.ringGeo) { this.ringGeo = new THREE.RingGeometry(0.85, 1, 48); this.ringGeo.rotateX(-Math.PI / 2); }
+    const m = this.take('wave', () => new THREE.Mesh(this.ringGeo, glowMat(color, 1, THREE.DoubleSide))); m.material.uniforms.uColor.value.set(color); m.material.uniforms.uOpacity.value = 1; m.scale.set(0.5, 1, 0.5);
+    m.position.copy(pos); if (y !== null) m.position.y = y; else m.position.y = Math.max(0.15, pos.y);
+    this.addTransient(m, life, (t, k) => { const s = 0.5 + radius * k; m.scale.set(s, 1, s); m.material.uniforms.uOpacity.value = 1 - k; }, () => this.give('wave', m));
   },
   sphereBlast(pos, radius, color = 0xffeeaa, life = 0.6) {
-    const geo = new THREE.SphereGeometry(1, 24, 16); const m = new THREE.Mesh(geo, glowMat(color)); m.position.copy(pos);
-    this.addTransient(m, life, (t, k) => { const s = radius * (0.3 + 0.7 * Math.sqrt(k)); m.scale.setScalar(s); m.material.uniforms.uOpacity.value = 1 - k * k; }, () => { geo.dispose(); m.material.dispose(); });
+    if (!this.ballGeo) this.ballGeo = new THREE.SphereGeometry(1, 24, 16);
+    const m = this.take('ball', () => new THREE.Mesh(this.ballGeo, glowMat(color))); m.material.uniforms.uColor.value.set(color); m.material.uniforms.uOpacity.value = 1; m.scale.setScalar(radius * 0.3); m.position.copy(pos);
+    this.addTransient(m, life, (t, k) => { const s = radius * (0.3 + 0.7 * Math.sqrt(k)); m.scale.setScalar(s); m.material.uniforms.uOpacity.value = 1 - k * k; }, () => this.give('ball', m));
   },
   scorch(pos, size) {
     const d = new THREE.Mesh(this.decalGeo, this.scorchMat); d.position.set(pos.x, 0.03 + Math.random() * 0.01, pos.z); d.scale.set(size, 1, size); d.rotation.y = rand(0, 6);
@@ -321,9 +327,10 @@ export const FX = {
   },
   tracer(from, to, color = 0xffdd88, width = 0.03, life = 0.06) {
     const len = from.distanceTo(to); if (len < 0.1) return;
-    const geo = new THREE.CylinderGeometry(width, width, 1, 5, 1, true); geo.translate(0, 0.5, 0); geo.rotateX(Math.PI / 2);
-    const m = new THREE.Mesh(geo, glowMat(color)); m.position.copy(from); m.lookAt(to); m.scale.set(1, 1, len);
-    this.addTransient(m, life, (t, k) => { m.material.uniforms.uOpacity.value = 1 - k; }, () => { geo.dispose(); m.material.dispose(); });
+    if (!this.trGeo) { this.trGeo = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true); this.trGeo.translate(0, 0.5, 0); this.trGeo.rotateX(Math.PI / 2); }
+    const m = this.take('tr', () => new THREE.Mesh(this.trGeo, glowMat(color))); m.material.uniforms.uColor.value.set(color); m.material.uniforms.uOpacity.value = 1;
+    m.position.copy(from); m.lookAt(to); m.scale.set(width, width, len);
+    this.addTransient(m, life, (t, k) => { m.material.uniforms.uOpacity.value = 1 - k; }, () => this.give('tr', m));
   },
   // Big Dragon Ball style beam (visual only; damage handled by caller). Returns handle to update/stop.
   beam(from, to, radius = 1, color = 0x66ccff, life = 1.5) {

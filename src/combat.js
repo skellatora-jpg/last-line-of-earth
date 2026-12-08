@@ -88,7 +88,7 @@ export const Proj = {
       const st = 1 + Math.min(pr.stretch, sp * 0.03) ; this.s.set(pr.size, pr.size, pr.size * st);
       const art = sn < this.spr.length && pr.size >= 0.1 ? projArt(pr) : null;
       if (art) {
-        const s = this.spr[sn++]; const tex = fxTex(art); if (s.material.map !== tex) { s.material.map = tex; s.material.needsUpdate = true; }
+        const s = this.spr[sn++]; const tex = fxTex(art); if (s.material.map !== tex) { const first = !s.material.map; s.material.map = tex; if (first) s.material.needsUpdate = true; }
         const asp = tex.userData.aspect || 1, h = pr.size * (art === 'rocket' ? 2.2 : art === 'orb' ? 3.2 : 3); s.scale.set(h * asp, h, 1); s.position.copy(pr.p); s.visible = true;
         _a.copy(pr.p).project(cam); _b.copy(pr.p).addScaledVector(pr.v, 0.05).project(cam); s.material.rotation = Math.atan2((_b.y - _a.y) / cam.aspect * 1, _b.x - _a.x) + Math.PI * 0; // art points right
         this.s.multiplyScalar(0.55);
@@ -199,13 +199,18 @@ const PICK = {
 };
 // hand-drawn pickup art (assets/ui_user); weapons use an 8-angle strip so they turn in place
 const ART = { health: 'pickup_health', bigHealth: 'pickup_bigHealth', ammo: 'pickup_ammo', ki: 'pickup_ki', armor: 'pickup_armor', senzu: 'pickup_senzu', bigArmor: 'pickup_armor2', megaArmor: 'pickup_armor3', cells: 'pickup_cell', bullets: 'pickup_bullets', luckybag: 'pickup_luckybag', radar: 'pickup_radar' };
-const artImg = {};
+// one texture per art key, uploaded to the GPU once: a fresh texture per drop meant an upload stall on every kill
+const artCache = {};
 function artTexture(key, frames, onAspect) {
   const url = UI_URLS[key]; if (!url) return null;
-  const t = new THREE.Texture(); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.repeat.x = 1 / frames;
-  const done = img => { t.image = img; t.needsUpdate = true; onAspect(img.width / frames / img.height); };
-  const c = artImg[key]; if (c && c.complete) queueMicrotask(() => done(c)); else { const img = c || (artImg[key] = new Image()); img.addEventListener('load', () => done(img)); if (!c) img.src = url; }
-  return t;
+  let e = artCache[key];
+  if (!e) {
+    const t = new THREE.Texture(); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.repeat.x = 1 / frames;
+    e = artCache[key] = { t, aspect: 0, wait: [] }; const img = new Image();
+    img.addEventListener('load', () => { t.image = img; t.needsUpdate = true; e.aspect = img.width / frames / img.height; e.wait.forEach(f => f(e.aspect)); e.wait = []; }); img.src = url;
+  }
+  if (e.aspect) queueMicrotask(() => onAspect(e.aspect)); else e.wait.push(onAspect);
+  if (frames < 2) return e.t; const c = e.t.clone(); c.userData = { own: true }; return c; // spinning weapon strips scroll their own offset; the clone shares the uploaded image
 }
 // 16x16 pixel-art pickup icons (k = outline). Drawn once to canvases, shown as camera-facing sprites.
 const ICON_PAL = { k: '#120c1a', w: '#f4f0e8', g: '#b8b4b0', r: '#e03030', R: '#8a1420', G: '#3ad060', D: '#1c7a3a', y: '#ffd040', Y: '#b07818', o: '#ff9a20', O: '#c05a10', b: '#40b0ff', B: '#1860c0', c: '#a0f0ff', n: '#8a6a2a', N: '#5a4018', s: '#d04020', p: '#d8d0c0', P: '#9a9080' };
@@ -259,6 +264,7 @@ export const Pickups = {
       else if (p.life < 3) p.mesh.visible = Math.floor(p.life * 8) % 2 === 0;
     }
   },
-  remove(i) { const p = this.list[i]; G.scene.remove(p.mesh); this.list.splice(i, 1); },
-  clear() { this.list.forEach(p => G.scene.remove(p.mesh)); this.list = []; },
+  remove(i) { const p = this.list[i]; this.free(p); this.list.splice(i, 1); },
+  free(p) { G.scene.remove(p.mesh); const m = p.mesh.material; if (m.map && m.map.userData.own) m.map.dispose(); m.dispose(); },
+  clear() { this.list.forEach(p => this.free(p)); this.list = []; },
 };

@@ -12,7 +12,7 @@ import { battlefront } from './battlefront.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
 import { buildCar, buildTank } from './vehicles.js';
-import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebris, brush, deadTree } from './terrainkit.js';
+import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebris, brush, deadTree, sandFloor, duneField } from './terrainkit.js';
 
 const L = Level;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
@@ -299,6 +299,9 @@ function layoutM4() {
   const drain = new THREE.Mesh(new THREE.BoxGeometry(5, 0.2, 5), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8 })); drain.position.set(-80, 0.1, -70); W.root.add(drain);
   for (let i = 0; i < 5; i++) W.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
   for (const [x, z, l, a] of [[-60, 20, 14, 'x'], [-50, -40, 12, 'z'], [-70, -30, 10, 'x']]) L.blockade(x, z, l, a, 2, 'sandbag');
+  // the base sits alone in open desert: sand to the horizon, dunes rolling up to the walls, lanes left open for the gate assaults and the breakout
+  sandFloor(W.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
+  duneField(0, 0, 46, 108, 28, [[0, 0, 38], [0, 50, 24], [0, -46, 9], [46, 0, 9], [-46, 0, 9], [-60, 20, 10], [-50, -40, 10], [-70, -30, 9], [-68, -46, 12], [-80, -70, 10], [-42, -22, 8], [-60, -58, 8]], 404);
   return { gates };
 }
 function breach(c, gate, at) {
@@ -310,14 +313,20 @@ function breach(c, gate, at) {
   })());
 }
 export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Base Crimson', brief: 'Hold the Base Crimson comm relay, East City\'s last link to the planetary defence network. The compound has three gates. They will not all hold.',
-  world: { theme: 'base', sky: 'night', seed: 404, size: 110, war: 0.6, bare: true }, start: { pos: V3(0, 0, 50), yaw: 0 }, music: 'war',
+  world: { theme: 'base', sky: 'dusk', seed: 404, size: 110, war: 0.6, bare: true, terrain: false, fog: 0.0042 }, start: { pos: V3(0, 0, 22), yaw: 0 }, music: 'war',
   *script(c) {
     const lay = layoutM4(), g = lay.gates;
-    const voss = spawn('rrLoyal', V3(3, 0, 46), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' });
+    const voss = spawn('rrLoyal', V3(3, 0, 20), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' });
     c.allies('rrLoyal', 4);
     const relay = c.structure('relay', V3(0, 0, 0), { team: 'ally', hp: 4500, label: 'COMM RELAY', onDestroy: () => c.fail('The comm relay was destroyed.') });
     const relayMk = UI.marker(() => relay.center(), 'RELAY', '#60c0ff');
     yield* c.cine(function* (c) {
+      // airlift: an Army dropship comes in low over the dunes, hovers above the courtyard, and Kenji and Voss drop in
+      const ship = G.world.dropship(V3(0, 0, 21), 'rr', null);
+      c.radio('voss', 'Base Crimson, dead ahead. Two hundred kilometres of sand in every direction, and the only working uplink on this side of the continent.');
+      yield* c.cam(V3(-60, 9, 92), V3(-24, 16, 58), V3(150, 70, 140), V3(0, 12, 21), 3.5);
+      yield* c.cam(V3(-1, 12.4, 23), V3(0, 1.7, 22), V3(0, 7, -20), V3(0, 1.8, -20), 0.9);
+      FX.puff(V3(0, 0.3, 22), 16, [0.78, 0.62, 0.42], 2.4); SFX.play('land'); G.shake = Math.max(G.shake, 0.45); yield 0.6;
       yield* c.cam(V3(0, 30, 60), V3(0, 18, 34), V3(0, 4, 0), V3(0, 4, -10), 4);
       yield* c.say('voss', 'Three gates — north, east, west. Each one is a choke point. They will breach. When they do, you plug the hole.');
       yield* c.say('kenji', 'And the relay?');
@@ -421,11 +430,11 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
         const pd = c.P.pos.distanceTo(pos); const sp = pd > 40 ? 15 : pd > 22 ? 9.5 : 6.5;
         // blocked by a closed shutter? stop and pound on it
         const s = shutAt.find(([x, z, i]) => Math.hypot(pos.x - x, pos.z - z) < 4.5 && !lay.shut[i].open && lay.shut[i].locked);
-        if (s) { const door = lay.shut[s[2]]; G.shake = Math.max(G.shake, 0.25); FX.sparks(door.mesh.position, 6, [1, 0.6, 0.3], 8); if (!door.poundT) { door.poundT = G.time; SFX.play('clang', door.mesh.position, 1); } if (G.time - door.poundT > 3) { FX.explosion(door.mesh.position.clone(), 6); SFX.play('bigExplosion', door.mesh.position); door.mesh.visible = false; door.locked = false; door.openNow(); UI.toast('IT\'S THROUGH!', '#ff4030', 1.5); } }
+        if (s) { const door = lay.shut[s[2]]; G.shake = Math.max(G.shake, 0.25); FX.sparks(door.mesh.position, 6, [1, 0.6, 0.3], 8); if (!door.poundT) { door.poundT = G.time; SFX.play('clang', door.mesh.position, 1); } if (G.time - door.poundT > (s[2] === 2 ? 9 : 3)) { FX.explosion(door.mesh.position.clone(), 6); SFX.play('bigExplosion', door.mesh.position); door.mesh.visible = false; door.locked = false; door.openNow(); UI.toast('IT\'S THROUGH!', '#ff4030', 1.5); } }
         else if (dist < 0.5) { seg = Math.min(seg + 1, rail.length - 2); }
         else pos.addScaledVector(d.normalize(), Math.min(dist, sp * dt));
         b.pos.copy(pos); b.facing = Math.atan2(c.P.pos.x - pos.x, c.P.pos.z - pos.z);
-        if (c.P.pos.distanceTo(pos) < 4.5) c.P.damage(120 * dt, b.center(), null, b);
+        if (c.P.pos.distanceTo(pos) < 4.5) c.P.damage(80 * dt, b.center(), null, b);
         yield null;
       }
     })());
@@ -443,12 +452,14 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     c.radio('quarro', 'Fuel fire in the north corridor — wait for it to gutter, then go!');
     L.group(['rrTrooper', 'rrDrone', 'rrTrooper', 'rrDrone'], pts([-8, -30], [0, -30], [-4, -38], [4, -36]));
     yield* c.reach(V3(-4, 0, -14), 4, 'CORRIDOR'); lay.shut[2].closeNow();
+    L.pickups([['health', -10, 1, -30], ['armor', -14, 1, -32]]);
     yield* c.reach(V3(-16, 0, -40), 6, 'PARADE GROUND');
-    // gate lock: stand and fight while the Hunter closes in
-    c.objective('Shoot out the west gate lock', 'Hurry — it\'s coming!');
-    let lockDead = false; const lock = c.structure('device', V3(-60, 0, -57), { team: 'rr', hp: 500, label: 'GATE LOCK', onDestroy: () => { lockDead = true; lay.gate.openNow(); } });
-    UI.marker(() => lock.dead ? null : lock.center(), 'LOCK', '#ff4040');
-    L.group(['rrTrooper', 'rrRobot', 'rrBazooka', 'rrTrooper'], pts([-40, -50], [-50, -30], [-28, -28], [-56, -40]));
+    // gate lock: the corridor shutter holds the Hunter a few seconds longer, and here it only lobs its lighter attacks
+    b.def = Object.assign({}, b.def, { phases: [Object.assign({}, b.def.phases[0], { pause: 2.6, attacks: b.def.phases[0].attacks.filter(a => a.p === 'homing' || a.p === 'aoe') })] });
+    c.objective('Shoot out the west gate lock', 'The shutter is holding it — for now. Shoot the lock!');
+    let lockDead = false; const lock = c.structure('device', V3(-60, 0, -57), { team: 'rr', hp: 260, label: 'GATE LOCK', onDestroy: () => { lockDead = true; lay.gate.openNow(); } });
+    UI.marker(() => lock.dead ? null : lock.center(), 'SHOOT LOCK', '#ff4040');
+    L.group(['rrTrooper', 'rrRobot', 'rrTrooper'], pts([-44, -52], [-52, -30], [-30, -28]));
     yield () => lockDead;
     c.objective('ESCAPE — reach the landing pad');
     yield* c.reach(V3(-60, 0, -88), 6, 'LANDING PAD');

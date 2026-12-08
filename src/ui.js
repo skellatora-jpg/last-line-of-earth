@@ -12,9 +12,9 @@ const BOSS_CARD = {
   kragg: { p: 'kragg', pl: 24000, col: '#ff7030' },
   hunter: { tag: 'PURSUIT UNIT', unit: 'ARMOR', pl: 'UNBREAKABLE', col: '#ff3020' },
   nyx: { p: 'nyx', pl: 31000, col: '#40ffe0' },
-  oozaru: { p: 'saiyan', pl: 180000, col: '#ffcc30' },
+  oozaru: { p: 'gorrath', pl: 180000, col: '#ffcc30' },
   gunship: { tag: 'ORBITAL', unit: 'THREAT', pl: 'ORBITAL BOMBARDMENT', col: '#ff60ff' },
-  voss: { p: 'voss', pl: 19500, col: '#ffb040' },
+  voss: { p: 'voss2', pl: 19500, col: '#ffb040' },
   zorvath1: { p: 'zorvath', pl: 530000, col: '#c040ff' },
   reactor: { tag: 'CORE', unit: 'OUTPUT', pl: 'CRITICAL', col: '#c060ff' },
   zorvath2: { p: 'zorvath2', pl: 'SCOUTER OVERLOAD', col: '#ff40ff' },
@@ -243,6 +243,15 @@ export const UI = {
   clearDialog() { this.radioQueue = []; this.radio.style.display = 'none'; this.subs.style.display = 'none'; },
   letterbox(on) { this.lb.classList.toggle('on', on); this.hud.classList.toggle('hidden', on); },
   setFade(v) { this.fade.style.opacity = v; },
+  // story slides: painted stills over the black fade, under the subtitles; each one cross-fades in and drifts slowly (Ken Burns)
+  story(src, dur = 9) {
+    if (!this.storyEl) { const d = document.createElement('div'); d.id = 'story'; d.style.cssText = 'position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden;background:#000;opacity:0;transition:opacity 1s'; this.fade.parentNode.insertBefore(d, this.fade.nextSibling); this.storyEl = d; this.storyN = 0; }
+    const d = this.storyEl, img = document.createElement('img'), dir = this.storyN++ % 2 ? -1 : 1; d.style.opacity = 1; img.src = src;
+    img.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04) translateX(${-1.6 * dir}%);transition:opacity 1.2s ease, transform ${dur}s linear`;
+    d.appendChild(img); requestAnimationFrame(() => requestAnimationFrame(() => { img.style.opacity = 1; img.style.transform = `scale(1.14) translateX(${1.6 * dir}%)`; }));
+    setTimeout(() => { while (d.firstChild && d.firstChild !== img) d.removeChild(d.firstChild); }, 1400);
+  },
+  storyEnd() { const d = this.storyEl; if (!d) return; d.style.opacity = 0; setTimeout(() => { if (d.style.opacity === '0') d.innerHTML = ''; }, 1100); },
   *fadeTo(v, t = 0.6) { const s = parseFloat(this.fade.style.opacity || 0); let k = 0; while (k < 1) { k = Math.min(1, k + G.dt / t); this.fade.style.opacity = s + (v - s) * k; yield null; } },
   card(title, sub, dur = 3) { const c = $('card'); c.innerHTML = `<div class="ct">${title}</div><div class="cs">${sub}</div>`; c.classList.add('show'); setTimeout(() => c.classList.remove('show'), dur * 1000); },
 

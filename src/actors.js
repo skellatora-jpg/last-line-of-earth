@@ -62,7 +62,7 @@ export class Actor {
     const look = lookOf(this.sprite); if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
     if (src === G.player) { G.player.onHitConfirm(head, this); this.aware = true; if (!this.target || Math.random() < 0.5) this.target = G.player; if (!this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); } }
     else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
-    if (this.hp <= 0) { if (src === G.player) G.freeze(kind === 'melee' ? 0.09 : head || dmg >= 60 ? 0.05 : 0); this.die(dmg, dir, src, kind); return; }
+    if (this.hp <= 0) { if (src === G.player) G.freeze(kind === 'melee' ? 0.09 : dmg >= 60 ? 0.05 : 0); this.die(dmg, dir, src, kind); return; }
     if (src === G.player && kind === 'melee') G.freeze(0.05);
     // stagger state: Doom-style finisher window
     if (!this.hero && !isFriendly(this.team) && this.hp < this.maxHp * 0.22 && !this.stagger && this.T.ai !== 'civilian') { this.stagger = true; this.staggerT = 4; }
@@ -226,6 +226,12 @@ export class Actor {
     const moved = Math.hypot(this.pos.x - before.x, this.pos.z - before.z); this.walkDist += moved;
     { const sp = dt > 0 ? moved / dt : 0; this.spS = (this.spS || 0) + (sp - (this.spS || 0)) * Math.min(1, dt * 8); this.walking = this.walking ? this.spS > 0.45 : this.spS > 1.0; }
     if (this.grounded && moved > 0.01 && Math.random() < dt * 0.25 && !isFriendly(this.team)) creature(this.pos, this.T.vox, 0.35, 'grunt');
+    // facing: look where you're walking; turn to the target only while shooting (no moonwalking)
+    { const hv = Math.hypot(this.vel.x, this.vel.z), aiming = !!tp && (firing || this.aimT > 0 || this.burstLeft > 0 || (this.los && this.fireT < 0.35 && dist < (this.T.range ? this.T.range[1] * 1.6 : 40)) || ai === 'rusher' && dist < 3);
+      if (aiming) this.facing = Math.atan2(tp.x - this.pos.x, tp.z - this.pos.z);
+      else if (hv > 1.2 && this.grounded !== false) this.facing = Math.atan2(this.vel.x, this.vel.z);
+      else if (tp) this.facing = Math.atan2(tp.x - this.pos.x, tp.z - this.pos.z);
+      this.aimingNow = aiming; }
     // animation frame
     let frame;
     if (this.painT > 0) frame = FRAMES.pain[0];
@@ -233,7 +239,7 @@ export class Actor {
     else if (this.fireFlash > 0) { frame = FRAMES.fire[0]; this.fireFlash -= dt; }
     else if (!this.grounded && !this.fly) frame = 14;
     else if (this.fly && Math.hypot(this.vel.x, this.vel.z) > 3) frame = 14;
-    else if (firing || this.aimT > 0) frame = FRAMES.aim[0];
+    else if (firing || this.aimT > 0 || (this.aimingNow && this.T.ai !== 'rusher')) frame = FRAMES.aim[0];
     else if (this.walking) frame = FRAMES.walk[Math.floor(this.walkDist * 1.4) % 4];
     else frame = FRAMES.idle[0];
     if (this.aimT > 0) this.aimT -= dt;

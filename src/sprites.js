@@ -38,12 +38,12 @@ export function lookOf(key) { return LOOKS[key] || LOOKS[key.replace(/_\d+$/, ''
 
 // ---------- Portraits ----------
 export const CAST = {
-  kenji: { p: 'kenji', name: 'Pvt. Kenji Akagi' }, voss: { p: 'voss', name: 'Sgt. Mara Voss' }, hollis: { p: 'hollis', name: 'General Hollis' },
-  quarro: { p: 'quarro', name: 'Inspector Quarro' }, tarra: { p: 'saiyan', name: 'Tarra' }, kesh: { p: 'namekian', name: 'Kesh' },
-  linshui: { p: 'linshui', name: 'Master Lin Shui' }, dot: { p: 'dot', name: 'Dot' }, zorvath: { p: 'zorvath', name: 'Admiral Zorvath' },
+  kenji: { p: 'kenji', name: 'Pvt. Kenji Akagi' }, voss: { p: 'voss2', name: 'Sgt. Mara Voss' }, hollis: { p: 'hollis', name: 'General Hollis' },
+  quarro: { p: 'quarro2', name: 'Inspector Quarro' }, tarra: { p: 'tarra', name: 'Tarra' }, kesh: { p: 'namekian', name: 'Kesh' },
+  linshui: { p: 'linshui2', name: 'Master Lin Shui' }, dot: { p: 'dot', name: 'Dot' }, zorvath: { p: 'zorvath', name: 'Admiral Zorvath' },
   nyx: { p: 'nyx', name: 'Captain Nyx' }, kragg: { p: 'kragg', name: 'Kragg the Breaker' }, command: { p: 'command', name: 'RR Command' },
   radio: { p: 'radio', name: 'Radio' }, okafor: { p: 'okafor', name: 'Cpl. Okafor' }, sato: { p: 'sato', name: 'Pvt. Sato' }, grell: { p: 'grell', name: 'Pvt. Grell' },
-  mom: { p: null, name: 'Mom (phone)' }, brandt: { p: 'brandt', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' }, scientist: { p: 'scientist', name: 'Dr. Ume, Capsule Corp.' }, ninja: { p: 'ninja', name: 'Shade, RR Infiltration' },
+  mom: { p: 'mom', name: 'Mom (phone)' }, brandt: { p: 'brandt', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' }, scientist: { p: 'scientist', name: 'Dr. Ume, Capsule Corp.' }, ninja: { p: 'ninja', name: 'Shade, RR Infiltration' },
 };
 export function portrait(id) { const c = CAST[id]; return c && c.p ? PORTRAIT_URLS[c.p] || null : null; }
 export function castName(id) { return CAST[id] ? CAST[id].name : id; }

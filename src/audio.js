@@ -17,7 +17,7 @@ export const Audio = {
     voiceBus = ctx.createGain(); voiceBus.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    this.ready = true; this.applyVolumes();
+    this.ready = true; this.applyVolumes(); bakeRapid();
   },
   applyVolumes() {
     if (!ctx) return; const s = G.settings || {};
@@ -75,11 +75,29 @@ function rumble(dur, vol, pos, f0, f1, rate = 18, depth = 0.6, a = 0.004) {
 const later = (ms, fn) => setTimeout(() => { try { if (ctx) fn(); } catch (e) {} }, ms);
 
 // ---------- SFX library ----------
-const lastPlay = {};
-function throttle(key, ms) { const t = performance.now(); if (lastPlay[key] && t - lastPlay[key] < ms) return true; lastPlay[key] = t; return false; }
+const lastPlay = {}; let baking = false;
+function throttle(key, ms) { if (baking) return false; const t = performance.now(); if (lastPlay[key] && t - lastPlay[key] < ms) return true; lastPlay[key] = t; return false; }
+
+// rapid-fire sounds are synthesised once into a few takes and replayed: about 14 audio nodes a shot become 3. [length s, min gap ms]
+const RAPID = { rifle: [0.3, 45], smg: [0.12, 40], minigun: [0.12, 38], hit: [0.1, 30], headshot: [0.12, 0], kill: [0.14, 0], enemyShot: [0.16, 35], kiShot: [0.2, 25], bossShot: [0.28, 50] };
+const baked = {};
+function bakeRapid() {
+  if (!window.OfflineAudioContext) return;
+  for (const name in RAPID) { baked[name] = []; for (let k = 0; k < 3; k++) {
+    const off = new OfflineAudioContext(1, Math.ceil(ctx.sampleRate * RAPID[name][0]), ctx.sampleRate), rc = ctx, rb = sfxBus;
+    ctx = off; sfxBus = off.destination; baking = true;
+    try { SFX[name](null, 1); } catch (e) {} finally { ctx = rc; sfxBus = rb; baking = false; }
+    off.startRendering().then(b => baked[name].push(b)).catch(() => {});
+  } }
+}
+function playBaked(name, pos, vol) {
+  const takes = baked[name]; if (!takes || takes.length < 3) return false;
+  if (!throttle('b' + name, RAPID[name][1])) { const s = ctx.createBufferSource(); s.buffer = takes[Math.random() * 3 | 0]; s.playbackRate.value = rand(0.96, 1.04); out(s, pos, vol); s.start(); }
+  return true;
+}
 
 export const SFX = {
-  play(name, pos, vol = 1) { if (!ctx || !this[name]) return; try { this[name](pos, vol); } catch (e) {} },
+  play(name, pos, vol = 1) { if (!ctx || !this[name]) return; try { if (!playBaked(name, pos, vol)) this[name](pos, vol); } catch (e) {} },
   rifle(p, v = 1) { if (throttle('rf', 45)) return; noise(0.07, 0.6 * v, p, 'bandpass', 3000, 700, 1); osc('square', 180, 60, 0.06, 0.3 * v, p); noise(0.2, 0.16 * v, p, 'highpass', 5200, 2000, 0.7); },
   scatter(p, v = 1) { noise(0.42, 1.0 * v, p, 'lowpass', 5200, 150, 0.7); osc('sine', 110, 32, 0.32, 0.75 * v, p); rumble(0.6, 0.25 * v, p, 1800, 120, 26, 0.5); later(420, () => { noise(0.04, 0.3 * v, null, 'highpass', 2500, 1800, 2); later(110, () => noise(0.05, 0.35 * v, null, 'bandpass', 1400, 900, 2)); }); },
   rail(p, v = 1) { vib(osc('square', 2600, 1700, 0.5, 0.13 * v, p), 60, 220); osc('sawtooth', 1800, 90, 0.45, 0.3 * v, p); noise(0.35, 0.4 * v, p, 'highpass', 7000, 1500, 2); osc('sine', 60, 30, 0.5, 0.6 * v, p); },

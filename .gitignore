@@ -4,3 +4,5 @@ assets/music/
 assets/weapons_cand/
 *.log
 .claude/
+assets/story/*.png
+assets/portraits_gen/_raw_*
