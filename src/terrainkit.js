@@ -163,3 +163,48 @@ export function roadDebris(x0, z0, x1, z1, n = 30) { // tyre marks, potholes and
 }
 // called every frame by the world: fire light flicker
 export function flickerLights(W, t) { if (W.flicker) for (const [i, l] of W.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1; }
+
+// ---- battlefield set pieces: barbed wire, tank traps, scorched shell holes ----
+const rustM = new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 0.8, metalness: 0.5 });
+const barbM = new THREE.LineBasicMaterial({ color: 0x2a2420 });
+export function barbedWire(x0, z0, x1, z1) { // concertina coil strung between iron pickets
+  const W = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px = -uz, pz = ux;
+  const loops = Math.max(3, Math.round(len / 0.9)), pts = [];
+  for (let k = 0; k <= loops * 14; k++) {
+    const t = k / (loops * 14), a = t * loops * 6.283, r = 0.42 + Math.sin(t * 23) * 0.04, along = t * len + Math.sin(a) * 0.12;
+    pts.push(new THREE.Vector3(x0 + ux * along + px * Math.cos(a) * r, 0.45 + Math.sin(a) * r + Math.sin(t * 9) * 0.05, z0 + uz * along + pz * Math.cos(a) * r));
+  }
+  W.root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), barbM));
+  for (const h of [0.95, 0.15]) W.root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0, h, z0), new THREE.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new THREE.Vector3(x1, h, z1)]), barbM));
+  for (let s = 0; s <= len + 0.01; s += Math.max(2.4, len / Math.ceil(len / 3))) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.15, 0.07), rustM); p.position.set(x0 + ux * s, 0.55, z0 + uz * s); p.rotation.set(rand(-0.12, 0.12), 0, rand(-0.12, 0.12)); W.root.add(p);
+  }
+}
+export function tankTrap(x, z) { // steel hedgehog: three crossed girders
+  const W = G.world, g = new THREE.Group();
+  for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 0.16), rustM); b.rotation.set(i === 0 ? 0.95 : 0, i * 2.094, i === 0 ? 0 : 0.95); b.castShadow = true; g.add(b); }
+  g.children[1].rotation.set(0.95, 0, 0); g.children[2].rotation.set(0, 0, -0.95); g.children[0].rotation.set(0.6, 0.8, 0.6);
+  g.position.set(x, 0.75, z); g.rotation.y = rand(0, 6.28); W.root.add(g);
+  W.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
+}
+let scorchTex = null;
+function scorchMap() {
+  if (scorchTex) return scorchTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  for (let i = 0; i < 150; i++) { const a = Math.random() * 6.283, d = Math.pow(Math.random(), 0.6) * 30; x.fillStyle = `rgba(${18 + Math.random() * 20 | 0},${14 + Math.random() * 12 | 0},10,${(1 - d / 32) * 0.35})`; x.fillRect(32 + Math.cos(a) * d | 0, 32 + Math.sin(a) * d | 0, 2 + Math.random() * 3 | 0, 2 + Math.random() * 3 | 0); }
+  for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283; x.strokeStyle = 'rgba(20,16,12,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(32, 32); x.lineTo(32 + Math.cos(a) * 31, 32 + Math.sin(a) * 31); x.stroke(); }
+  scorchTex = new THREE.CanvasTexture(c); scorchTex.magFilter = THREE.NearestFilter; return scorchTex;
+}
+export function scorch(x, z, r) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: scorchMap(), transparent: true, depthWrite: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.rotation.set(-Math.PI / 2, 0, rand(0, 6.28)); m.position.set(x, 0.05, z); G.world.root.add(m);
+}
+const bagM = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 1, flatShading: true });
+export function sandbagArc(x, z, r, a0, a1) { // half ring of sandbags on a crater lip: cover to crouch behind
+  const W = G.world, n = Math.round((a1 - a0) * r / 0.75);
+  for (let row = 0; row < 2; row++) for (let i = 0; i <= n - row; i++) {
+    const a = a0 + (i + row * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+    const b = new THREE.Mesh(rockGeo(0.78, 0.3, 0.42, 0.12, bx + bz + row), bagM); b.position.set(bx, 0.15 + row * 0.29, bz); b.rotation.y = -a + Math.PI / 2; b.castShadow = true; W.root.add(b);
+    if (row === 0) W.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.6, bz + 0.4);
+  }
+}

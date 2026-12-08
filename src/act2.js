@@ -13,7 +13,7 @@ import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
 import { buildTank } from './vehicles.js';
 import { pxConcrete } from './pixeltex.js';
-import { lampPost, fireBarrel, jersey, tent, crateStack, roadDebris } from './terrainkit.js';
+import { lampPost, fireBarrel, jersey, tent, crateStack, roadDebris, barbedWire, tankTrap, scorch, sandbagArc, deadTree } from './terrainkit.js';
 import { Progress } from './progress.js';
 import { Level } from './level.js';
 import { crater } from './city.js';
@@ -119,6 +119,18 @@ export const M6 = { id: 'm6', act: 2, title: 'Occupied', loc: 'East City — Occ
 
 // ======================================================================= M7
 function mesa(x0, z0, x1, z1, h) { L.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true }); L.box(x0, z0, x1, z1, h, L.rock(), { tile: 6 }); }
+function dressBattlefield(W) {
+  // wire belts in front of both trenches, broken into runs with gaps to charge through
+  for (const [zw, gaps] of [[20.5, [-36, -8, 8, 36]], [72.5, [-30, 0, 30]], [46, [-44, -14, 18, 46]]]) {
+    let x = -78; for (const g of gaps.concat([78])) { const e = g - 3.5; if (e - x > 3) for (let s = x; s < e - 0.5; s += 7) { const s1 = Math.min(e, s + 7); if (W.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6)); } x = g + 3.5; }
+  }
+  // tank traps and fresh shell holes across no man's land
+  for (let i = 0, n = 0; i < 80 && n < 22; i++) { const x = rand(-70, 70), z = rand(26, 68); if (W.isClear(x, z, 2.2, 20)) { tankTrap(x, z); n++; } }
+  for (let i = 0; i < 14; i++) { const x = rand(-75, 75), z = rand(18, 76); scorch(x, z, rand(1.5, 3.5)); }
+  for (let i = 0, n = 0; i < 40 && n < 7; i++) { const x = rand(-55, 55), z = rand(28, 66), r = rand(2.6, 3.4); if (!W.isClear(x, z, r + 1, 20)) continue; crater(W, x, z, r, W.root); scorch(x, z, r * 1.4); const a = Math.atan2(14 - z, 0) + rand(-0.4, 0.4); sandbagArc(x, z, r * 0.9, a - 1.1, a + 1.1); if (Math.random() < 0.6) W.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true }); n++; }
+  for (let i = 0, n = 0; i < 30 && n < 9; i++) { const x = rand(-80, 80), z = rand(-10, 80); if (W.isClear(x, z, 1.5, 20)) { deadTree(x, z, rand(2.4, 4)); n++; } }
+  for (const [x, z, l] of [[-6, 84, 1], [8, 86, 0], [-38, 80, 1], [40, 80, 0]]) fireBarrel(x, z, !!l);
+}
 function layoutM7() {
   const W = G.world;
   // allied trench (start) and enemy trench (capture objectives)
@@ -129,6 +141,7 @@ function layoutM7() {
   for (let i = 0; i < 14; i++) crater(W, rand(-60, 60), rand(24, 70), rand(2, 4), W.root);
   for (const [x, z] of [[-40, 50], [10, 40], [40, 60], [-12, 30], [55, 30]]) { const m = buildTank(true); m.position.set(x, 0, z); m.rotation.y = rand(0, 3); W.root.add(m); W.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5); W.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 }); }
   for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L.blockade(x, z, 10, 'x', 1.2, 'rubble');
+  dressBattlefield(W);
   // three mesas: stairs (east), lift (west), grapple/jet only (north)
   mesa(62, -38, 78, -22, 14); L.stairs(39.6, -30, 1, 0, 14.5, 3);
   mesa(-78, -28, -62, -12, 14); const lift = L.lift(-60, -20, 4, 4, 0, 14, { color: 0x40c0ff });

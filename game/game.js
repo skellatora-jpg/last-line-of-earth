@@ -36906,8 +36906,8 @@ void main() {
           rb.position.set(x + rand(-w, w) * 0.4, h + 1.5, z + rand(-d, d) * 0.4);
           rb.rotation.set(rand(-0.6, 0.6), 0, rand(-0.6, 0.6));
         }
-        const scorch = add(new three_module_exports.Mesh(roundedBox(w + 0.05, d + 0.05, 5, r), new three_module_exports.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.55, depthWrite: false })), false);
-        scorch.position.set(x, h - 5, z);
+        const scorch2 = add(new three_module_exports.Mesh(roundedBox(w + 0.05, d + 0.05, 5, r), new three_module_exports.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.55, depthWrite: false })), false);
+        scorch2.position.set(x, h - 5, z);
         W2.fires.push({ p: V3(x + rand(-w, w) * 0.25, h + 1, z + rand(-d, d) * 0.25), s: Math.min(w, d) * 0.35, t: 0 });
         for (let i = 0; i < 10; i++) {
           const s = rand(0.6, 2.2);
@@ -37640,7 +37640,80 @@ void main() {
   function flickerLights(W2, t) {
     if (W2.flicker) for (const [i, l] of W2.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
   }
-  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM;
+  function barbedWire(x0, z0, x1, z1) {
+    const W2 = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px2 = -uz, pz2 = ux;
+    const loops = Math.max(3, Math.round(len / 0.9)), pts4 = [];
+    for (let k = 0; k <= loops * 14; k++) {
+      const t = k / (loops * 14), a = t * loops * 6.283, r = 0.42 + Math.sin(t * 23) * 0.04, along = t * len + Math.sin(a) * 0.12;
+      pts4.push(new three_module_exports.Vector3(x0 + ux * along + px2 * Math.cos(a) * r, 0.45 + Math.sin(a) * r + Math.sin(t * 9) * 0.05, z0 + uz * along + pz2 * Math.cos(a) * r));
+    }
+    W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), barbM));
+    for (const h of [0.95, 0.15]) W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints([new three_module_exports.Vector3(x0, h, z0), new three_module_exports.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new three_module_exports.Vector3(x1, h, z1)]), barbM));
+    for (let s = 0; s <= len + 0.01; s += Math.max(2.4, len / Math.ceil(len / 3))) {
+      const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.07, 1.15, 0.07), rustM);
+      p.position.set(x0 + ux * s, 0.55, z0 + uz * s);
+      p.rotation.set(rand(-0.12, 0.12), 0, rand(-0.12, 0.12));
+      W2.root.add(p);
+    }
+  }
+  function tankTrap(x, z) {
+    const W2 = G.world, g = new three_module_exports.Group();
+    for (let i = 0; i < 3; i++) {
+      const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.16, 1.9, 0.16), rustM);
+      b.rotation.set(i === 0 ? 0.95 : 0, i * 2.094, i === 0 ? 0 : 0.95);
+      b.castShadow = true;
+      g.add(b);
+    }
+    g.children[1].rotation.set(0.95, 0, 0);
+    g.children[2].rotation.set(0, 0, -0.95);
+    g.children[0].rotation.set(0.6, 0.8, 0.6);
+    g.position.set(x, 0.75, z);
+    g.rotation.y = rand(0, 6.28);
+    W2.root.add(g);
+    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
+  }
+  function scorchMap() {
+    if (scorchTex) return scorchTex;
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    for (let i = 0; i < 150; i++) {
+      const a = Math.random() * 6.283, d = Math.pow(Math.random(), 0.6) * 30;
+      x.fillStyle = `rgba(${18 + Math.random() * 20 | 0},${14 + Math.random() * 12 | 0},10,${(1 - d / 32) * 0.35})`;
+      x.fillRect(32 + Math.cos(a) * d | 0, 32 + Math.sin(a) * d | 0, 2 + Math.random() * 3 | 0, 2 + Math.random() * 3 | 0);
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = Math.random() * 6.283;
+      x.strokeStyle = "rgba(20,16,12,0.35)";
+      x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(32, 32);
+      x.lineTo(32 + Math.cos(a) * 31, 32 + Math.sin(a) * 31);
+      x.stroke();
+    }
+    scorchTex = new three_module_exports.CanvasTexture(c);
+    scorchTex.magFilter = three_module_exports.NearestFilter;
+    return scorchTex;
+  }
+  function scorch(x, z, r) {
+    const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(r * 2, r * 2), new three_module_exports.MeshBasicMaterial({ map: scorchMap(), transparent: true, depthWrite: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.rotation.set(-Math.PI / 2, 0, rand(0, 6.28));
+    m.position.set(x, 0.05, z);
+    G.world.root.add(m);
+  }
+  function sandbagArc(x, z, r, a0, a1) {
+    const W2 = G.world, n = Math.round((a1 - a0) * r / 0.75);
+    for (let row = 0; row < 2; row++) for (let i = 0; i <= n - row; i++) {
+      const a = a0 + (i + row * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+      const b = new three_module_exports.Mesh(rockGeo(0.78, 0.3, 0.42, 0.12, bx + bz + row), bagM);
+      b.position.set(bx, 0.15 + row * 0.29, bz);
+      b.rotation.y = -a + Math.PI / 2;
+      b.castShadow = true;
+      W2.root.add(b);
+      if (row === 0) W2.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.6, bz + 0.4);
+    }
+  }
+  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM, rustM, barbM, scorchTex, bagM;
   var init_terrainkit = __esm({
     "src/terrainkit.js"() {
       init_core();
@@ -37657,6 +37730,10 @@ void main() {
       jerseyM = new three_module_exports.MeshStandardMaterial({ color: 12104358, roughness: 0.9 });
       wireM = new three_module_exports.LineBasicMaterial({ color: 1709586 });
       tentM = new three_module_exports.MeshStandardMaterial({ color: 5923384, roughness: 1, side: three_module_exports.DoubleSide, flatShading: true });
+      rustM = new three_module_exports.MeshStandardMaterial({ color: 4864560, roughness: 0.8, metalness: 0.5 });
+      barbM = new three_module_exports.LineBasicMaterial({ color: 2761760 });
+      scorchTex = null;
+      bagM = new three_module_exports.MeshStandardMaterial({ color: 9075288, roughness: 1, flatShading: true });
     }
   });
 
@@ -38553,7 +38630,7 @@ void main() {
     const S = this.S, indoor = theme === "ship";
     const barrelMs = [pxBarrel("#b03a2a"), pxBarrel("#3a6a8a"), pxBarrel("#6a6a40")].map((t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.3 }));
     const lidM = new three_module_exports.MeshStandardMaterial({ map: metalTex([90, 90, 96]), roughness: 0.5 });
-    const bagM = new three_module_exports.MeshStandardMaterial({ map: pxSandbag(), roughness: 1 });
+    const bagM2 = new three_module_exports.MeshStandardMaterial({ map: pxSandbag(), roughness: 1 });
     const rubM = [new three_module_exports.MeshStandardMaterial({ map: concTex(), roughness: 1, flatShading: true }), new three_module_exports.MeshStandardMaterial({ map: brickTex(), roughness: 1, flatShading: true })];
     const grateM = new three_module_exports.MeshStandardMaterial({ map: pxGrate(), roughness: 0.6, metalness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 });
     const debM = [0, 1, 2].map((i) => new three_module_exports.MeshStandardMaterial({ map: pxDebris(i), transparent: true, alphaTest: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
@@ -38583,7 +38660,7 @@ void main() {
       } else if (t < 0.36 && !indoor) {
         if (!placed(x, z, 3)) continue;
         const r = Math.random() < 0.5;
-        this.addBox(x, 0, z, r ? 4.2 : 1.1, 1.1, r ? 1.1 : 4.2, bagM, { tile: 2, hp: 160, debrisColor: 11048040 });
+        this.addBox(x, 0, z, r ? 4.2 : 1.1, 1.1, r ? 1.1 : 4.2, bagM2, { tile: 2, hp: 160, debrisColor: 11048040 });
       } else if (t < 0.52) {
         const m = pick(rubM);
         for (let k = 0, n = randi(4, 9); k < n; k++) {
@@ -46456,6 +46533,48 @@ void main() {
     L2.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true });
     L2.box(x0, z0, x1, z1, h, L2.rock(), { tile: 6 });
   }
+  function dressBattlefield(W2) {
+    for (const [zw, gaps] of [[20.5, [-36, -8, 8, 36]], [72.5, [-30, 0, 30]], [46, [-44, -14, 18, 46]]]) {
+      let x = -78;
+      for (const g of gaps.concat([78])) {
+        const e = g - 3.5;
+        if (e - x > 3) for (let s = x; s < e - 0.5; s += 7) {
+          const s1 = Math.min(e, s + 7);
+          if (W2.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6));
+        }
+        x = g + 3.5;
+      }
+    }
+    for (let i = 0, n = 0; i < 80 && n < 22; i++) {
+      const x = rand(-70, 70), z = rand(26, 68);
+      if (W2.isClear(x, z, 2.2, 20)) {
+        tankTrap(x, z);
+        n++;
+      }
+    }
+    for (let i = 0; i < 14; i++) {
+      const x = rand(-75, 75), z = rand(18, 76);
+      scorch(x, z, rand(1.5, 3.5));
+    }
+    for (let i = 0, n = 0; i < 40 && n < 7; i++) {
+      const x = rand(-55, 55), z = rand(28, 66), r = rand(2.6, 3.4);
+      if (!W2.isClear(x, z, r + 1, 20)) continue;
+      crater(W2, x, z, r, W2.root);
+      scorch(x, z, r * 1.4);
+      const a = Math.atan2(14 - z, 0) + rand(-0.4, 0.4);
+      sandbagArc(x, z, r * 0.9, a - 1.1, a + 1.1);
+      if (Math.random() < 0.6) W2.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true });
+      n++;
+    }
+    for (let i = 0, n = 0; i < 30 && n < 9; i++) {
+      const x = rand(-80, 80), z = rand(-10, 80);
+      if (W2.isClear(x, z, 1.5, 20)) {
+        deadTree(x, z, rand(2.4, 4));
+        n++;
+      }
+    }
+    for (const [x, z, l] of [[-6, 84, 1], [8, 86, 0], [-38, 80, 1], [40, 80, 0]]) fireBarrel(x, z, !!l);
+  }
   function layoutM7() {
     const W2 = G.world;
     for (const x of [-48, -24, 24, 48]) L2.blockade(x, 78, 16, "x", 2, "sandbag");
@@ -46473,6 +46592,7 @@ void main() {
       W2.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
     }
     for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L2.blockade(x, z, 10, "x", 1.2, "rubble");
+    dressBattlefield(W2);
     mesa(62, -38, 78, -22, 14);
     L2.stairs(39.6, -30, 1, 0, 14.5, 3);
     mesa(-78, -28, -62, -12, 14);
