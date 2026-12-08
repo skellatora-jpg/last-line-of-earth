@@ -40352,6 +40352,7 @@ void main() {
           this.mesh.instanceMatrix.setUsage(three_module_exports.DynamicDrawUsage);
           this.mesh.setColorAt(0, new three_module_exports.Color(1, 1, 1));
           this.mesh.renderOrder = 11;
+          this.mesh.count = 0;
           G.scene.add(this.mesh);
           this.spr = [];
           this.sprN = 0;
@@ -40373,6 +40374,8 @@ void main() {
         },
         clear() {
           this.list.forEach((p) => p.alive = false);
+          if (this.mesh) this.mesh.count = this.count = 0;
+          if (this.spr) this.spr.forEach((s) => s.visible = false);
         },
         // opts: pos, vel, team, dmg, radius(collision), size(visual), color, life, homing, accel, explode, gravity, owner, pierce, stretch, onHit, kind
         spawn(o) {

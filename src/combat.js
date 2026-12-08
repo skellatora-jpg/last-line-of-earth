@@ -41,7 +41,7 @@ export const Proj = {
     const geo = new THREE.SphereGeometry(1, 10, 8);
     const mat = new THREE.ShaderMaterial({ vertexShader: projVS, fragmentShader: projFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     this.mesh = new THREE.InstancedMesh(geo, mat, MAXPROJ); this.mesh.frustumCulled = false; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.setColorAt(0, new THREE.Color(1, 1, 1)); this.mesh.renderOrder = 11;
+    this.mesh.setColorAt(0, new THREE.Color(1, 1, 1)); this.mesh.renderOrder = 11; this.mesh.count = 0; // nothing drawn until the first update (unset instances sit at the origin, which the title camera stares at)
     G.scene.add(this.mesh);
     // drawn projectile art on top of the glow: a pool of camera-facing sprites, rotated to the flight direction on screen
     this.spr = []; this.sprN = 0;
@@ -50,7 +50,7 @@ export const Proj = {
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.s = V3(); this.c = new THREE.Color(); this.up = V3(0, 0, 1);
     this.count = 0;
   },
-  clear() { this.list.forEach(p => p.alive = false); },
+  clear() { this.list.forEach(p => p.alive = false); if (this.mesh) this.mesh.count = this.count = 0; if (this.spr) this.spr.forEach(s => s.visible = false); },
   // opts: pos, vel, team, dmg, radius(collision), size(visual), color, life, homing, accel, explode, gravity, owner, pierce, stretch, onHit, kind
   spawn(o) {
     let pr = null; for (let i = 0; i < MAXPROJ; i++) { const k = (this._cur = ((this._cur || 0) + 1) % MAXPROJ); if (!this.list[k].alive) { pr = this.list[k]; break; } }
