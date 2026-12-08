@@ -64,6 +64,15 @@ function loop(now) {
     if (G.player) {
       G.player.vmRoot.visible = G.state === 'play';
       if (!G.camOverride) G.player.update(dt);
+      // hard edge of the playable area: the perimeter walls are what you see, this is what guarantees nobody jumps,
+      // jet-packs or flies out past them (or above the sky in the flying missions)
+      if (G.world && G.state === 'play' && !G.player.dead) {
+        const P = G.player, S = G.world.S - 1.2, v = P.vel; let out = false;
+        if (P.pos.x > S) { P.pos.x = S; if (v && v.x > 0) v.x = 0; out = true; } else if (P.pos.x < -S) { P.pos.x = -S; if (v && v.x < 0) v.x = 0; out = true; }
+        if (P.pos.z > S) { P.pos.z = S; if (v && v.z > 0) v.z = 0; out = true; } else if (P.pos.z < -S) { P.pos.z = -S; if (v && v.z < 0) v.z = 0; out = true; }
+        const top = G.mission && G.mission.player ? 230 : 120; if (P.pos.y > top) { P.pos.y = top; if (v && v.y > 0) v.y = 0; out = true; }
+        if (out && G.mission && G.mission.player && G.time > (G._edgeToast || 0)) { G._edgeToast = G.time + 3; UI.toast('EDGE OF THE BATTLE AREA — TURN BACK', '#ffb040', 1.2); }
+      }
     }
     Level.update(dt); updateActors(dt); updateBosses(dt); Proj.update(dt); Pickups.update(dt); FX.update(dt);
     if (G.world) { G.world.updateEnv(); if (!G.world.terrainDone && G.mission && (G.world.age = (G.world.age || 0) + dt) > 0.35) G.world.buildTerrain(); G.world.terrainCull(G.camera.position, G.state === 'cutscene'); }

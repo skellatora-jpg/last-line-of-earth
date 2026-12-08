@@ -41,14 +41,24 @@ export const PRELUDES = {
     'They point to Base Scarlet, the Red Ribbon\'s most secret facility — and to something called Project LAST LINE.',
     'Whatever Hollis is building down there, he means to use it on his own planet. Kenji goes in quietly. No alarms. No witnesses.',
   ] },
+  m9b: { arts: ['story/m9xa.jpg', 'story/m9xb.jpg'], lines: [
+    'Base Scarlet is rubble — but its vault was already empty. General Hollis got out first, and took Project LAST LINE with him.',
+    'At Scarlet Field, the far end of the canyon, the Red Ribbon flying battleship Crimson Sovereign is fuelling to carry him and the drives to Zorvath.',
+    'The resistance is fighting its way up the canyon on foot. Kenji has a stolen gunship, one simulator lesson, and maybe half an hour.',
+  ] },
   m10: { arts: ['story/m10a.jpg', 'story/m10b.jpg'], lines: [
-    'Hollis is dead. Admiral Zorvath levelled Red Ribbon HQ the moment the General stopped being useful.',
+    'Hollis is in a Patrol cell and LAST LINE is in Patrol hands. Admiral Zorvath answered by levelling Red Ribbon HQ.',
     'Now the Admiral is coming down himself, onto North City — and its people are still inside.',
     'Nobody on Earth can beat him. But a few soldiers might keep him busy long enough for the evacuation columns to get out.',
   ] },
+  m10b: { arts: ['story/m10xa.jpg', 'story/m10xb.jpg'], lines: [
+    'North City\'s columns got out. Zorvath didn\'t chase them. He went back up, and gave a simpler order: burn the city from orbit.',
+    'High above Earth, the Frost Demon Lord Kryost is charging three bombardment lances. Nothing on the ground can reach them. Nobody on Earth can fly that high.',
+    'Except one. Okran — Tarra\'s brother, a Saiyan who wore Frieza\'s armour for twenty years — has just walked out on the empire. He is already up there.',
+  ] },
   m11: { arts: ['story/m11a.jpg', 'story/m11b.jpg'], lines: [
     'North City\'s people escaped. Sergeant Mara Voss did not.',
-    'Zorvath has pulled back to his flagship in low orbit. The Galactic Patrol can put one boarding party aboard — once.',
+    'The lances are dust, and Zorvath\'s flagship lost its shields with them. The Galactic Patrol can put one boarding party aboard — once.',
     'Kenji, Tarra and Quarro are going up. If the flagship\'s reactor goes, the whole splinter fleet loses its heart.',
   ] },
   m12: { arts: ['story/m12a.jpg', 'story/m12b.jpg'], lines: [

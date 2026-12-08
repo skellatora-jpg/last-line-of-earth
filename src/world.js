@@ -108,7 +108,7 @@ export class World {
   }
   updateEnv() {
     flickerLights(this, G.time);
-    this.sky.position.copy(G.camera.position); this.sky.material.uniforms.uTime.value = G.time; if (this.earth) this.earth.rotation.y = G.time * 0.004;
+    this.sky.position.copy(G.camera.position); this.sky.material.uniforms.uTime.value = G.time; if (this.earth) this.earth.rotation.y = G.time * 0.004; if (this.earthClouds) this.earthClouds.rotation.y = G.time * 0.0055;
     const p = G.player ? G.player.pos : G.camera.position;
     this.sun.position.copy(p).add(this.sunOffset); this.sun.target.position.copy(p);
     updateFires(this);
@@ -536,18 +536,38 @@ const BUILDERS = {
   // open space high above Earth: the planet fills the bottom of the view, the Moon hangs off to one side.
   // Missions build their own stations and asteroids; the play volume is y 0..200 (centre ~100), no ground.
   orbit() {
-    const earthT = canvasTex(512, 256, (x, w, h) => {
-      x.fillStyle = '#1d4f9a'; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 70; i++) { x.fillStyle = Math.random() < 0.6 ? '#3f7a3a' : '#a08a52'; x.beginPath(); x.ellipse(Math.random() * w, h * 0.15 + Math.random() * h * 0.7, 10 + Math.random() * 40, 6 + Math.random() * 22, Math.random() * 3, 0, 7); x.fill(); }
-      for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.45) + ')'; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 12 + Math.random() * 50, 3 + Math.random() * 8, Math.random() * 0.4, 0, 7); x.fill(); }
-      x.fillStyle = '#e8f0ff'; x.fillRect(0, 0, w, 12); x.fillRect(0, h - 12, w, 12);
-    });
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 32), new THREE.MeshStandardMaterial({ map: earthT, roughness: 0.9, fog: false, emissive: 0x0a1830, emissiveIntensity: 0.5 }));
-    earth.position.set(0, -1500, -300); earth.rotation.z = 0.3; this.root.add(earth);
-    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1340, 48, 32), new THREE.MeshBasicMaterial({ color: 0x5aa0ff, transparent: true, opacity: 0.18, side: THREE.BackSide, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }));
-    atmo.position.copy(earth.position); this.root.add(atmo);
+    // tileable fbm value noise, so the textures can repeat across the huge sphere without seams
+    const fbm = (P, oct, seed) => { const g = []; for (let i = 0; i < 4096; i++) g.push(Math.random());
+      const L = (ix, iy, p) => g[(((ix % p) + p) % p * 61 + (((iy % p) + p) % p) * 13 + seed * 7) & 4095];
+      return (u, v) => { let s = 0, a = 0.5, p = P; for (let o = 0; o < oct; o++, a *= 0.5, p *= 2) { const x = u * p, y = v * p, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const a0 = L(ix, iy, p) + (L(ix + 1, iy, p) - L(ix, iy, p)) * sx, a1 = L(ix, iy + 1, p) + (L(ix + 1, iy + 1, p) - L(ix, iy + 1, p)) * sx; s += a * (a0 + (a1 - a0) * sy); } return s; }; };
+    const land = fbm(4, 6, 1), dry = fbm(3, 4, 2), cloud = fbm(5, 6, 3), swirl = fbm(2, 3, 4);
+    const W = 1024, H = 512;
+    const earthT = canvasTex(W, H, (x) => { const img = x.createImageData(W, H), d = img.data;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / W, v = j / H, n = land(u, v), k = (j * W + i) * 4;
+        let r, gg, b;
+        if (n < 0.54) { const t = Math.min(1, (0.54 - n) * 5); r = 30 - 18 * t; gg = 90 - 50 * t; b = 150 - 40 * t; if (n > 0.515) { r += 30; gg += 50; b += 30; } } // ocean, shallows near coasts
+        else { const dd = dry(u, v), m = Math.min(1, (n - 0.54) * 6); r = 60 + 110 * dd; gg = 100 + 40 * dd - 20 * m; b = 50 + 30 * dd; if (n > 0.66) { r = gg = b = 150 + 60 * (n - 0.66) * 6; } } // green to desert, snowy peaks
+        d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255; }
+      x.putImageData(img, 0, 0); });
+    const cloudT = canvasTex(W, H, (x) => { const img = x.createImageData(W, H), d = img.data;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / W, v = j / H, w2 = swirl(u, v) * 0.25, c = cloud(u + w2, v + w2 * 0.6), k = (j * W + i) * 4;
+        d[k] = d[k + 1] = d[k + 2] = 255; d[k + 3] = Math.max(0, Math.min(235, (c - 0.57) * 1500)); }
+      x.putImageData(img, 0, 0); });
+    for (const t of [earthT, cloudT]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 5); t.anisotropy = 8; }
+    // a near horizon: radius 2350 with its top 30 m under the play volume, so the planet's curve sits ~19 deg under
+    // eye level and fills the lower view (the camera far plane is 2500, so it cannot be much bigger)
+    const R = 2350, C = V3(0, -30 - R, -150);
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 64), new THREE.MeshStandardMaterial({ map: earthT, roughness: 0.85, metalness: 0.05, fog: false, emissive: 0x081830, emissiveIntensity: 0.6 }));
+    earth.position.copy(C); earth.rotation.x = Math.PI / 2; this.root.add(earth); // poles to the side: the visible cap is equator
+    const clouds = new THREE.Mesh(new THREE.SphereGeometry(R + 6, 128, 64), new THREE.MeshStandardMaterial({ map: cloudT, transparent: true, depthWrite: false, roughness: 1, fog: false, emissive: 0x203040, emissiveIntensity: 0.5 }));
+    clouds.position.copy(C); clouds.rotation.x = Math.PI / 2; this.root.add(clouds);
+    const atmoM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, fog: false,
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
+      fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f=1.0-abs(dot(vN,vV)); gl_FragColor=vec4(vec3(0.35,0.62,1.0)*pow(f,6.0)*2.2, 1.0); }' });
+    const atmo = new THREE.Mesh(new THREE.SphereGeometry(R + 70, 128, 64), atmoM); atmo.position.copy(C); this.root.add(atmo); // blue limb glow along the horizon
     const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.MeshStandardMaterial({ map: rockTex(), color: 0xc8c4bc, roughness: 1, fog: false })); moon.position.set(-900, 380, -1100); this.root.add(moon);
-    this.earth = earth;
+    this.earth = earth; this.earthClouds = clouds;
   },
   cityOld() {
     const S = this.S, night = this.def.sky === 'night', rng = this.rng;

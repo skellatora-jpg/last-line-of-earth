@@ -235,6 +235,36 @@ def hands():
     json.dump(meta, open(os.path.join(wdir, 'weapons.json'), 'w'), indent=1)
     print('built hands', hmeta)
 
+def saiyan2_clean(x, y):
+    # paint the cell's frame number (top-left corner) with the cell's backdrop colour before cutting
+    im, _ = sheet('saiyan_hands2')
+    patch = im[y + 1:y + 22, x + 2:x + 22]
+    ring = np.concatenate([im[y + 24, x + 2:x + 30], im[y + 2:y + 24, x + 26]])
+    patch[:] = np.median(ring, 0).astype(np.int16)
+
+def hands2():
+    # second hands sheet (168x155 cells, no margin): replaces the Kamehameha (arms reach the frame bottom)
+    # and the punch (frames 1-3 right hand, 4-6 left hand: punches alternate).
+    xs = [i * 168 for i in range(9)]
+    rows = {'kameHands': (222, 377), 'punchHands': (600, 755)}
+    counts = {'kameHands': 8, 'punchHands': 6}
+    wdir = os.path.join(ROOT, 'assets', 'weapons_user'); meta = json.load(open(os.path.join(wdir, 'weapons.json')))
+    cw, ch = meta['kiHands']['cw'], meta['kiHands']['ch']
+    for key, (ya, yb) in rows.items():
+        n = counts[key]; frames = []
+        for i in range(n):
+            x0, x1 = xs[i] + 4, xs[i + 1] - 4
+            saiyan2_clean(xs[i], ya)
+            f = cut('saiyan_hands2', (x0, ya + 3, x1, yb), thr=30, open_edges='tlr', min_blob=40, const_bg=True).resize((cw, ch), Image.LANCZOS)
+            frames.append(f)
+        strip = Image.new('RGBA', (cw * n, ch))
+        for i, f in enumerate(frames): strip.paste(f, (i * cw, 0))
+        strip.save(os.path.join(wdir, key + '.png'), optimize=True)
+        meta[key] = {'cw': cw, 'ch': ch, 'n': n, 'muzzle': [cw / 2, ch * 0.3]}
+        if DEBUG: contact(frames, os.path.join(DEBUG, key + '2.png'))
+    json.dump(meta, open(os.path.join(wdir, 'weapons.json'), 'w'), indent=1)
+    print('built hands2')
+
 # ---------------------------------------------------------------- Saiyan HUD portrait
 FACES = {  # sface_<i>: (row, col) on the 7x7 portrait sheet
     0: (0, 0), 1: (0, 2), 2: (0, 4), 3: (4, 3), 4: (1, 2), 5: (2, 2), 6: (3, 3), 7: (6, 3),
@@ -258,4 +288,5 @@ if __name__ == '__main__':
     if 'frost' in args: build_frost(*frost())
     if 'ship' in args: ship()
     if 'hands' in args: hands()
+    if 'hands' in args or 'hands2' in args: hands2()
     if 'face' in args: face()

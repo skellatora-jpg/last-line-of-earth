@@ -15,29 +15,35 @@ SLIDES = {
   'invasion': 'violet purple sky over a futuristic city, huge alien spaceships and round attack pods falling like meteors with purple trails, explosions, panic, epic scale, apocalyptic, domed buildings',
   'lastline': 'lone young soldier in green uniform seen from behind on a ruined street, rifle in hand, red scarf blowing in the wind, burning city at night, violet sky, alien ships above, embers, cinematic, hope against despair',
   # mission preludes: two frames per story mission
-  'm2a': 'military convoy of green army trucks and tanks driving along a desert canyon highway at dawn, dust clouds, soldiers riding in the back seen from behind, red rock cliffs, smoke on the horizon',
+  'm2a': '!1boy, close-up, young japanese soldier private with short black hair and olive green military cap and uniform, radio headset, nervous determined face, sitting in the back of a bumpy army truck with other soldiers, dawn light through canvas, dust',
   'm2b': 'massive alien army column marching through a red desert canyon, armored alien soldiers and hover tanks, purple energy lights, dust storm, ominous, seen from a distance on a cliff',
   'm3a': 'dark ruined old city quarter at night, power outage, broken street lamps, a single red distress beacon blinking on top of an apartment building, rain, flashlight beams, eerie',
-  'm3b': 'squad of soldiers in green uniforms with flashlights seen from behind walking down a dark flooded alley at night, ruined shrine gate in the distance, rain, tense, cinematic',
-  'm4a': 'remote military radio relay base with tall antenna tower alone in vast golden desert sand dunes at sunset, red roofed bunkers, walls, long shadows, epic wide landscape',
+  'm3b': '!1boy, close-up face, young japanese soldier private, olive green cap, rain dripping down his face, flashlight lighting from below, determined eyes, dark ruined alley at night behind him, tense',
+  'm4a': '!1girl, adult woman army sergeant with short black hair and red scarf, olive green cap and uniform, pointing at a map on a table in a military tent, tough expression, soldiers gathered around, lamp light, medium shot',
   'm4b': 'red military dropship aircraft flying low over desert sand dunes at sunset, sand blowing, soldiers silhouettes at open hatch, motion, cinematic wide shot',
-  'm5a': 'military base at night under lockdown, red alarm lights, searchlights sweeping, soldiers running, rain storm, lone figure fleeing into a storm drain, tense, from behind',
+  'm5a': '!1boy, young japanese soldier private, olive green uniform, running toward the viewer, shocked face, red alarm lights, rain, searchlights behind him, dutch angle, motion blur, dramatic',
   'm5b': 'giant red military robot mech with glowing eye stomping through a rainy industrial rail yard at night, sparks, searchlights, menacing, low angle',
   'm6a': 'occupied futuristic city at night, tall purple alien pylons with glowing energy beams rising from the streets, alien patrol ships hovering, curfew, empty streets, oppressive',
-  'm6b': 'resistance fighters hiding in an underground subway tunnel, candles and lamps, maps on the wall, makeshift radios, mixed group of people seen from behind, hopeful, warm light',
+  'm6b': '!1girl, young woman hacker, brown bob haircut, freckles, goggles on forehead, teal jacket, clever grin, wearing headphones, working on a makeshift radio in an underground subway hideout, candles, warm light, wires',
   'm7a': 'world war trench battlefield in a red desert wasteland, soldiers in green uniforms climbing over sandbags, explosions, barbed wire, smoke, mesas in the background, epic',
-  'm7b': 'woman warrior with long spiky black hair and a monkey tail in battle armor seen from behind standing on a mesa, golden energy aura, desert battlefield below, sunset, heroic, no face',
+  'm7b': '!1girl, adult woman saiyan warrior, wild spiky black hair, fierce confident smirk, scar on cheek, dark navy and brown battle armor, monkey tail, golden energy aura, low angle, desert battlefield and explosions behind her, heroic',
   'm8a': 'crowded harbor at dusk with thousands of refugees waiting on the piers, evacuation shuttles on landing pads, cranes, ocean, giant dark alien battleship hovering over the bay',
-  'm8b': 'evacuation shuttle launching into an orange sunset sky over a burning harbor, engine trails, people watching from the docks seen from behind, bittersweet, cinematic',
-  'm9a': 'secret military base built into a mountain at night, red ribbon style banners, searchlights, high fences, snow, ominous fortress, lone figure crouching in the foreground from behind',
+  'm8b': '!1girl, little girl and her mother, refugees, faces looking up with hope and tears, orange sunset light, crowded harbor pier, evacuation shuttle rising in the sky behind, emotional, bittersweet',
+  'm9a': '!1boy, old army general, grey moustache, cold calculating eyes, green peaked officer cap with gold badge, decorated green uniform with medals, sinister smile, standing in a dark office lit red by a holographic map of earth, ominous',
   'm9b': 'dark secret laboratory corridor with a huge glowing red sealed vault door, warning signs, steam, cables, sinister weapon project, industrial horror atmosphere',
   'm10a': 'city in the snowy north at night, crowds of people evacuating along a highway with lights, a menacing dark figure with a glowing purple aura descending from the sky above, terror, epic',
-  'm10b': 'collapsing skyscrapers in a snowy city, purple energy explosions, a few soldiers seen from behind firing rifles up at the sky, desperate last stand, sparks, embers',
+  'm10b': '!1boy, close-up, alien warlord admiral, pale violet skin, two long curved black horns, cold red eyes, black and gold armored cape with high collar, cruel smile, purple aura, burning snowy city behind him at night, menacing',
   'm11a': 'gigantic alien flagship in low orbit above earth, purple lights, small patrol cruiser approaching, stars, blue planet curve, space opera, epic scale',
-  'm11b': 'interior of an alien spaceship hangar, purple neon, boarding party of three silhouettes seen from behind with weapons drawn, alarms, smoke, cinematic',
+  'm11b': '!1boy, alien police inspector, pale blue skin, long pointed ears, short white hair, calm wise eyes, white and black space police uniform with gold badge, side view, piloting a spaceship cockpit, blue planet earth through the window, glowing control panels',
+  'm9xa': 'gigantic red armored flying battleship airship with cannon turrets hovering in the sky above a canyon airfield, mechanical warship, red rock canyon below, dusk, searchlights, flak explosions, epic low angle wide shot',
+  'm9xb': 'military attack helicopter gunship flying low through a red rock canyon at dusk seen from behind, tracer fire, explosions and soldiers fighting on the canyon floor below, smoke, epic, cinematic',
+  'm10xa': 'outer space, giant blue planet earth filling the lower half of the image seen from orbit, huge mechanical space cannon station with glowing purple energy core floating above the planet, alien warships, stars, space opera, epic',
+  'm10xb': '!1boy, adult man saiyan warrior, wild spiky black hair, green scouter over one eye, scar, white and dark purple alien battle armor with shoulder pads, monkey tail, fierce grin, blue energy aura, floating in outer space, blue planet earth below, stars, upper body',
   'm12a': 'burning wreckage of a huge alien spaceship crashed in a red desert wasteland, giant crater, smoke columns, purple energy crackling, dusk, apocalyptic, epic wide shot',
-  'm12b': 'young soldier in green uniform seen from behind walking toward a smoking crater in the desert, rifle in hand, sunrise behind the clouds, wind, determination, hope',
+  'm12b': '!1boy, close-up face, young japanese soldier private, dirty and bruised face, bandage on forehead, olive green uniform torn, fierce determined eyes, sunrise light, smoke and desert behind, wind in his hair, hope',
 }
+STYLE_C = 'masterpiece, best quality, very aesthetic, 1990s anime, retro anime screencap, cel shading, detailed face, expressive eyes, dramatic cinematic lighting, '
+NEG_C = 'lowres, worst quality, bad quality, text, watermark, signature, logo, speech bubble, letters, jpeg artifacts, blurry, bad anatomy, extra limbs, deformed, bad hands, extra fingers, frame, border, nsfw'
 W, H = 1344, 768
 
 
@@ -49,8 +55,8 @@ def api(path, data=None):
 def workflow(pos, seed, prefix):
     return {
       '1': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': 'animagine-xl-3.1.safetensors'}},
-      '2': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['1', 1], 'text': STYLE + pos}},
-      '3': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['1', 1], 'text': NEG}},
+      '2': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['1', 1], 'text': (STYLE_C + pos[1:]) if pos.startswith('!') else STYLE + pos}},
+      '3': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['1', 1], 'text': NEG_C if pos.startswith('!') else NEG}},
       '4': {'class_type': 'EmptyLatentImage', 'inputs': {'width': W, 'height': H, 'batch_size': 1}},
       '5': {'class_type': 'KSampler', 'inputs': {'model': ['1', 0], 'seed': seed, 'steps': 28, 'cfg': 6.0, 'sampler_name': 'euler_ancestral', 'scheduler': 'normal', 'positive': ['2', 0], 'negative': ['3', 0], 'latent_image': ['4', 0], 'denoise': 1}},
       '6': {'class_type': 'VAEDecode', 'inputs': {'samples': ['5', 0], 'vae': ['1', 2]}},

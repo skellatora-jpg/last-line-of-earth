@@ -148,7 +148,8 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
       SFX.play('bigExplosion'); G.shake = 1.5;
       yield* c.say('ninja', 'Shuttle\'s lifting. Everyone aboard — that includes the Voss family. Go!');
       yield 1;
-      yield* c.say('quarro', 'Kenji — bad news. Zorvath just levelled Red Ribbon HQ. Hollis is dead. The Admiral never meant to share Earth. And he\'s heading for North City. Two million people.');
+      yield* c.say('quarro', 'Kenji — Hollis was never in the base. He\'s at Scarlet Field, end of the canyon, loading LAST LINE onto his flying battleship. He\'s taking it to Zorvath.');
+      yield* c.say('kenji', 'Then we stop him before it leaves the ground. Shade — there\'s a gunship on the base pad. Put me down next to it.');
     });
   } };
 

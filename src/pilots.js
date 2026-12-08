@@ -245,7 +245,7 @@ export class SaiyanPlayer extends Player {
     Proj.clearHostileNear(o.clone().addScaledVector(f, 12), 10);
   }
   punch() {
-    this.act = 'punch'; this.actT = 0.42; this.punchT = G.time; SFX.play('melee');
+    this.act = 'punch'; this.actT = 0.3; this.punchT = G.time; this.punchN = (this.punchN || 0) + 1; SFX.play('melee');
     const o = this.eyePos(), f = this.forward(); let best = null, bd = 14;
     for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const to = a.center().sub(o); const d = to.length(); if (d < bd && to.normalize().dot(f) > 0.6) { bd = d; best = a; } }
     let bossHit = null; for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { const to = h.world().sub(o); const d = to.length() - h.r; if (d < bd && to.normalize().dot(f) > 0.6) { bd = d; bossHit = [b, h]; best = null; } } }
@@ -263,7 +263,7 @@ export class SaiyanPlayer extends Player {
     if (this.act === 'kameFire') { const k = this.kameT; if (k < 0.07) return ['kameHands', 3]; if (k < 0.18) return ['kameHands', 4]; if (this.actT < 0.25) return ['kameHands', 7]; return ['kameHands', 5 + Math.floor(t * 14) % 2]; }
     if (this.act === 'bomb') return ['bombHands', 1 + Math.min(6, Math.floor(this.bomb / 1.6 * 7))];
     if (this.act === 'bombThrow') return ['bombHands', 7];
-    if (this.act === 'punch') return ['punchHands', Math.min(5, Math.floor((0.42 - this.actT) / 0.42 * 6))];
+    if (this.act === 'punch') return ['punchHands', (this.punchN % 2) * 3 + Math.min(2, Math.floor((0.3 - this.actT) / 0.3 * 4))]; // right, then left
     const since = t - this.lastShot;
     if (since < 0.09) return ['kiHands', (this.shotN % 4)];
     if (since < 1.2) return ['kiHands', 4 + (this.shotN % 2) * 2 + Math.floor(t * 6) % 2]; // a fresh orb glowing in the hand
