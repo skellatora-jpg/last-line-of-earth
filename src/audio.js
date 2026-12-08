@@ -259,6 +259,7 @@ export const VOICES = {
   mom: { f: 300, wave: 'sine', spread: 0.1, radio: true },
   brandt: { f: 130, wave: 'square', spread: 0.08, radio: true },
   civ: { f: 280, wave: 'triangle', spread: 0.3 },
+  yardmaster: { f: 120, wave: 'triangle', spread: 0.12 }, medic: { f: 310, wave: 'triangle', spread: 0.15 }, foreman: { f: 105, wave: 'square', spread: 0.12 },
   narrator: { f: 160, wave: 'sine', spread: 0.05 },
 };
 export function blip(speaker, ch) {

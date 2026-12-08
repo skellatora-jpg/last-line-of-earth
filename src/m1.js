@@ -85,7 +85,7 @@ function layout() {
   W.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 }); W.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
   W.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
   // --- Central Plaza: fountain, hero statue, East City Tower landmark ---
-  L.blockade(-30, 0, 18, 'z', 7);
+  const westGate = L.gate(-30, 0, 21, 'z', 7); // blown open after the carrier: the road west to the rail yard
   const whiteT = pxConcrete('#ecebe4').clone(); whiteT.repeat.set(0.25, 0.25); whiteT.needsUpdate = true;
   const white = new THREE.MeshStandardMaterial({ map: whiteT, roughness: 0.4 });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(6, 0.6, 8, 40), white); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.6, 6); W.root.add(ring);
@@ -105,7 +105,74 @@ function layout() {
   tower.position.set(-14, 0, -14); tower.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(tower); W.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
   // --- other secret: firebase watchtower roof (jet / grapple up) ---
   L.secret(V3(-8, 9.5, 96), 3, () => { Pickups.spawn('armor', V3(-8, 10.5, 95), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', V3(-7, 10.5, 97), { life: 1e9, vel: V3() }); Pickups.spawn('ki', V3(-9, 10.5, 97), { life: 1e9, vel: V3() }); });
-  return { gate, closet, collapseTower };
+  return { gate, closet, collapseTower, westGate, west: layoutWest() };
+}
+
+// --- West side (after the plaza): Lotus Crossing -> Tsuru Street -> West Metro rail yard, where the last evac train loads.
+// Uses the city's own western streets; new barricades keep it one route.
+function layoutWest() {
+  const W = G.world, L = Level;
+  L.blockade(-40, 12, 19, 'x', 6); L.blockade(-52, 0, 19, 'z', 6); L.blockade(-40, -52, 19, 'x', 6); L.blockade(-80, -28, 19, 'x', 6);
+  // Lotus Crossing: the bus shelter where civilians are pinned, a burnt-out tram across the junction for cover
+  const shM = new THREE.MeshStandardMaterial({ color: 0x3a8ad8, roughness: 0.5 }), conc = L.mat(0x9a968e);
+  W.addBox(-34.5, 3, -20, 2.4, 0.25, 7, shM, { collide: false }); for (const z of [-23, -17]) W.addBox(-35.4, 0, z, 0.2, 3, 0.2, conc, { collide: false }); W.addBox(-35.5, 0, -20, 0.3, 2.2, 6.6, L.mat(0x6a8aa0, { plain: true, transparent: true, opacity: 0.55 }));
+  const tramM = L.mat(0x2a2624, { plain: true }); W.addBox(-41, 0, -6, 11, 3.2, 3, tramM); W.fires.push({ p: V3(-38, 3.4, -6), s: 1.4, t: 0, smokeOnly: true }); W.addBox(-41, 1.8, -7.6, 10, 0.9, 0.1, L.mat(0x101418, { plain: true }), { collide: false });
+  L.sign('LOTUS CROSSING', V3(-31.8, 4.5, -2), '#ffd070', 0.9).rotation.y = -Math.PI / 2;
+  // Tsuru Street: the Frieza Force strongpoint, a fuel tanker parked behind it
+  L.blockade(-63, -36, 7, 'z', 2, 'sandbag'); L.blockade(-63, -46, 5, 'z', 2, 'sandbag'); L.blockade(-58, -41, 4, 'x', 2, 'sandbag');
+  const tankM = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, metalness: 0.5, roughness: 0.4 });
+  W.addBox(-68, 0, -34, 7, 3, 2.6, tankM, { hp: 60, explosive: true, debrisColor: 0xc8c0b0 }); const tanker = W.destructibles[W.destructibles.length - 1];
+  L.sign('FLAMMABLE', V3(-68, 2.2, -32.65), '#ff6020', 0.7);
+  // dead-end alley at the west end of Tsuru Street: a looted kiosk (secret)
+  W.addBox(-104, 0, -44, 4, 3, 4, L.mat(0xc04030)); L.breakWall(-104, 0, -41.8, 3, 2.6, 0.5);
+  L.secret(V3(-104, 0, -40.5), 1.8, () => L.pickups([['bigArmor', -104, 1, -40], ['ammo', -102.5, 1, -40]]));
+  // ---------------- WEST METRO RAIL YARD (x -110..-48.5, z -110..-48.5) ----------------
+  const gravel = new THREE.Mesh(new THREE.PlaneGeometry(62, 62), new THREE.MeshStandardMaterial({ color: 0x5a554c, roughness: 1 })); gravel.rotation.x = -Math.PI / 2; gravel.position.set(-79.5, 0.025, -79.5); gravel.receiveShadow = true; W.root.add(gravel);
+  L.box(-50, -110, -48.5, -48.5, 8, L.brick()); // yard wall along the east side
+  L.sign('WEST METRO — FREIGHT & PASSENGER', V3(-80, 5.5, -48.3), '#ffd040', 1.1);
+  // two tracks running west into the tunnel: sleepers (instanced) + rails
+  const slM = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 1 }), railM = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, metalness: 0.8, roughness: 0.3 });
+  for (const tz of [-84, -97]) {
+    const n = 40, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.14, 3.2), slM, n), o = new THREE.Object3D();
+    for (let i = 0; i < n; i++) { o.position.set(-109 + i * 1.5, 0.07, tz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.receiveShadow = true; W.root.add(im);
+    for (const dz of [-0.75, 0.75]) W.addBox(-80, 0.14, tz + dz, 60, 0.12, 0.12, railM, { collide: false });
+  }
+  // tunnel portal on the west wall
+  const portM = L.mat(0x6a645c); W.addBox(-109, 0, -89, 2, 9, 2, portM); W.addBox(-109, 0, -79.5, 2, 9, 2, portM); W.addBox(-109, 6.5, -84.25, 2, 2.5, 11.5, portM);
+  const dark = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 6.5), new THREE.MeshBasicMaterial({ color: 0x050506 })); dark.rotation.y = Math.PI / 2; dark.position.set(-109.9, 3.25, -84.25); W.root.add(dark);
+  // low platform between the tracks with a canopy
+  W.addBox(-79, 0, -90.2, 46, 0.45, 4.6, L.mat(0xb8b4a8), { tile: 4 });
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(46, 0.4), new THREE.MeshBasicMaterial({ color: 0xe0c040 })); edge.rotation.x = -Math.PI / 2; edge.position.set(-79, 0.47, -88.1); W.root.add(edge);
+  for (let x = -98; x <= -60; x += 9.5) W.addBox(x, 0.45, -91, 0.4, 4, 0.4, L.metal([150, 150, 160]));
+  W.addBox(-79, 4.45, -90.6, 46, 0.3, 4, L.mat(0x8aa8c8, { plain: true, emissive: 0x1a2430 }), { collide: false });
+  // the evac train: a locomotive at the west end and three coaches (one group, so it can pull out)
+  const train = new THREE.Group(); W.root.add(train);
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.5, metalness: 0.2 }), stripe = new THREE.MeshStandardMaterial({ color: 0x2a6ad0, roughness: 0.4 }), winM = new THREE.MeshStandardMaterial({ color: 0x1a2a3a, roughness: 0.15, metalness: 0.5, emissive: 0x302810 }), red = new THREE.MeshStandardMaterial({ color: 0xc03020, roughness: 0.5 });
+  const cars = [-97, -85, -73, -61];
+  cars.forEach((cx, i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(11, 3.3, 3.1), bodyM); b.position.set(cx, 2.05, -84); train.add(b);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(11.04, 0.35, 3.14), i === 0 ? red : stripe); s.position.set(cx, 1.15, -84); train.add(s);
+    const w = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.9, 3.16), winM); w.position.set(cx, 2.6, -84); train.add(w);
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 11, 12, 1, false, 0, Math.PI), bodyM); roof.rotation.z = Math.PI / 2; roof.rotation.x = -Math.PI / 2; roof.scale.set(1, 1, 0.35); roof.position.set(cx, 3.7, -84); train.add(roof);
+    for (const bx of [-3.6, 3.6]) { const bog = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 2.4), new THREE.MeshStandardMaterial({ color: 0x2a2a2a })); bog.position.set(cx + bx, 0.4, -84); train.add(bog); }
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(1.6, 14, 10, 0, Math.PI), bodyM); nose.rotation.y = -Math.PI / 2; nose.scale.set(1, 1.05, 1.9); nose.position.set(-102.5, 2.05, -84); train.add(nose);
+  const lamp = new THREE.PointLight(0xfff0c0, 0, 30); lamp.position.set(-105, 2, -84); train.add(lamp);
+  train.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const trainCol = W.addCollider(-104.5, 0, -85.6, -55.5, 4, -82.4);
+  // freight line: a derailed boxcar and a flatcar (cover on the far side of the yard)
+  const boxM = L.mat(0x8a4a2a); W.addBox(-90, 0, -97.5, 11, 3.4, 3, boxM).rotation.y = 0.08; W.addBox(-66, 0, -97, 10, 1.2, 2.8, L.metal([120, 110, 100]));
+  for (const [x, z] of [[-68, -97], [-64, -97.5]]) W.addBox(x, 1.2, z, 1.6, 1.6, 1.6, L.mat(0x7a6a4a));
+  // signal box (the points lever) in the south-west corner of the yard
+  L.room(-98, -60, 12, 10, 4, [{ side: 'e', at: 0, w: 3 }], { color: 0xc8b898, light: 0xffe0a0, lightI: 5 });
+  W.addBox(-102.5, 0, -60, 1.2, 1.2, 4, L.metal([90, 100, 90])); L.sign('SIGNAL BOX 4', V3(-91.9, 3.2, -60), '#ffffff', 0.7).rotation.y = Math.PI / 2;
+  // container stacks: cover between the yard entrance and the platform
+  const cc = [0xb03020, 0x2a5ab0, 0x2a8a4a, 0xd0a020, 0x8a8a8a];
+  for (const [x, z, r, st] of [[-66, -58, 0, 2], [-58, -66, 1, 1], [-70, -70, 0, 1], [-56, -56, 1, 2], [-94, -72, 0, 1]]) for (let k = 0; k < st; k++) W.addBox(x, k * 2.6, z, r ? 2.5 : 6, 2.6, r ? 6 : 2.5, L.mat(pick(cc), { metalness: 0.3, roughness: 0.6 }));
+  for (const [x, z] of [[-75, -64], [-86, -77], [-60, -78]]) L.blockade(x, z, 4, 'x', 2, 'sandbag');
+  L.pickups([['ammo', -78, 1, -66], ['health', -82, 1, -66], ['ammo', -79, 0.95, -91], ['health', -70, 0.95, -91]]);
+  for (const [x, z] of [[-74, -50], [-100, -50], [-52, -100]]) { const l = new THREE.PointLight(0xffd8a0, 4, 22); l.position.set(x, 6, z); W.root.add(l); W.addBox(x, 0, z, 0.3, 6, 0.3, L.metal([140, 140, 140]), { collide: false }); }
+  return { tanker, train, trainCol, lamp, cars, depart() { const i = W.colliders.indexOf(trainCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; } };
 }
 
 // streaking meteor-like pod impacts for the prologue (no enemies)
@@ -113,7 +180,9 @@ function* podRain(n, center, spread) { for (let i = 0; i < n; i++) { Level.podDr
 
 export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', brief: 'Six hours ago, Earth\'s great fighters vanished from the planet. Two hours ago, the Frieza Force arrived. Red Ribbon Army Fireteam Crane holds the south gate of East City. Two million civilians are behind them.',
   world: { theme: 'city', sky: 'day', seed: 101, size: 110, war: 0.75, solidLots: true, noParks: true,
-    clear: [{ x: 0, z: 96, r: 14 }, { x: -13, z: 47, r: 6 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }, { x: 40, z: -40, r: 12 }, { x: 0, z: -40, r: 13 }, { x: 40, z: -20, r: 7 }, { x: 0, z: -20, r: 7 }, { x: 20, z: -40, r: 7 }] },
+    clear: [{ x: 0, z: 96, r: 14 }, { x: -13, z: 47, r: 6 }, { x: 20, z: 60, r: 12.5 }, { x: 40, z: 40, r: 21 }, { x: 0, z: 0, r: 20 }, { x: 40, z: 6, r: 9 }, { x: 40, z: -40, r: 12 }, { x: 0, z: -40, r: 13 }, { x: 40, z: -20, r: 7 }, { x: 0, z: -20, r: 7 }, { x: 20, z: -40, r: 7 },
+      { x: -95, z: -95, r: 16 }, { x: -65, z: -95, r: 16 }, { x: -95, z: -65, r: 16 }, { x: -65, z: -65, r: 16 }, { x: -80, z: -80, r: 14 }, { x: -40, z: -20, r: 6 }, { x: -64, z: -40, r: 8 }],
+    emptyRects: [[-110, -110, -46, -46]] },
   start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'war', prologue: true,
   *script(c) {
     const lay = layout();
@@ -314,6 +383,121 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
       yield* c.cam(V3(10, 5, 20), V3(4, 3, 14), V3(0, 2, 6), V3(0, 1.5, 6), 3);
       yield* c.say('voss', 'First blood to Earth. ...Grell would\'ve had a joke for this.');
       yield* c.say('okafor', 'Something about lunch, probably.');
+      yield* c.say('command', 'Crane, no time to celebrate. The last evacuation train out of East City is loading at the West Metro yard. Frieza Force ground units are moving on it.');
+      yield* c.say('voss', 'How many on board?');
+      yield* c.say('command', 'Not enough yet. The yardmaster is holding it for everyone who can still get there. The west plaza road is blocked by rubble. Find a way through.');
+      yield* c.say('voss', 'Okafor, charges. We are going through that rubble.');
+    });
+
+    // ================= WEST: THE LAST TRAIN =================
+    const west = lay.west;
+    c.objective('Blow the west barricade', 'Plant a charge on the rubble at the end of the plaza');
+    yield* c.interact(V3(-27.4, 0, 0), 'PLANT CHARGE', 2);
+    c.radio('okafor', 'Charge set. Get behind the fountain!'); yield 2.2;
+    lay.westGate.openUp(); c.music('war', 0.7);
+    c.objective('Head west to Lotus Crossing');
+    yield* c.reach(V3(-40, 0, 0), 8, 'LOTUS CROSSING');
+    // a gunship strafes the road; pods land around a bus shelter full of people
+    const shelter = []; for (let i = 0; i < 6; i++) { const cv = spawn('civilian', V3(-33.6 + rand(-0.4, 0.4), 0, -22.5 + i * 1), { passive: true }); cv.facing = -Math.PI / 2; shelter.push(cv); }
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-36, 3, 4), V3(-38, 3.5, 0), V3(-38, 3, -20), V3(-36, 2, -20), 2.6);
+      G.world.flyover({ faction: 'ff', y: 26, speed: 55, from: V3(-40, 26, 160), to: V3(-40, 26, -300) });
+      for (let k = 0; k < 7; k++) G.world.artillery(V3(-40 + rand(-4, 4), 0, -2 - k * 4), 3.5, 0.6 + k * 0.18, 0);
+      yield* c.say('sato', 'Gunship— it\'s strafing the street! There are people in that bus shelter!');
+      yield* c.say('voss', 'Pods coming down on them. Akagi, get in front of those people!');
+    });
+    c.objective('Protect the civilians at the bus shelter');
+    c.pods(V3(-40, 0, -24), ['saibaman', 'ffSoldier', 'saibaman'], 6);
+    yield 3; yield* c.waitClear(60, 0);
+    shelter.forEach(cv => { if (!cv.dead) { cv.passive = false; cv.follow = c.P; } });
+    c.radio('sato', 'You\'re okay. Stay with us. We\'re going to the trains.');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-36, 2.2, -16), V3(-37, 2, -18), V3(-34, 1.6, -21), V3(-34, 1.6, -21), 2);
+      yield* c.say('civ', 'They told us the trains stopped hours ago!');
+      yield* c.say('voss', 'One more is leaving. You\'ll be on it. North, then west down Tsuru Street. Stay behind us.');
+    });
+    // ---- Tsuru Street strongpoint ----
+    c.objective('Escort the civilians up Lotus Street', 'Then west on Tsuru Street');
+    yield* c.reach(V3(-42, 0, -38), 8, 'TSURU ST');
+    const sp = Level.group(['ffHeavy', 'ffSoldier', 'ffSoldier', 'ffElite', 'ffSoldier'], [V3(-66, 0, -40), V3(-65, 0, -37), V3(-65, 0, -45), V3(-70, 0, -42), V3(-61, 0, -47)]);
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-44, 3, -36), V3(-46, 3.3, -39), V3(-63, 2, -40), V3(-64, 2, -40), 2.2);
+      yield* c.say('okafor', 'Strongpoint across Tsuru. Heavy, an elite, sandbags. They\'ve parked a fuel tanker right behind them.');
+      yield* c.say('voss', 'Then they\'re idiots. Shoot the tanker. Civilians, get down behind that wall!');
+    });
+    sp.forEach(a => a.alertNow && a.alertNow());
+    shelter.forEach(cv => { if (!cv.dead) { cv.follow = null; cv.goal = V3(-40, 0, -34); cv.passive = true; } });
+    c.objective('Break the Tsuru Street strongpoint', 'The fuel tanker is behind their line');
+    const tmk = UI.marker(() => west.tanker.hp > 0 && !west.tanker.dead ? V3(-68, 3.5, -34) : null, 'TANKER', '#ffa040');
+    yield* c.waitClear(70, 1); tmk.remove();
+    c.drop(V3(-60, 0, -40), ['ffSoldier', 'saibaman', 'ffSoldier'], 5); c.radio('sato', 'More of them! Dropship over the street!');
+    yield 3; yield* c.waitClear(60, 0);
+    shelter.forEach(cv => { if (!cv.dead) { cv.passive = false; cv.goal = null; cv.follow = c.P; } });
+    c.supply(V3(-62, 0, -36));
+    c.radio('voss', 'Clear. Civilians, on us. The yard\'s at the end of the street.');
+    // ---- WEST METRO RAIL YARD ----
+    c.objective('Reach the West Metro rail yard');
+    yield* c.reach(V3(-80, 0, -50), 9, 'RAIL YARD');
+    const ito = npc('civilian', V3(-79, 0.45, -89.5), 0, 'civilian', 'Yardmaster Ito');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-60, 9, -50), V3(-66, 8, -56), V3(-80, 2, -84), V3(-84, 2, -86), 3.2);
+      yield* c.say('yardmaster', 'Red Ribbon! Thank the gods. I\'m Ito, I run this yard. Eight hundred people in those coaches and room for more.');
+      yield* c.say('voss', 'Why isn\'t it moving?');
+      yield* c.say('yardmaster', 'The points are thrown the wrong way. The switch lever is in Signal Box 4, south-west corner. I couldn\'t get to it. They have been shelling the yard all morning.');
+      yield* c.say('voss', 'Akagi, the signal box. We keep them off the train.');
+    });
+    shelter.forEach(cv => { if (!cv.dead) { cv.follow = null; cv.passive = false; cv.goal = V3(-74 + rand(-2, 2), 0, -88); cv.onArrive = a => a.remove(); } });
+    let trainHp = 100; const tmark = UI.marker(() => trainHp > 0 ? V3(-80, 6, -84) : null, 'EVAC TRAIN 100%', '#60c0ff');
+    const hurtTrain = d => { trainHp = Math.max(0, trainHp - d); tmark.label = `EVAC TRAIN ${Math.ceil(trainHp)}%`; if (trainHp > 0 && trainHp < 35 && !hurtTrain.w) { hurtTrain.w = 1; c.radio('yardmaster', 'The coaches are burning! Please, keep them back!'); } };
+    // anything hostile that reaches the train hurts it
+    const guardT = Tasks.run((function* () { while (true) { yield 0.5; for (const a of (G.actors || [])) if (!a.dead && a.team === 'ff' && Math.abs(a.pos.z + 84) < 5 && a.pos.x > -106 && a.pos.x < -54) hurtTrain(0.6); if (trainHp <= 0) { c.fail('The evacuation train was destroyed.'); return; } } })());
+    c.objective('Throw the points switch', 'Signal Box 4, south-west corner of the yard');
+    Level.group(['saibaman', 'ffSoldier', 'saibaman'], [V3(-94, 0, -66), V3(-100, 0, -56), V3(-90, 0, -54)]).forEach(a => a.alertNow && a.alertNow());
+    yield* c.reach(V3(-95, 0, -60), 4, 'SIGNAL BOX');
+    c.pods(V3(-84, 0, -58), ['saibaman', 'saibaman', 'ffSoldier'], 4); c.radio('okafor', 'Pods on the box! Pull that lever, I\'ve got the door!');
+    yield* c.interact(V3(-101.4, 0, -60), 'THROW POINTS LEVER', 3);
+    SFX.play('clang'); c.radio('yardmaster', 'Points are set! I see green on the board!');
+    yield* c.waitClear(40, 1);
+    // ---- the mortars ----
+    let mortars = 2; const mortS = [V3(-60, 0, -104), V3(-96, 0, -105)].map(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 650, label: 'PLASMA MORTAR', onDestroy: () => { mortars--; UI.objectiveSub(`${mortars} remaining`); SFX.play('bigExplosion', p); } }); s.mk = UI.marker(() => s.dead ? null : s.center(), 'PLASMA MORTAR', '#ff60ff'); return s; });
+    Level.group(['ffSoldier', 'ffHeavy', 'ffSoldier', 'ffSoldier', 'saibaman', 'ffSoldier'], [V3(-62, 0, -101), V3(-57, 0, -103), V3(-66, 0, -104), V3(-94, 0, -101), V3(-99, 0, -102), V3(-90, 0, -104)]);
+    const shellT = Tasks.run((function* () { while (mortars > 0) { yield rand(3.2, 4.6); for (const s of mortS) { if (s.dead) continue; FX.flash(s.center().add(V3(0, 6, 0)), 0xff60ff, 8, 0.2, 10); const tx = pick(west.cars) + rand(-4, 4); G.world.artillery(V3(tx, 0, -84 + rand(-2, 2)), 4, 1.6, 40); Tasks.run((function* () { yield 1.6; hurtTrain(3); })()); } } })());
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-80, 3, -78), V3(-80, 3.5, -82), V3(-78, 6, -104), V3(-78, 6, -104), 2.4);
+      yield* c.say('yardmaster', 'There! Behind the freight line! Those purple towers are what\'s been shelling us!');
+      yield* c.say('voss', 'Plasma mortars. Go around the train and take them out before they cook the coaches!');
+    });
+    c.objective('Destroy the plasma mortars', 'Behind the freight line, north of the train');
+    yield () => mortars <= 0; shellT.kill();
+    c.radio('voss', 'Mortars down! Ito, get the rest of them aboard!');
+    // ---- boarding: hold the yard ----
+    c.objective('Hold the yard while the last civilians board');
+    c.music('war', 1);
+    let boarded = 0; const BOARD = 24;
+    const civT = Tasks.run((function* () { for (let i = 0; i < BOARD; i++) { yield rand(1.2, 2.2); const cv = spawn('civilian', V3(-80 + rand(-6, 6), 0, -46), {}); cv.goal = V3(pick(west.cars) + rand(-3, 3), 0, -88.5); cv.onArrive = a => { boarded++; a.remove(); }; } })());
+    const boardSub = () => { UI.objectiveSub(`Civilians boarded: <b>${boarded}</b> / ${BOARD}`); return boarded >= BOARD - 4 && civT.done !== false && G.time > 0; };
+    const t0 = G.time;
+    Tasks.run((function* () {
+      yield 4; c.drop(V3(-64, 0, -62), ['ffSoldier', 'ffSoldier', 'saibaman'], 6); c.radio('okafor', 'Dropship on the containers!');
+      yield 14; c.pods(V3(-88, 0, -70), ['saibaman', 'ffSoldier'], 6); c.radio('sato', 'Pods in the yard — they\'re going for the civilians!');
+      yield 14; c.drop(V3(-70, 0, -100), ['ffHeavy', 'ffElite', 'ffSoldier'], 5); c.radio('voss', 'Heavies on the freight line! Keep them off the train!');
+    })());
+    yield () => { boardSub(); return (boarded >= BOARD - 3 && G.time - t0 > 36) || G.time - t0 > 70; };
+    yield* c.waitClear(30, 0);
+    guardT.kill(); tmark.remove(); ito.remove();
+    // ---- the train pulls out ----
+    yield* c.cine(function* (c) {
+      c.music('hope', 0.7);
+      yield* c.cam(V3(-66, 4, -76), V3(-70, 3.5, -78), V3(-90, 2, -84), V3(-96, 2, -84), 2);
+      yield* c.say('yardmaster', 'That\'s everyone who made it. Doors closed. ...Thank you, Red Ribbon.', { hold: 0.5 });
+      west.lamp.intensity = 6; west.depart(); SFX.play('clang');
+      let v = 0; for (let t = 0; t < 6.5; t += G.dt) { v = Math.min(14, v + G.dt * 3.2); west.train.position.x -= v * G.dt; if (west.train.position.x < -60) west.train.visible = false; yield null; }
+      west.train.visible = false;
+      yield* c.say('sato', 'Eight hundred and twenty-four people. ...We got them out.');
+    });
+    c.music('hope', 0.6);
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-74, 2.4, -60), V3(-76, 2.2, -64), V3(-80, 1.6, -72), V3(-80, 1.6, -72), 3);
       yield* c.say('command', 'Fireteam Crane: General Hollis commends you. Report to Highway 9. The Frieza Force main column is coming.');
       yield* c.say('kenji', '(Commends us. Brandt locked that gate on us. Somebody up there decided who gets saved today.)');
       yield* c.say('kenji', '...I\'ll call Mom tonight.');

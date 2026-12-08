@@ -255,6 +255,21 @@ export const Level = {
     const hh = style === 'sandbag' ? 1.5 : h, hw = style === 'sandbag' ? 0.6 : 1.2;
     if (axis === 'x') W.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw); else W.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
   },
+  // a barricade that can be blown open later in the mission: everything it builds is recorded so open() takes away exactly
+  // that (and nothing else). It is not auto-fitted, so give it a length that runs into the buildings either side.
+  gate(x, z, len, axis, h = 6, style = 'rubble') {
+    const W = G.world, m0 = W.root.children.length, c0 = W.colliders.length;
+    this.blockade(x, z, len, axis, h, style, true);
+    const meshes = W.root.children.slice(m0), cols = W.colliders.slice(c0);
+    return { open: false, pos: V3(x, 0, z), openUp(fx = true) {
+      if (this.open) return; this.open = true;
+      cols.forEach(o => { const i = W.colliders.indexOf(o); if (i >= 0) W.colliders.splice(i, 1); }); meshes.forEach(m => W.root.remove(m)); W.gridDirty = true;
+      if (!fx) return;
+      FX.explosion(V3(x, 1.5, z), 8); SFX.play('bigExplosion', V3(x, 1, z)); G.shake = Math.max(G.shake, 1);
+      for (let i = 0; i < 24; i++) FX.debris.spawn(V3(x + (axis === 'x' ? rand(-len / 2, len / 2) : 0), rand(1, 4), z + (axis === 'z' ? rand(-len / 2, len / 2) : 0)), V3(rand(-6, 6), rand(3, 10), rand(-6, 6)), rand(0.3, 1), 0x8e8a82);
+      for (let k = 0; k < 8; k++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.4, 0.9), 0), this._rubM || (this._rubM = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 1 }))); r.position.set(x + (axis === 'x' ? rand(-len / 2, len / 2) : rand(-3, 3)), 0.3, z + (axis === 'z' ? rand(-len / 2, len / 2) : rand(-3, 3))); W.root.add(r); }
+    } };
+  },
   // simple steps up to a ledge (accessible route; grapple/jet are faster)
   stairs(x, z, dirX, dirZ, height, width = 3) {
     const W = G.world; const m = new THREE.MeshStandardMaterial({ color: 0x9a968e, roughness: 0.9 });
