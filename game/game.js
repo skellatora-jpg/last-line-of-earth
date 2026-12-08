@@ -39886,7 +39886,6 @@ void main() {
               const k = 1 - Math.pow(1 - t / T, 3);
               ship.position.lerpVectors(start, hover, k);
               ship.lookAt(hover.x - 200, 14, hover.z - 120);
-              ship.rotation.y += Math.PI;
               trail();
               yield null;
             }

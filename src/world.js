@@ -394,7 +394,7 @@ export class World {
     SFX.play('jump', hover, 0.5);
     Tasks.run((function* () {
       let t = 0; const T = 3.5;
-      while (t < T) { t += G.dt; const k = 1 - Math.pow(1 - t / T, 3); ship.position.lerpVectors(start, hover, k); ship.lookAt(hover.x - 200, 14, hover.z - 120); ship.rotation.y += Math.PI; trail(); yield null; }
+      while (t < T) { t += G.dt; const k = 1 - Math.pow(1 - t / T, 3); ship.position.lerpVectors(start, hover, k); ship.lookAt(hover.x - 200, 14, hover.z - 120); trail(); yield null; }
       FX.puff(V3(pos.x, 0.5, pos.z), 20, [0.6, 0.55, 0.5], 3); G.shake = Math.max(G.shake, 0.2);
       if (cb) cb(V3(pos.x, 0, pos.z));
       t = 0; while (t < 2.5) { t += G.dt; ship.position.y = 14 + Math.sin(t * 3) * 0.4; trail(); yield null; }
