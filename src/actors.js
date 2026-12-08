@@ -33,6 +33,7 @@ export class Actor {
     this.pos = pos.clone(); this.vel = V3(); this.facing = rand(-Math.PI, Math.PI);
     this.radius = T.radius || 0.45; this.height = T.height || 1.85; this.headR = this.height * 0.12; this.headMult = T.headMult ?? 2;
     this.sprite = opts.sprite || pickSprite(T.sprite); this.body = new SpriteBody(this.sprite, 0, opts.scale || 1); G.scene.add(this.body.group);
+    const lookW = lookOf(this.sprite).weapon; if (lookW) this.T = { ...T, weapon: lookW };  // a look can carry its own gun (the resistance rocketeer)
     this.canBlink = !!T.blink && Math.random() < (T.blinkChance ?? 1); this.blinkT = rand(2, 5);
     this.dead = false; this.removed = false; this.state = 'idle'; this.target = null; this.thinkT = rand(0, 0.5);
     this.fireT = rand(0.5, 2); this.burstLeft = 0; this.burstT = 0; this.animT = 0; this.walkDist = 0; this.painT = 0; this.deathT = 0;

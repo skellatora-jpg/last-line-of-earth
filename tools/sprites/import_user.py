@@ -96,10 +96,7 @@ CHARS = {
     'hollis':      ('soldiers', 5, 0, 'soldiers', 5, 0, SOLDIER, HUMAN, V8),
     'rrRobot':     ('soldiers', 6, 0, 'soldiers', 6, 0, SOLDIER, HUMAN * 1.1, V8),
     'rrRobot_2':   ('soldiers', 7, 0, 'soldiers', 7, 0, SOLDIER, HUMAN * 1.1, V8),
-    # resistance fighters: the trooper art re-dyed (olive -> slate blue, Red Ribbon red -> gold) so they never read as enemies
-    'resistance':   ('soldiers', 0, 0, 'soldiers', 0, 0, SOLDIER, HUMAN, V8, (215, 0.55)),
-    'resistance_2': ('soldiers', 2, 0, 'soldiers', 2, 0, SOLDIER, HUMAN, V8, (200, 0.35)),
-    'resistance_3': ('soldiers', 5, 0, 'soldiers', 5, 0, SOLDIER, HUMAN, V8, (32, 0.5)),
+    # resistance fighters now come from import_user2.py (their own four sheets)
     'rrTank':      ('uniques', 0, 0, 'uniques', 0, 0, R(UNIQUE, fire=('a', 9), aim=('a', 8), kiThrow=('a', 12), pain=('A', 13),
                     death=[('A', 13), ('A', 14), ('A', 14), ('A', 15), ('A', 15), ('A', 15)]), HUMAN * 0.62, V8),
     # --- civilians and allies

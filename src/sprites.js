@@ -14,7 +14,7 @@ export const LOOKS = {
   saibaman: { blood: [0.3, 0.7, 0.2], scale: 0.75 }, rrTrooper: { blood: [0.6, 0.05, 0.05] }, rrRobot: { blood: [0.3, 0.3, 0.3], scale: 1.15, armor: '#b02020' },
   gpOfficer: { blood: [0.6, 0.05, 0.05] }, resistance: { blood: [0.6, 0.05, 0.05] }, saiyan: { blood: [0.6, 0.05, 0.05] }, namekian: { blood: [0.6, 0.2, 0.6] },
   civilian: { blood: [0.6, 0.05, 0.05] }, kragg: { blood: [0.6, 0.1, 0.3], scale: 1.6 }, nyx: { blood: [0.4, 0.1, 0.6], scale: 1.25 }, zorvath: { blood: [0.5, 0.1, 0.5], scale: 1.45 },
-  voss: { blood: [0.6, 0.05, 0.05] }, zorvath2: { blood: [0.5, 0.1, 0.5], scale: 1.5 }, rrBazooka: { blood: [0.6, 0.05, 0.05] }, rrDrone: { blood: [0.3, 0.3, 0.3], scale: 1.2 }, rrTank: { blood: [0.3, 0.3, 0.3], scale: 2.6, armor: '#808060' }, hollis: { blood: [0.6, 0.05, 0.05] }, quarro: { blood: [0.6, 0.05, 0.05] }, linshui: { blood: [0.6, 0.05, 0.05] }, dot: { blood: [0.6, 0.05, 0.05] },
+  voss: { blood: [0.6, 0.05, 0.05] }, zorvath2: { blood: [0.5, 0.1, 0.5], scale: 1.5 }, rrBazooka: { blood: [0.6, 0.05, 0.05] }, rrDrone: { blood: [0.3, 0.3, 0.3], scale: 1.2 }, rrTank: { blood: [0.3, 0.3, 0.3], scale: 2.6, armor: '#808060' }, hollis: { blood: [0.6, 0.05, 0.05] }, resistance_4: { blood: [0.6, 0.05, 0.05], weapon: { kind: 'rocket', dmg: 18, rate: 3.6, burst: 1, speed: 26, spread: 0.03, color: 0xff7030, explode: 2.6 } }, quarro: { blood: [0.6, 0.05, 0.05] }, linshui: { blood: [0.6, 0.05, 0.05] }, dot: { blood: [0.6, 0.05, 0.05] },
 };
 
 // ---------- Loading ----------

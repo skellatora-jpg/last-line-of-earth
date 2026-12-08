@@ -62,6 +62,18 @@ SAIBAMAN = dict(
     death=[('A', 4, 2), ('A', 5, 1), ('A', 5, 3), ('A', 5, 4), ('A', 5, 5), ('A', 5, 6)],
     leap=('a', 2, 2), kiThrow=('a', 3, 3), charge=('a', 3, 1), beam=('a', 3, 3), powerUp=('A', 5, 1), hover=('v',))
 
+# Resistance sheets (one fighter each, 8x5): views, walk pairs per view, attacks, hits, death run
+RES = dict(
+    view={0: F(0, 0), 1: F(0, 7), 2: F(0, 6), 3: F(0, 5), 4: F(0, 4)},
+    walk={0: [F(1, 0), F(0, 0), F(1, 1), F(0, 0)],
+          1: [F(1, 2), F(0, 7), F(1, 3), F(0, 7)],
+          2: [F(1, 4), F(0, 6), F(1, 5), F(0, 6)],
+          3: [F(0, 5)] * 4,
+          4: [F(1, 6), F(0, 4), F(1, 7), F(0, 4)]},
+    idle=('v',), aim=('a', 2, 0), fire=('a', 2, 2), pain=('A', 3, 1),
+    death=[('A', 4, 1), ('A', 4, 2), ('A', 4, 3), ('A', 4, 4), ('A', 4, 5), ('A', 4, 7)],
+    leap=('v',), kiThrow=('a', 2, 5), charge=('a', 2, 0), beam=('a', 2, 3), powerUp=('a', 2, 7), hover=('v',))
+
 # key: (sheet, rows, recipe, height)
 CHARS = {
     'rrTrooper':   ('rr2', 6, rr_block(0), HUMAN),
@@ -69,6 +81,10 @@ CHARS = {
     'ffSoldier_8': ('ff_saiyan', 5, SAIYAN, HUMAN * 1.0),
     'ffHeavy_4':   ('ff_brute', 6, BRUTE, HUMAN * 1.0),
     'saibaman':    ('saibaman', 6, SAIBAMAN, HUMAN * 0.98),
+    'resistance':   ('res_rifle', 5, RES, HUMAN),
+    'resistance_2': ('res_hood', 5, RES, HUMAN),
+    'resistance_3': ('res_officer', 5, RES, HUMAN * 1.02),
+    'resistance_4': ('res_bazooka', 5, RES, HUMAN),
 }
 
 def despeck(im):
