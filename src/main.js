@@ -7,6 +7,7 @@ import { Proj, Pickups, hostile } from './combat.js';
 import { updateActors, clearActors, spawn as spawnActor } from './actors.js';
 import { updateBosses, clearBosses } from './bosses.js';
 import { Player, WEAPONS } from './player.js';
+import { GunshipPlayer, SaiyanPlayer } from './pilots.js';
 import { PRELUDES } from './preludes.js';
 import { Progress, SKILLS, WISHES, DIFFICULTIES } from './progress.js';
 import { UI } from './ui.js';
@@ -99,10 +100,11 @@ function buildTitleWorld() {
 function startMission(m, opts = {}) {
   if (TEST.god) setTimeout(() => { if (G.player) G.player.maxHp = G.player.hp = 99999; }, 300);
   Audio.init(); UI.closeMenu(); teardown();
-  G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1;
+  G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1; G.pickupFloat = !!m.player;
   Progress.applyDifficulty();
   G.world = new World(m.world); Level.reset();
-  G.player = new Player(m.start.pos, m.start.yaw || 0);
+  const PC = m.player === 'gunship' ? GunshipPlayer : m.player === 'saiyan' ? SaiyanPlayer : Player;
+  G.player = new PC(m.start.pos, m.start.yaw || 0);
   G.state = 'play'; Input.lock();
   const c = new Ctx(m); G.missionCtx = c; c.t0 = G.time;
   const pre = !m.prologue && PRELUDES[m.id];
@@ -338,7 +340,7 @@ DBG.auto = (id, o = {}) => {
       for (const s of (G.structures || [])) if (!s.dead && s.team !== 'ally' && !s.invuln && s.team !== 'none' && s.pos.distanceTo(G.player.pos) < 16) s.damage(99999, s.center());
       if (o.boss !== false) for (const b of G.bosses) if (!b.dead && !b.def.invulnerable && !b.invulnerable) { b._t0 = b._t0 || G.time; if (G.time - b._t0 > 3) b.die(); }
       const m = o.tp !== false && (UI.markerList.find(m => m.getPos() && /KEY/.test(m.label)) || [...UI.markerList].reverse().find(m => m.getPos()));
-      if (m) { const p = m.getPos(); if (G.player.pos.distanceTo(p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
+      if (m) { const p = m.getPos(); if (G.player.pos.distanceTo(G.mission && G.mission.player ? p.clone().setY(Math.max(4, p.y - 4)) : p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.mission && G.mission.player ? Math.max(4, p.y - 4) : G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
         for (const dd of G.world.destructibles) if (dd.explosive && dd.hp > 0 && dd.pos.distanceTo(p) < 5) G.world.destroyProp(dd); }
     } catch (e) { H.log.push('ERR ' + e.message); }
   }, 250);

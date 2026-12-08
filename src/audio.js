@@ -191,7 +191,7 @@ export function creature(pos, type = 'ffSoldier', vol = 1, kind = 'grunt') {
 }
 
 // ---------- voice shouts: anime kiai synthesised from vowel formants. A recording at assets/voice/<who>_<line>[_n].ogg|mp3|wav replaces the synth. ----------
-const VPROF = { kenji: { f: 150 }, saiyan: { f: 250, bright: 1.12 }, dot: { f: 290, bright: 1.15 }, zorvath: { f: 100, g: 28 }, zorvath2: { f: 86, g: 34 }, kragg: { f: 70, g: 22 }, nyx: { f: 230, bright: 1.14, g: 0 }, ffElite: { f: 158 }, boss: { f: 104, g: 25 } };
+const VPROF = { kenji: { f: 150 }, okran: { f: 132, g: 6 }, frostDemon: { f: 210, bright: 1.1, g: 8 }, saiyan: { f: 250, bright: 1.12 }, dot: { f: 290, bright: 1.15 }, zorvath: { f: 100, g: 28 }, zorvath2: { f: 86, g: 34 }, kragg: { f: 70, g: 22 }, nyx: { f: 230, bright: 1.14, g: 0 }, ffElite: { f: 158 }, boss: { f: 104, g: 25 } };
 const VOWEL = { a: [800, 1200, 2700], e: [500, 1800, 2600], i: [320, 2300, 3000], o: [520, 860, 2500], u: [350, 650, 2400], n: [280, 1700, 2600] };
 // segments: [vowel, seconds, pitch at start, pitch at end (x base), breathy "h" onset, gap after]
 const LINES = {

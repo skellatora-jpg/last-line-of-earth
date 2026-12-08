@@ -35,10 +35,10 @@ export const UI = {
     $('kibar').style.width = (P.ki / P.maxKi * 100) + '%';
     $('ultbar').style.width = P.ult + '%'; $('ultwrap').style.display = G.save.flags.ultimate ? '' : 'none'; $('ultwrap').classList.toggle('ready', P.ult >= 100);
     let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; $('dashes').innerHTML = pips;
-    const W = this.weaponDefs[P.cur]; $('wname').textContent = W.name;
+    const W = P.weaponDef ? P.weaponDef() : this.weaponDefs[P.cur]; $('wname').textContent = W.name;
     $('ammo').textContent = W.ammo ? Math.floor(P.ammo[W.ammo] || 0) : '∞';
     $('charge').style.width = P.charge > 0 ? Math.min(100, P.charge / (W.charge || 1.5) * 100) + '%' : '0%';
-    const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot % 10}</i>`).join(''); }
+    const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk && !P.weaponDef) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot % 10}</i>`).join(''); }
     this.hud.classList.toggle('low', P.hp / P.maxHp < 0.3); this.hud.classList.toggle('kifull', P.ki >= P.maxKi);
     $('lvl').textContent = 'LV ' + G.save.level;
     $('xpbar').style.width = (G.save.xp / this.xpFor(G.save.level) * 100) + '%';
@@ -57,7 +57,7 @@ export const UI = {
     const f = this.hf || (this.hf = this.initFrame()); if (!f) return;
     const set = (k, v) => { if (f.last[k] !== v) { f.last[k] = v; f[k].textContent = v; } };
     const m = G.mission || {}; const num = (m.id || '').match(/^([ms])(\d+)$/);
-    const stage = (num ? (num[1] === 's' ? 'SIDE OP ' : 'STAGE ') + num[2].padStart(2, '0') + ': ' : '') + (m.title || '').toUpperCase();
+    const stage = (m.stageNo ? 'STAGE ' + String(m.stageNo).padStart(2, '0') + ': ' : num ? (num[1] === 's' ? 'SIDE OP ' : 'STAGE ') + num[2].padStart(2, '0') + ': ' : '') + (m.title || '').toUpperCase();
     if (f.last.stage !== stage) { f.stage.style.fontSize = Math.min(2.51, 2.51 * 19 / Math.max(19, stage.length)) + 'vh'; }
     set('stage', stage); set('score', 'SCORE: ' + String(Math.floor((G.stats && G.stats.xp || 0) * 10)).padStart(7, '0'));
     // target read-out: the boss, else the nearest enemy that knows you are here
@@ -76,7 +76,7 @@ export const UI = {
     set('ammo', W.ammo ? (W.mag ? P.mag[P.cur] + ' / ' + Math.floor(P.ammo[W.ammo] || 0) : Math.floor(P.ammo[W.ammo] || 0)) : '∞');
     const cat = !W.ammo ? 'ki' : W.ammo === 'rockets' ? 'rockets' : (W.ammo === 'rifle' || W.ammo === 'shells') ? 'bullets' : 'plasma';
     if (f.last.cat !== cat) { f.last.cat = cat; for (const k in f.cats) f.cats[k].classList.toggle('on', k === cat); }
-    set('wname', W.name.toUpperCase()); if (f.last.wicon !== P.cur) { f.last.wicon = P.cur; f.wicon.style.backgroundImage = UI_URLS['wside_' + P.cur] ? `url(${UI_URLS['wside_' + P.cur]})` : 'none'; } f.reload.classList.toggle('on', P.reloadT > 0);
+    set('wname', W.name.toUpperCase()); if (f.last.wicon !== P.cur) { f.last.wicon = P.cur; f.wicon.style.backgroundImage = !P.weaponDef && UI_URLS['wside_' + P.cur] ? `url(${UI_URLS['wside_' + P.cur]})` : 'none'; } f.reload.classList.toggle('on', P.reloadT > 0);
     let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; if (f.last.dash !== pips) { f.last.dash = pips; f.dash.innerHTML = pips; }
     f.root.classList.toggle('low', P.hp / P.maxHp < 0.3);
     // face: calm with the odd glance, shouting while firing hard, flinch on hits, bloodier as health drops
@@ -84,8 +84,8 @@ export const UI = {
     if (G.time > (f.glanceT || 0)) { f.glance = Math.random() < 0.55 ? 0 : Math.random() < 0.5 ? 1 : 2; f.glanceT = G.time + (f.glance ? 0.7 : 1.8 + Math.random() * 2); }
     const firing = G.time - P.lastShot < 0.2; f.fireHold = firing ? (f.fireHold || 0) + G.dt : 0;
     const r = P.hp / P.maxHp;
-    const face = P.dead ? 7 : r < 0.25 ? 6 : r < 0.5 ? 5 : f.hitT > 0 ? 4 : (f.fireHold > 0.7 || P.multiKill >= 2) ? 3 : f.glance;
-    if (f.last.face !== face) { f.last.face = face; f.face.style.backgroundImage = `url(${UI_URLS['face_' + face]})`; }
+    const face = P.faceOverride && !P.dead && P.faceOverride() != null ? P.faceOverride() : P.dead ? 7 : r < 0.25 ? 6 : r < 0.5 ? 5 : f.hitT > 0 ? 4 : (f.fireHold > 0.7 || P.multiKill >= 2) ? 3 : f.glance;
+    if (f.last.face !== (P.faceSet || '') + face) { f.last.face = (P.faceSet || '') + face; f.face.style.backgroundImage = `url(${UI_URLS[(P.faceSet || 'face_') + face] || UI_URLS['face_' + face]})`; }
     f.face.classList.toggle('hit', f.hitT > 0.3);
   },
   initFrame() {

@@ -233,6 +233,7 @@ export const FX = {
     if (!force && G.time - Anime.last < 1.2) return; Anime.last = G.time; Anime.impactT = 0.18;
   },
   star(pos, color = 0xffffff, size = 2, life = 0.22) {
+    if (G.camera) { const d = G.camera.position.distanceTo(pos); size *= clamp(d / (size * 3), 0.06, 1); } // a flare that goes off on the camera would cover the whole screen (it ignores depth)
     const s = this.take('star', () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); s.renderOrder = 998; return s; });
     const m = s.material; m.color.set(color); m.opacity = 1; s.position.copy(pos); s.scale.setScalar(size * 0.4); m.rotation = Math.random() * 0.6 - 0.3;
     this.addTransient(s, life, (t, k) => { const e = k < 0.25 ? k / 0.25 : 1; s.scale.setScalar(size * (0.4 + 0.9 * e)); m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7); }, () => this.give('star', s));
@@ -279,7 +280,7 @@ export const FX = {
     const s = this.take('boom', () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false })); s.renderOrder = 12; return s; });
     const mat = s.material; mat.map = frames[0]; mat.opacity = 1;
     if (tint) mat.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45); else mat.color.setRGB(1, 1, 1);
-    s.position.copy(pos); s.position.y += radius * 0.25; const sz = radius * 2.3; s.scale.set(sz, sz, 1); s.renderOrder = 12;
+    s.position.copy(pos); s.position.y += radius * 0.25; let sz = radius * 2.3; if (G.camera) sz *= clamp(G.camera.position.distanceTo(pos) / (sz * 1.2), 0.12, 1); s.scale.set(sz, sz, 1); s.renderOrder = 12;
     const life = 0.55 + radius * 0.06;
     this.addTransient(s, life, (t, k) => { const f = Math.min(frames.length - 1, Math.floor(k * frames.length)); if (mat.map !== frames[f]) mat.map = frames[f]; const g = sz * (0.8 + k * 0.6); s.scale.set(g, g, 1); mat.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1; s.position.y += 0.6 * G.dt; }, () => this.give('boom', s));
     if (radius > 5.5 && fxTex('smokeRing')) { const r = this.take('ring', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex('smokeRing'), transparent: true, depthWrite: false, fog: true }))); const rm = r.material; rm.opacity = 1; r.scale.set(radius * 1.5, radius * 0.75, 1); r.position.copy(pos); r.position.y += 0.5; this.addTransient(r, 0.7, (t, k) => { const g = radius * (1.5 + k * 3); r.scale.set(g, g * 0.5, 1); rm.opacity = 1 - k; }, () => this.give('ring', r)); }

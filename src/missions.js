@@ -12,6 +12,7 @@ import { M1 } from './m1.js';
 import { M2, M3, M4, M5 } from './act1.js';
 import { M6, M7, M8 } from './act2.js';
 import { M9, M10, M11, M12 } from './act3.js';
+import { M9B, M10B } from './act3b.js';
 
 // ---------- Mission context toolkit ----------
 export class Ctx {
@@ -86,8 +87,9 @@ M2, M3, M4, M5,
 // ---------------------------------------------------------------- ACT II : DEFECTOR
 M6, M7, M8,
 // ---------------------------------------------------------------- ACT III : LAST LINE
-M9, M10, M11, M12,
+M9, M9B, M10, M10B, M11, M12,
 ];
+MISSIONS.forEach((m, i) => m.stageNo = i + 1);
 function await_glow() { const m = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 } }, vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`, fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; void main(){ float f=abs(dot(vN,vV)); vec3 c=mix(vec3(1.0,0.35,0.05), vec3(1.0,0.95,0.7), pow(f,2.0)); c*=1.5+0.3*sin(uTime*8.0); gl_FragColor=vec4(c,1.0);} `, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }); return m; }
 
 // ================================================================== SIDE OPS (Resistance Ops, unlocked after Act I)

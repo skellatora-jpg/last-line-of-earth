@@ -26,11 +26,11 @@ const AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 
 
 // 2D pixel-art viewmodels from the hand-drawn gun sheet (tools/sprites/import_guns.py): a strip of 8 frames
 // (0 idle straight ahead, 1 firing, 2 cycling, 3-6 reload, 7 settle), drawn as a camera-space quad centred low on screen.
-const VM_Z = -0.5;
+export const VM_Z = -0.5;
 const VM_PX = 0.0058;     // one sheet pixel, as a fraction of the screen height
-const VM_FLOOR = 0.19;    // the weapon rests on the top edge of the HUD's bottom panel (and tucks under it)
+export const VM_FLOOR = 0.19;    // the weapon rests on the top edge of the HUD's bottom panel (and tucks under it)
 const VM_GLOW = { blaster: 0x50c8ff, rifle: 0xffcc66, scatter: 0xffaa50, plasma: 0xc060ff, rail: 0x40e0ff, cannon: 0xff5040, smg: 0xffcc66, rocket: 0xff9040, minigun: 0xffcc66, flamer: 0xff7020 };
-function buildViewmodel(id) {
+export function buildViewmodel(id) {
   const g = new THREE.Group(); const meta = WEAPON_META[id] || { cw: 100, ch: 76, n: 8, muzzle: [50, 10] };
   const tex = new THREE.Texture(); const img = new Image();
   img.onload = () => { tex.image = img; tex.needsUpdate = true; }; img.src = WEAPON_URLS[id];

@@ -17,6 +17,12 @@ const MODELS = {
     const hb = [{ name: 'body', off: V3(0, h * 0.45, 0), r: 0.55 * body.scale + 0.25, mult: 1 }, { name: 'head', off: V3(0, h * 0.82, 0), r: 0.25 * body.scale + 0.12, mult: 1.6 }];
     return { group: grp, hitboxes: hb, sprite: body, height: h, muzzleOff: V3(0, h * 0.6, 0) };
   },
+  // flying warship drawn as an 8-direction billboard: one big hull sphere plus a bridge weak spot
+  shipSprite(def) {
+    const body = new SpriteBody(def.sprite, 0, def.scale || 14); const h = body.h * 0.85; body.shadow.visible = false;
+    const hb = [{ name: 'hull', off: V3(0, h * 0.42, 0), r: body.w * 0.3, mult: 1 }, { name: 'bridge', off: V3(0, h * 0.62, 0), r: body.w * 0.1, mult: 1.6 }];
+    return { group: body.group, hitboxes: hb, sprite: body, height: h, muzzleOff: V3(0, h * 0.45, 0) };
+  },
   carrier() {
     const g = new THREE.Group(); const ship = makeDropship('ff'); ship.scale.setScalar(2.4); g.add(ship);
     const turretMat = new THREE.MeshStandardMaterial({ color: 0x4a3a60, metalness: 0.7, roughness: 0.3 });
@@ -113,7 +119,8 @@ export class Boss {
     this.hitboxes = M.hitboxes.map(h => ({ ...h, world: () => { const p = h.obj ? h.obj.getWorldPosition(V3()) : this.pos.clone(); if (h.off) { if (h.obj) p.add(h.off.clone().applyQuaternion(h.obj.getWorldQuaternion(new THREE.Quaternion()))); else p.add(h.off); } return p; } }));
     G.scene.add(this.group); this.group.position.copy(this.pos);
     this.arena = opts.arena || pos.clone(); this.anim = 'idle'; this.animT = 0; this.flashT = 0; this.allyTargetable = def.allyTargetable ?? true;
-    this.chargeWidth = def.chargeWidth || 4; this.hover = def.move === 'hover'; this.altitude = def.altitude || 0;
+    this.chargeWidth = def.chargeWidth || 4; this.hover = def.move === 'hover' || def.move === 'air'; this.altitude = def.altitude || 0;
+    if (def.move === 'air' && this.sprite) this.sprite.shadow.visible = false;
     // destructible gun parts get an on-screen target marker with their remaining health
     this.partMarks = this.hitboxes.filter(h => h.part).map(h => { const mk = UI.marker(() => h.world(), h.part.label, '#ff4a3a'); return { h, mk, shown: -1 }; });
     G.bosses.push(this); this.onDefeat = opts.onDefeat || null; this.onPhase = opts.onPhase || null;
@@ -170,6 +177,7 @@ export class Boss {
       self.setAnim('death'); creature(self.pos, self.vox, 0.7, 'death'); shout(self.def.sprite || 'boss', 'death', self.pos, 1.4);
       for (let i = 0; i < 8; i++) { const c = self.center().add(V3(rand(-3, 3), rand(-2, 3), rand(-3, 3))); FX.explosion(c, rand(3, 6), { silent: i % 2 === 1 }); yield 0.18; }
       FX.sphereBlast(self.center(), 18, 0xffffee, 1.2); SFX.play('bigExplosion', self.pos, 1.2); G.shake = 1.2;
+      if (self.def.fallOnDeath) { let t = 0; while (t < 2.2) { t += G.dt; self.pos.y -= G.dt * (6 + t * 14); self.group.position.copy(self.pos); if (Math.random() < 0.4) FX.explosion(self.center().add(V3(rand(-8, 8), rand(-3, 3), rand(-8, 8))), rand(3, 6), { silent: true }); yield null; } FX.explosion(self.pos.clone().setY(2), 14); SFX.play('bigExplosion', self.pos, 1.2); }
       if (!self.sprite || self.def.removeOnDeath) G.scene.remove(self.group);
       yield 2.0; if (self.sprite) G.scene.remove(self.group);
     })());
@@ -185,7 +193,7 @@ export class Boss {
     if (!this.dead && this.started) this.move(dt);
     this.group.position.copy(this.pos);
     const P = G.player;
-    if (P && !this.dead) { const want = Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z); this.facing += angleWrap(want - this.facing) * Math.min(1, dt * (this.def.turn || 3)); }
+    if (P && !this.dead) { const want = this.def.faceMove && Math.hypot(this.vel.x, this.vel.z) > 2 ? Math.atan2(this.vel.x, this.vel.z) : Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z); this.facing += angleWrap(want - this.facing) * Math.min(1, dt * (this.def.turn || 3)); }
     // model animation
     const M = this.model;
     if (this.sprite) {
@@ -224,6 +232,14 @@ export class Boss {
       const alt = (d.altitude || 6) + Math.sin(G.time * 0.7) * 1.5; this.pos.y = damp(this.pos.y, alt, 2, dt);
     }
     else if (mode === 'ship') { const tgt = this.arena.clone().add(V3(Math.sin(G.time * 0.15) * 25, 0, Math.cos(G.time * 0.11) * 8)); wish.copy(tgt.sub(this.pos).setY(0)).multiplyScalar(0.1); this.pos.y = damp(this.pos.y, this.arena.y, 1, dt); }
+    else if (mode === 'air') { // circle the player in open sky / space, holding a height relative to them
+      const r = d.orbitR || 30; this.orbA = (this.orbA ?? Math.atan2(this.pos.z - P.pos.z, this.pos.x - P.pos.x)) + dt * (d.orbitSpeed || 0.3) * (this.orbDir || 1);
+      if (Math.random() < dt * 0.08) this.orbDir = -(this.orbDir || 1);
+      const tgt = V3(P.pos.x + Math.cos(this.orbA) * r, 0, P.pos.z + Math.sin(this.orbA) * r);
+      if (d.leash) { tgt.x = clamp(tgt.x, d.leash[0], d.leash[2]); tgt.z = clamp(tgt.z, d.leash[1], d.leash[3]); }
+      wish.copy(tgt.sub(this.pos).setY(0)); if (wish.length() > 1) wish.normalize();
+      const alt = clamp(P.pos.y + (d.altOff || 6) + Math.sin(G.time * 0.6) * (d.bob || 3), d.minAlt || 8, d.maxAlt || 190); this.pos.y = damp(this.pos.y, alt, d.climb || 1.2, dt);
+    }
     else if (mode === 'static') wish.set(0, 0, 0);
     this.vel.lerp(wish.multiplyScalar(speed), Math.min(1, dt * 3));
     this.pos.addScaledVector(this.vel, dt);
@@ -296,6 +312,37 @@ const STRUCT = {
     const orb = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 20), glowMat(0xe8f0ff)); orb.position.y = 60; g.add(orb); s.glow = orb;
     const light = new THREE.PointLight(0xc0d8ff, 40, 200, 1); light.position.y = 60; g.add(light); s.hy = 60; s.r = 6; s.invuln = true;
   },
+  aagun(g, s) { // Red Ribbon flak battery: sandbagged pit, turntable, twin long barrels (they track the target in the mission)
+    const m = new THREE.MeshStandardMaterial({ color: 0x5a5a48, metalness: 0.5, roughness: 0.6 }), red = new THREE.MeshStandardMaterial({ color: 0x9a2018, roughness: 0.6 }), bag = new THREE.MeshStandardMaterial({ color: 0x8a7a58, roughness: 1 });
+    const pit = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 1.1, 12), bag); pit.position.y = 0.55; g.add(pit);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 1.4, 10), m); base.position.y = 1.5; g.add(base);
+    const head = new THREE.Group(); head.position.y = 2.6; g.add(head); s.head = head;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 2.4), red); head.add(box);
+    for (const x of [-0.55, 0.55]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 4.2, 6), m); b.rotation.x = Math.PI / 2; b.position.set(x, 0.3, -2.6); head.add(b); }
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3020 })); lamp.position.set(0, 0.95, 0.6); head.add(lamp);
+    s.hy = 2.4; s.r = 2.6; s.vol = [[1, 3], [2.8, 2]];
+  },
+  fueltank(g, s) { // big spherical fuel tank on legs: goes up in a fireball
+    const m = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, metalness: 0.4, roughness: 0.5 }), red = new THREE.MeshStandardMaterial({ color: 0xa02018, roughness: 0.6 });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(4.2, 18, 12), m); ball.position.y = 6.4; g.add(ball);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.25, 6, 24), red); band.rotation.x = Math.PI / 2; band.position.y = 6.4; g.add(band);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 6, 5), red); l.position.set(Math.cos(a) * 3.4, 3, Math.sin(a) * 3.4); g.add(l); }
+    s.hy = 6.4; s.r = 4.4; s.vol = [[6.4, 4.5], [2, 3]];
+  },
+  radar(g, s) { // tracking radar: lattice mast, big turning dish
+    const m = new THREE.MeshStandardMaterial({ color: 0x8a8a90, metalness: 0.6, roughness: 0.4 });
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + 0.78; const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, 9, 5), m); leg.position.set(Math.cos(a) * 1.3, 4.5, Math.sin(a) * 1.3); g.add(leg); }
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(4, 18, 8, 0, Math.PI * 2, 0, Math.PI / 3), new THREE.MeshStandardMaterial({ color: 0xe8e4dc, side: THREE.DoubleSide })); dish.position.y = 10; dish.rotation.x = -1.1; const pivot = new THREE.Group(); pivot.add(dish); g.add(pivot); s.spin = pivot;
+    s.hy = 8; s.r = 3.6; s.vol = [[3, 2], [7, 2], [10, 4]];
+  },
+  lance(g, s) { // orbital bombardment lance capacitor: a violet core cage on a strut (space mission; built at altitude)
+    const m = new THREE.MeshStandardMaterial({ color: 0x4a3a66, metalness: 0.8, roughness: 0.3 });
+    const cage = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 7, 8, 1, true), new THREE.MeshStandardMaterial({ color: 0x6a5a8a, metalness: 0.8, roughness: 0.3, wireframe: true })); g.add(cage);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(1.8, 16, 12), glowMat(0xc050ff)); g.add(core); s.glow = core;
+    for (const y of [-3.8, 3.8]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.8, 8), m); cap.position.y = y; g.add(cap); }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.2, 6, 24), new THREE.MeshBasicMaterial({ color: 0xd070ff })); ring.rotation.x = 1.3; g.add(ring); s.spin = ring;
+    s.hy = 0.01; s.r = 3.4; s.vol = [[0, 3.4], [-3, 2.6], [3, 2.6]];
+  },
   device(g, s) { // generic sabotage device / charge point
     const m = new THREE.MeshStandardMaterial({ color: 0x504860, metalness: 0.6, roughness: 0.4 });
     const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2.4, 1.2), m); box.position.y = 1.2; g.add(box);
@@ -306,6 +353,18 @@ const STRUCT = {
 // ---------- Boss roster (data-driven: compose attack components) ----------
 const P = (p, o, w) => ({ p, o, w });
 export const BOSSES = {
+  rrBattleship: { name: 'CRIMSON SOVEREIGN', sub: 'Red Ribbon Flying Battleship — General Hollis aboard', model: 'shipSprite', sprite: 'rrBattleship', scale: 16, move: 'air', orbitR: 62, orbitSpeed: 0.12, altOff: 10, bob: 4, minAlt: 22, maxAlt: 90, climb: 0.6, speed: 9, turn: 0.8, faceMove: true, hp: 9000, xp: 900, team: 'rr', vox: 'rrRobot', fallOnDeath: true, introDelay: 2.5, moveWhileAttacking: 0.7,
+    phases: [
+      { at: 1, title: 'BROADSIDE', attacks: [P('broadside', { guns: 7, length: 34, bursts: 4 }, 1.4), P('homing', { count: 10, color: 0xff7020, speed: 14 }), P('fan3d', { rows: 2, cols: 11, spread: 0.45, waves: 3, color: 0xffb040, speed: 24 }), P('summon', { air: true, count: 3, type: ['rrDrone', 'rrDrone', 'rrHeli'] }, 0.6)], pause: 1.2 },
+      { at: 0.62, title: 'ENERGY SHIELD — DOWN THE SHIELD DRONES', attacks: [P('helix', { arms: 4, duration: 3.5, color: 0xff5040, speed: 20 }), P('ring', { count: 30, waves: 3, aimY: true, color: 0xff6040 }), P('homing', { count: 12, color: 0xff7020 })], pause: 1.0 },
+      { at: 0.3, title: 'MAIN CANNON', enter: b => { b.def.orbitR = 48; }, attacks: [P('beam', { charge: 1.8, duration: 2.6, radius: 3, length: 180, track: 0.7, color: 0xff3020, dmg: 50 }, 1.3), P('broadside', { guns: 9, length: 38, bursts: 5 }), P('sphere3d', { count: 70, waves: 2, color: 0xff5030, speed: 16 }), P('fan3d', { rows: 3, cols: 12, spread: 0.5, waves: 4, color: 0xffa040, speed: 26 })], pause: 0.8 },
+    ] },
+  frostDemon: { name: 'LORD KRYOST', sub: 'Frost Demon — Governor of the Bombardment Wing', model: 'sprite', sprite: 'frostDemon', scale: 1.9, move: 'air', orbitR: 19, orbitSpeed: 0.55, altOff: 2, bob: 6, minAlt: 10, maxAlt: 190, climb: 2, speed: 18, hp: 8200, xp: 1200, vox: 'ffElite', aura: true, auraColor: [0.8, 0.3, 1], moveWhileAttacking: 0.5,
+    phases: [
+      { at: 1, attacks: [P('beam', { charge: 0.8, duration: 1.2, radius: 0.7, length: 160, track: 1.4, color: 0xff3080, dmg: 55 }, 1.2), P('fan3d', { rows: 3, cols: 9, spread: 0.5, waves: 3, color: 0xff50c0, speed: 22 }), P('homing', { count: 10, color: 0xc060ff }), P('helix', { arms: 3, duration: 3, color: 0xff60e0 })], pause: 0.9 },
+      { at: 0.6, title: 'KRYOST UNLEASHED', enter: b => { b.def.speed = 22; }, attacks: [P('sphere3d', { count: 64, waves: 3, color: 0xd050ff }), P('deathball', { charge: 1.6, size: 2.4, burst: 48 }, 1.2), P('beam', { charge: 0.7, duration: 1.4, radius: 0.8, length: 170, track: 1.6, color: 0xff3080, dmg: 60 }), P('summon', { air: true, count: 3, type: 'ffElite', noShadow: true }, 0.5), P('helix', { arms: 5, duration: 3.5, spin: 4, color: 0xff60e0 })], pause: 0.7 },
+      { at: 0.25, title: 'PLANET-BREAKER DESPERATION', attacks: [P('deathball', { charge: 1.3, size: 3.2, burst: 64, speed: 11 }, 1.3), P('sphere3d', { count: 80, waves: 3, color: 0xff40ff, speed: 15 }), P('fan3d', { rows: 4, cols: 12, spread: 0.6, waves: 4, color: 0xff50c0, speed: 24 }), P('helix', { arms: 6, duration: 4, spin: 4.5, color: 0xff80ff })], pause: 0.5 },
+    ] },
   carrier: { name: 'ASSAULT CARRIER "VORTEX"', sub: 'Frieza Force Siege Platform', model: 'carrier', move: 'ship', hp: 2600, xp: 400, vox: 'ffHeavy', introDelay: 2,
     phases: [
       { at: 1, title: 'DESTROY THE TURRETS', attacks: [P('sweep', { arc: 2.2, duration: 2.5, color: 0xff40ff }), P('homing', { count: 10 }), P('summon', { count: 4, type: ['ffSoldier', 'ffSoldier', 'saibaman'] }), P('rain', { count: 12, color: 0xc050ff }, 0.6)], pause: 1.4 },

@@ -46,6 +46,7 @@ const SKIES = {
   dusk: { top: 0x1d2b64, mid: 0xc0587e, bot: 0xf8b26a, sun: 0xffa060, fog: 0xc98a78, amb: 0.55, sunI: 2.2, sunDir: [-0.6, 0.35, -0.4] },
   war: { top: 0x2a0d0d, mid: 0x8a3a1a, bot: 0xd27a3a, sun: 0xff8a4a, fog: 0x7a4a3a, amb: 0.55, sunI: 2.0, sunDir: [0.5, 0.4, -0.6] },
   night: { top: 0x020414, mid: 0x0d1a3a, bot: 0x2a3050, sun: 0x8aa0ff, fog: 0x141a30, amb: 0.62, sunI: 1.15, sunDir: [0.3, 0.7, 0.4] },
+  orbit: { top: 0x000004, mid: 0x02020c, bot: 0x050318, sun: 0xfff4e0, fog: 0x02020a, amb: 0.8, sunI: 2.4, sunDir: [0.6, 0.35, -0.5] },
   space: { top: 0x000005, mid: 0x0a0520, bot: 0x1a0a35, sun: 0xd0c0ff, fog: 0x120a22, amb: 0.85, sunI: 1.8, sunDir: [0.5, 0.6, 0.2] },
   storm: { top: 0x1a1a22, mid: 0x3a3a48, bot: 0x5a5a60, sun: 0xb0b8d0, fog: 0x4a4a55, amb: 0.6, sunI: 1.3, sunDir: [0.2, 0.9, 0.2] },
 };
@@ -53,7 +54,7 @@ function makeSky(k) {
   const s = SKIES[k];
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(s.top) }, mid: { value: new THREE.Color(s.mid) }, bot: { value: new THREE.Color(s.bot) }, sunC: { value: new THREE.Color(s.sun) }, sunD: { value: V3(...s.sunDir).normalize() }, uTime: { value: 0 }, stars: { value: k === 'night' || k === 'space' ? 1 : 0 } },
+    uniforms: { top: { value: new THREE.Color(s.top) }, mid: { value: new THREE.Color(s.mid) }, bot: { value: new THREE.Color(s.bot) }, sunC: { value: new THREE.Color(s.sun) }, sunD: { value: V3(...s.sunDir).normalize() }, uTime: { value: 0 }, stars: { value: k === 'orbit' ? 2 : k === 'night' || k === 'space' ? 1 : 0 } },
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
     fragmentShader: `uniform vec3 top,mid,bot,sunC,sunD; uniform float uTime,stars; varying vec3 vD;
       float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}
@@ -61,8 +62,9 @@ function makeSky(k) {
       void main(){ float y=vD.y; vec3 c= y>0.0 ? mix(mid,top,pow(y,0.6)) : mix(mid,bot,pow(-y,0.4));
         c=mix(c,bot,smoothstep(0.15,-0.05,y)*0.6);
         float sd=max(0.0,dot(vD,sunD)); c+=sunC*(pow(sd,600.0)*4.0+pow(sd,12.0)*0.35);
-        if(y>0.0){ vec2 uv=vD.xz/(y+0.15)*1.5; float cl=n2(uv*1.2+uTime*0.01)*0.6+n2(uv*3.0-uTime*0.02)*0.4; cl=smoothstep(0.55,0.85,cl)*smoothstep(0.0,0.25,y); c=mix(c,mix(mid,vec3(1.0),0.5),cl*0.45*(1.0-stars*0.7)); }
-        if(stars>0.5 && y>0.0){ vec3 q=floor(vD*300.0); float st=step(0.997,h(q)); c+=vec3(st)*0.9*smoothstep(0.0,0.3,y); }
+        if(y>0.0 && stars<1.5){ vec2 uv=vD.xz/(y+0.15)*1.5; float cl=n2(uv*1.2+uTime*0.01)*0.6+n2(uv*3.0-uTime*0.02)*0.4; cl=smoothstep(0.55,0.85,cl)*smoothstep(0.0,0.25,y); c=mix(c,mix(mid,vec3(1.0),0.5),cl*0.45*(1.0-stars*0.7)); }
+        if(stars>0.5 && (y>0.0 || stars>1.5)){ vec3 q=floor(vD*300.0); float st=step(0.997,h(q)); c+=vec3(st)*0.9*(stars>1.5 ? 0.8+0.2*h(q+1.0) : smoothstep(0.0,0.3,y)); }
+        if(stars>1.5){ float neb=n2(vD.xy*3.0+vD.z)*n2(vD.zy*5.0); c+=vec3(0.35,0.12,0.5)*smoothstep(0.25,0.6,neb)*0.6; }
         gl_FragColor=vec4(c,1.0); }`,
   });
   const m = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), mat); m.renderOrder = -10; m.frustumCulled = false;
@@ -78,7 +80,7 @@ export class World {
     this.ambient = { intensity: def.war ?? 0.5, enabled: true };
     G.scene.add(this.root);
     this.buildEnv();
-    this.buildGround();
+    if (!def.noGround) this.buildGround();
     const b = BUILDERS[this.theme] || BUILDERS.city; b.call(this);
     this.buildBounds();
     if (!def.noPerimeter) this.buildPerimeter();
@@ -106,7 +108,7 @@ export class World {
   }
   updateEnv() {
     flickerLights(this, G.time);
-    this.sky.position.copy(G.camera.position); this.sky.material.uniforms.uTime.value = G.time;
+    this.sky.position.copy(G.camera.position); this.sky.material.uniforms.uTime.value = G.time; if (this.earth) this.earth.rotation.y = G.time * 0.004;
     const p = G.player ? G.player.pos : G.camera.position;
     this.sun.position.copy(p).add(this.sunOffset); this.sun.target.position.copy(p);
     updateFires(this);
@@ -323,11 +325,11 @@ export class World {
   *ambientWar() {
     const far = () => { const a = rand(0, Math.PI * 2), r = this.S + rand(60, 380); return V3(Math.cos(a) * r, rand(0, 20), Math.sin(a) * r); };
     // persistent smoke columns
-    const columns = []; for (let i = 0; i < (this.theme === 'ship' ? 0 : 7); i++) columns.push(far());
+    const columns = []; for (let i = 0; i < (this.theme === 'ship' || this.theme === 'orbit' ? 0 : 7); i++) columns.push(far());
     let tFlash = 0, tDuel = 2, tShip = 4, tSmoke = 0;
     while (true) {
       const I = this.ambient.enabled ? this.ambient.intensity : 0; const dt = G.dt;
-      if (I > 0 && this.theme !== 'ship') {
+      if (I > 0 && this.theme !== 'ship' && this.theme !== 'orbit') {
         tSmoke -= dt; if (tSmoke <= 0) { tSmoke = 0.12; const c = pick(columns); if (c) FX.smoke.emit(c.x + rand(-4, 4), c.y + rand(0, 10), c.z + rand(-4, 4), rand(-1, 1) + 2, rand(5, 9), rand(-1, 1), rand(8, 14), 12, 45, 0.12, 0.1, 0.1, 0.55, -0.2, 0.1); }
         tFlash -= dt; if (tFlash <= 0) {
           tFlash = rand(0.4, 2.5) / I; const p = far(); p.y = rand(0, 10);
@@ -531,6 +533,22 @@ function cityMat(night, rng) {
 }
 const BUILDERS = {
   city() { buildCity(this); },
+  // open space high above Earth: the planet fills the bottom of the view, the Moon hangs off to one side.
+  // Missions build their own stations and asteroids; the play volume is y 0..200 (centre ~100), no ground.
+  orbit() {
+    const earthT = canvasTex(512, 256, (x, w, h) => {
+      x.fillStyle = '#1d4f9a'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 70; i++) { x.fillStyle = Math.random() < 0.6 ? '#3f7a3a' : '#a08a52'; x.beginPath(); x.ellipse(Math.random() * w, h * 0.15 + Math.random() * h * 0.7, 10 + Math.random() * 40, 6 + Math.random() * 22, Math.random() * 3, 0, 7); x.fill(); }
+      for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.45) + ')'; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 12 + Math.random() * 50, 3 + Math.random() * 8, Math.random() * 0.4, 0, 7); x.fill(); }
+      x.fillStyle = '#e8f0ff'; x.fillRect(0, 0, w, 12); x.fillRect(0, h - 12, w, 12);
+    });
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 32), new THREE.MeshStandardMaterial({ map: earthT, roughness: 0.9, fog: false, emissive: 0x0a1830, emissiveIntensity: 0.5 }));
+    earth.position.set(0, -1500, -300); earth.rotation.z = 0.3; this.root.add(earth);
+    const atmo = new THREE.Mesh(new THREE.SphereGeometry(1340, 48, 32), new THREE.MeshBasicMaterial({ color: 0x5aa0ff, transparent: true, opacity: 0.18, side: THREE.BackSide, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }));
+    atmo.position.copy(earth.position); this.root.add(atmo);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.MeshStandardMaterial({ map: rockTex(), color: 0xc8c4bc, roughness: 1, fog: false })); moon.position.set(-900, 380, -1100); this.root.add(moon);
+    this.earth = earth;
+  },
   cityOld() {
     const S = this.S, night = this.def.sky === 'night', rng = this.rng;
     const mats = []; for (let i = 0; i < 6; i++) mats.push(cityMat(night, rng));

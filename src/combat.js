@@ -249,7 +249,7 @@ export const Pickups = {
     const P = G.player;
     for (let i = this.list.length - 1; i >= 0; i--) {
       const p = this.list[i]; p.t += dt; p.life -= dt;
-      p.vel.y -= 14 * dt; p.pos.addScaledVector(p.vel, dt);
+      if (G.pickupFloat) p.vel.multiplyScalar(Math.exp(-2.5 * dt)); else p.vel.y -= 14 * dt; p.pos.addScaledVector(p.vel, dt);
       const floor = (G.world ? G.world.groundHeightAt(p.pos.x, p.pos.z, p.pos.y) : 0) + 0.5;
       if (p.pos.y < floor) { p.pos.y = floor; p.vel.set(0, 0, 0); }
       const bob = Math.sin(p.t * 3) * 0.1; p.mesh.position.y += bob * dt * 3;
@@ -257,8 +257,8 @@ export const Pickups = {
       if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.col.r, p.col.g, p.col.b, 0.6);
       if (P && !P.dead) {
         const d = P.center().distanceTo(p.pos);
-        if (p.magnet && d < 5 && P.wants(p.type)) { const k = P.center().sub(p.pos).normalize().multiplyScalar(18 * dt); p.pos.add(k); }
-        if (d < 1.4 && P.wants(p.type)) { P.collect(p); this.remove(i); continue; }
+        if (p.magnet && d < (P.magnetR || 5) && P.wants(p.type)) { const k = P.center().sub(p.pos).normalize().multiplyScalar(18 * dt); p.pos.add(k); }
+        if (d < (P.pickR || 1.4) && P.wants(p.type)) { P.collect(p); this.remove(i); continue; }
       }
       if (p.life <= 0) this.remove(i);
       else if (p.life < 3) p.mesh.visible = Math.floor(p.life * 8) % 2 === 0;

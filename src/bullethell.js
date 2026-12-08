@@ -19,6 +19,7 @@ function shot(boss, pos, dir, o = {}) {
 }
 const toPlayer = (from) => G.player ? G.player.center().sub(from).normalize() : V3(0, 0, 1);
 const flatToPlayer = (from) => { const d = toPlayer(from); d.y = 0; return d.normalize(); };
+function basisTo(d) { const f = d.clone().normalize(); const r = Math.abs(f.y) > 0.95 ? V3(1, 0, 0) : V3().crossVectors(f, UP).normalize(); const u = V3().crossVectors(r, f).normalize(); return { f, r, u }; }
 function pointSegDist(p, a, b) { const ab = b.clone().sub(a); const t = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(a.clone().addScaledVector(ab, t)); }
 
 export const Patterns = {
@@ -207,9 +208,70 @@ export const Patterns = {
     }
     yield 0.5;
   },
-  // ---- SUMMON: call reinforcements (drop pods / dropship)
+  // ======== airborne / zero-g patterns: aimed in full 3D, for bosses fought in the sky or in space ========
+  // ---- FAN3D: waves of a rows x cols grid of shots in a cone toward the player, with a gap to slip through
+  *fan3d(boss, o = {}) {
+    const rows = o.rows || 3, cols = o.cols || 9, spread = o.spread || 0.55, waves = o.waves || 3;
+    boss.setAnim && boss.setAnim('throw'); FX.chargeUp(() => boss.muzzle(), 0.45, [1, 0.4, 0.8], 1.6); SFX.play('warn', boss.pos, 0.6); yield 0.45;
+    for (let w = 0; w < waves; w++) {
+      const m = boss.muzzle(); const B = basisTo(toPlayer(m)); const gr = randi(0, rows - 1), gc = randi(1, cols - 2);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (r === gr && Math.abs(c - gc) <= 1) continue;
+        const sx = (c / (cols - 1) - 0.5) * spread * 2, sy = rows > 1 ? (r / (rows - 1) - 0.5) * spread * 1.1 : 0;
+        shot(boss, m, B.f.clone().addScaledVector(B.r, sx).addScaledVector(B.u, sy), Object.assign({ speed: 20, size: 0.4 }, o));
+      }
+      SFX.play('bossShot', m, 0.9); FX.flash(m, o.color || 0xff50e0, 18, 0.12, 14); yield o.gap || 0.55;
+    }
+  },
+  // ---- SPHERE3D: an even shell of shots in every direction (golden spiral), staggered waves
+  *sphere3d(boss, o = {}) {
+    const n = Math.round((o.count || 60) * Math.sqrt(D())), waves = o.waves || 2;
+    boss.setAnim && boss.setAnim('power'); FX.chargeUp(() => boss.muzzle(), 0.7, [1, 0.5, 1], 3); SFX.play('charge', boss.pos, 0.7); yield 0.7;
+    for (let w = 0; w < waves; w++) {
+      const m = boss.muzzle(); const rot = w * 0.6 + rand(0, 1);
+      for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), th = i * 2.39996 + rot; shot(boss, m, V3(Math.cos(th) * rr, y, Math.sin(th) * rr), Object.assign({ speed: 14, size: 0.45 }, o)); }
+      SFX.play('bossShot', m, 1); FX.sphereBlast(m.clone(), 4, o.color || 0xff60ff, 0.25); yield o.gap || 0.6;
+    }
+  },
+  // ---- HELIX: rotating arms on a cone aimed at the player — a corkscrew of shots you circle around
+  *helix(boss, o = {}) {
+    const arms = o.arms || 3, dur = o.duration || 3.5, rate = (o.rate || 14) * D(), cone = o.cone || 0.32, spin = o.spin || 3;
+    boss.setAnim && boss.setAnim('throw'); SFX.play('charge', boss.pos, 0.4); yield 0.4;
+    let t = 0, acc = 0, ang = rand(0, 6.28);
+    while (t < dur) {
+      t += G.dt; acc += rate * G.dt; ang += spin * G.dt;
+      while (acc >= 1) { acc--; const m = boss.muzzle(); const B = basisTo(toPlayer(m));
+        for (let a = 0; a < arms; a++) { const th = ang + a / arms * Math.PI * 2; shot(boss, m, B.f.clone().multiplyScalar(Math.cos(cone)).addScaledVector(B.r, Math.cos(th) * Math.sin(cone)).addScaledVector(B.u, Math.sin(th) * Math.sin(cone)), Object.assign({ speed: 18, size: 0.38 }, o)); }
+        SFX.play('bossShot', m, 0.4); }
+      yield null;
+    }
+  },
+  // ---- DEATHBALL: a long charge overhead, then a huge slow orb that drifts at the player and bursts into a shell
+  *deathball(boss, o = {}) {
+    const charge = o.charge || 1.6, size = o.size || 2.2; boss.setAnim && boss.setAnim('charge');
+    FX.chargeUp(() => boss.muzzle().add(V3(0, 2, 0)), charge, [1, 0.3, 0.5], 5); SFX.play('beamWarn', boss.pos, 1); shout((boss.def && boss.def.sprite) || 'boss', 'charge', boss.pos, 1.3); yield charge;
+    boss.setAnim && boss.setAnim('beam');
+    const m = boss.muzzle().add(V3(0, 2, 0)); const burst = Math.round((o.burst || 40) * Math.sqrt(D()));
+    const pr = Proj.spawn({ pos: m, vel: toPlayer(m).multiplyScalar(o.speed || 9), team: boss.team || 'ff', dmg: (o.dmg || 45) * (G.difficultyDmg || 1), radius: size, size, color: o.color ?? 0xff4080, life: o.life || 5, owner: boss, kind: 'boss', explode: 7, homing: 0.5, stretch: 0 });
+    const pop = at => { for (let i = 0; i < burst; i++) { const y = 1 - (i + 0.5) / burst * 2, rr = Math.sqrt(1 - y * y), th = i * 2.39996; shot(boss, at.clone(), V3(Math.cos(th) * rr, y, Math.sin(th) * rr), { speed: 13, size: 0.4, color: o.burstColor ?? 0xff70c0 }); } };
+    if (pr) { let done = false; pr.onHit = (p, at) => { if (!done) { done = true; pop(at); } }; Tasks.run((function* () { const life = pr.life; let t = 0; while (t < life - 0.05 && pr.alive && !done) { t += G.dt; yield null; } if (!done && pr.owner === boss) { done = true; pr.alive = false; FX.explosion(pr.p.clone(), 6); pop(pr.p.clone()); } })()); }
+    SFX.play('plasma', m, 1.2); yield 1;
+  },
+  // ---- BROADSIDE: a battery of turrets along the hull, each firing an aimed burst in turn
+  *broadside(boss, o = {}) {
+    const guns = o.guns || 6, len = o.length || 30, bursts = o.bursts || 3;
+    boss.setAnim && boss.setAnim('fire');
+    const pts = () => { const c = boss.muzzle(); const to = toPlayer(c); const side = V3().crossVectors(to, UP).normalize(); return Array.from({ length: guns }, (_, i) => c.clone().addScaledVector(side, (i / (guns - 1) - 0.5) * len).add(V3(0, (i % 2) * 2 - 1, 0))); };
+    for (const p of pts()) FX.flash(p, 0xffd060, 10, 0.3, 10); SFX.play('warn', boss.pos, 0.7); yield 0.5;
+    for (let b = 0; b < bursts; b++) {
+      for (const p of pts()) { const d = toPlayer(p); for (let k = -1; k <= 1; k++) { const dd = d.clone(); dd.x += k * 0.05 + rand(-0.02, 0.02); dd.y += rand(-0.03, 0.03); dd.z += -k * 0.05; shot(boss, p, dd, Object.assign({ speed: 26, size: 0.32, color: 0xffb040 }, o)); } FX.flash(p, 0xffd060, 6, 0.08, 6); }
+      SFX.play('rifle', boss.pos, 1); yield o.gap || 0.35;
+    }
+  },
+  // ---- SUMMON: call reinforcements (drop pods / dropship / out of a hangar in the air)
   *summon(boss, o = {}) {
     boss.setAnim && boss.setAnim('power'); const n = o.count || 4; const type = o.type || 'ffSoldier';
+    if (o.air) { for (let i = 0; i < n; i++) { const p = boss.pos.clone().add(V3(rand(-12, 12), rand(-4, 2), rand(-12, 12))); FX.kiBurst(p, [1, 0.7, 0.4], 12, 6, 0.3); const a = spawn(Array.isArray(type) ? pick(type) : type, p); a.fly = true; a.aware = true; a.target = G.player; if (o.noShadow) a.body.shadow.visible = false; yield 0.25; } yield 0.6; return; }
     if (o.dropship) { const p = G.world.randomOpenPoint(boss.pos.x, boss.pos.z, 10, 25); G.world.dropship(p, 'ff', at => { for (let i = 0; i < n; i++) spawn(Array.isArray(type) ? pick(type) : type, G.world.randomOpenPoint(at.x, at.z, 1, 5)); }); yield 1; return; }
     for (let i = 0; i < n; i++) {
       const p = G.world.randomOpenPoint(boss.pos.x, boss.pos.z, 8, 22); const pp = p.clone();

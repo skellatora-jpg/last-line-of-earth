@@ -215,7 +215,7 @@ export class Actor {
     this.vel.x += (wish.x * speed - this.vel.x) * Math.min(1, accel * dt); this.vel.z += (wish.z * speed - this.vel.z) * Math.min(1, accel * dt);
     if (this.knockV.lengthSq() > 0.01) { this.vel.add(this.knockV); this.knockV.set(0, 0, 0); }
     if (this.fly) {
-      const desired = (tp ? Math.max(2.5, tp.y - 1 + Math.sin(G.time + this.id) * 2) : 0) + this.altitude * 0.6;
+      const desired = (tp ? Math.max(2.5, tp.y - 1 + Math.sin(G.time + this.id) * 2) : this.homeY || 0) + this.altitude * 0.6; // homeY: hover height with no target (orbit fights have no ground to settle to)
       this.vel.y += ((desired - this.pos.y) * 2 - this.vel.y) * Math.min(1, 3 * dt);
       if (ai === 'flyer' && this.hero) FX.aura(this.center(), [1, 0.85, 0.3], 0.6);
     } else this.vel.y -= 24 * dt;
