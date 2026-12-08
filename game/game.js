@@ -40355,7 +40355,13 @@ void main() {
           this.mesh.rotation.y = viewYaw;
           let rel = viewYaw - facing;
           rel = (rel % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-          const idx = Math.round(rel / (Math.PI / 4));
+          const f = rel / (Math.PI / 4);
+          let idx = Math.round(f);
+          if (this.vIdx !== void 0) {
+            const d = Math.abs(((f - this.vIdx) % 8 + 12) % 8 - 4);
+            if (d < 0.68) idx = this.vIdx;
+          }
+          this.vIdx = idx;
           let row = Math.min(4, Math.abs(idx));
           this.setFrame(frame, row, idx > 0 && row !== 0 && row !== 4);
           if (this.flashT > 0) {
@@ -40699,6 +40705,19 @@ void main() {
           };
           requestAnimationFrame(step);
         }
+        reFollow() {
+          const W2 = G.world, f = this.follow;
+          if (!f) return;
+          for (let i = 0; i < 12; i++) {
+            const o = V3(rand(-5, 5), 0, rand(-5, 5));
+            if (o.length() < 2.5) continue;
+            if (W2.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) {
+              this.followOffset = o;
+              return;
+            }
+          }
+          this.followOffset = V3(rand(-2, 2), 0, rand(1.5, 3));
+        }
         alertNow() {
           this.aware = true;
           if (G.player && hostile(this.team, "player")) this.target = G.player;
@@ -40868,6 +40887,7 @@ void main() {
           if (G.state === "play") this.body.group.visible = pd2 > 0.8;
           else if (pd2 <= 0.8) this.body.group.visible = true;
           if (wish.lengthSq() > 1) wish.normalize();
+          else if (wish.lengthSq() < 0.04) wish.set(0, 0, 0);
           if (this.painT > 0) speed *= 0.3;
           const accel = this.grounded || this.fly ? 10 : 2;
           this.vel.x += (wish.x * speed - this.vel.x) * Math.min(1, accel * dt);
@@ -40895,14 +40915,26 @@ void main() {
               this.slideT = 0.7;
             }
             this.stuckT += dt;
-            if (this.grounded && this.stuckT > 0.25 && !this.fly) {
+            this.wallT = (this.wallT || 0) + dt;
+            if (this.follow && !this.target && this.wallT > 0.6) {
+              this.reFollow();
+              this.wallT = 0;
+            } else if (this.grounded && this.stuckT > 0.25 && !this.fly && !(this.follow && !this.target)) {
               this.vel.y = 7;
               this.stuckT = 0;
             }
-            this.strafeDir *= -1;
-          } else this.stuckT = 0;
+            if (!(this.slideT > 0.65)) this.strafeDir *= -1;
+          } else {
+            this.stuckT = 0;
+            this.wallT = Math.max(0, (this.wallT || 0) - dt);
+          }
           const moved = Math.hypot(this.pos.x - before.x, this.pos.z - before.z);
           this.walkDist += moved;
+          {
+            const sp = dt > 0 ? moved / dt : 0;
+            this.spS = (this.spS || 0) + (sp - (this.spS || 0)) * Math.min(1, dt * 8);
+            this.walking = this.walking ? this.spS > 0.45 : this.spS > 1;
+          }
           if (this.grounded && moved > 0.01 && Math.random() < dt * 0.25 && !isFriendly(this.team)) creature(this.pos, this.T.vox, 0.35, "grunt");
           let frame;
           if (this.painT > 0) frame = FRAMES.pain[0];
@@ -40913,10 +40945,17 @@ void main() {
           } else if (!this.grounded && !this.fly) frame = 14;
           else if (this.fly && Math.hypot(this.vel.x, this.vel.z) > 3) frame = 14;
           else if (firing || this.aimT > 0) frame = FRAMES.aim[0];
-          else if (moved > 5e-3) frame = FRAMES.walk[Math.floor(this.walkDist * 1.4) % 4];
+          else if (this.walking) frame = FRAMES.walk[Math.floor(this.walkDist * 1.4) % 4];
           else frame = FRAMES.idle[0];
           if (this.aimT > 0) this.aimT -= dt;
-          this.body.update(this.pos, this.facing, frame, dt, G.world.ambientLight || 1);
+          if (this.faceS === void 0) this.faceS = this.facing;
+          {
+            let df = this.facing - this.faceS;
+            df = Math.atan2(Math.sin(df), Math.cos(df));
+            const mx = 9 * dt;
+            this.faceS += Math.abs(df) < mx ? df : Math.sign(df) * mx;
+          }
+          this.body.update(this.pos, this.faceS, frame, dt, G.world.ambientLight || 1);
           if (G.player && !hostile(this.team, "player")) {
             const dx = this.pos.x - G.camera.position.x, dz = this.pos.z - G.camera.position.z;
             this.body.mesh.visible = dx * dx + dz * dz > 2.6;
@@ -41906,10 +41945,10 @@ void main() {
           const e = document.createElement("div");
           e.className = "bosscard";
           e.style.setProperty("--bc", col);
-          e.innerHTML = `<div class="bc-flash"></div><div class="bc-band bc-b1"></div><div class="bc-band bc-b2"></div><div class="bc-lines"></div>` + (p ? `<div class="bc-por"><img src="${p}"></div>` : `<div class="bc-por bc-lock"><i></i><i></i><b>${info.tag || "TARGET"}</b></div>`) + `<div class="bc-txt"><div class="bc-vs">\u2014 WARNING \u2014</div><div class="bc-name">${b.def.name}</div><div class="bc-sub">${b.def.sub}</div><div class="bc-pl">${info.unit || "POWER LEVEL"} <span>0</span></div></div>`;
+          e.innerHTML = `<div class="bc-flash"></div><div class="bc-band bc-b1"></div><div class="bc-band bc-b2"></div><div class="bc-lines"></div>` + (p ? `<div class="bc-por"><img src="${p}"></div>` : `<div class="bc-por bc-lock"><i></i><i></i><b>${info.tag || "TARGET"}</b></div>`) + `<div class="bc-txt"><div class="bc-vs">\u2014 WARNING \u2014</div><div class="bc-name">${b.name || b.def.name}</div><div class="bc-sub">${b.sub || b.def.sub}</div><div class="bc-pl">${info.unit || "POWER LEVEL"} <span>0</span></div></div>`;
           document.getElementById("game").appendChild(e);
           document.body.classList.add("carding");
-          const pl = e.querySelector(".bc-pl span"), target = info.pl || 0, t0 = performance.now();
+          const pl = e.querySelector(".bc-pl span"), target = typeof info.pl === "number" ? Math.round(info.pl * (b.cardScale || 1) / 100) * 100 : info.pl || 0, t0 = performance.now();
           const tick = () => {
             if (!e.isConnected) return;
             const k = Math.min(1, (performance.now() - t0 - 500) / 900);
@@ -42062,7 +42101,7 @@ void main() {
           const skipKey = () => Input.hit("Enter") || Input.hit("Space") || Input.mousePressed[0];
           while (shown < text.length) {
             acc += G.dt * cps;
-            if (cine && skipKey()) {
+            if (cine && (skipKey() || G.cineSkip)) {
               shown = text.length;
               skip = true;
             }
@@ -42079,7 +42118,7 @@ void main() {
           let t = 0;
           while (t < hold) {
             t += G.dt;
-            if (cine && t > 0.15 && skipKey()) break;
+            if (cine && (G.cineSkip || t > 0.15 && skipKey())) break;
             yield null;
           }
           if (!opts.keep) box.style.display = "none";
@@ -47590,7 +47629,7 @@ void main() {
           js.forEach((p) => {
             const s = c.structure("device", p, { team: "rr", hp: 600, label: "JUNCTION", onDestroy: () => {
               down++;
-              UI.objectiveSub(`${down} / 3`);
+              UI.objectiveSub(`${down} / 3` + (G.keys.has("red") ? "" : " \u2014 and find the RED keycard"));
               SFX.play("alarm");
               if (down === 3) {
                 lay.labDoor.locked = false;
@@ -47911,7 +47950,7 @@ void main() {
               const left = LIMIT - (G.time - T0);
               orb.scale.setScalar(6 + (1 - left / LIMIT) * 14);
               orb.material.uniforms.uTime.value = G.time;
-              UI.objectiveSub(`ANCHORS: ${anchors} \u2014 <b>${Math.ceil(left)}s</b>`);
+              UI.objectiveSub(`Climb the wrecks \u2014 ANCHORS: ${anchors} \u2014 <b>${Math.ceil(left)}s</b>`);
               if (left <= 0) {
                 rainTask.kill();
                 c.fail("The Supernova reached the surface.");
@@ -48082,9 +48121,10 @@ void main() {
           yield tick;
         }
         *waves(list, opts = {}) {
+          const osEl = UI.obj.querySelector(".os"), base = osEl && !/^Wave \d/.test(osEl.textContent) ? osEl.innerHTML : "";
           for (let i = 0; i < list.length; i++) {
             const w = list[i];
-            UI.objectiveSub(`Wave ${i + 1} / ${list.length}`);
+            UI.objectiveSub((base ? base + " \u2014 " : "") + `Wave ${i + 1} / ${list.length}`);
             const at = w.at || G.world.randomOpenPoint(this.P.pos.x, this.P.pos.z, 25, 45);
             if (w.drop) this.drop(at, w.types, w.n);
             else if (w.pods) this.pods(at, w.types, w.n);
@@ -48099,6 +48139,12 @@ void main() {
         }
         boss(id, pos, o = {}) {
           const b = spawnBoss(id, pos, o);
+          if (o.name) b.name = o.name;
+          if (o.sub) b.sub = o.sub;
+          if (o.hpMult) {
+            b.maxHp = b.hp = b.maxHp * o.hpMult;
+            b.cardScale = o.hpMult;
+          }
           UI.setBoss(b, o.objectiveText);
           UI.bossCard(b);
           Music.play(o.music || "boss", 1);
@@ -48140,6 +48186,10 @@ void main() {
               this.P.iframes = 1;
             }
             UI.subs.style.display = "none";
+            if (G.cineSkip) {
+              const cd = document.getElementById("card");
+              if (cd) cd.classList.remove("show");
+            }
           }
         }
         *cam(from, to, lookA, lookB, dur = 3, ease = true) {
@@ -48209,9 +48259,7 @@ void main() {
             yield* c.waves([{ at: V3(0, 0, 20), types: ["ffElite", "ffSoldier"], n: 6, pods: true }, { at: V3(-30, 0, -20), types: ["ffElite", "ffElite", "ffHeavy"], n: 6, pods: true }, { at: V3(30, 0, -40), types: ["ffElite"], n: 6, pods: true }]);
             c.objective("Bounty target: Kragg's brother, Grukk");
             let d = false;
-            const b = c.boss("kragg", V3(0, 0, -20), { onDefeat: () => d = true });
-            b.name = "GRUKK THE LESSER";
-            b.maxHp = b.hp = b.maxHp * 0.7;
+            const b = c.boss("kragg", V3(0, 0, -20), { onDefeat: () => d = true, name: "GRUKK THE LESSER", sub: "Kragg's little brother \u2014 Bounty Target", hpMult: 0.7 });
             yield () => d;
           }
         },
@@ -48349,7 +48397,9 @@ void main() {
         *script(c) {
           const list = ["kragg", "nyx", "voss", "zorvath2"];
           for (let i = 0; i < list.length; i++) {
+            c.objective(`Boss Rush \u2014 Round ${i + 1} / ${list.length}`, "One life. Supplies drop between rounds.");
             UI.banner(`ROUND ${i + 1}`, "");
+            yield 1.6;
             let d = false;
             const b = c.boss(list[i], V3(0, list[i] === "nyx" || list[i] === "zorvath2" ? 7 : 0, -15), { onDefeat: () => d = true });
             if (list[i] === "zorvath2") b.def.phases[1].attacks = b.def.phases[0].attacks;
@@ -48455,7 +48505,18 @@ void main() {
           G.hitStop -= dt;
           dt *= 0.05;
         }
+        if (G.state === "cutscene") {
+          const held = Input.down("Space") || Input.down("Enter") || Input.mouse[0];
+          G.skipHold = held ? (G.skipHold || 0) + dt : 0;
+          if (G.skipHold > 0.6) G.cineSkip = true;
+          const sh = document.getElementById("skipfill");
+          if (sh) sh.style.width = (G.cineSkip ? 100 : Math.min(100, (G.skipHold || 0) / 0.6 * 100)) + "%";
+        } else {
+          G.cineSkip = false;
+          G.skipHold = 0;
+        }
         dt *= G.timeScale;
+        if (G.state === "cutscene" && G.cineSkip) dt = 0.1;
         G.dt = dt;
         G.time += dt;
         const inGame = G.state === "play" || G.state === "cutscene" || G.state === "dead";
@@ -48903,7 +48964,9 @@ void main() {
       }
       window.DBG = { start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         G.player.maxHp = G.player.hp = 99999;
-      }, G, UI, Level, FX, SFX, Pickups, Music, spawn, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+      }, G, UI, Level, FX, SFX, Pickups, Music, spawn, skip: () => {
+        G.cineSkip = true;
+      } };
       boot().catch((e) => {
         console.error(e);
         $2("loadtxt").textContent = "Failed to start: " + e.message;

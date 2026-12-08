@@ -98,7 +98,7 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
     // objectives
     let down = 0; const js = [V3(-51, 0, 26), V3(52, 0, 36), V3(16, 0, -12)];
     c.objective('Sabotage the power junctions', '0 / 3 — and find the RED keycard');
-    js.forEach(p => { const s = c.structure('device', p, { team: 'rr', hp: 600, label: 'JUNCTION', onDestroy: () => { down++; UI.objectiveSub(`${down} / 3`); SFX.play('alarm'); if (down === 3) { lay.labDoor.locked = false; c.radio('dot', 'All three down! The lab door\'s unlocked — if you\'ve got the RED card.'); c.objective('Enter the Project LAST LINE lab', G.keys.has('red') ? 'You have the RED keycard' : 'Get the RED keycard from the security office'); } } }); UI.marker(() => s.dead ? null : s.center(), 'JUNCTION', '#ff4040'); });
+    js.forEach(p => { const s = c.structure('device', p, { team: 'rr', hp: 600, label: 'JUNCTION', onDestroy: () => { down++; UI.objectiveSub(`${down} / 3` + (G.keys.has('red') ? '' : ' — and find the RED keycard')); SFX.play('alarm'); if (down === 3) { lay.labDoor.locked = false; c.radio('dot', 'All three down! The lab door\'s unlocked — if you\'ve got the RED card.'); c.objective('Enter the Project LAST LINE lab', G.keys.has('red') ? 'You have the RED keycard' : 'Get the RED keycard from the security office'); } } }); UI.marker(() => s.dead ? null : s.center(), 'JUNCTION', '#ff4040'); });
     L.key('red', V3(-22, 1, 52), () => c.radio('dot', 'Red card! That opens the lab once the junctions are down.'));
     yield () => down >= 3 && G.keys.has('red');
     c.objective('Enter the Project LAST LINE lab'); const labMk = UI.marker(() => V3(0, 2, -16), 'LAB DOOR', '#ff4040'); yield () => lay.labDoor.open; labMk.remove();
@@ -346,7 +346,7 @@ export const M12 = { id: 'm12', act: 3, title: 'Last Line of Earth', loc: 'Diabl
       [V3(40, 8, 40), V3(-40, 8, 40), V3(40, 8, -40), V3(-40, 8, -40)].forEach(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 1300, label: 'ANCHOR', collide: false, onDestroy: () => { anchors--; } }); UI.marker(() => s.dead ? null : s.center(), 'ANCHOR', '#ff8030'); L.group(['ffSoldier', 'ffElite'], [p.clone().add(V3(3, 0.2, 0)), p.clone().add(V3(-3, 0.2, 0))]); });
       c.objective('Destroy the 4 Supernova anchors', 'Climb the wrecks — before the Supernova lands!');
       const rainTask = Tasks.run((function* () { while (true) { yield 3; G.world.artillery(c.P.pos.clone().add(V3(rand(-10, 10), 0, rand(-10, 10))), 5, 1.5, 40); } })());
-      while (anchors > 0) { const left = LIMIT - (G.time - T0); orb.scale.setScalar(6 + (1 - left / LIMIT) * 14); orb.material.uniforms.uTime.value = G.time; UI.objectiveSub(`ANCHORS: ${anchors} — <b>${Math.ceil(left)}s</b>`); if (left <= 0) { rainTask.kill(); c.fail('The Supernova reached the surface.'); return; } yield null; }
+      while (anchors > 0) { const left = LIMIT - (G.time - T0); orb.scale.setScalar(6 + (1 - left / LIMIT) * 14); orb.material.uniforms.uTime.value = G.time; UI.objectiveSub(`Climb the wrecks — ANCHORS: ${anchors} — <b>${Math.ceil(left)}s</b>`); if (left <= 0) { rainTask.kill(); c.fail('The Supernova reached the surface.'); return; } yield null; }
       rainTask.kill();
       yield* c.cine(function* (c) {
         yield* c.cam(V3(0, 3, 30), V3(0, 6, 22), V3(0, 30, -20), V3(0, 30, -20), 2.5);

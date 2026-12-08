@@ -63,6 +63,7 @@ html,body { margin:0; height:100%; overflow:hidden; background:#000; color:#eee;
 .sp { font:15px var(--fh); letter-spacing:1px; color:var(--gold); } .sp i { color:var(--blue); font-style:normal; font-size:11px; } .tx { font-size:16px; line-height:1.35; }
 #subtitle { left:50%; bottom:13vh; transform:translateX(-50%); width:min(900px,80vw); display:flex; gap:14px; align-items:center; background:rgba(0,0,0,.55); padding:10px 16px; border-radius:4px; }
 #subtitle img { width:96px; height:96px; } #subtitle .tx { font-size:20px; } #subtitle.narr { background:none; justify-content:center; text-align:center; } #subtitle.narr .tx { font-style:italic; color:#f0e0c0; font-size:22px; }
+#skiphint { display:none; position:fixed; right:28px; bottom:14px; z-index:70; color:#cfc6b0; font:700 12px var(--fh); letter-spacing:2px; opacity:.75; } #letterbox.on #skiphint { display:block; } #skiphint i { display:block; height:3px; margin-top:4px; background:rgba(255,255,255,.15); } #skiphint b { display:block; height:100%; width:0; background:#ffd040; }
 #letterbox::before,#letterbox::after { content:''; position:fixed; left:0; right:0; height:0; background:#000; transition:height .6s; z-index:5; } #letterbox::before { top:0; } #letterbox::after { bottom:0; } #letterbox.on::before,#letterbox.on::after { height:11vh; }
 #fade { inset:0; background:#000; opacity:0; z-index:6; }
 #subtitle, #card, #radio, #banner { z-index:7; }
@@ -336,7 +337,7 @@ button.primary, button.gold { box-shadow:inset 0 0 0 1px #ffe9a0, inset 4px 0 0 
   <div id="subtitle" style="display:none"></div>
   <div id="dialog"></div>
   <div id="banner"></div><div id="card"></div>
-  <div id="letterbox"></div><div id="fade"></div>
+  <div id="letterbox"><div id="skiphint">HOLD SPACE TO SKIP<i><b id="skipfill"></b></i></div></div><div id="fade"></div>
   <div id="menu" style="display:none"></div>
 </div>
 <div id="loading"><div class="l1">DRAGON BALL: LAST LINE OF EARTH</div><div id="loadtxt">Loading…</div></div>

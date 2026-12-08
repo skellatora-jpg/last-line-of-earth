@@ -47,7 +47,13 @@ function loop(now) {
   let dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
   if (G.state === 'paused') dt = 0;
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.05; }
-  dt *= G.timeScale; G.dt = dt; G.time += dt;
+  // cutscenes: hold Space / Enter / click to fast-forward the whole scene (everything it sets up still happens)
+  if (G.state === 'cutscene') {
+    const held = Input.down('Space') || Input.down('Enter') || Input.mouse[0];
+    G.skipHold = held ? (G.skipHold || 0) + dt : 0; if (G.skipHold > 0.6) G.cineSkip = true;
+    const sh = document.getElementById('skipfill'); if (sh) sh.style.width = (G.cineSkip ? 100 : Math.min(100, (G.skipHold || 0) / 0.6 * 100)) + '%';
+  } else { G.cineSkip = false; G.skipHold = 0; }
+  dt *= G.timeScale; if (G.state === 'cutscene' && G.cineSkip) dt = 0.1; G.dt = dt; G.time += dt;
   const inGame = G.state === 'play' || G.state === 'cutscene' || G.state === 'dead';
   UI.hud.style.display = inGame || G.state === 'paused' ? '' : 'none';
   if (inGame) {
@@ -299,7 +305,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, spawn: spawnActor, skip: () => G.missionCtx && (G.missionCtx.skip = true) };
+window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

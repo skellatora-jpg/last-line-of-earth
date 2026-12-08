@@ -74,7 +74,10 @@ export class SpriteBody {
     const cam = G.camera.position; const viewYaw = Math.atan2(cam.x - pos.x, cam.z - pos.z);
     this.mesh.rotation.y = viewYaw;
     let rel = viewYaw - facing; rel = ((rel % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-    const idx = Math.round(rel / (Math.PI / 4)); let row = Math.min(4, Math.abs(idx));
+    // hysteresis: keep the current view until the angle is clearly past the boundary, so sprites don't flicker between views/mirrors
+    const f = rel / (Math.PI / 4); let idx = Math.round(f);
+    if (this.vIdx !== undefined) { const d = Math.abs(((f - this.vIdx) % 8 + 12) % 8 - 4); if (d < 0.68) idx = this.vIdx; }
+    this.vIdx = idx; let row = Math.min(4, Math.abs(idx));
     // rendered rows rotate the character to its left (+yaw); mirror for the other side
     this.setFrame(frame, row, idx > 0 && row !== 0 && row !== 4);
     if (this.flashT > 0) { this.flashT -= dt; this.mat.color.setRGB(2.4, 2.4, 2.4); }

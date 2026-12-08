@@ -37,8 +37,9 @@ export class Ctx {
   *reach(pos, r = 5, label = 'GO') { const mk = UI.marker(() => pos.clone().setY(pos.y + 2), label); yield () => this.P.pos.distanceTo(pos) < r; mk.remove(); SFX.play('objective'); }
   *survive(seconds, label = 'SURVIVE') { const t0 = G.time; const tick = () => { const left = Math.max(0, seconds - (G.time - t0)); UI.objectiveSub(`${label}: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</b>`); return left <= 0; }; yield tick; }
   *waves(list, opts = {}) { // list of {at:pos, types, n, drop:true|pods}
+    const osEl = UI.obj.querySelector('.os'), base = osEl && !/^Wave \d/.test(osEl.textContent) ? osEl.innerHTML : ''; // keep the objective's own instruction
     for (let i = 0; i < list.length; i++) {
-      const w = list[i]; UI.objectiveSub(`Wave ${i + 1} / ${list.length}`);
+      const w = list[i]; UI.objectiveSub((base ? base + ' — ' : '') + `Wave ${i + 1} / ${list.length}`);
       const at = w.at || G.world.randomOpenPoint(this.P.pos.x, this.P.pos.z, 25, 45);
       if (w.drop) this.drop(at, w.types, w.n); else if (w.pods) this.pods(at, w.types, w.n); else this.squad(w.types, w.n, at);
       if (w.say) this.radio(...w.say);
@@ -46,14 +47,14 @@ export class Ctx {
     }
   }
   structure(kind, pos, o) { return new Structure(kind, pos, o); }
-  boss(id, pos, o = {}) { const b = spawnBoss(id, pos, o); UI.setBoss(b, o.objectiveText); UI.bossCard(b); Music.play(o.music || 'boss', 1); return b; }
+  boss(id, pos, o = {}) { const b = spawnBoss(id, pos, o); if (o.name) b.name = o.name; if (o.sub) b.sub = o.sub; if (o.hpMult) { b.maxHp = b.hp = b.maxHp * o.hpMult; b.cardScale = o.hpMult; } UI.setBoss(b, o.objectiveText); UI.bossCard(b); Music.play(o.music || 'boss', 1); return b; }
   dragonBall(n, pos) { if (!G.save.dragonBalls.includes(n)) { const p = Pickups.spawn('dragonball', pos.clone().setY(1), { life: 1e9, data: n, vel: V3() }); p.magnet = false; } }
   intel(id, pos) { if (!G.save.intel.includes(id)) { const p = Pickups.spawn('intel', pos.clone().setY(1), { life: 1e9, data: id, vel: V3() }); } }
   supply(pos) { Pickups.spawn('bigHealth', pos.clone().setY(1), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(1, 1, 0)), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(-1, 1, 0)), { life: 1e9, vel: V3() }); const ws = ['smg', 'rocket', 'minigun', 'flamer']; Pickups.spawn('weapon', pos.clone().add(V3(0, 1, 1.6)), { life: 1e9, vel: V3(), data: ws[Math.floor(Math.random() * ws.length)] }); }
   // cutscene: freezes play, letterbox, script drives the camera
   *cine(fn) {
     const prev = G.state; G.state = 'cutscene'; G.camOverride = true; UI.letterbox(true); if (this.P) this.P.frozen = true;
-    try { yield* fn(this); } finally { G.camOverride = false; G.state = 'play'; UI.letterbox(false); if (this.P) { this.P.frozen = false; this.P.iframes = 1; } UI.subs.style.display = 'none'; }
+    try { yield* fn(this); } finally { G.camOverride = false; G.state = 'play'; UI.letterbox(false); if (this.P) { this.P.frozen = false; this.P.iframes = 1; } UI.subs.style.display = 'none'; if (G.cineSkip) { const cd = document.getElementById('card'); if (cd) cd.classList.remove('show'); } }
   }
   *cam(from, to, lookA, lookB, dur = 3, ease = true) {
     let t = 0; const c = G.camera;
@@ -100,7 +101,7 @@ function depotYard() {
 }
 export const SIDE_OPS = [
   { id: 's1', title: 'Bounty: The Elite Hunters', loc: 'Diablo Wastes', brief: 'A squad of Frieza Force elites is hunting resistance scouts. Hunt them first.', world: W('wasteland', 'dusk', 2001, { war: 0.6 }), start: { pos: START, yaw: 0 }, music: 'war', rrHostile: true, xp: 400,
-    *script(c) { c.allies('resistance', 3); c.objective('Eliminate the elite squads'); yield* c.waves([{ at: V3(0, 0, 20), types: ['ffElite', 'ffSoldier'], n: 6, pods: true }, { at: V3(-30, 0, -20), types: ['ffElite', 'ffElite', 'ffHeavy'], n: 6, pods: true }, { at: V3(30, 0, -40), types: ['ffElite'], n: 6, pods: true }]); c.objective('Bounty target: Kragg\'s brother, Grukk'); let d = false; const b = c.boss('kragg', V3(0, 0, -20), { onDefeat: () => d = true }); b.name = 'GRUKK THE LESSER'; b.maxHp = b.hp = b.maxHp * 0.7; yield () => d; } },
+    *script(c) { c.allies('resistance', 3); c.objective('Eliminate the elite squads'); yield* c.waves([{ at: V3(0, 0, 20), types: ['ffElite', 'ffSoldier'], n: 6, pods: true }, { at: V3(-30, 0, -20), types: ['ffElite', 'ffElite', 'ffHeavy'], n: 6, pods: true }, { at: V3(30, 0, -40), types: ['ffElite'], n: 6, pods: true }]); c.objective('Bounty target: Kragg\'s brother, Grukk'); let d = false; const b = c.boss('kragg', V3(0, 0, -20), { onDefeat: () => d = true, name: 'GRUKK THE LESSER', sub: "Kragg's little brother — Bounty Target", hpMult: 0.7 }); yield () => d; } },
   { id: 's2', title: 'Supply Raid', loc: 'Frieza Force Depot', brief: 'Destroy four Frieza Force supply caches before they can be airlifted out. Dragon Radar shows a signal nearby...', world: W('base', 'day', 2002, { war: 0.4, clear: [{ x: 0, z: 0, r: 20 }, { x: 0, z: 92, r: 12 }, { x: 60, z: 60, r: 7 }, { x: -60, z: 60, r: 7 }, { x: 60, z: -60, r: 7 }, { x: -60, z: -60, r: 7 }] }), start: { pos: START, yaw: 0 }, music: 'war', rrHostile: true, xp: 350,
     *script(c) { depotYard(); c.dragonBall(7, V3(0, 0, -95)); let n = 4; c.objective('Destroy the supply caches', `${n} remaining`); [V3(60, 0, 60), V3(-60, 0, 60), V3(60, 0, -60), V3(-60, 0, -60)].forEach(p => { const s = c.structure('device', p, { team: 'ff', hp: 500, label: 'CACHE', onDestroy: () => { n--; UI.objectiveSub(`${n} remaining`); } }); UI.marker(() => s.dead ? null : s.center(), 'CACHE', '#ff60ff'); c.squad(['ffSoldier', 'ffHeavy', 'saibaman'], 5, p); }); const t = Tasks.run((function* () { while (true) { yield 30; c.drop(c.P.pos.clone().add(V3(20, 0, 0)), ['ffSoldier', 'ffElite'], 5); } })()); yield () => n <= 0; t.kill(); yield* c.waitClear(40, 1); } },
   { id: 's3', title: 'Rescue Run', loc: 'East City — Outskirts', brief: 'A shelter is under attack. Get the civilians to the shuttle.', world: W('city', 'dusk', 2003, { war: 0.6 }), start: { pos: START, yaw: 0 }, music: 'tense', rrHostile: true, xp: 350,
@@ -127,7 +128,7 @@ export const BOSS_RUSH = { id: 'bossrush', title: 'Boss Rush', loc: 'Memory of t
   *script(c) {
     const list = ['kragg', 'nyx', 'voss', 'zorvath2'];
     for (let i = 0; i < list.length; i++) {
-      UI.banner(`ROUND ${i + 1}`, ''); let d = false; const b = c.boss(list[i], V3(0, list[i] === 'nyx' || list[i] === 'zorvath2' ? 7 : 0, -15), { onDefeat: () => d = true });
+      c.objective(`Boss Rush — Round ${i + 1} / ${list.length}`, 'One life. Supplies drop between rounds.'); UI.banner(`ROUND ${i + 1}`, ''); yield 1.6; let d = false; const b = c.boss(list[i], V3(0, list[i] === 'nyx' || list[i] === 'zorvath2' ? 7 : 0, -15), { onDefeat: () => d = true });
       if (list[i] === 'zorvath2') b.def.phases[1].attacks = b.def.phases[0].attacks; // no scripted supernova in rush
       yield () => d; yield 3; c.supply(c.P.pos.clone().add(V3(2, 0, 2))); c.P.hp = Math.min(c.P.maxHp, c.P.hp + 50); yield 2;
     }

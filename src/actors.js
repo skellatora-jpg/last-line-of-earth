@@ -139,6 +139,11 @@ export class Actor {
     const m = new THREE.Mesh(geo, mat); m.position.copy(this.body.group.position); m.rotation.copy(src.rotation); G.scene.add(m);
     let t = 0; const step = () => { t += G.dt || 0.016; mat.opacity = 0.55 * (1 - t / 0.35); if (t < 0.35) requestAnimationFrame(step); else { G.scene.remove(m); geo.dispose(); mat.dispose(); } }; requestAnimationFrame(step);
   }
+  reFollow() { // pick a follow spot beside the leader that isn't inside a wall
+    const W = G.world, f = this.follow; if (!f) return;
+    for (let i = 0; i < 12; i++) { const o = V3(rand(-5, 5), 0, rand(-5, 5)); if (o.length() < 2.5) continue; if (W.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) { this.followOffset = o; return; } }
+    this.followOffset = V3(rand(-2, 2), 0, rand(1.5, 3));
+  }
   alertNow() { this.aware = true; if (G.player && hostile(this.team, 'player')) this.target = G.player; }
   targetPos(t) { return t.center ? t.center() : t.pos; }
   update(dt) {
@@ -201,7 +206,7 @@ export class Actor {
       const fx = -Math.sin(pl.yaw ?? G.camera.rotation.y), fz = -Math.cos(pl.yaw ?? G.camera.rotation.y); const along = dx * fx + dz * fz, side = dx * fz - dz * fx;
       if (along > 0 && along < 7 && Math.abs(side) < 1.6) { const sgn = side >= 0 ? 1 : -1; wish.x += fz * sgn * 1.4; wish.z += -fx * sgn * 1.4; } }
     if (G.state === 'play') this.body.group.visible = pd2 > 0.8; else if (pd2 <= 0.8) this.body.group.visible = true;
-    if (wish.lengthSq() > 1) wish.normalize();
+    if (wish.lengthSq() > 1) wish.normalize(); else if (wish.lengthSq() < 0.04) wish.set(0, 0, 0);
     if (this.painT > 0) speed *= 0.3;
     // movement integration
     const accel = this.grounded || this.fly ? 10 : 2;
@@ -216,9 +221,10 @@ export class Actor {
     this.pos.addScaledVector(this.vel, dt);
     const res = W.collide(this.pos, this.vel, this.radius, this.height);
     this.grounded = res.ground || this.pos.y <= 0.001;
-    if (res.wall && wish.lengthSq() > 0.1) { if (res.wallNormal && !(this.slideT > 0)) { const n = res.wallNormal; const t = V3(-n.z, 0, n.x); const dd = t.x * wish.x + t.z * wish.z; if (Math.abs(dd) < 0.25 ? this.strafeDir < 0 : dd < 0) t.negate(); this.slideDir = t; this.slideT = 0.7; } this.stuckT += dt; if (this.grounded && this.stuckT > 0.25 && !this.fly) { this.vel.y = 7; this.stuckT = 0; } this.strafeDir *= -1; }
-    else this.stuckT = 0;
+    if (res.wall && wish.lengthSq() > 0.1) { if (res.wallNormal && !(this.slideT > 0)) { const n = res.wallNormal; const t = V3(-n.z, 0, n.x); const dd = t.x * wish.x + t.z * wish.z; if (Math.abs(dd) < 0.25 ? this.strafeDir < 0 : dd < 0) t.negate(); this.slideDir = t; this.slideT = 0.7; } this.stuckT += dt; this.wallT = (this.wallT || 0) + dt; if (this.follow && !this.target && this.wallT > 0.6) { this.reFollow(); this.wallT = 0; } else if (this.grounded && this.stuckT > 0.25 && !this.fly && !(this.follow && !this.target)) { this.vel.y = 7; this.stuckT = 0; } if (!(this.slideT > 0.65)) this.strafeDir *= -1; }
+    else { this.stuckT = 0; this.wallT = Math.max(0, (this.wallT || 0) - dt); }
     const moved = Math.hypot(this.pos.x - before.x, this.pos.z - before.z); this.walkDist += moved;
+    { const sp = dt > 0 ? moved / dt : 0; this.spS = (this.spS || 0) + (sp - (this.spS || 0)) * Math.min(1, dt * 8); this.walking = this.walking ? this.spS > 0.45 : this.spS > 1.0; }
     if (this.grounded && moved > 0.01 && Math.random() < dt * 0.25 && !isFriendly(this.team)) creature(this.pos, this.T.vox, 0.35, 'grunt');
     // animation frame
     let frame;
@@ -228,10 +234,11 @@ export class Actor {
     else if (!this.grounded && !this.fly) frame = 14;
     else if (this.fly && Math.hypot(this.vel.x, this.vel.z) > 3) frame = 14;
     else if (firing || this.aimT > 0) frame = FRAMES.aim[0];
-    else if (moved > 0.005) frame = FRAMES.walk[Math.floor(this.walkDist * 1.4) % 4];
+    else if (this.walking) frame = FRAMES.walk[Math.floor(this.walkDist * 1.4) % 4];
     else frame = FRAMES.idle[0];
     if (this.aimT > 0) this.aimT -= dt;
-    this.body.update(this.pos, this.facing, frame, dt, G.world.ambientLight || 1);
+    if (this.faceS === undefined) this.faceS = this.facing; { let df = this.facing - this.faceS; df = Math.atan2(Math.sin(df), Math.cos(df)); const mx = 9 * dt; this.faceS += Math.abs(df) < mx ? df : Math.sign(df) * mx; }
+    this.body.update(this.pos, this.faceS, frame, dt, G.world.ambientLight || 1);
     if (G.player && !hostile(this.team, 'player')) { const dx = this.pos.x - G.camera.position.x, dz = this.pos.z - G.camera.position.z; this.body.mesh.visible = dx * dx + dz * dz > 2.6; } // friendlies never block the view at point-blank range
     if (this.fly) this.body.shadow.position.y = -this.pos.y + 0.05; else this.body.shadow.position.y = 0.04;
   }

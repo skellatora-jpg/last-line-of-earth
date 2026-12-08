@@ -157,9 +157,9 @@ export const UI = {
     const e = document.createElement('div'); e.className = 'bosscard'; e.style.setProperty('--bc', col);
     e.innerHTML = `<div class="bc-flash"></div><div class="bc-band bc-b1"></div><div class="bc-band bc-b2"></div><div class="bc-lines"></div>`
       + (p ? `<div class="bc-por"><img src="${p}"></div>` : `<div class="bc-por bc-lock"><i></i><i></i><b>${info.tag || 'TARGET'}</b></div>`)
-      + `<div class="bc-txt"><div class="bc-vs">— WARNING —</div><div class="bc-name">${b.def.name}</div><div class="bc-sub">${b.def.sub}</div><div class="bc-pl">${info.unit || 'POWER LEVEL'} <span>0</span></div></div>`;
+      + `<div class="bc-txt"><div class="bc-vs">— WARNING —</div><div class="bc-name">${b.name || b.def.name}</div><div class="bc-sub">${b.sub || b.def.sub}</div><div class="bc-pl">${info.unit || 'POWER LEVEL'} <span>0</span></div></div>`;
     document.getElementById('game').appendChild(e); document.body.classList.add('carding');
-    const pl = e.querySelector('.bc-pl span'), target = info.pl || 0, t0 = performance.now();
+    const pl = e.querySelector('.bc-pl span'), target = typeof info.pl === 'number' ? Math.round(info.pl * (b.cardScale || 1) / 100) * 100 : info.pl || 0, t0 = performance.now();
     const tick = () => { if (!e.isConnected) return; const k = Math.min(1, (performance.now() - t0 - 500) / 900);
       if (typeof target === 'string') pl.textContent = k < 1 ? String(Math.floor(Math.random() * 999999)).padStart(6, '0') : target;
       else pl.textContent = Math.max(0, Math.round(target * (1 - Math.pow(1 - k, 3)))).toLocaleString('en-US');
@@ -225,13 +225,13 @@ export const UI = {
     const tx = box.querySelector('.tx'); let shown = 0; let acc = 0; const cps = opts.cps || 42; let skip = false;
     const skipKey = () => Input.hit('Enter') || Input.hit('Space') || Input.mousePressed[0];
     while (shown < text.length) {
-      acc += G.dt * cps; if (cine && skipKey()) { shown = text.length; skip = true; }
+      acc += G.dt * cps; if (cine && (skipKey() || G.cineSkip)) { shown = text.length; skip = true; }
       while (acc >= 1 && shown < text.length) { acc--; const ch = text[shown++]; if (/[A-Za-z0-9]/.test(ch) && shown % 2 === 0) blip(speaker, ch); }
       tx.textContent = text.slice(0, shown); yield null;
     }
     tx.textContent = text;
     const hold = opts.hold ?? Math.max(1.2, text.length / 22);
-    let t = 0; while (t < hold) { t += G.dt; if (cine && t > 0.15 && skipKey()) break; yield null; }
+    let t = 0; while (t < hold) { t += G.dt; if (cine && (G.cineSkip || (t > 0.15 && skipKey()))) break; yield null; }
     if (!opts.keep) box.style.display = 'none';
   },
   // Non-blocking radio chatter queue during gameplay
