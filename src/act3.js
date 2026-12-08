@@ -118,9 +118,36 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
       const v = npc('voss', V3(0, 0, -42), 0, 'rrLoyal');
       yield* c.cam(V3(3, 2, -36), V3(2, 1.8, -39), V3(0, 1.6, -42), V3(0, 1.6, -42), 3);
       yield* c.say('voss', '...Hah. You got good, Private. Better than me.');
-      yield* c.say('kenji', 'Dot already found the cell block. Your brother\'s on our shuttle. Come with us, Mara.');
-      yield* c.say('voss', '...Toma\'s safe? Then Hollis has nothing on me. Let\'s go end this.');
-      SFX.play('alarm');
+      yield* c.say('kenji', 'Dot found the cell block — he\'s right here, past the lab door. We get him out together. Come with us, Mara.');
+      yield* c.say('voss', '...Then Hollis has nothing on me. Let\'s go.');
+      SFX.play('alarm'); G.shake = 0.6;
+      yield* c.say('narrator', '[BASE SCARLET — PROJECT LAST LINE BREACH. FAILSAFE ENGAGED. SELF-DESTRUCT IN 3 MINUTES.]');
+      yield* c.say('dot', 'Oh, come ON. The whole base is wired! Get Toma and get out — Shade\'s shuttle is at the loading dock where we came in!');
+      v.remove();
+    });
+    // ---------------- ESCAPE: free Toma, then out through the burning facility before the failsafe ----------------
+    const vossA = spawn('rrLoyal', V3(0, 0, -40), { sprite: 'voss', follow: c.P, hero: true, invuln: true, team: 'ally', name: 'Sgt. Voss' });
+    lay.alarm.on(true); c.music('war', 1);
+    const T0 = G.time, LIMIT = 180; let escaped = false;
+    const clock = Tasks.run((function* () { while (!escaped) { const left = Math.max(0, LIMIT - (G.time - T0)); UI.objectiveSub(`SELF-DESTRUCT: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</b>`); if (left <= 0) { c.fail('Base Scarlet self-destructed with you inside.'); return; } if (Math.random() < 0.02) { const p = V3(rand(-40, 40), 4.5, rand(-15, 75)); FX.explosion(p, 3); SFX.play('distantBoom', p, 0.5); G.shake = Math.max(G.shake, 0.25); } yield 0.25; } })());
+    c.objective('Free Toma', 'Cell block, just outside the lab');
+    yield* c.reach(V3(-10.5, 0, -6), 5, 'CELL BLOCK');
+    yield* c.interact(V3(-10.5, 0, -10.8), 'OPEN CELL', 2.5, 2.4);
+    const toma = spawn('rrLoyal', V3(-10.5, 0, -15), { sprite: 'civilian', follow: c.P, invuln: true, team: 'ally', name: 'Toma Voss', followOffset: V3(-2, 0, 3) }); toma.passive = true;
+    c.radio('voss', 'Toma! ...I\'ve got you. Stay behind me.');
+    c.objective('ESCAPE — loading dock', 'Back through the facility to where you came in');
+    L.hazard(0, 30, 6, 4, 35, { type: 'fire', pulse: 2.4 }); L.hazard(-25, 40, 4, 6, 35, { type: 'fire', pulse: 3 });
+    for (const [x, z] of [[0, 30], [-25, 40]]) G.world.fires.push({ p: V3(x, 1, z), s: 2, t: 0 });
+    L.group(['rrTrooper', 'rrTrooper', 'rrRobot'], pts([0, 12], [2, 16], [-1, 20])).forEach(a => a.alertNow());
+    Tasks.run((function* () { yield 14; L.group(['rrTrooper', 'rrBazooka', 'rrTrooper'], pts([0, 46], [2, 50], [-2, 48])).forEach(a => a.alertNow()); c.radio('dot', 'Security\'s still loyal to a dead man — they\'re between you and the dock!'); yield 16; L.group(['rrTrooper', 'rrDrone', 'rrTrooper'], pts([0, 62], [-3, 66], [3, 66])).forEach(a => a.alertNow()); })());
+    yield* c.reach(V3(0, 0, 76), 5, 'LOADING DOCK');
+    escaped = true; clock.kill(); UI.objectiveSub('');
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(6, 3, 70), V3(4, 3, 74), V3(0, 3, 40), V3(0, 6, 20), 3);
+      for (let i = 0; i < 6; i++) { FX.explosion(V3(rand(-30, 30), 5, rand(-30, 40)), 8); yield 0.25; }
+      SFX.play('bigExplosion'); G.shake = 1.5;
+      yield* c.say('ninja', 'Shuttle\'s lifting. Everyone aboard — that includes the Voss family. Go!');
+      yield 1;
       yield* c.say('quarro', 'Kenji — bad news. Zorvath just levelled Red Ribbon HQ. Hollis is dead. The Admiral never meant to share Earth. And he\'s heading for North City. Two million people.');
     });
   } };
@@ -140,13 +167,42 @@ function layoutM10() {
   return { towers: T };
 }
 export const M10 = { id: 'm10', act: 3, title: 'Earth\'s Shield', loc: 'North City', brief: 'Admiral Zorvath descends on North City. He cannot be beaten, only distracted. Keep shooting him so he hunts you instead of the evacuation column, and get clear when the towers come down.',
-  world: { theme: 'city', sky: 'war', seed: 1010, size: 110, war: 1, solidLots: true, noParks: true, emptyRects: [[8, -32, 32, -8], [-32, -32, -8, -8], [8, 8, 32, 32], [-32, 8, -8, 32], [8, -72, 32, -48], [-32, -72, -8, -48], [8, 48, 32, 72], [-32, 48, -8, 72]], clear: [{ x: 0, z: 40, r: 6 }] },
-  start: { pos: V3(0, 0, 40), yaw: 0 }, music: 'boss', rrHostile: false,
+  world: { theme: 'city', sky: 'war', seed: 1010, size: 110, war: 1, solidLots: true, noParks: true, emptyRects: [[8, -32, 32, -8], [-32, -32, -8, -8], [8, 8, 32, 32], [-32, 8, -8, 32], [8, -72, 32, -48], [-32, -72, -8, -48], [8, 48, 32, 72], [-32, 48, -8, 72]], clear: [{ x: 0, z: 40, r: 6 }, { x: 0, z: 80, r: 7 }] },
+  start: { pos: V3(0, 0, 82), yaw: 0 }, music: 'war', rrHostile: false,
   *script(c) {
     G.rrHostile = false;
     const lay = layoutM10();
-    const voss = spawn('rrLoyal', V3(4, 0, 40), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' }); const tarra = c.hero('saiyan', 'saiyan'); c.allies(['resistance', 'gpOfficer', 'rrLoyal'], 6);
+    const voss = spawn('rrLoyal', V3(4, 0, 80), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' }); const tarra = c.hero('saiyan', 'saiyan'); c.allies(['resistance', 'gpOfficer', 'rrLoyal'], 6);
     battlefront({ I: 1, allies: ['resistance', 'gpOfficer'], enemies: ['ffSoldier', 'saibaman'], nAllies: 3, nEnemies: 3, duringBoss: true });
+    // ---------------- the vanguard: fight up to the evacuation column before the Admiral lands ----------------
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-8, 12, 96), V3(0, 4, 88), V3(0, 20, -60), V3(0, 6, 0), 3.5);
+      G.world.flyover({ faction: 'ff', y: 60, speed: 60 }); G.world.flyover({ faction: 'ff', y: 75, speed: 55 });
+      yield* c.say('voss', 'Spaceport\'s behind us, the column\'s two kilometres up Main. His vanguard is already hitting it.');
+      yield* c.say('tarra', 'And he\'s up there watching. I can feel him. Like a storm that hasn\'t broken yet.');
+      yield* c.say('voss', 'Then we move before it does. Up the street — clear a path for the buses!');
+    });
+    c.objective('Reach the evacuation column', 'Fight north up Main Street');
+    const vcivs = []; for (let i = 0; i < 6; i++) { const cv = spawn('civilian', V3(rand(-3, 3), 0, -30 + rand(-4, 4))); vcivs.push(cv); }
+    c.pods(V3(0, 0, 56), ['ffSoldier', 'saibaman'], 5);
+    yield* c.reach(V3(0, 0, 50), 8, 'MAIN STREET');
+    c.drop(V3(0, 0, 22), ['ffSoldier', 'ffSoldier', 'ffHeavy', 'saibaman'], 7);
+    yield* c.reach(V3(0, 0, 14), 8, 'COLUMN');
+    c.objective('Protect the column', 'The vanguard is on the buses');
+    yield* c.waves([
+      { at: V3(0, 0, -30), types: ['ffSoldier', 'saibaman', 'ffSoldier'], n: 8, pods: true, say: ['voss', 'Pods on the column!'] },
+      { at: V3(-6, 0, -20), types: ['ffElite', 'ffSoldier', 'ffHeavy'], n: 7, drop: true, say: ['tarra', 'Elites! Leave them to me — shoot the rest!'] },
+    ]);
+    for (const cv of vcivs) if (!cv.dead) L.walk(cv, pts([0, 0], [0, 40], [0, 95]), a => a.remove());
+    yield 2;
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(0, 4, 30), V3(0, 6, 24), V3(0, 80, -15), V3(0, 7, -15), 2.6);
+      const land = V3(0, 0, -15); let t = 0; while (t < 1.4) { t += G.dt; FX.add.emit(0, 90 * (1 - t / 1.4) + 7, -15, 0, 0, 0, 0.6, 5, 1, 0.8, 0.3, 1, 1); yield null; }
+      FX.explosion(land.clone().setY(1), 12, { color: [0.8, 0.3, 1] }); FX.shockwave && FX.shockwave(land, 40, 0xc060ff, 1); G.shake = 1.6; SFX.play('bigExplosion', land);
+      alive(a => a.team === 'ff' && a.pos.distanceTo(land) < 20).forEach(a => a.damage(9999, a.center(), null, null, 'beam'));
+      yield 1;
+    });
+    c.music('boss', 1);
     yield* c.cine(function* (c) {
       yield* c.cam(V3(0, 10, 70), V3(0, 4, 52), V3(0, 30, -10), V3(0, 10, 0), 4);
       yield* c.say('zorvath', 'So this is Earth\'s "last line." A deserter, a traitor\'s sergeant, a half-trained Saiyan girl and a handful of gun-toting monkeys.');
@@ -259,6 +315,22 @@ export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Fo
     c.music('war', 1);
     c.objective('Secure the hangar', 'Clear the landing bay');
     yield* c.waves([{ at: V3(0, 0, 76), types: ['ffSoldier', 'ffSoldier', 'saibaman'], n: 9, pods: true }, { at: V3(-20, 0, 70), types: ['ffHeavy', 'ffElite', 'ffSoldier'], n: 7, pods: true }]);
+    // ---------------- door override: two consoles at the far ends of the hangar ----------------
+    c.radio('quarro', 'Blast door\'s sealed from the bridge. There are override consoles at both ends of the bay — hit them both.');
+    const cons = [V3(-35, 0, 70), V3(35, 0, 100)];
+    for (const p of cons) { G.world.addBox(p.x, 0, p.z, 1.2, 1.4, 2.4, L.metal([60, 50, 90])); const sc = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.7), new THREE.MeshBasicMaterial({ color: 0xc080ff })); sc.position.set(p.x - Math.sign(p.x) * 0.62, 1.6, p.z); sc.rotation.y = -Math.sign(p.x) * Math.PI / 2; G.world.root.add(sc); }
+    c.objective('Override the blast door', '0 / 2 consoles — both ends of the hangar');
+    yield* c.interact(V3(-33.6, 0, 70), 'OVERRIDE', 3, 2.4);
+    yield* c.cine(function* (c) {
+      yield* c.cam(V3(-20, 4, 74), V3(-14, 5, 78), V3(0, 30, 90), V3(0, 2, 90), 2);
+      c.radio('quarro', 'One of ours — it\'s hit! Coming down through the launch slot!');
+      G.world.shipCrash(V3(4, 0, 88), 'gp', { from: V3(0, 160, 160), dur: 2.6, yaw: 0.4 }); yield 3.2;
+    });
+    c.radio('quarro', 'Survivors climbing out of that wreck — they\'re with us! Grab the other console!');
+    c.squad('gpOfficer', 3, V3(8, 0, 84), { team: 'ally', follow: c.P });
+    c.pods(V3(20, 0, 94), ['ffSoldier', 'ffElite', 'saibaman'], 5);
+    c.objective('Override the blast door', '1 / 2 consoles — far end of the hangar');
+    yield* c.interact(V3(33.6, 0, 100), 'OVERRIDE', 3, 2.4);
     lay.d1.openNow(); c.radio('quarro', 'Blast door\'s open. Corridor ahead — the floor plates arc on a cycle. Time it.');
     c.objective('Push through the corridor'); L.group(['ffSoldier', 'ffSoldier', 'ffHeavy'], pts([-2, 40], [2, 40], [0, 30]));
     yield* c.reach(V3(0, 0, 26), 4, 'BLAST DOOR');
@@ -298,7 +370,15 @@ function layoutM12() {
   const W = G.world, hull = L.metal([80, 70, 100], { metalness: 0.7 }), burnt = L.mat(0x2a2430, { flatShading: true });
   // debris field approach (z 50..95)
   for (const [x, z, w, d, h] of [[-14, 80, 8, 4, 3], [12, 72, 6, 6, 2.5], [-6, 62, 10, 3, 4], [16, 56, 4, 10, 3], [-20, 52, 6, 6, 2]]) W.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
-  L.cliff(-60, 45, -30, 110, 18); L.cliff(30, 45, 60, 110, 18);
+  L.cliff(-60, 45, -30, 140, 18); L.cliff(30, 45, 60, 140, 18);
+  // the long approach (z 100..135): a scorched furrow the flagship's hull ploughed on the way down
+  const furrow = new THREE.Mesh(new THREE.PlaneGeometry(14, 90), new THREE.MeshBasicMaterial({ color: 0x1a1412, transparent: true, opacity: 0.55, depthWrite: false })); furrow.rotation.x = -Math.PI / 2; furrow.position.set(2, 0.04, 92); W.root.add(furrow);
+  for (const [x, z, w, d, h, r] of [[-18, 124, 7, 4, 3, 0.3], [20, 118, 5, 8, 4, -0.2], [-22, 104, 6, 6, 2.5, 0], [14, 98, 9, 3, 3, 0.5], [-4, 112, 4, 4, 1.6, 0]]) { const m = W.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt); m.rotation.y = r; W.fires.push({ p: V3(x, h + 0.5, z), s: 1, t: 0, smokeOnly: Math.random() < 0.4 }); }
+  // fortified FF line across the furrow (z 86): low walls with a gap in the middle and a tower on each side
+  L.blockade(-16, 86, 18, 'x', 2, 'sandbag'); L.blockade(16, 86, 18, 'x', 2, 'sandbag');
+  for (const x of [-24, 24]) { W.addBox(x, 0, 84, 4, 6, 4, hull); W.addBox(x, 6, 84, 5, 0.4, 5, L.mat(0x402060)); }
+  // the pinned Patrol squad under a fallen hull plate
+  W.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25; W.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
   // wreckage arena: four stepped hull blocks carry the anchors; burning fuel pools between them
   const wreck = (x, z, sx, sz) => { W.addBox(x, 0, z, 12, 8, 12, hull); W.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt); L.stairs(x - sx * 19.6, z + sz * 3, sx, 0, 8.4, 2.4); W.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 }); };
   wreck(40, 40, 1, 1); wreck(-40, 40, -1, 1); wreck(40, -40, 1, -1); wreck(-40, -40, -1, -1);
@@ -312,13 +392,29 @@ function layoutM12() {
   L.secret(V3(-40, 8, -40), 2.5, () => { L.pickups([['ki', -40, 9, -41], ['armor', -39, 9, -40]]); });
 }
 export const M12 = { id: 'm12', act: 3, title: 'Last Line of Earth', loc: 'Diablo Wastes — Crash Site', brief: 'Zorvath has crashed in the wastes, wounded and furious. Fight through the wreckage to the crater and stand on the last line.',
-  world: { theme: 'wasteland', sky: 'war', seed: 1212, size: 110, war: 1, bare: true }, start: { pos: V3(0, 0, 96), yaw: 0 }, music: 'final', rrHostile: false,
+  world: { theme: 'wasteland', sky: 'war', seed: 1212, size: 140, war: 1, bare: true, clear: [{ x: 0, z: 110, r: 14 }, { x: 0, z: 86, r: 10 }] }, start: { pos: V3(0, 0, 132), yaw: 0 }, music: 'final', rrHostile: false,
   *script(c) {
     G.rrHostile = false;
     layoutM12();
     const tarra = c.hero('saiyan', 'saiyan'); const kesh = c.hero('namekian', 'namekian'); c.allies(['gpOfficer', 'resistance', 'rrLoyal'], 6);
     battlefront({ I: 1.1, allies: ['gpOfficer', 'resistance', 'rrLoyal'], enemies: ['ffSoldier', 'ffHeavy', 'saibaman'], nAllies: 4, nEnemies: 5 });
     c.music('war', 0.9);
+    // ---------------- the approach: burning flagship debris, a pinned squad, the FF line ----------------
+    c.objective('Follow the crash furrow', 'Zorvath\'s pod came down past the ridge');
+    const debrisRain = Tasks.run((function* () { while (true) { yield rand(4, 7); const p = c.P.pos.clone().add(V3(rand(-24, 24), 0, rand(-30, -8))); p.x = Math.max(-26, Math.min(26, p.x)); G.world.artillery(p, 4, 1.4, 45); } })());
+    c.radio('kesh', 'The flagship is still breaking up in orbit — watch the sky! Burning hull is coming down everywhere!');
+    Tasks.run((function* () { yield 4; G.world.shipCrash(V3(22, 0, 104), 'ff', { from: V3(160, 140, 40), dur: 2.4 }); })());
+    yield* c.reach(V3(-10, 0, 112), 7, 'DISTRESS');
+    c.radio('quarro', 'Patrol beacon under that hull plate — Officer Brenn\'s squad! They\'re alive!');
+    c.objective('Free the pinned Patrol squad', 'Lift the hull plate — saibamen are closing in');
+    L.group(['saibaman', 'saibaman', 'saibaman', 'ffSoldier'], pts([-24, 98], [-8, 100], [-20, 94], [-12, 96])).forEach(a => a.alertNow());
+    yield* c.interact(V3(-12, 0, 110), 'LIFT PLATE', 4, 2.6);
+    c.squad('gpOfficer', 3, V3(-15, 0, 108), { team: 'ally', follow: c.P }); c.radio('civ', '(Officer Brenn) Thought that was it for us. Point us at him, Akagi.');
+    c.objective('Break the Frieza Force line', 'Their last defensive line across the furrow');
+    L.group(['ffSoldier', 'ffHeavy', 'ffSoldier', 'ffElite', 'ffSoldier', 'ffHeavy'], pts([-16, 82], [-8, 82], [8, 82], [16, 82], [-24, 84, 6.4], [24, 84, 6.4]));
+    yield* c.reach(V3(0, 0, 92), 8, 'THE LINE');
+    yield* c.waitClear(45, 2);
+    debrisRain.kill();
     c.objective('Fight through the debris field', 'The crater is past the wreckage');
     L.group(['ffSoldier', 'ffSoldier', 'ffHeavy', 'saibaman', 'ffElite'], pts([-10, 76], [8, 68], [0, 60], [-16, 56], [14, 52]));
     yield* c.reach(V3(0, 0, 50), 8, 'CRATER RIM');
