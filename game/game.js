@@ -40292,6 +40292,52 @@ void main() {
           }
           return ship;
         }
+        // Scripted set piece: a ship trailing fire and smoke dives into the ground at `at` and stays there as a burning wreck
+        // (with a collider, so it can block a street). Returns a promise-like task; onImpact fires on the hit.
+        shipCrash(at, faction = "ff", o = {}) {
+          const ship = makeDropship(faction);
+          const from = o.from || V3(at.x + rand(-160, 160), 110, at.z - 220);
+          const world = this;
+          ship.position.copy(from);
+          G.scene.add(ship);
+          SFX.play("distantBoom", at, 0.6);
+          return Tasks.run((function* () {
+            let t = 0;
+            const T = o.dur || 3.2;
+            const ctrl = V3((from.x + at.x) / 2, from.y * 0.75, (from.z + at.z) / 2);
+            while (t < T) {
+              t += G.dt;
+              const k = Math.min(1, t / T), a = 1 - k;
+              const p = V3(a * a * from.x + 2 * a * k * ctrl.x + k * k * at.x, a * a * from.y + 2 * a * k * ctrl.y + k * k * (at.y + 2), a * a * from.z + 2 * a * k * ctrl.z + k * k * at.z);
+              ship.lookAt(p);
+              ship.position.copy(p);
+              ship.rotateZ(t * 2.2);
+              FX.smoke.emit(p.x, p.y, p.z, rand(-1, 1), rand(0, 2), rand(-1, 1), 3, 1.2, 4, 0.18, 0.16, 0.15, 0.9);
+              for (let i = 0; i < 2; i++) FX.add.emit(p.x + rand(-1, 1), p.y + rand(-1, 1), p.z + rand(-1, 1), rand(-2, 2), rand(-2, 2), rand(-2, 2), 0.6, 1.6, 0.25, 1, 0.5, 0.15, 1);
+              if (Math.random() < 0.06) FX.explosion(p.clone(), 2, { silent: true });
+              yield null;
+            }
+            FX.explosion(V3(at.x, 1.5, at.z), 10);
+            FX.sphereBlast && FX.sphereBlast(V3(at.x, 2, at.z), 14, 16755285, 0.6);
+            SFX.play("bigExplosion", at);
+            G.shake = Math.max(G.shake, 1.2 / Math.max(1, G.camera.position.distanceTo(at) / 25));
+            G.combat && G.combat.radiusDamage(V3(at.x, 1, at.z), 8, 120, "env", null);
+            ship.position.set(at.x, 1.2, at.z);
+            ship.rotation.set(rand(-0.25, 0.25), o.yaw !== void 0 ? o.yaw : rand(0, 6), rand(0.3, 0.6));
+            ship.traverse((m) => {
+              if (m.isMesh && m.material && m.material.color) {
+                m.material = m.material.clone();
+                m.material.color.multiplyScalar(0.35);
+                if (m.material.emissive) m.material.emissive.setHex(1115392);
+              }
+            });
+            world.root.attach(ship);
+            world.addCollider(at.x - 4, 0, at.z - 4, at.x + 4, 3.5, at.z + 4);
+            world.gridDirty = true;
+            world.fires.push({ p: V3(at.x, 3, at.z), s: 2.6, t: 0 }, { p: V3(at.x + 2.5, 2, at.z - 1.5), s: 1.4, t: 0 });
+            o.onImpact && o.onImpact(ship);
+          })());
+        }
         // Artillery strike with fair telegraph
         artillery(pos, radius = 5, delay = 1.6, dmg = 60) {
           FX.teleCircle(pos, radius, delay, 16733474, () => {
@@ -48236,7 +48282,37 @@ void main() {
   }
   function layoutM6() {
     const W2 = G.world;
-    L2.blockade(0, 4, 12, "x", 7);
+    const southGate = L2.door(0, 4, 12, 6, "x", { scripted: true });
+    for (const x of [-7, 7]) {
+      W2.addBox(x, 0, 4, 1.6, 7.4, 1.6, ffWall());
+      const b = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.4, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
+      b.position.set(x, 7.8, 4);
+      W2.root.add(b);
+    }
+    W2.addBox(6.6, 0, 6.2, 0.8, 1.4, 0.5, L2.metal([80, 60, 110]));
+    const panelL = new three_module_exports.PointLight(12607743, 2, 5);
+    panelL.position.set(6.6, 1.8, 6.6);
+    W2.root.add(panelL);
+    compound(-20, -20, { side: "e", w: 6 });
+    const cages = [];
+    for (const [cx, cz] of [[-26, -26], [-26, -14], [-16, -27]]) {
+      const bar = L2.metal([60, 60, 70]);
+      const g = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = -2 + i * 0.5;
+        for (const [x, z] of [[cx + t, cz - 2], [cx + t, cz + 2], [cx - 2, cz + t]]) W2.addBox(x, 0, z, 0.12, 3, 0.12, bar, { collide: false });
+        g.push(W2.addBox(cx + 2, 0, cz + t, 0.12, 3, 0.12, bar, { collide: false }));
+      }
+      W2.addBox(cx, 3, cz, 4.3, 0.15, 4.3, bar);
+      W2.addCollider(cx - 2.1, 0, cz - 2.1, cx + 2.1, 3, cz + 2.1);
+      const col = W2.colliders[W2.colliders.length - 1];
+      cages.push({ x: cx, z: cz, door: g, col });
+    }
+    for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W2.addBox(x, 0, z, 2.4, 1.6, 2.4, L2.metal([100, 90, 110]), { hp: 120 });
+    const lampC = new three_module_exports.PointLight(16736511, 4, 26);
+    lampC.position.set(-20, 8, -20);
+    W2.root.add(lampC);
+    L2.sign("DETENTION", V3(-8, 6.8, -20), "#c060ff", 1).rotation.y = Math.PI / 2;
     L2.blockade(-37, 40, 12, "z", 7);
     L2.blockade(37, 40, 12, "z", 7);
     L2.blockade(-37, 80, 12, "z", 7);
@@ -48279,7 +48355,15 @@ void main() {
       else L2.box(x - 0.4, z - len / 2, x + 0.4, z + len / 2, 2.2, ffWall());
     }
     L2.sign("OCCUPATION ZONE 7 \u2014 CURFEW", V3(0, 5, 47), "#c060ff", 1.4);
-    return { blue, yellow };
+    const openCage = (cg) => {
+      for (const m of cg.door) W2.root.remove(m);
+      const i = W2.colliders.indexOf(cg.col);
+      if (i >= 0) W2.colliders.splice(i, 1);
+      W2.gridDirty = true;
+      FX.sparks(V3(cg.x + 2, 1.5, cg.z), 20, [1, 0.8, 0.4], 6);
+      SFX.play("clang", V3(cg.x + 2, 1, cg.z));
+    };
+    return { blue, yellow, southGate, cages, openCage };
   }
   function mesa(x0, z0, x1, z1, h) {
     L2.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true });
@@ -48519,7 +48603,7 @@ void main() {
         title: "Occupied",
         loc: "East City \u2014 Occupation Zone",
         brief: "East City has fallen. Three suppression pylons jam all resistance comms, each one sealed deeper inside the occupation zone. Find the keys, blow the pylons, and stay out of sight \u2014 every alarm brings a dropship.",
-        world: { theme: "city", sky: "night", seed: 606, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72]], clear: [{ x: 0, z: 100, r: 8 }] },
+        world: { theme: "city", sky: "night", seed: 606, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72], [-32, -32, -8, -8]], clear: [{ x: 0, z: 100, r: 8 }, { x: 0, z: 0, r: 8 }] },
         start: { pos: V3(0, 0, 100), yaw: 0 },
         music: "tense",
         rrHostile: true,
@@ -48593,9 +48677,57 @@ void main() {
           }, { hidden: true });
           L2.trigger(V3(-20, 0, 27), 4, () => yk.reveal(), { flat: true });
           yield () => down >= 3;
+          yield 2;
+          yield* c.cine(function* (c2) {
+            yield* c2.radioWait("dot", "Comms are up and \u2014 oh no. Kenji, I'm reading their traffic. They're clearing the detention camp south of the curfew gate. At dawn.");
+            yield* c2.radioWait("quarro", '"Clearing." Forty prisoners. Resistance fighters, mostly. We are not leaving them.');
+            yield* c2.radioWait("dot", "I can crack the gate panel, but I need you standing on it while I work. It's going to be loud.");
+          });
+          c.objective("Hack the curfew gate", "The panel beside the south gate \u2014 hold position");
+          yield* c.reach(V3(4, 0, 9), 6, "CURFEW GATE");
+          Tasks.run((function* () {
+            yield 2;
+            L2.group(["ffSoldier", "ffSoldier", "saibaman"], pts2([-28, 36], [-30, 40], [-26, 42])).forEach((a) => a.alertNow());
+            yield 6;
+            c.drop(V3(0, 0, 22), ["ffSoldier", "ffHeavy", "saibaman"], 5);
+            c.radio("quarro", "Dropship on the crossing \u2014 they know what we're doing!");
+          })());
+          yield* c.interact(V3(6, 0, 8), "DOT HACKING", 8, 3.2);
+          lay.southGate.openNow();
+          SFX.play("clang", V3(0, 2, 4));
+          c.radio("dot", "Gate's open! Camp is two blocks south, west side.");
+          c.objective("Free the prisoners", "Detention camp \u2014 south-west block");
+          L2.group(["ffSoldier", "ffSoldier", "ffElite", "ffHeavy", "ffSoldier"], pts2([-14, -18], [-20, -22], [-12, -26], [-22, -12], [-6, -20]));
+          L2.group(["ffSoldier", "saibaman", "ffSoldier"], pts2([-2, -10], [3, -16], [-3, -22]));
+          yield* c.reach(V3(-8, 0, -20), 7, "CAMP");
+          c.radio("quarro", "Cages at the back! Clear the guards, then cut the locks!");
+          yield* c.waitClear(40, 1);
+          const freed = [];
+          for (let i = 0; i < lay.cages.length; i++) {
+            const cg = lay.cages[i];
+            c.objective("Free the prisoners", `${i} / 3 cages \u2014 cut the lock`);
+            yield* c.interact(V3(cg.x + 3, 0, cg.z), "CUT LOCK", 2.5, 2.2);
+            lay.openCage(cg);
+            for (let k = 0; k < 2; k++) {
+              const a = spawn("resistance", V3(cg.x + rand(-1, 1), 0, cg.z + rand(-1, 1)), { team: "ally", follow: c.P, sprite: pick(["resistance", "resistance_2", "resistance_3", "resistance_4"]) });
+              freed.push(a);
+            }
+            c.radio("civ", pick(["Thought we were dead. Give me a rifle!", "You came back for us. Nobody comes back.", "Hand me something that shoots \u2014 I owe them."]));
+            if (i === 0) c.pods(V3(-20, 0, -18), ["saibaman", "ffSoldier"], 4);
+          }
+          L2.pickups([["ammo", -18, 1, -20], ["ammo", -20, 1, -18], ["health", -22, 1, -20]]);
+          c.objective("Get the prisoners out", "Back north through the gate");
+          yield 3;
+          c.radio("dot", "Big ship inbound \u2014 that's a troop carrier!");
+          yield 2.5;
+          c.radio("civ", "Not this time. ROCKET OUT!");
+          G.world.shipCrash(V3(10, 0, -46), "ff", { from: V3(120, 80, -120), yaw: 1.2 });
+          yield 3.6;
+          c.radio("quarro", "Ha! Splashed it! Now MOVE, before its friends come looking!");
           patrolT.kill();
           G.onSpotted = null;
           c.music("tense", 1);
+          yield* c.reach(V3(0, 0, 30), 9, "CROSSING");
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(0, 4, 60), V3(0, 3, 52), V3(0, 8, 40), V3(0, 6, 40), 3);
             yield* c2.say("nyx", "Ohh, the little rebels found their courage. I clocked your power level from orbit, Earthling. Eleven. ELEVEN!");
@@ -48658,7 +48790,52 @@ void main() {
           L2.group(["rrTrooper", "rrRobot", "rrTrooper"], pts2([26, 0], [34, -4], [30, 8]));
           yield* L2.capture(V3(30, 0, 4), 4, 6, "BUNKER EAST");
           feed.kill();
-          c.radio("quarro", "We have their trench! ...Wait. Contacts \u2014 EVERYTHING they have!");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(-26, 4, 8), V3(-22, 6, 4), V3(0, 4, -50), V3(0, 6, -55), 3);
+            yield* c2.say("quarro", "Trench is ours. But that artillery is still walking shells onto us \u2014 three siege guns dug in past the ridge.");
+            yield* c2.say("kenji", "Then they stop being a problem. On me!");
+          });
+          const guns = [];
+          for (const [x, z] of [[-34, -50], [32, -46], [0, -60]]) {
+            const s = c.structure("device", V3(x, 0, z), { team: "ff", hp: 800, label: "SIEGE GUN" });
+            s.vol = [[1, 2.4], [2.6, 2]];
+            const bm = L2.metal([90, 70, 110]);
+            const base = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(2.6, 3, 1.2, 10), bm);
+            base.position.y = 0.6;
+            s.group.add(base);
+            const br = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.35, 0.45, 7, 10), bm);
+            br.rotation.x = 1;
+            br.position.set(0, 3.2, 2.6);
+            s.group.add(br);
+            L2.blockade(x, z + 5, 10, "x", 2, "sandbag");
+            s.mk = UI.marker(() => s.dead ? null : s.center(), "SIEGE GUN 100%", "#ff60ff");
+            guns.push(s);
+          }
+          L2.group(["ffSoldier", "ffHeavy", "ffSoldier"], pts2([-30, -44], [-38, -46], [-34, -40]));
+          L2.group(["rrTrooper", "rrBazooka", "rrTrooper"], pts2([28, -40], [36, -42], [32, -36]));
+          L2.group(["ffElite", "ffSoldier", "saibaman", "ffSoldier"], pts2([-4, -54], [4, -54], [0, -50], [6, -58]));
+          c.objective("Destroy the siege guns", "0 / 3 \u2014 past the ridge, north of the trench");
+          Tasks.run((function* () {
+            yield 12;
+            c.radio("quarro", "Patrol fighters overhead \u2014 they're on that carrier!");
+            G.world.flyover({ faction: "gp", y: 50, speed: 80 });
+            yield 1.5;
+            G.world.shipCrash(V3(-14, 0, -30), "ff", { from: V3(-200, 90, -160) });
+            yield 4;
+            c.radio("kenji", "It came down right on their line! Ha!");
+          })());
+          yield () => {
+            const n = guns.filter((g) => g.dead).length;
+            UI.objectiveSub(`${n} / 3 \u2014 past the ridge, north of the trench`);
+            return n >= 3;
+          };
+          art2.kill();
+          art2 = { kill() {
+          } };
+          c.radio("quarro", "Guns are silent! Back to the trench \u2014 something big is coming in!");
+          c.objective("Fall back to the captured trench");
+          yield* c.reach(V3(0, 0, 8), 12, "TRENCH");
+          c.radio("quarro", "Contacts \u2014 EVERYTHING they have!");
           c.objective("Hold the trench");
           c.squad(["ffSoldier", "ffHeavy", "ffElite", "saibaman"], 14, V3(0, 0, -20));
           yield 6;
@@ -48760,6 +48937,39 @@ void main() {
             UI.marker(() => s.dead ? null : s.center().setY(6), "SHUTTLE", "#60c0ff");
             return s;
           });
+          const valves = [V3(-30, 0, 27.5), V3(30, 0, 27.5), V3(0, 0, 47.5)];
+          for (const v of valves) {
+            const W2 = G.world;
+            W2.addBox(v.x, 0, v.z + 0.8, 1.2, 1.3, 0.8, L2.metal([200, 170, 40]));
+            const pipe = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.16, 0.16, 6, 8), L2.metal([200, 170, 40]));
+            pipe.rotation.z = Math.PI / 2;
+            pipe.position.set(v.x - 3, 0.2, v.z + 0.8);
+            W2.root.add(pipe);
+            const wheel = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.35, 0.06, 6, 14), new three_module_exports.MeshStandardMaterial({ color: 12591136 }));
+            wheel.position.set(v.x, 1.5, v.z + 0.8);
+            W2.root.add(wheel);
+          }
+          const early = Tasks.run((function* () {
+            yield 8;
+            for (let i = 0; ; i++) {
+              const x = [0, -50, 50][i % 3];
+              c.radio("kesh", "Landing craft at pier " + (i % 3 + 1) + "!");
+              L2.group(["ffSoldier", "saibaman", "ffSoldier"], pts2([x - 1.5, -86, 0.4], [x + 1.5, -86, 0.4], [x, -82, 0.4]));
+              yield 20;
+            }
+          })());
+          for (let i = 0; i < 3; i++) {
+            c.objective("Fuel the shuttles", `${i} / 3 \u2014 open the fuel valve at each pad`);
+            yield* c.interact(valves[i], "OPEN FUEL VALVE", 3, 2.4);
+            c.radio("scientist", ["Fuel flowing to shuttle one!", "Shuttle two is fuelling!", "All three fuelling \u2014 four minutes to launch!"][i]);
+            if (i === 1) c.pods(V3(0, 0, 30), ["saibaman", "ffSoldier"], 4);
+          }
+          early.kill();
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(0, 6, 10), V3(0, 9, 0), V3(0, 22, -70), V3(0, 20, -70), 3);
+            yield* c2.say("quarro", "The Barge is turning broadside \u2014 gun ports opening. It's going for the shuttles!");
+            yield* c2.say("kesh", "I will hold my barrier as long as I can. Go, Kenji. Up the cranes!");
+          });
           c.objective("Protect the shuttles & destroy the Barge's cannons", "Ride a crane lift for the angle");
           const cranesMk = [UI.marker(() => V3(-21.4, 2, -36), "CRANE LIFT", "#40ff80"), UI.marker(() => V3(34.6, 2, -36), "CRANE LIFT", "#40ff80")];
           Tasks.run((function* () {
@@ -48783,6 +48993,32 @@ void main() {
           })());
           yield () => dead;
           boarders.kill();
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(10, 8, -20), V3(6, 10, -28), V3(0, 18, -70), V3(0, 2, -80), 4);
+            for (let i = 0; i < 8; i++) {
+              FX.explosion(V3(rand(-20, 20), rand(6, 22), -70 + rand(-8, 8)), 6);
+              SFX.play("bigExplosion", V3(0, 10, -70));
+              yield 0.35;
+            }
+            for (let i = 0; i < 6; i++) FX.puff(V3(rand(-24, 24), 1, -78 + rand(-6, 6)), 30, [0.85, 0.9, 0.95], 7);
+            G.shake = 1.4;
+            yield 1;
+            yield* c2.say("quarro", "It's down! The Barge is in the bay!");
+            yield* c2.say("kesh", "Its crew is not. They swim for the piers \u2014 escape pods, all of them. The shuttles need ninety more seconds.");
+          });
+          c.music("war", 1);
+          c.objective("Hold the quay", "The Barge crew is storming the piers \u2014 keep them off the shuttles");
+          const crew = Tasks.run((function* () {
+            for (let i = 0; ; i++) {
+              const x = [-50, 0, 50][i % 3];
+              L2.group(["ffElite", "ffSoldier", "ffHeavy", "ffSoldier"], pts2([x - 1.5, -86, 0.4], [x + 1.5, -86, 0.4], [x - 1.5, -82, 0.4], [x + 1.5, -82, 0.4])).forEach((a) => a.alertNow());
+              if (i % 2) c.pods(V3(rand(-40, 40), 0, -20), ["saibaman", "ffSoldier"], 4);
+              yield 13;
+            }
+          })());
+          yield* c.survive(80, "SHUTTLE LAUNCH");
+          crew.kill();
+          yield* c.waitClear(20, 3);
           c.music("hope", 1);
           const savedN = 3 - lost;
           yield* c.cine(function* (c2) {

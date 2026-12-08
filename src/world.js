@@ -459,6 +459,30 @@ export class World {
     function trail() { const e = ship.userData.engines; if (e) e.forEach(p => { const w = p.getWorldPosition(V3()); FX.add.emit(w.x, w.y, w.z, 0, -6, 0, 0.3, 2, 0.2, 0.6, 0.4, 1, 1); }); }
     return ship;
   }
+  // Scripted set piece: a ship trailing fire and smoke dives into the ground at `at` and stays there as a burning wreck
+  // (with a collider, so it can block a street). Returns a promise-like task; onImpact fires on the hit.
+  shipCrash(at, faction = 'ff', o = {}) {
+    const ship = makeDropship(faction); const from = o.from || V3(at.x + rand(-160, 160), 110, at.z - 220); const world = this;
+    ship.position.copy(from); G.scene.add(ship); SFX.play('distantBoom', at, 0.6);
+    return Tasks.run((function* () {
+      let t = 0; const T = o.dur || 3.2; const ctrl = V3((from.x + at.x) / 2, from.y * 0.75, (from.z + at.z) / 2);
+      while (t < T) {
+        t += G.dt; const k = Math.min(1, t / T), a = 1 - k; const p = V3(a * a * from.x + 2 * a * k * ctrl.x + k * k * at.x, a * a * from.y + 2 * a * k * ctrl.y + k * k * (at.y + 2), a * a * from.z + 2 * a * k * ctrl.z + k * k * at.z);
+        ship.lookAt(p); ship.position.copy(p); ship.rotateZ(t * 2.2);
+        FX.smoke.emit(p.x, p.y, p.z, rand(-1, 1), rand(0, 2), rand(-1, 1), 3, 1.2, 4, 0.18, 0.16, 0.15, 0.9);
+        for (let i = 0; i < 2; i++) FX.add.emit(p.x + rand(-1, 1), p.y + rand(-1, 1), p.z + rand(-1, 1), rand(-2, 2), rand(-2, 2), rand(-2, 2), 0.6, 1.6, 0.25, 1, 0.5, 0.15, 1);
+        if (Math.random() < 0.06) FX.explosion(p.clone(), 2, { silent: true });
+        yield null;
+      }
+      FX.explosion(V3(at.x, 1.5, at.z), 10); FX.sphereBlast && FX.sphereBlast(V3(at.x, 2, at.z), 14, 0xffaa55, 0.6); SFX.play('bigExplosion', at); G.shake = Math.max(G.shake, 1.2 / Math.max(1, G.camera.position.distanceTo(at) / 25));
+      G.combat && G.combat.radiusDamage(V3(at.x, 1, at.z), 8, 120, 'env', null);
+      ship.position.set(at.x, 1.2, at.z); ship.rotation.set(rand(-0.25, 0.25), o.yaw !== undefined ? o.yaw : rand(0, 6), rand(0.3, 0.6));
+      ship.traverse(m => { if (m.isMesh && m.material && m.material.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(0.35); if (m.material.emissive) m.material.emissive.setHex(0x110500); } });
+      world.root.attach(ship); world.addCollider(at.x - 4, 0, at.z - 4, at.x + 4, 3.5, at.z + 4); world.gridDirty = true;
+      world.fires.push({ p: V3(at.x, 3, at.z), s: 2.6, t: 0 }, { p: V3(at.x + 2.5, 2, at.z - 1.5), s: 1.4, t: 0 });
+      o.onImpact && o.onImpact(ship);
+    })());
+  }
   // Artillery strike with fair telegraph
   artillery(pos, radius = 5, delay = 1.6, dmg = 60) {
     FX.teleCircle(pos, radius, delay, 0xff5522, () => {
