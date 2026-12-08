@@ -12,6 +12,8 @@ import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
 import { buildTank } from './vehicles.js';
+import { pxConcrete } from './pixeltex.js';
+import { lampPost, fireBarrel, jersey, tent, crateStack, roadDebris } from './terrainkit.js';
 import { Progress } from './progress.js';
 import { Level } from './level.js';
 import { crater } from './city.js';
@@ -240,7 +242,41 @@ function layoutM8() {
   W.addBox(0, 7.6, 70, 6, 0.4, 4, L.mat(0x555555), { collide: false });
   L.secret(V3(10, 7.6, 70), 3, () => { L.pickups([['bigArmor', 10, 8.6, 70], ['cells', 12, 8.6, 71], ['luckybag', 11, 8.6, 69]]); });
   for (const [x, z] of [[-30, 20], [30, 20], [0, 40]]) { const pad = new THREE.Mesh(new THREE.CircleGeometry(6, 32), L.mat(0x444a50)); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, z); W.root.add(pad); }
+  dressHarbor(W);
   return { lifts };
+}
+// Port Ginger set dressing: concrete apron with painted lanes, hatched pads, a refugee camp queuing for the shuttles, quay furniture
+function dressHarbor(W) {
+  const flat = (geo, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.rotation.set(-Math.PI / 2, 0, rz); m.position.set(x, y, z); m.receiveShadow = true; W.root.add(m); return m; };
+  const ct = pxConcrete('#8a8880').clone(); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(36, 22); ct.needsUpdate = true;
+  flat(new THREE.PlaneGeometry(216, 146), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.95 }), 0, 0.012, 33);
+  const paint = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const yel = paint(0xe0b830), wht = paint(0xd8d8d0), red = paint(0xc03028);
+  for (const x of [-9, 9]) flat(new THREE.PlaneGeometry(0.3, 46), yel, x, 0.03, 32);                    // shuttle lane edges
+  for (let z = 12; z < 56; z += 4) flat(new THREE.PlaneGeometry(0.25, 2), wht, 0, 0.03, z);           // centre dashes
+  flat(new THREE.PlaneGeometry(216, 0.4), yel, 0, 0.03, -38.6);                                         // quay safety line
+  for (const [x, z] of [[-30, 20], [30, 20], [0, 40]]) {                                                 // hatched rings + H marks round the pads
+    flat(new THREE.RingGeometry(6.2, 6.8, 40), yel, x, 0.06, z);
+    for (let a = 0; a < 16; a++) flat(new THREE.PlaneGeometry(0.35, 1.4), red, x + Math.cos(a * 0.39) * 7.6, 0.03, z + Math.sin(a * 0.39) * 7.6, a * 0.39 + 0.6);
+    flat(new THREE.PlaneGeometry(0.6, 4), wht, x - 1.2, 0.07, z); flat(new THREE.PlaneGeometry(0.6, 4), wht, x + 1.2, 0.07, z); flat(new THREE.PlaneGeometry(2.4, 0.6), wht, x, 0.07, z);
+  }
+  roadDebris(-100, -36, 100, 54, 60);
+  // quay furniture: bollards and crane rails
+  const iron = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.6, metalness: 0.6 });
+  for (let x = -104; x <= 104; x += 6) { if ([-50, 0, 50].some(px => Math.abs(px - x) < 5)) continue; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.7, 8), iron); b.position.set(x, 0.35, -39.6); W.root.add(b); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.12, 8), iron); cap.position.set(x, 0.74, -39.6); W.root.add(cap); }
+  for (const z of [-37.2, -34.6]) { const r = new THREE.Mesh(new THREE.BoxGeometry(216, 0.08, 0.18), iron); r.position.set(0, 0.04, z); W.root.add(r); }
+  // the refugee camp: tents, luggage piles and fires along the queue to the shuttles
+  for (const [x, z, r] of [[-20, 46, 0.2], [-24, 36, -0.1], [-46, 44, 0.4], [20, 48, -0.3], [44, 40, 0.1], [48, 50, -0.4], [-50, 10, 0.3], [52, 12, -0.2]]) tent(x, z, r);
+  const cloth = [0x8a3030, 0x30608a, 0x7a7a40, 0x5a3a6a, 0x9a7a50].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+  for (const [x, z] of [[-14, 30], [-15, 44], [14, 26], [15, 42], [-38, 30], [38, 30], [-6, 52], [6, 14], [-36, 50], [36, 46]]) {
+    for (let k = 0; k < 6; k++) { const s = rand(0.35, 0.7); const m = new THREE.Mesh(new THREE.BoxGeometry(s * 1.4, s, s), pick(cloth)); m.position.set(x + rand(-1, 1), s / 2 + (k > 3 ? 0.5 : 0), z + rand(-1, 1)); m.rotation.y = rand(0, 3); W.root.add(m); }
+    W.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
+  }
+  jersey(-10, 28, 0, 5); jersey(10, 28, 0, 5);                                                          // queue barriers down the shuttle lane
+  [[-18, 54], [18, 54], [-42, 24], [42, 24], [-26, 8], [26, 8]].forEach(([x, z], i) => fireBarrel(x, z, i % 2 === 0));
+  for (const [x, z] of [[-60, 46], [62, 44], [-70, 10], [70, 12], [-34, 54], [34, 56]]) crateStack(x, z);
+  for (const [x, z, f] of [[-12, 58, Math.PI], [12, 58, Math.PI], [-56, 30, Math.PI / 2], [56, 30, -Math.PI / 2]]) lampPost(x, z, f, true);
+
 }
 export const M8 = { id: 'm8', act: 2, title: 'Harbor Exodus', loc: 'Port Ginger Harbor', brief: 'Three evacuation shuttles carry ten thousand refugees. The Tyrant Barge hangs over the bay, landing boarders on the piers. Hold the docks and take the cranes for a clear shot at its cannons.',
   world: { theme: 'harbor', sky: 'dusk', seed: 808, size: 110, war: 0.8, bare: true, shoreZ: -40 }, start: { pos: V3(0, 0, 76), yaw: 0 }, music: 'war', rrHostile: true,

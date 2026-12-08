@@ -83,7 +83,7 @@ export class World {
     this.buildBounds();
     if (!def.noPerimeter) this.buildPerimeter();
     if (def.extra) def.extra(this);
-    Tasks.run((function* (W) { yield 0.15; if (G.world === W) dressProps(W); })(this)); // after the mission script has built its layout
+    Tasks.run((function* (W) { yield 0.15; let last = -1, still = 0; for (let t = 0; t < 900 && still < 8; t++) { yield 0.1; if ((G.state === 'play' || G.state === 'cutscene') && W.colliders.length === last) still++; else still = 0; last = W.colliders.length; } if (G.world === W) dressProps(W); })(this)); // once the mission script has built its layout (after any intro cutscene)
     this.ambientTask = Tasks.run(this.ambientWar());
   }
   dispose() {

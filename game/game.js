@@ -37373,425 +37373,6 @@ void main() {
     }
   });
 
-  // src/props.js
-  function sheet(key, w, h, draw) {
-    if (TEX[key]) return TEX[key];
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const x = c.getContext("2d");
-    x.imageSmoothingEnabled = false;
-    draw(x, w, h);
-    const t = new three_module_exports.CanvasTexture(c);
-    t.magFilter = three_module_exports.NearestFilter;
-    t.minFilter = three_module_exports.NearestFilter;
-    t.colorSpace = three_module_exports.SRGBColorSpace;
-    t.generateMipmaps = false;
-    return TEX[key] = t;
-  }
-  function wear(x, w, h, n = 40) {
-    for (let i = 0; i < n; i++) {
-      x.fillStyle = `rgba(40,30,20,${Math.random() * 0.18})`;
-      x.fillRect(Math.random() * w | 0, Math.random() * h | 0, 1 + Math.random() * 3 | 0, 1 + Math.random() * 2 | 0);
-    }
-    x.fillStyle = "rgba(0,0,0,0.08)";
-    x.fillRect(0, h / 2 | 0, w, 1);
-    x.fillRect(w / 2 | 0, 0, 1, h);
-    x.clearRect(w - 3, 0, 3, 2);
-    x.clearRect(0, h - 2, 2, 2);
-  }
-  function ribbon(x, cx, cy, s, col) {
-    x.fillStyle = col;
-    x.beginPath();
-    x.moveTo(cx, cy);
-    x.lineTo(cx - s, cy - s * 0.7);
-    x.lineTo(cx - s, cy + s * 0.7);
-    x.fill();
-    x.beginPath();
-    x.moveTo(cx, cy);
-    x.lineTo(cx + s, cy - s * 0.7);
-    x.lineTo(cx + s, cy + s * 0.7);
-    x.fill();
-    x.fillRect(cx - s * 0.25, cy, s * 0.22, s * 1.3);
-    x.fillRect(cx + s * 0.05, cy, s * 0.22, s * 1.2);
-    x.beginPath();
-    x.arc(cx, cy, s * 0.28, 0, 7);
-    x.fill();
-  }
-  function visibleChain(o) {
-    for (; o; o = o.parent) if (!o.visible) return false;
-    return true;
-  }
-  function onWall(W2, kind, w, h, yMin, yMax, minWallH) {
-    const C = W2.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
-    for (let tries = 0; tries < 12 && C.length; tries++) {
-      const c = pick(C), face = Math.random() * 4 | 0, nx = [1, -1, 0, 0][face], nz = [0, 0, 1, -1][face];
-      const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
-      if (len < w + 0.6) continue;
-      const along = rand(-len / 2 + w / 2 + 0.2, len / 2 - w / 2 - 0.2), cx = (c.min.x + c.max.x) / 2, cz = (c.min.z + c.max.z) / 2;
-      const x = nx ? nx > 0 ? c.max.x + 0.03 : c.min.x - 0.03 : cx + along, z = nz ? nz > 0 ? c.max.z + 0.03 : c.min.z - 0.03 : cz + along;
-      const y = rand(yMin, Math.min(yMax, c.max.y - h / 2 - 0.1));
-      if (y < h / 2) continue;
-      if (Math.abs(x) > W2.S - 2 || Math.abs(z) > W2.S - 2) continue;
-      if (W2.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
-      RC.set(V3(x + nx * 4, y, z + nz * 4), V3(-nx, 0, -nz));
-      RC.far = 8;
-      RC.camera = G.camera;
-      const hit = RC.intersectObjects(G.scene.children, true).find((h2) => !h2.object.userData.decor && h2.face && h2.object.isMesh && !h2.object.isSkinnedMesh && visibleChain(h2.object) && !h2.object.material?.transparent);
-      if (!hit) continue;
-      const fn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-      if (fn.x * nx + fn.z * nz < 0.85) continue;
-      const sx = hit.point.x + nx * 0.03, sz = hit.point.z + nz * 0.03;
-      if (Math.abs(sx) > W2.S - 2 || Math.abs(sz) > W2.S - 2) continue;
-      if (typeof kind === "function") return kind(sx, y, sz, Math.atan2(nx, nz), c);
-      const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, h), mat(kind === "graffiti" ? "graffiti" + (Math.random() * 5 | 0) : kind, kind === "vending"));
-      m.position.set(sx, y, sz);
-      m.userData.decor = true;
-      m.rotation.y = Math.atan2(nx, nz);
-      m.rotation.z = kind === "graffiti" ? 0 : rand(-0.04, 0.04);
-      W2.root.add(m);
-      return m;
-    }
-    return null;
-  }
-  function vending(W2, x, z, ry) {
-    const g = new three_module_exports.Group();
-    const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, 2, 0.8), new three_module_exports.MeshStandardMaterial({ color: 11542560, roughness: 0.5, metalness: 0.3 }));
-    body.position.y = 1;
-    g.add(body);
-    const face = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1, 2), mat("vending", true));
-    face.position.set(0, 1, 0.41);
-    g.add(face);
-    const l = new three_module_exports.PointLight(13168895, 2.5, 6, 1.8);
-    l.position.set(0, 1.3, 1);
-    g.add(l);
-    g.position.set(x, 0, z);
-    g.rotation.y = ry;
-    W2.root.add(g);
-    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
-  }
-  function capsule(W2, x, z) {
-    const g = new three_module_exports.Group(), cm = pick(capM.slice(1));
-    const a = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.11, 0.14, 4, 8), capM[0]);
-    a.position.x = -0.08;
-    a.rotation.z = Math.PI / 2;
-    g.add(a);
-    const b = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.115, 0.1, 4, 8), cm);
-    b.position.x = 0.1;
-    b.rotation.z = Math.PI / 2;
-    g.add(b);
-    g.position.set(x, 0.12, z);
-    g.rotation.y = rand(0, 6.28);
-    W2.root.add(g);
-  }
-  function dressProps(W2) {
-    const T = THEMES[W2.theme];
-    if (!T || W2.def.noDecor) return;
-    G.scene.updateMatrixWorld(true);
-    for (const [k, n] of T.wall) for (let i = 0; i < n; i++) {
-      const [w, h] = SIZE[k];
-      onWall(W2, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
-    }
-    for (const [k, n] of T.banner) for (let i = 0; i < n; i++) onWall(W2, k, 1.2, 3.2, 4, 7, 6);
-    const F = FIXTURES[W2.theme];
-    if (F) {
-      for (let i = 0; i < F.pipe; i++) onWall(W2, FIX.pipe(W2), 0.7, 1, 1.2, 1.3, 3.5);
-      for (let i = 0; i < F.vent; i++) onWall(W2, FIX.vent(W2), 1.4, 0.8, 0.6, 2.6, 2.4);
-      const [lc, ln, lit] = F.lamp;
-      for (let i = 0; i < ln; i++) onWall(W2, FIX.lamp(W2, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
-    }
-    const S = W2.S;
-    for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {
-      const x = rand(-S + 8, S - 8), z = rand(-S + 8, S - 8);
-      if (!W2.isClear(x, z, 2.5, 3)) continue;
-      vending(W2, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
-      placed++;
-    }
-    for (let i = 0; i < T.capsules; i++) {
-      const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
-      if (W2.isClear(x, z, 0.5, 1)) capsule(W2, x, z);
-    }
-    W2.gridDirty = true;
-  }
-  var TEX, RC, txt, ART, mats, art, mat, capM, pipeM, ventM, deco, FIX, FIXTURES, THEMES, SIZE;
-  var init_props = __esm({
-    "src/props.js"() {
-      init_core();
-      TEX = {};
-      RC = new three_module_exports.Raycaster();
-      txt = (x, s, X, Y, size, col, align = "center") => {
-        x.font = `bold ${size}px monospace`;
-        x.textAlign = align;
-        x.textBaseline = "middle";
-        x.fillStyle = col;
-        x.fillText(s, X, Y);
-      };
-      ART = {
-        wanted: () => sheet("wanted", 48, 64, (x, w, h) => {
-          x.fillStyle = "#e8d8b0";
-          x.fillRect(0, 0, w, h);
-          txt(x, "WANTED", w / 2, 7, 9, "#5a1a10");
-          x.fillStyle = "#c8b890";
-          x.fillRect(10, 13, 28, 26);
-          x.fillStyle = "#e0b090";
-          x.fillRect(18, 21, 12, 13);
-          x.fillStyle = "#4a5a30";
-          x.fillRect(16, 17, 16, 6);
-          x.fillStyle = "#202020";
-          x.fillRect(20, 26, 2, 2);
-          x.fillRect(26, 26, 2, 2);
-          x.fillStyle = "#4a5a30";
-          x.fillRect(14, 34, 20, 5);
-          txt(x, "DESERTER", w / 2, 45, 7, "#3a2a1a");
-          txt(x, "K. AKAGI", w / 2, 53, 7, "#3a2a1a");
-          txt(x, "50,000 Z", w / 2, 60, 6, "#7a2010");
-          x.save();
-          x.translate(37, 40);
-          x.rotate(-0.4);
-          x.strokeStyle = "rgba(190,20,20,0.7)";
-          x.lineWidth = 1.5;
-          x.strokeRect(-8, -4, 16, 8);
-          txt(x, "RR", 0, 0, 7, "rgba(190,20,20,0.75)");
-          x.restore();
-          wear(x, w, h);
-        }),
-        rrJoin: () => sheet("rrJoin", 48, 64, (x, w, h) => {
-          x.fillStyle = "#b8201a";
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = "#f0e6d0";
-          x.fillRect(3, 3, w - 6, 38);
-          ribbon(x, w / 2, 18, 10, "#b8201a");
-          txt(x, "RED RIBBON", w / 2, 35, 7, "#1a1a1a");
-          txt(x, "JOIN THE", w / 2, 47, 7, "#f0e6d0");
-          txt(x, "ARMY", w / 2, 56, 9, "#ffd040");
-          wear(x, w, h, 30);
-        }),
-        capsule: () => sheet("capsule", 48, 64, (x, w, h) => {
-          x.fillStyle = "#f4f6fa";
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = "#2a6ad0";
-          x.fillRect(0, 0, w, 8);
-          x.fillRect(0, h - 8, w, 8);
-          x.fillStyle = "#d0d6e0";
-          x.beginPath();
-          x.arc(17, 26, 8, Math.PI / 2, Math.PI * 1.5);
-          x.fill();
-          x.fillRect(17, 18, 8, 16);
-          x.fillStyle = "#e04040";
-          x.fillRect(25, 18, 7, 16);
-          x.beginPath();
-          x.arc(32, 26, 8, -Math.PI / 2, Math.PI / 2);
-          x.fill();
-          txt(x, "CAPSULE", w / 2, 42, 8, "#1a3a80");
-          txt(x, "CORP.", w / 2, 50, 8, "#1a3a80");
-          txt(x, "LIFE IN A POCKET", w / 2, 60, 4, "#f4f6fa");
-          wear(x, w, h, 20);
-        }),
-        evac: () => sheet("evac", 64, 32, (x, w, h) => {
-          x.fillStyle = "#1a8a40";
-          x.fillRect(0, 0, w, h);
-          x.strokeStyle = "#f0f0f0";
-          x.lineWidth = 1;
-          x.strokeRect(1.5, 1.5, w - 3, h - 3);
-          txt(x, "SHELTER 3", 26, 11, 8, "#f8f8f8");
-          txt(x, "EVACUATION ROUTE", w / 2, 24, 5, "#f8f8f8");
-          x.fillStyle = "#f8f8f8";
-          x.fillRect(46, 9, 8, 4);
-          x.beginPath();
-          x.moveTo(54, 5);
-          x.lineTo(60, 11);
-          x.lineTo(54, 17);
-          x.fill();
-          wear(x, w, h, 15);
-        }),
-        danger: () => sheet("danger", 64, 32, (x, w, h) => {
-          x.fillStyle = "#f0c020";
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = "#141414";
-          for (let i = -4; i < 18; i++) {
-            x.beginPath();
-            x.moveTo(i * 8, 0);
-            x.lineTo(i * 8 + 4, 0);
-            x.lineTo(i * 8 - 2, 6);
-            x.lineTo(i * 8 - 6, 6);
-            x.fill();
-            x.beginPath();
-            x.moveTo(i * 8, 26);
-            x.lineTo(i * 8 + 4, 26);
-            x.lineTo(i * 8 - 2, 32);
-            x.lineTo(i * 8 - 6, 32);
-            x.fill();
-          }
-          txt(x, "DANGER", w / 2, 12, 9, "#141414");
-          txt(x, "KI DISCHARGE ZONE", w / 2, 20, 5, "#141414");
-          wear(x, w, h, 20);
-        }),
-        graffiti: (k = "graffiti0") => sheet(k, 128, 40, (x, w, h) => {
-          const s = ["EARTH WON'T FALL", "LAST LINE", "RESIST!", "GO HOME ALIENS", "WE FIGHT ON"][+k.slice(8) || 0];
-          x.save();
-          x.translate(w / 2, h / 2);
-          x.rotate(rand(-0.12, 0.08));
-          x.font = `bold ${Math.min(16, Math.floor(118 / (s.length * 0.62)))}px monospace`;
-          x.textAlign = "center";
-          x.textBaseline = "middle";
-          x.lineWidth = 4;
-          x.strokeStyle = "rgba(15,15,20,0.85)";
-          x.strokeText(s, 0, 0);
-          x.fillStyle = pick(["#ff5060", "#50d0ff", "#ffd040", "#70ff80"]);
-          x.fillText(s, 0, 0);
-          x.fillStyle = x.fillStyle;
-          for (let i = 0; i < 6; i++) x.fillRect(rand(-50, 50) | 0, 6, 1, rand(3, 9) | 0);
-          x.restore();
-        }),
-        rrBanner: () => sheet("rrBanner", 24, 64, (x, w, h) => {
-          x.fillStyle = "#a81a14";
-          x.fillRect(0, 0, w, h - 6);
-          x.beginPath();
-          x.moveTo(0, h - 6);
-          x.lineTo(w / 2, h);
-          x.lineTo(w, h - 6);
-          x.fill();
-          x.fillStyle = "#f0e6d0";
-          x.fillRect(2, 8, w - 4, 20);
-          ribbon(x, w / 2, 16, 6, "#a81a14");
-          x.fillStyle = "#e0c040";
-          x.fillRect(0, 2, w, 2);
-          x.fillRect(0, h - 12, w, 1);
-          txt(x, "RR", w / 2, 40, 9, "#f0e6d0");
-        }),
-        ffBanner: () => sheet("ffBanner", 24, 64, (x, w, h) => {
-          x.fillStyle = "#3a1a5a";
-          x.fillRect(0, 0, w, h - 6);
-          x.beginPath();
-          x.moveTo(0, h - 6);
-          x.lineTo(w / 2, h);
-          x.lineTo(w, h - 6);
-          x.fill();
-          x.fillStyle = "#c8b0ff";
-          x.beginPath();
-          x.moveTo(w / 2, 10);
-          x.lineTo(w - 4, 22);
-          x.lineTo(w / 2, 34);
-          x.lineTo(4, 22);
-          x.fill();
-          x.fillStyle = "#3a1a5a";
-          x.beginPath();
-          x.moveTo(w / 2, 15);
-          x.lineTo(w - 8, 22);
-          x.lineTo(w / 2, 29);
-          x.lineTo(8, 22);
-          x.fill();
-          x.fillStyle = "#ff60c0";
-          x.fillRect(w / 2 - 2, 20, 4, 4);
-          x.fillStyle = "#c8b0ff";
-          x.fillRect(0, 2, w, 1);
-          x.fillRect(3, 40, w - 6, 1);
-          x.fillRect(3, 44, w - 6, 1);
-        }),
-        vending: () => sheet("vending", 32, 64, (x, w, h) => {
-          x.fillStyle = "#d02828";
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = "#ffffff";
-          x.fillRect(2, 2, w - 4, 6);
-          txt(x, "CC COLA", w / 2, 5, 5, "#d02828");
-          x.fillStyle = "#c8f0ff";
-          x.fillRect(3, 10, 18, 34);
-          const cols = ["#ff4040", "#40a0ff", "#ffd040", "#60e070", "#ff80d0"];
-          for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-            x.fillStyle = pick(cols);
-            x.fillRect(4 + c * 4, 12 + r * 8, 3, 6);
-            x.fillStyle = "#88a0b0";
-            x.fillRect(4 + c * 4, 18 + r * 8, 3, 1);
-          }
-          x.fillStyle = "#202020";
-          x.fillRect(23, 12, 6, 10);
-          x.fillStyle = "#40ff60";
-          x.fillRect(24, 13, 4, 2);
-          x.fillStyle = "#909090";
-          for (let i = 0; i < 6; i++) x.fillRect(23 + i % 2 * 3, 25 + (i >> 1) * 3, 2, 2);
-          x.fillStyle = "#181818";
-          x.fillRect(4, 48, 24, 8);
-          x.fillStyle = "#a01818";
-          x.fillRect(0, h - 4, w, 4);
-          wear(x, w, h, 25);
-        })
-      };
-      mats = {};
-      art = (k) => k.startsWith("graffiti") ? ART.graffiti(k) : ART[k]();
-      mat = (k, glow) => mats[k] || (mats[k] = new three_module_exports.MeshStandardMaterial({ map: art(k), transparent: true, alphaTest: 0.4, roughness: 0.9, side: three_module_exports.DoubleSide, emissive: glow ? 16777215 : 0, emissiveMap: glow ? art(k) : null, emissiveIntensity: glow ? 0.35 : 0, polygonOffset: true, polygonOffsetFactor: -2 }));
-      capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
-      pipeM = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
-      ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
-      deco = (W2, o) => {
-        o.userData.decor = true;
-        o.traverse((k) => {
-          k.userData.decor = true;
-        });
-        W2.root.add(o);
-        return o;
-      };
-      FIX = {
-        pipe: (W2) => (x, y, z, ry, c) => {
-          const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
-          const m = col === 6972512 ? pipeM : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
-          for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
-            const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r, r, top, 8), m);
-            p.position.set(dx, top / 2 - y, 0.2);
-            g.add(p);
-          }
-          for (let yy = 1.2; yy < top; yy += 2.6) {
-            const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.6, 0.08, 0.3), ventM);
-            b.position.set(0, yy - y, 0.12);
-            g.add(b);
-          }
-          g.position.set(x, y, z);
-          g.rotation.y = ry;
-          deco(W2, g);
-        },
-        vent: (W2) => (x, y, z, ry) => {
-          const g = new three_module_exports.Group();
-          const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
-          g.add(f);
-          for (let i = 0; i < 5; i++) {
-            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, 0.05, 0.08), pipeM);
-            s.position.set(0, -0.25 + i * 0.125, 0.06);
-            s.rotation.x = -0.5;
-            g.add(s);
-          }
-          g.position.set(x, y, z);
-          g.rotation.y = ry;
-          deco(W2, g);
-        },
-        lamp: (W2, color, lit) => (x, y, z, ry) => {
-          const g = new three_module_exports.Group();
-          const cage = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.45, 0.3, 0.3), ventM);
-          cage.position.z = 0.15;
-          g.add(cage);
-          const bulb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.34, 0.18, 0.06), new three_module_exports.MeshBasicMaterial({ color }));
-          bulb.position.set(0, -0.02, 0.31);
-          g.add(bulb);
-          if (lit) {
-            const l = new three_module_exports.PointLight(color, 6, 13, 1.7);
-            l.position.set(0, -0.4, 1);
-            g.add(l);
-          }
-          g.position.set(x, y, z);
-          g.rotation.y = ry;
-          deco(W2, g);
-        }
-      };
-      FIXTURES = { base: { pipe: 14, vent: 10, lamp: [16760944, 10, 6] }, harbor: { pipe: 10, vent: 6, lamp: [16756832, 8, 5] }, ship: { pipe: 10, vent: 12, lamp: [12615935, 10, 4] }, city: { pipe: 6, vent: 8, lamp: [16765072, 6, 3] } };
-      THEMES = {
-        city: { wall: [["capsule", 14], ["evac", 8], ["graffiti", 14], ["rrJoin", 6], ["wanted", 3], ["danger", 3]], banner: [["rrBanner", 3]], vending: 7, capsules: 18 },
-        base: { wall: [["rrJoin", 10], ["wanted", 8], ["danger", 8], ["graffiti", 3], ["evac", 2]], banner: [["rrBanner", 8]], vending: 3, capsules: 6 },
-        wasteland: { wall: [["danger", 6], ["graffiti", 5], ["wanted", 2]], banner: [["ffBanner", 4]], vending: 0, capsules: 12 },
-        harbor: { wall: [["capsule", 6], ["danger", 8], ["graffiti", 6], ["rrJoin", 4], ["evac", 4]], banner: [["rrBanner", 3]], vending: 3, capsules: 8 },
-        ship: { wall: [], banner: [["ffBanner", 14]], vending: 0, capsules: 0 }
-      };
-      SIZE = { wanted: [0.75, 1], rrJoin: [0.75, 1], capsule: [0.75, 1], evac: [1.6, 0.8], danger: [1.6, 0.8], graffiti: [3.6, 1.12] };
-    }
-  });
-
   // src/terrainkit.js
   function rockGeo(w, h, d, amt = 0.3, seed = 0) {
     const g = new three_module_exports.BoxGeometry(w, h, d, 2, Math.max(2, Math.round(h / 2.5)), 2), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
@@ -38076,6 +37657,636 @@ void main() {
       jerseyM = new three_module_exports.MeshStandardMaterial({ color: 12104358, roughness: 0.9 });
       wireM = new three_module_exports.LineBasicMaterial({ color: 1709586 });
       tentM = new three_module_exports.MeshStandardMaterial({ color: 5923384, roughness: 1, side: three_module_exports.DoubleSide, flatShading: true });
+    }
+  });
+
+  // src/props.js
+  function sheet(key, w, h, draw) {
+    if (TEX[key]) return TEX[key];
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    draw(x, w, h);
+    const t = new three_module_exports.CanvasTexture(c);
+    t.magFilter = three_module_exports.NearestFilter;
+    t.minFilter = three_module_exports.NearestFilter;
+    t.colorSpace = three_module_exports.SRGBColorSpace;
+    t.generateMipmaps = false;
+    return TEX[key] = t;
+  }
+  function wear(x, w, h, n = 40) {
+    for (let i = 0; i < n; i++) {
+      x.fillStyle = `rgba(40,30,20,${Math.random() * 0.18})`;
+      x.fillRect(Math.random() * w | 0, Math.random() * h | 0, 1 + Math.random() * 3 | 0, 1 + Math.random() * 2 | 0);
+    }
+    x.fillStyle = "rgba(0,0,0,0.08)";
+    x.fillRect(0, h / 2 | 0, w, 1);
+    x.fillRect(w / 2 | 0, 0, 1, h);
+    x.clearRect(w - 3, 0, 3, 2);
+    x.clearRect(0, h - 2, 2, 2);
+  }
+  function ribbon(x, cx, cy, s, col) {
+    x.fillStyle = col;
+    x.beginPath();
+    x.moveTo(cx, cy);
+    x.lineTo(cx - s, cy - s * 0.7);
+    x.lineTo(cx - s, cy + s * 0.7);
+    x.fill();
+    x.beginPath();
+    x.moveTo(cx, cy);
+    x.lineTo(cx + s, cy - s * 0.7);
+    x.lineTo(cx + s, cy + s * 0.7);
+    x.fill();
+    x.fillRect(cx - s * 0.25, cy, s * 0.22, s * 1.3);
+    x.fillRect(cx + s * 0.05, cy, s * 0.22, s * 1.2);
+    x.beginPath();
+    x.arc(cx, cy, s * 0.28, 0, 7);
+    x.fill();
+  }
+  function visibleChain(o) {
+    for (; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  }
+  function onWall(W2, kind, w, h, yMin, yMax, minWallH, floor = false) {
+    const C = W2.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
+    for (let tries = 0; tries < 12 && C.length; tries++) {
+      const c = pick(C), face = Math.random() * 4 | 0, nx = [1, -1, 0, 0][face], nz = [0, 0, 1, -1][face];
+      const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
+      if (len < w + 0.6) continue;
+      const along = rand(-len / 2 + w / 2 + 0.2, len / 2 - w / 2 - 0.2), cx = (c.min.x + c.max.x) / 2, cz = (c.min.z + c.max.z) / 2;
+      const x = nx ? nx > 0 ? c.max.x + 0.03 : c.min.x - 0.03 : cx + along, z = nz ? nz > 0 ? c.max.z + 0.03 : c.min.z - 0.03 : cz + along;
+      const y = rand(yMin, Math.min(yMax, c.max.y - h / 2 - 0.1));
+      if (y < h / 2) continue;
+      if (Math.abs(x) > W2.S - 2 || Math.abs(z) > W2.S - 2) continue;
+      if (W2.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
+      if (floor && (W2.solidAt(V3(x + nx * 1.6, 0.5, z + nz * 1.6)) || W2.solidAt(V3(x + nx * 4.5, 0.5, z + nz * 4.5)) || [-1.4, 1.4].some((s) => W2.solidAt(V3(x + nx * 1 + nz * s, 0.5, z + nz * 1 + nx * s))))) continue;
+      RC.set(V3(x + nx * 4, y, z + nz * 4), V3(-nx, 0, -nz));
+      RC.far = 8;
+      RC.camera = G.camera;
+      const hit = RC.intersectObjects(G.scene.children, true).find((h2) => !h2.object.userData.decor && h2.face && h2.object.isMesh && !h2.object.isSkinnedMesh && visibleChain(h2.object) && !h2.object.material?.transparent);
+      if (!hit) continue;
+      const fn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (fn.x * nx + fn.z * nz < 0.85) continue;
+      const sx = hit.point.x + nx * 0.03, sz = hit.point.z + nz * 0.03;
+      if (Math.abs(sx) > W2.S - 2 || Math.abs(sz) > W2.S - 2) continue;
+      if (typeof kind === "function") return kind(sx, y, sz, Math.atan2(nx, nz), c, nx, nz);
+      const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, h), mat(kind === "graffiti" ? "graffiti" + (Math.random() * 5 | 0) : kind, kind === "vending"));
+      m.position.set(sx, y, sz);
+      m.userData.decor = true;
+      m.rotation.y = Math.atan2(nx, nz);
+      m.rotation.z = kind === "graffiti" ? 0 : rand(-0.04, 0.04);
+      W2.root.add(m);
+      return m;
+    }
+    return null;
+  }
+  function vending(W2, x, z, ry) {
+    const g = new three_module_exports.Group();
+    const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, 2, 0.8), new three_module_exports.MeshStandardMaterial({ color: 11542560, roughness: 0.5, metalness: 0.3 }));
+    body.position.y = 1;
+    g.add(body);
+    const face = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1, 2), mat("vending", true));
+    face.position.set(0, 1, 0.41);
+    g.add(face);
+    const l = new three_module_exports.PointLight(13168895, 2.5, 6, 1.8);
+    l.position.set(0, 1.3, 1);
+    g.add(l);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    W2.root.add(g);
+    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
+  }
+  function capsule(W2, x, z) {
+    const g = new three_module_exports.Group(), cm = pick(capM.slice(1));
+    const a = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.11, 0.14, 4, 8), capM[0]);
+    a.position.x = -0.08;
+    a.rotation.z = Math.PI / 2;
+    g.add(a);
+    const b = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.115, 0.1, 4, 8), cm);
+    b.position.x = 0.1;
+    b.rotation.z = Math.PI / 2;
+    g.add(b);
+    g.position.set(x, 0.12, z);
+    g.rotation.y = rand(0, 6.28);
+    W2.root.add(g);
+  }
+  function floorMats() {
+    if (FM) return FM;
+    const dec = (o) => new three_module_exports.MeshStandardMaterial(Object.assign({ transparent: true, alphaTest: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, roughness: 1 }, o));
+    return FM = {
+      debris: [0, 1, 2].map((i) => dec({ map: pxDebris(i) })),
+      grate: new three_module_exports.MeshStandardMaterial({ map: pxGrate(), roughness: 0.6, metalness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 }),
+      stain: new three_module_exports.MeshBasicMaterial({ color: 789e3, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }),
+      barrels: ["#b03a2a", "#3a6a8a", "#6a6a40"].map((c) => new three_module_exports.MeshStandardMaterial({ map: pxBarrel(c), roughness: 0.6, metalness: 0.3 })),
+      lid: new three_module_exports.MeshStandardMaterial({ color: 5921376, roughness: 0.5 }),
+      crate: new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 }),
+      bag: new three_module_exports.MeshStandardMaterial({ map: pxSandbag(), roughness: 1 }),
+      pallet: new three_module_exports.MeshStandardMaterial({ color: 9071168, roughness: 1 }),
+      rubble: new three_module_exports.MeshStandardMaterial({ color: 9077880, roughness: 1, flatShading: true })
+    };
+  }
+  function decalAt(W2, m, x, z, s, round) {
+    const g = round ? new three_module_exports.CircleGeometry(s / 2, 9) : new three_module_exports.PlaneGeometry(s, s);
+    const d = new three_module_exports.Mesh(g, m);
+    d.rotation.set(-Math.PI / 2, 0, rand(0, 6.28));
+    d.position.set(x, 0.025, z);
+    d.userData.decor = true;
+    W2.root.add(d);
+  }
+  function dressFloor(W2, K = 1) {
+    const F = FLOOR[W2.theme];
+    if (!F) return;
+    const M = floorMats(), S = W2.S, k = (W2.def.bare ? 1 : 0.4) * K;
+    for (const [kind, n] of Object.entries(F.hug)) for (let i = 0; i < Math.round(n * k); i++) onWall(W2, HUG[kind](W2), 2.6, 1, 0.6, 0.6, 1.5, true);
+    for (let i = 0; i < F.decals * k; i++) {
+      const x = rand(-S + 4, S - 4), z = rand(-S + 4, S - 4);
+      if (W2.solidAt(V3(x, 0.3, z))) continue;
+      const r = Math.random();
+      if (r < 0.55) decalAt(W2, pick(M.debris), x, z, rand(1.4, 2.6));
+      else if (r < 0.75 && W2.theme !== "wasteland") decalAt(W2, M.grate, x, z, rand(2, 3));
+      else decalAt(W2, M.stain, x, z, rand(0.8, 2.4), true);
+    }
+    for (let i = 0; i < F.rubble * k; i++) {
+      const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
+      if (!W2.isClear(x, z, 1.8, 3)) continue;
+      for (let j = 0, n = randi(4, 8); j < n; j++) {
+        const s = rand(0.2, 0.65);
+        const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
+        m.position.set(x + rand(-1.4, 1.4), s * 0.35, z + rand(-1.4, 1.4));
+        m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        W2.root.add(m);
+      }
+    }
+  }
+  function trimWalls(W2) {
+    const T = TRIM[W2.theme];
+    let total = 0;
+    const geoA = [], geoB = [];
+    const box = (arr, cx, y, cz, w, h, d) => {
+      const g = new three_module_exports.BoxGeometry(w, h, d);
+      g.translate(cx, y, cz);
+      arr.push(g);
+    };
+    for (const c of W2.colliders) {
+      if (c.noDecor || c.dd || c.min.y > 0.5) continue;
+      const H = c.max.y - c.min.y;
+      if (H < 3) continue;
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
+        if (len < 3) continue;
+        const at = nx ? nx > 0 ? c.max.x : c.min.x : nz > 0 ? c.max.z : c.min.z, a = nx ? c.min.z : c.min.x;
+        const out2 = (t) => nx ? [at + nx * 0.8, t] : [t, at + nz * 0.8];
+        const exposed = (t) => {
+          const [x, z] = out2(t);
+          return Math.abs(x) < W2.S - 1 && Math.abs(z) < W2.S - 1 && !W2.solidAt(V3(x, 1, z));
+        };
+        if (!exposed(a + len / 2) && !exposed(a + len * 0.2) && !exposed(a + len * 0.8)) continue;
+        total += len;
+        if (!T) continue;
+        const strip = (arr, y, h, dep) => {
+          const off = dep / 2;
+          if (nx) box(arr, at + nx * off, y, a + len / 2, dep, h, len);
+          else box(arr, a + len / 2, y, at + nz * off, len, h, dep);
+        };
+        strip(geoB, 0.18, 0.36, 0.1);
+        if (H < 14) strip(geoA, c.max.y - 0.2, 0.3, 0.22);
+        if (H > 6) strip(geoB, 3.3, 0.18, 0.08);
+        for (let t = a + rand(1.5, 3); t < a + len - 1; t += rand(4.5, 7)) {
+          if (!exposed(t)) continue;
+          const ph = Math.min(H, 14);
+          if (nx) box(geoA, at + nx * 0.13, ph / 2, t, 0.26, ph, 0.55);
+          else box(geoA, t, ph / 2, at + nz * 0.13, 0.55, ph, 0.26);
+        }
+      }
+    }
+    if (!T) return total;
+    const mA = new three_module_exports.MeshStandardMaterial({ color: T[0], roughness: 0.8, metalness: 0.2 });
+    const mB = W2.theme === "ship" ? new three_module_exports.MeshBasicMaterial({ color: T[1] }) : new three_module_exports.MeshStandardMaterial({ color: T[1], roughness: 0.9 });
+    for (const [arr, m] of [[geoA, mA], [geoB, mB]]) if (arr.length) {
+      const mesh = new three_module_exports.Mesh(mergeGeometries(arr), m);
+      mesh.castShadow = mesh.receiveShadow = true;
+      W2.root.add(mesh);
+    }
+    return total;
+  }
+  function floodlights(W2, n) {
+    const S = W2.S, poleM2 = new three_module_exports.MeshStandardMaterial({ color: 4868688, roughness: 0.6, metalness: 0.5 }), headM = new three_module_exports.MeshBasicMaterial({ color: 16773328 });
+    const placed = [];
+    for (let i = 0; i < 400 && placed.length < n; i++) {
+      const x = rand(-S + 10, S - 10), z = rand(-S + 10, S - 10);
+      if (!W2.isClear(x, z, 2.5, 12) || placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 30)) continue;
+      let open = 0;
+      for (let a = 0; a < 8; a++) if (!W2.solidAt(V3(x + Math.cos(a * 0.785) * 10, 1, z + Math.sin(a * 0.785) * 10))) open++;
+      if (open < 6) continue;
+      let walls = 0;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const h = W2.raycast(V3(x, 1.5, z), V3(dx, 0, dz), 35);
+        if (h && h.col && Math.abs(h.point.x) < S - 3 && Math.abs(h.point.z) < S - 3) walls++;
+      }
+      if (walls < 3) continue;
+      const g = new three_module_exports.Group();
+      const pole = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.16, 0.24, 10, 8), poleM2);
+      pole.position.y = 5;
+      g.add(pole);
+      const bar = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.4, 0.15, 0.15), poleM2);
+      bar.position.y = 9.8;
+      g.add(bar);
+      for (const dx of [-0.9, 0, 0.9]) {
+        const h = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.6, 0.45, 0.25), poleM2);
+        h.position.set(dx, 10.1, 0.1);
+        h.rotation.x = 0.5;
+        g.add(h);
+        const f = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(0.5, 0.36), headM);
+        f.position.set(dx, 10, 0.24);
+        f.rotation.x = 0.5 - Math.PI / 2 + Math.PI / 2;
+        g.add(f);
+      }
+      const l = new three_module_exports.PointLight(16773336, 40, 42, 1.3);
+      l.position.set(0, 9, 1.5);
+      g.add(l);
+      g.position.set(x, 0, z);
+      g.rotation.y = rand(0, 6.28);
+      W2.root.add(g);
+      W2.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 10, z + 0.3);
+      placed.push([x, z]);
+    }
+  }
+  function dressProps(W2) {
+    const T = THEMES[W2.theme];
+    if (!T || W2.def.noDecor) return;
+    const K = Math.min(3.5, Math.max(0.7, trimWalls(W2) / 450));
+    G.scene.updateMatrixWorld(true);
+    for (const [k, n] of T.wall) for (let i = 0; i < n * K; i++) {
+      const [w, h] = SIZE[k];
+      onWall(W2, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
+    }
+    for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W2, k, 1.2, 3.2, 4, 7, 6);
+    dressFloor(W2, K);
+    const dark = ["night", "storm"].includes(W2.def.sky) && ["base", "harbor", "wasteland"].includes(W2.theme);
+    if (dark) floodlights(W2, 5);
+    const F = FIXTURES[W2.theme];
+    if (F) {
+      for (let i = 0; i < F.pipe * K; i++) onWall(W2, FIX.pipe(W2), 0.7, 1, 1.2, 1.3, 3.5);
+      for (let i = 0; i < F.vent * K; i++) onWall(W2, FIX.vent(W2), 1.4, 0.8, 0.6, 2.6, 2.4);
+      const [lc, ln, lit0] = F.lamp, lit = dark ? lit0 + 4 : lit0;
+      for (let i = 0; i < ln * K; i++) onWall(W2, FIX.lamp(W2, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
+    }
+    const S = W2.S;
+    for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {
+      const x = rand(-S + 8, S - 8), z = rand(-S + 8, S - 8);
+      if (!W2.isClear(x, z, 2.5, 3)) continue;
+      vending(W2, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
+      placed++;
+    }
+    for (let i = 0; i < T.capsules; i++) {
+      const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
+      if (W2.isClear(x, z, 0.5, 1)) capsule(W2, x, z);
+    }
+    W2.gridDirty = true;
+  }
+  var TEX, RC, txt, ART, mats, art, mat, capM, pipeM, ventM, deco, FIX, FIXTURES, FM, HUG, FLOOR, TRIM, THEMES, SIZE;
+  var init_props = __esm({
+    "src/props.js"() {
+      init_core();
+      init_pixeltex();
+      init_terrainkit();
+      init_BufferGeometryUtils();
+      TEX = {};
+      RC = new three_module_exports.Raycaster();
+      txt = (x, s, X, Y, size, col, align = "center") => {
+        x.font = `bold ${size}px monospace`;
+        x.textAlign = align;
+        x.textBaseline = "middle";
+        x.fillStyle = col;
+        x.fillText(s, X, Y);
+      };
+      ART = {
+        wanted: () => sheet("wanted", 48, 64, (x, w, h) => {
+          x.fillStyle = "#e8d8b0";
+          x.fillRect(0, 0, w, h);
+          txt(x, "WANTED", w / 2, 7, 9, "#5a1a10");
+          x.fillStyle = "#c8b890";
+          x.fillRect(10, 13, 28, 26);
+          x.fillStyle = "#e0b090";
+          x.fillRect(18, 21, 12, 13);
+          x.fillStyle = "#4a5a30";
+          x.fillRect(16, 17, 16, 6);
+          x.fillStyle = "#202020";
+          x.fillRect(20, 26, 2, 2);
+          x.fillRect(26, 26, 2, 2);
+          x.fillStyle = "#4a5a30";
+          x.fillRect(14, 34, 20, 5);
+          txt(x, "DESERTER", w / 2, 45, 7, "#3a2a1a");
+          txt(x, "K. AKAGI", w / 2, 53, 7, "#3a2a1a");
+          txt(x, "50,000 Z", w / 2, 60, 6, "#7a2010");
+          x.save();
+          x.translate(37, 40);
+          x.rotate(-0.4);
+          x.strokeStyle = "rgba(190,20,20,0.7)";
+          x.lineWidth = 1.5;
+          x.strokeRect(-8, -4, 16, 8);
+          txt(x, "RR", 0, 0, 7, "rgba(190,20,20,0.75)");
+          x.restore();
+          wear(x, w, h);
+        }),
+        rrJoin: () => sheet("rrJoin", 48, 64, (x, w, h) => {
+          x.fillStyle = "#b8201a";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#f0e6d0";
+          x.fillRect(3, 3, w - 6, 38);
+          ribbon(x, w / 2, 18, 10, "#b8201a");
+          txt(x, "RED RIBBON", w / 2, 35, 7, "#1a1a1a");
+          txt(x, "JOIN THE", w / 2, 47, 7, "#f0e6d0");
+          txt(x, "ARMY", w / 2, 56, 9, "#ffd040");
+          wear(x, w, h, 30);
+        }),
+        capsule: () => sheet("capsule", 48, 64, (x, w, h) => {
+          x.fillStyle = "#f4f6fa";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#2a6ad0";
+          x.fillRect(0, 0, w, 8);
+          x.fillRect(0, h - 8, w, 8);
+          x.fillStyle = "#d0d6e0";
+          x.beginPath();
+          x.arc(17, 26, 8, Math.PI / 2, Math.PI * 1.5);
+          x.fill();
+          x.fillRect(17, 18, 8, 16);
+          x.fillStyle = "#e04040";
+          x.fillRect(25, 18, 7, 16);
+          x.beginPath();
+          x.arc(32, 26, 8, -Math.PI / 2, Math.PI / 2);
+          x.fill();
+          txt(x, "CAPSULE", w / 2, 42, 8, "#1a3a80");
+          txt(x, "CORP.", w / 2, 50, 8, "#1a3a80");
+          txt(x, "LIFE IN A POCKET", w / 2, 60, 4, "#f4f6fa");
+          wear(x, w, h, 20);
+        }),
+        evac: () => sheet("evac", 64, 32, (x, w, h) => {
+          x.fillStyle = "#1a8a40";
+          x.fillRect(0, 0, w, h);
+          x.strokeStyle = "#f0f0f0";
+          x.lineWidth = 1;
+          x.strokeRect(1.5, 1.5, w - 3, h - 3);
+          txt(x, "SHELTER 3", 26, 11, 8, "#f8f8f8");
+          txt(x, "EVACUATION ROUTE", w / 2, 24, 5, "#f8f8f8");
+          x.fillStyle = "#f8f8f8";
+          x.fillRect(46, 9, 8, 4);
+          x.beginPath();
+          x.moveTo(54, 5);
+          x.lineTo(60, 11);
+          x.lineTo(54, 17);
+          x.fill();
+          wear(x, w, h, 15);
+        }),
+        danger: () => sheet("danger", 64, 32, (x, w, h) => {
+          x.fillStyle = "#f0c020";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#141414";
+          for (let i = -4; i < 18; i++) {
+            x.beginPath();
+            x.moveTo(i * 8, 0);
+            x.lineTo(i * 8 + 4, 0);
+            x.lineTo(i * 8 - 2, 6);
+            x.lineTo(i * 8 - 6, 6);
+            x.fill();
+            x.beginPath();
+            x.moveTo(i * 8, 26);
+            x.lineTo(i * 8 + 4, 26);
+            x.lineTo(i * 8 - 2, 32);
+            x.lineTo(i * 8 - 6, 32);
+            x.fill();
+          }
+          txt(x, "DANGER", w / 2, 12, 9, "#141414");
+          txt(x, "KI DISCHARGE ZONE", w / 2, 20, 5, "#141414");
+          wear(x, w, h, 20);
+        }),
+        graffiti: (k = "graffiti0") => sheet(k, 128, 40, (x, w, h) => {
+          const s = ["EARTH WON'T FALL", "LAST LINE", "RESIST!", "GO HOME ALIENS", "WE FIGHT ON"][+k.slice(8) || 0];
+          x.save();
+          x.translate(w / 2, h / 2);
+          x.rotate(rand(-0.12, 0.08));
+          x.font = `bold ${Math.min(16, Math.floor(118 / (s.length * 0.62)))}px monospace`;
+          x.textAlign = "center";
+          x.textBaseline = "middle";
+          x.lineWidth = 4;
+          x.strokeStyle = "rgba(15,15,20,0.85)";
+          x.strokeText(s, 0, 0);
+          x.fillStyle = pick(["#ff5060", "#50d0ff", "#ffd040", "#70ff80"]);
+          x.fillText(s, 0, 0);
+          x.fillStyle = x.fillStyle;
+          for (let i = 0; i < 6; i++) x.fillRect(rand(-50, 50) | 0, 6, 1, rand(3, 9) | 0);
+          x.restore();
+        }),
+        rrBanner: () => sheet("rrBanner", 24, 64, (x, w, h) => {
+          x.fillStyle = "#a81a14";
+          x.fillRect(0, 0, w, h - 6);
+          x.beginPath();
+          x.moveTo(0, h - 6);
+          x.lineTo(w / 2, h);
+          x.lineTo(w, h - 6);
+          x.fill();
+          x.fillStyle = "#f0e6d0";
+          x.fillRect(2, 8, w - 4, 20);
+          ribbon(x, w / 2, 16, 6, "#a81a14");
+          x.fillStyle = "#e0c040";
+          x.fillRect(0, 2, w, 2);
+          x.fillRect(0, h - 12, w, 1);
+          txt(x, "RR", w / 2, 40, 9, "#f0e6d0");
+        }),
+        ffBanner: () => sheet("ffBanner", 24, 64, (x, w, h) => {
+          x.fillStyle = "#3a1a5a";
+          x.fillRect(0, 0, w, h - 6);
+          x.beginPath();
+          x.moveTo(0, h - 6);
+          x.lineTo(w / 2, h);
+          x.lineTo(w, h - 6);
+          x.fill();
+          x.fillStyle = "#c8b0ff";
+          x.beginPath();
+          x.moveTo(w / 2, 10);
+          x.lineTo(w - 4, 22);
+          x.lineTo(w / 2, 34);
+          x.lineTo(4, 22);
+          x.fill();
+          x.fillStyle = "#3a1a5a";
+          x.beginPath();
+          x.moveTo(w / 2, 15);
+          x.lineTo(w - 8, 22);
+          x.lineTo(w / 2, 29);
+          x.lineTo(8, 22);
+          x.fill();
+          x.fillStyle = "#ff60c0";
+          x.fillRect(w / 2 - 2, 20, 4, 4);
+          x.fillStyle = "#c8b0ff";
+          x.fillRect(0, 2, w, 1);
+          x.fillRect(3, 40, w - 6, 1);
+          x.fillRect(3, 44, w - 6, 1);
+        }),
+        vending: () => sheet("vending", 32, 64, (x, w, h) => {
+          x.fillStyle = "#d02828";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#ffffff";
+          x.fillRect(2, 2, w - 4, 6);
+          txt(x, "CC COLA", w / 2, 5, 5, "#d02828");
+          x.fillStyle = "#c8f0ff";
+          x.fillRect(3, 10, 18, 34);
+          const cols = ["#ff4040", "#40a0ff", "#ffd040", "#60e070", "#ff80d0"];
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+            x.fillStyle = pick(cols);
+            x.fillRect(4 + c * 4, 12 + r * 8, 3, 6);
+            x.fillStyle = "#88a0b0";
+            x.fillRect(4 + c * 4, 18 + r * 8, 3, 1);
+          }
+          x.fillStyle = "#202020";
+          x.fillRect(23, 12, 6, 10);
+          x.fillStyle = "#40ff60";
+          x.fillRect(24, 13, 4, 2);
+          x.fillStyle = "#909090";
+          for (let i = 0; i < 6; i++) x.fillRect(23 + i % 2 * 3, 25 + (i >> 1) * 3, 2, 2);
+          x.fillStyle = "#181818";
+          x.fillRect(4, 48, 24, 8);
+          x.fillStyle = "#a01818";
+          x.fillRect(0, h - 4, w, 4);
+          wear(x, w, h, 25);
+        })
+      };
+      mats = {};
+      art = (k) => k.startsWith("graffiti") ? ART.graffiti(k) : ART[k]();
+      mat = (k, glow) => mats[k] || (mats[k] = new three_module_exports.MeshStandardMaterial({ map: art(k), transparent: true, alphaTest: 0.4, roughness: 0.9, side: three_module_exports.DoubleSide, emissive: glow ? 16777215 : 0, emissiveMap: glow ? art(k) : null, emissiveIntensity: glow ? 0.35 : 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+      capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
+      pipeM = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
+      ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
+      deco = (W2, o) => {
+        o.userData.decor = true;
+        o.traverse((k) => {
+          k.userData.decor = true;
+        });
+        W2.root.add(o);
+        return o;
+      };
+      FIX = {
+        pipe: (W2) => (x, y, z, ry, c) => {
+          const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
+          const m = col === 6972512 ? pipeM : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
+          for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
+            const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r, r, top, 8), m);
+            p.position.set(dx, top / 2 - y, 0.2);
+            g.add(p);
+          }
+          for (let yy = 1.2; yy < top; yy += 2.6) {
+            const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.6, 0.08, 0.3), ventM);
+            b.position.set(0, yy - y, 0.12);
+            g.add(b);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        },
+        vent: (W2) => (x, y, z, ry) => {
+          const g = new three_module_exports.Group();
+          const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
+          g.add(f);
+          for (let i = 0; i < 5; i++) {
+            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, 0.05, 0.08), pipeM);
+            s.position.set(0, -0.25 + i * 0.125, 0.06);
+            s.rotation.x = -0.5;
+            g.add(s);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        },
+        lamp: (W2, color, lit) => (x, y, z, ry) => {
+          const g = new three_module_exports.Group();
+          const cage = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.45, 0.3, 0.3), ventM);
+          cage.position.z = 0.15;
+          g.add(cage);
+          const bulb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.34, 0.18, 0.06), new three_module_exports.MeshBasicMaterial({ color }));
+          bulb.position.set(0, -0.02, 0.31);
+          g.add(bulb);
+          if (lit) {
+            const l = new three_module_exports.PointLight(color, 6, 13, 1.7);
+            l.position.set(0, -0.4, 1);
+            g.add(l);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        }
+      };
+      FIXTURES = { base: { pipe: 14, vent: 10, lamp: [16760944, 10, 6] }, harbor: { pipe: 10, vent: 6, lamp: [16756832, 8, 5] }, ship: { pipe: 10, vent: 12, lamp: [12615935, 10, 4] }, city: { pipe: 6, vent: 8, lamp: [16765072, 6, 3] } };
+      FM = null;
+      HUG = {
+        crates: (W2) => (x, y, z, ry, c, nx, nz) => {
+          const M = floorMats(), px2 = x + nx * 0.75, pz2 = z + nz * 0.75;
+          W2.addBox(px2, 0, pz2, 1.2, 1.2, 1.2, M.crate, { hp: 30, debrisColor: 9071162 });
+          if (Math.random() < 0.6) W2.addBox(px2 + nz * 1.25, 0, pz2 + nx * 1.25, 1.1, 1.1, 1.1, M.crate, { hp: 25, debrisColor: 9071162 });
+          if (Math.random() < 0.5) W2.addBox(px2, 1.2, pz2, 1, 1, 1, M.crate, { hp: 20, debrisColor: 9071162 });
+        },
+        barrels: (W2) => (x, y, z, ry, c, nx, nz) => {
+          const M = floorMats();
+          for (let k = 0, n = randi(2, 4); k < n; k++) {
+            const bx = x + nx * rand(0.5, 1.1) + nz * (k - 1) * 0.95, bz = z + nz * rand(0.5, 1.1) + nx * (k - 1) * 0.95, mi = randi(0, 2);
+            const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.45, 0.45, 1.2, 12), [M.barrels[mi], M.lid, M.lid]);
+            b.position.set(bx, 0.6, bz);
+            b.castShadow = true;
+            W2.root.add(b);
+            const dd = { col: W2.addCollider(bx - 0.45, 0, bz - 0.45, bx + 0.45, 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, 0.6, bz), size: 1.2 };
+            dd.col.dd = dd;
+            W2.destructibles.push(dd);
+          }
+        },
+        pallet: (W2) => (x, y, z, ry, c, nx, nz) => {
+          const M = floorMats(), g = new three_module_exports.Group();
+          const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 0.18, 1.2), M.pallet);
+          p.position.y = 0.09;
+          g.add(p);
+          for (let k = 0; k < randi(2, 5); k++) {
+            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.7, 0.3, 0.45), M.bag);
+            s.position.set(rand(-0.4, 0.4), 0.33 + (k > 2 ? 0.3 : 0), rand(-0.3, 0.3));
+            s.rotation.y = rand(-0.3, 0.3);
+            g.add(s);
+          }
+          g.position.set(x + nx * 0.8, 0, z + nz * 0.8);
+          g.rotation.y = ry;
+          W2.root.add(g);
+          W2.addCollider(x + nx * 0.8 - 0.8, 0, z + nz * 0.8 - 0.8, x + nx * 0.8 + 0.8, 0.8, z + nz * 0.8 + 0.8);
+        },
+        nature: (W2) => (x, y, z, ry, c, nx, nz) => {
+          const r = Math.random();
+          if (r < 0.55) brush(x + nx * rand(0.6, 2), z + nz * rand(0.6, 2), rand(0.7, 1.3));
+          else if (r < 0.8) deadTree(x + nx * 1.4, z + nz * 1.4, rand(2.5, 4));
+          else {
+            const M = floorMats();
+            for (let k = 0; k < 5; k++) {
+              const s = rand(0.2, 0.6);
+              const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
+              m.position.set(x + nx * rand(0.4, 2) + nz * rand(-1, 1), s * 0.35, z + nz * rand(0.4, 2) + nx * rand(-1, 1));
+              m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+              W2.root.add(m);
+            }
+          }
+        }
+      };
+      FLOOR = {
+        // [hug props per kind], floor decals, rubble piles
+        base: { hug: { crates: 10, barrels: 8, pallet: 6 }, decals: 50, rubble: 6 },
+        harbor: { hug: { crates: 12, barrels: 10, pallet: 8 }, decals: 45, rubble: 6 },
+        wasteland: { hug: { barrels: 4, nature: 26, crates: 3 }, decals: 30, rubble: 14 },
+        ship: { hug: { crates: 6 }, decals: 25, rubble: 0 },
+        city: { hug: { barrels: 4, crates: 4 }, decals: 20, rubble: 4 }
+      };
+      TRIM = { base: [4867136, 3025448], harbor: [4081230, 2501682], ship: [2892868, 6963392], city: null };
+      THEMES = {
+        city: { wall: [["capsule", 14], ["evac", 8], ["graffiti", 14], ["rrJoin", 6], ["wanted", 3], ["danger", 3]], banner: [["rrBanner", 3]], vending: 7, capsules: 18 },
+        base: { wall: [["rrJoin", 10], ["wanted", 8], ["danger", 8], ["graffiti", 3], ["evac", 2]], banner: [["rrBanner", 8]], vending: 3, capsules: 6 },
+        wasteland: { wall: [["danger", 6], ["graffiti", 5], ["wanted", 2]], banner: [["ffBanner", 4]], vending: 0, capsules: 12 },
+        harbor: { wall: [["capsule", 6], ["danger", 8], ["graffiti", 6], ["rrJoin", 4], ["evac", 4]], banner: [["rrBanner", 3]], vending: 3, capsules: 8 },
+        ship: { wall: [], banner: [["ffBanner", 14]], vending: 0, capsules: 0 }
+      };
+      SIZE = { wanted: [0.75, 1], rrJoin: [0.75, 1], capsule: [0.75, 1], evac: [1.6, 0.8], danger: [1.6, 0.8], graffiti: [3.6, 1.12] };
     }
   });
 
@@ -38451,6 +38662,13 @@ void main() {
           if (def.extra) def.extra(this);
           Tasks.run((function* (W2) {
             yield 0.15;
+            let last = -1, still = 0;
+            for (let t = 0; t < 900 && still < 8; t++) {
+              yield 0.1;
+              if ((G.state === "play" || G.state === "cutscene") && W2.colliders.length === last) still++;
+              else still = 0;
+              last = W2.colliders.length;
+            }
             if (G.world === W2) dressProps(W2);
           })(this));
           this.ambientTask = Tasks.run(this.ambientWar());
@@ -46336,7 +46554,68 @@ void main() {
       pad.position.set(x, 0.05, z);
       W2.root.add(pad);
     }
+    dressHarbor(W2);
     return { lifts };
+  }
+  function dressHarbor(W2) {
+    const flat = (geo, mat2, x, y, z, rz = 0) => {
+      const m = new three_module_exports.Mesh(geo, mat2);
+      m.rotation.set(-Math.PI / 2, 0, rz);
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      W2.root.add(m);
+      return m;
+    };
+    const ct = pxConcrete("#8a8880").clone();
+    ct.wrapS = ct.wrapT = three_module_exports.RepeatWrapping;
+    ct.repeat.set(36, 22);
+    ct.needsUpdate = true;
+    flat(new three_module_exports.PlaneGeometry(216, 146), new three_module_exports.MeshStandardMaterial({ map: ct, roughness: 0.95 }), 0, 0.012, 33);
+    const paint = (c) => new three_module_exports.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const yel = paint(14727216), wht = paint(14211280), red = paint(12595240);
+    for (const x of [-9, 9]) flat(new three_module_exports.PlaneGeometry(0.3, 46), yel, x, 0.03, 32);
+    for (let z = 12; z < 56; z += 4) flat(new three_module_exports.PlaneGeometry(0.25, 2), wht, 0, 0.03, z);
+    flat(new three_module_exports.PlaneGeometry(216, 0.4), yel, 0, 0.03, -38.6);
+    for (const [x, z] of [[-30, 20], [30, 20], [0, 40]]) {
+      flat(new three_module_exports.RingGeometry(6.2, 6.8, 40), yel, x, 0.06, z);
+      for (let a = 0; a < 16; a++) flat(new three_module_exports.PlaneGeometry(0.35, 1.4), red, x + Math.cos(a * 0.39) * 7.6, 0.03, z + Math.sin(a * 0.39) * 7.6, a * 0.39 + 0.6);
+      flat(new three_module_exports.PlaneGeometry(0.6, 4), wht, x - 1.2, 0.07, z);
+      flat(new three_module_exports.PlaneGeometry(0.6, 4), wht, x + 1.2, 0.07, z);
+      flat(new three_module_exports.PlaneGeometry(2.4, 0.6), wht, x, 0.07, z);
+    }
+    roadDebris(-100, -36, 100, 54, 60);
+    const iron = new three_module_exports.MeshStandardMaterial({ color: 2763310, roughness: 0.6, metalness: 0.6 });
+    for (let x = -104; x <= 104; x += 6) {
+      if ([-50, 0, 50].some((px2) => Math.abs(px2 - x) < 5)) continue;
+      const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.22, 0.28, 0.7, 8), iron);
+      b.position.set(x, 0.35, -39.6);
+      W2.root.add(b);
+      const cap = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.34, 0.3, 0.12, 8), iron);
+      cap.position.set(x, 0.74, -39.6);
+      W2.root.add(cap);
+    }
+    for (const z of [-37.2, -34.6]) {
+      const r = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(216, 0.08, 0.18), iron);
+      r.position.set(0, 0.04, z);
+      W2.root.add(r);
+    }
+    for (const [x, z, r] of [[-20, 46, 0.2], [-24, 36, -0.1], [-46, 44, 0.4], [20, 48, -0.3], [44, 40, 0.1], [48, 50, -0.4], [-50, 10, 0.3], [52, 12, -0.2]]) tent(x, z, r);
+    const cloth = [9056304, 3170442, 8026688, 5913194, 10123856].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 1 }));
+    for (const [x, z] of [[-14, 30], [-15, 44], [14, 26], [15, 42], [-38, 30], [38, 30], [-6, 52], [6, 14], [-36, 50], [36, 46]]) {
+      for (let k = 0; k < 6; k++) {
+        const s = rand(0.35, 0.7);
+        const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(s * 1.4, s, s), pick(cloth));
+        m.position.set(x + rand(-1, 1), s / 2 + (k > 3 ? 0.5 : 0), z + rand(-1, 1));
+        m.rotation.y = rand(0, 3);
+        W2.root.add(m);
+      }
+      W2.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
+    }
+    jersey(-10, 28, 0, 5);
+    jersey(10, 28, 0, 5);
+    [[-18, 54], [18, 54], [-42, 24], [42, 24], [-26, 8], [26, 8]].forEach(([x, z], i) => fireBarrel(x, z, i % 2 === 0));
+    for (const [x, z] of [[-60, 46], [62, 44], [-70, 10], [70, 12], [-34, 54], [34, 56]]) crateStack(x, z);
+    for (const [x, z, f] of [[-12, 58, Math.PI], [12, 58, Math.PI], [-56, 30, Math.PI / 2], [56, 30, -Math.PI / 2]]) lampPost(x, z, f, true);
   }
   var L2, pts2, npc2, ffWall, M6, M7, M8;
   var init_act2 = __esm({
@@ -46348,6 +46627,8 @@ void main() {
       init_actors();
       init_combat();
       init_vehicles();
+      init_pixeltex();
+      init_terrainkit();
       init_progress();
       init_level();
       init_city();
