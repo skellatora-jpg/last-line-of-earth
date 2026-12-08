@@ -9,15 +9,15 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 
 const BOSS_CARD = {
   carrier: { tag: 'SIEGE-CLASS', unit: 'THREAT', pl: 'SIEGE-CLASS', col: '#d050ff' },
-  kragg: { p: 'kragg', pl: 24000, col: '#ff7030' },
+  kragg: { p: 'kragg_g', pl: 24000, col: '#ff7030' },
   hunter: { tag: 'PURSUIT UNIT', unit: 'ARMOR', pl: 'UNBREAKABLE', col: '#ff3020' },
-  nyx: { p: 'nyx', pl: 31000, col: '#40ffe0' },
+  nyx: { p: 'nyx_g', pl: 31000, col: '#40ffe0' },
   oozaru: { p: 'gorrath', pl: 180000, col: '#ffcc30' },
   gunship: { tag: 'ORBITAL', unit: 'THREAT', pl: 'ORBITAL BOMBARDMENT', col: '#ff60ff' },
   voss: { p: 'voss2', pl: 19500, col: '#ffb040' },
-  zorvath1: { p: 'zorvath', pl: 530000, col: '#c040ff' },
+  zorvath1: { p: 'zorvath_g', pl: 530000, col: '#c040ff' },
   reactor: { tag: 'CORE', unit: 'OUTPUT', pl: 'CRITICAL', col: '#c060ff' },
-  zorvath2: { p: 'zorvath2', pl: 'SCOUTER OVERLOAD', col: '#ff40ff' },
+  zorvath2: { p: 'zorvath2_g', pl: 'SCOUTER OVERLOAD', col: '#ff40ff' },
 };
 export const UI = {
   init() {
