@@ -3,7 +3,8 @@ import { THREE, G, rand, randi, pick, clamp, V3, seeded, canvasTex, noiseFill, T
 import { FX, glowMat } from './fx.js';
 import { SFX } from './audio.js';
 import { buildCity, updateFires } from './city.js';
-import { pxGround, pxBrick, pxMetal, pxRock, pxConcrete, pxFacade, pxCrate, pxBarrel, pxSandbag, pxGrate, pxDebris } from './pixeltex.js';
+import { pxGround, pxBrick, pxMetal, pxRock, pxConcrete, pxFacade, pxCrate, pxBarrel, pxSandbag, pxGrate, pxDebris, pxHull } from './pixeltex.js';
+import { buildCar, buildTank } from './vehicles.js';
 
 // ---------- Texture factory (cached) ----------
 const TEX = {};
@@ -119,10 +120,10 @@ export class World {
       if (this.def.shoreZ !== undefined) { const z0 = this.def.shoreZ, z1 = 112; g.scale.set(0.34, (z1 - z0) / (this.S * 6), 1); g.position.z = (z0 + z1) / 2; t.repeat.set(this.S * 0.34, this.S * (z1 - z0) / (this.S * 6)); }
     }
   }
-  isClear(x, z, r) {
+  isClear(x, z, r, maxY = Infinity) {
     if (Math.abs(x) > this.S - r - 4 || Math.abs(z) > this.S - r - 4) return false;
     for (const c of this.clear) if (Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
-    for (const c of this.colliders) { if (x + r > c.min.x - 1.5 && x - r < c.max.x + 1.5 && z + r > c.min.z - 1.5 && z - r < c.max.z + 1.5) return false; }
+    for (const c of this.colliders) { if (c.min.y < maxY && x + r > c.min.x - 1.5 && x - r < c.max.x + 1.5 && z + r > c.min.z - 1.5 && z - r < c.max.z + 1.5) return false; }
     return true;
   }
   // ----- primitive placement -----
@@ -415,8 +416,8 @@ export function makeDropship(faction = 'ff') {
   const g = new THREE.Group();
   const hullC = faction === 'ff' ? 0xd8d0e8 : faction === 'rr' ? 0x8a2a22 : 0x2a2a30;
   const accC = faction === 'ff' ? 0x7a3aa0 : faction === 'rr' ? 0xe0d0b0 : 0xf0f0f0;
-  const hull = new THREE.MeshStandardMaterial({ color: hullC, metalness: 0.6, roughness: 0.35 });
-  const acc = new THREE.MeshStandardMaterial({ color: accC, metalness: 0.4, roughness: 0.4 });
+  const hull = new THREE.MeshStandardMaterial({ map: pxHull('#' + new THREE.Color(hullC).getHexString(), faction === 'ff' ? '#c070ff' : '#60c0ff'), metalness: 0.5, roughness: 0.4 });
+  const acc = new THREE.MeshStandardMaterial({ map: pxHull('#' + new THREE.Color(accC).getHexString(), '#ffd060'), metalness: 0.4, roughness: 0.45 });
   const glow = new THREE.MeshBasicMaterial({ color: faction === 'ff' ? 0xc070ff : 0x60c0ff });
   if (faction === 'ff') { // round saucer pod-carrier, Frieza Force style silhouette
     const body = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 12), hull); body.scale.set(1.6, 0.55, 1.6); g.add(body);
@@ -550,6 +551,7 @@ const BUILDERS = {
       if (Math.random() < 0.5) { if (!this.isClear(x, z, 3)) continue; const p = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.5, H, 8), wall); p.position.set(x, H / 2, z); p.castShadow = true; this.root.add(p); const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.15, 6, 16), glowStrip); ring.rotation.x = Math.PI / 2; ring.position.set(x, 4, z); this.root.add(ring); this.addCollider(x - 1.8, 0, z - 1.8, x + 1.8, H, z + 1.8); }
       else { const w = rand(6, 16), d = rand(3, 6); const r = Math.random() < 0.5; if (!this.isClear(x, z, Math.max(w, d) / 2)) continue; this.addBox(x, 0, z, r ? w : d, rand(3, 8), r ? d : w, wall, { tile: 6 }); }
     }
+    if (!this.def.bare) shipDressing.call(this, wall);
     // ceiling with skylight view (open top shows space)
     const ceilM = new THREE.MeshStandardMaterial({ map: pxMetal([40, 34, 60]), metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide });
     for (const [x, z] of [[-S / 2, 0], [S / 2, 0]]) { const c = new THREE.Mesh(new THREE.PlaneGeometry(S * 0.7, S * 2), ceilM); c.rotation.x = Math.PI / 2; c.position.set(x * 1.3, H, z); this.root.add(c); }
@@ -576,9 +578,7 @@ function scatterProps(theme) {
     const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6); if (!this.isClear(x, z, 2.5)) continue;
     const t = Math.random();
     if (theme === 'city' && t < 0.4) { // car (explosive)
-      const g = new THREE.Group(); const cm = new THREE.MeshStandardMaterial({ color: pick(carColors), metalness: 0.5, roughness: 0.4 });
-      const b = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 4.2), cm); b.position.y = 0.75; g.add(b);
-      const top = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.1 })); top.scale.set(0.9, 0.7, 1.4); top.position.y = 1.2; g.add(top);
+      const g = buildCar(pick(carColors), Math.random() < 0.35);
       g.position.set(x, 0, z); g.rotation.y = Math.random() < 0.5 ? 0 : Math.PI / 2; g.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.root.add(g);
       const rot = g.rotation.y !== 0; const hw = rot ? 2.1 : 1, hd = rot ? 1 : 2.1;
       const dd = { col: this.addCollider(x - hw, 0, z - hd, x + hw, 1.6, z + hd), mesh: g, hp: 70, maxHp: 70, explosive: true, color: 0x444444, pos: V3(x, 1, z), size: 3 }; dd.col.dd = dd; this.destructibles.push(dd);
@@ -586,6 +586,47 @@ function scatterProps(theme) {
     else { const r = Math.random() < 0.5; this.addBox(x, 0, z, r ? 4 : 0.8, 1.2, r ? 0.8 : 4, barrierM, { tile: 2, hp: 120, debrisColor: 0x9a9890 }); }
   }
   clutter.call(this, theme);
+}
+
+// Alien ship interior dressing: control consoles with glowing screens, cargo capsules, sealed crates, floor grates, cable runs.
+function shipDressing(wall, box, count = 70, avoid = null) {
+  const S = this.S; const [ax, az, bx, bz] = box || [-S + 8, -S + 8, S - 8, S - 8];
+  const darkM = new THREE.MeshStandardMaterial({ map: metalTex([50, 44, 70]), roughness: 0.4, metalness: 0.7 });
+  const scrM = [0xb060ff, 0x40e0ff, 0xff4080].map(c => new THREE.MeshBasicMaterial({ color: c }));
+  const podM = new THREE.MeshStandardMaterial({ color: 0x6a5a90, roughness: 0.3, metalness: 0.8 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x60ffb0, emissive: 0x20a060, transparent: true, opacity: 0.55, roughness: 0.1 });
+  const grateM = new THREE.MeshStandardMaterial({ map: pxGrate(), roughness: 0.6, metalness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+  const cableM = new THREE.MeshStandardMaterial({ color: 0x18141f, roughness: 0.8 });
+  for (let i = 0; i < count; i++) {
+    const x = rand(ax, bx), z = rand(az, bz), t = Math.random(), ry = randi(0, 3) * Math.PI / 2;
+    if (avoid && avoid(x, z)) continue;
+    if (t < 0.25) { // console bank
+      if (!this.isClear(x, z, 2, 5)) continue;
+      const g = new THREE.Group(); const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 1.0), darkM); base.position.y = 0.5; g.add(base);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.9), darkM); top.position.set(0, 1.1, 0.1); top.rotation.x = -0.5; g.add(top);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.6), pick(scrM)); scr.position.set(0, 1.18, 0.12); scr.rotation.x = -0.5 - Math.PI / 2; g.add(scr);
+      const mon = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.1), darkM); mon.position.set(0, 1.9, -0.4); g.add(mon);
+      const ms = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.85), pick(scrM)); ms.position.set(0, 1.9, -0.34); g.add(ms);
+      g.position.set(x, 0, z); g.rotation.y = ry; g.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.root.add(g);
+      const r = ry % Math.PI !== 0; this.addCollider(x - (r ? 0.6 : 1.3), 0, z - (r ? 1.3 : 0.6), x + (r ? 0.6 : 1.3), 1.4, z + (r ? 1.3 : 0.6));
+    } else if (t < 0.4) { // specimen / cargo capsule
+      if (!this.isClear(x, z, 1.6, 5)) continue;
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.5, 12), podM); base.position.set(x, 0.25, z); this.root.add(base);
+      const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.4, 12, 1, true), glassM); gl.position.set(x, 1.7, z); this.root.add(gl);
+      const cap = base.clone(); cap.position.y = 3.1; this.root.add(cap);
+      const dd = { col: this.addCollider(x - 1.1, 0, z - 1.1, x + 1.1, 3.3, z + 1.1), mesh: gl, hp: 40, maxHp: 40, explosive: false, color: 0x60ffb0, pos: V3(x, 1.7, z), size: 2 }; dd.col.dd = dd; this.destructibles.push(dd);
+    } else if (t < 0.6) { // sealed crate stack
+      if (!this.isClear(x, z, 1.6, 5)) continue; const s = rand(1.2, 1.8);
+      this.addBox(x, 0, z, s, s, s, darkM, { tile: s, hp: 60, debrisColor: 0x5a4a80 });
+      const band = new THREE.Mesh(new THREE.BoxGeometry(s + 0.04, 0.12, s + 0.04), pick(scrM)); band.position.set(x, s * 0.5, z); this.root.add(band);
+      if (Math.random() < 0.45) this.addBox(x + rand(-0.2, 0.2), s, z + rand(-0.2, 0.2), s * 0.75, s * 0.75, s * 0.75, darkM, { tile: s, hp: 40, debrisColor: 0x5a4a80 });
+    } else if (t < 0.8) { // floor grate
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), grateM); d.rotation.set(-Math.PI / 2, 0, ry); d.position.set(x, 0.02, z); d.receiveShadow = true; this.root.add(d);
+    } else { // cable run along the floor
+      const len = rand(5, 12); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, len, 6), cableM); c.rotation.set(Math.PI / 2, 0, 0); c.rotation.y = ry + rand(-0.3, 0.3); c.rotation.order = 'YXZ'; c.position.set(x, 0.09, z); this.root.add(c);
+      const c2 = c.clone(); c2.position.x += 0.22; this.root.add(c2);
+    }
+  }
 }
 
 // Dense set dressing: barrel clusters, sandbag walls, rubble piles, floor grates, debris/casing decals, mood lamps.
@@ -626,4 +667,4 @@ function clutter(theme) {
     }
   }
 }
-export { brickTex, metalTex, rockTex, concTex };
+export { brickTex, metalTex, rockTex, concTex, shipDressing };

@@ -10,12 +10,13 @@ import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
+import { buildCar, buildTank } from './vehicles.js';
 
 const L = Level;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
 const pts = (...a) => a.map(([x, z]) => V3(x, 0, z));
 function road(x0, z0, x1, z1, color = 0x34343a) { const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0)), new THREE.MeshStandardMaterial({ color, roughness: 0.95 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.03, (z0 + z1) / 2); m.receiveShadow = true; G.world.root.add(m); return m; }
-function tankWreck(x, z, rot = 0) { const W = G.world, m = new THREE.MeshStandardMaterial({ color: 0x2c2a26, roughness: 1, flatShading: true }); const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 6), m); h.position.y = 0.9; g.add(h); const t = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1, 10), m); t.position.set(0.3, 2, 0.4); t.rotation.z = 0.3; g.add(t); g.position.set(x, 0, z); g.rotation.y = rot; W.root.add(g); W.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 }); const r = Math.abs(Math.sin(rot)) > 0.7; W.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3)); }
+function tankWreck(x, z, rot = 0) { const W = G.world; const g = buildTank(true); g.position.set(x, 0, z); g.rotation.y = rot; W.root.add(g); W.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 }); const r = Math.abs(Math.sin(rot)) > 0.7; W.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3)); }
 function dball(n, pos) { if (G.save.dragonBalls.includes(n)) return; const p = Pickups.spawn('dragonball', pos.clone(), { life: 1e9, data: n, vel: V3() }); p.magnet = false; }
 function tower(x, z, h = 8) { const W = G.world, m = L.mat(0x4a5a32), c = L.mat(0x8a8880); W.addBox(x, 0, z, 3, h, 3, m); W.addBox(x, h, z, 5, 0.4, 5, c); for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false }); }
 
@@ -38,7 +39,7 @@ function layoutM2() {
   L.blockade(-19, -30, 8, 'z', 2, 'sandbag'); L.blockade(19, -30, 8, 'z', 2, 'sandbag');
   tower(14, -42, 8);
   tankWreck(-12, -2, 0.4); tankWreck(12, 0, -0.3); tankWreck(-8, -64, 1.2); tankWreck(10, 36, 1.6);
-  for (const [x, z] of [[-4, -50], [5, -20], [-6, 25], [7, 80]]) { const car = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 4.4), new THREE.MeshStandardMaterial({ color: pick([0x993322, 0x335599, 0x777777]), roughness: 0.7 })); car.position.set(x, 0.7, z); car.rotation.y = rand(-0.5, 0.5); W.root.add(car); W.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.4, z + 2.4); }
+  for (const [x, z] of [[-4, -50], [5, -20], [-6, 25], [7, 80]]) { const car = buildCar(pick([0x993322, 0x335599, 0x777777]), true); car.position.set(x, 0, z); car.rotation.y = rand(-0.5, 0.5); W.root.add(car); W.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.6, z + 2.4); }
   // overpass (Line C) with stairs: height advantage for the last stand
   const conc = L.mat(0xa09a90);
   for (const x of [-12, 12]) W.addBox(x, 0, 51, 2, 7, 2, conc);
@@ -48,9 +49,9 @@ function layoutM2() {
   // supply caches at each line
   for (const z of [-30, 10, 64]) { Pickups.spawn('ammo', V3(-3, 1, z), { life: 1e9, vel: V3() }); Pickups.spawn('health', V3(3, 1, z), { life: 1e9, vel: V3() }); }
   // secrets
-  L.secret(V3(-28, 0, -20), 3, () => { L.pickups([['senzu', -30, 1, -22], ['ammo', -30, 1, -18]]); });
+  L.secret(V3(-28, 0, -20), 3, () => { L.pickups([['senzu', -30, 1, -22], ['ammo', -30, 1, -18], ['radar', -28, 1, -20]]); });
   L.secret(V3(-34, 10, 75), 4, () => { L.pickups([['armor', -34, 11, 74], ['ki', -32, 11, 76]]); });
-  L.secret(V3(14, 8.4, -42), 2.2, () => { L.pickups([['armor', 14, 9.4, -42], ['ammo', 15, 9.4, -41]]); });
+  L.secret(V3(14, 8.4, -42), 2.2, () => { L.pickups([['bigArmor', 14, 9.4, -42], ['ammo', 15, 9.4, -41]]); });
   return { tanks, sealed: () => sealed };
 }
 
@@ -163,7 +164,7 @@ function clinic() { // NE: dark single storey, corridor maze, closets
   L.closet(27, 19, 'z', ['saibaman', 'ffSoldier'], 3, { dir: -1, h: 3.5, color: 0xd0e0e0, triggerPos: V3(29, 0, 18), triggerR: 3.5 });
   L.closet(20, 23.9, 'x', ['saibaman'], 2, { dir: -1, h: 3.5, color: 0xd0e0e0, triggerPos: V3(28.5, 0, 12), triggerR: 3 });
   L.stairs(32.6, 30, 0, -1, 5.6, 2);
-  L.secret(V3(22, 5.6, 22), 3, () => { L.pickups([['ki', 20, 6.6, 20], ['ammo', 24, 6.6, 24]]); });
+  L.secret(V3(22, 5.6, 22), 3, () => { L.pickups([['ki', 20, 6.6, 20], ['ammo', 24, 6.6, 24], ['luckybag', 22, 6.6, 22]]); });
   L.sign('CAPSULE CLINIC', V3(14, 4, 31.4), '#60e0ff', 1.2);
   return { inside: V3(16, 0, 14), door: V3(14, 0, 33), path: pts([18, 12], [29, 11.5], [29, 27], [14, 28], [14, 34], [2, 38], [2, 60], [18, 60]), guards: pts([14, 27], [29, 20], [12, 12]) };
 }
@@ -276,7 +277,7 @@ function layoutM4() {
   L.box(11.7, 50, 12.3, 53, 3.8, brick, { y: 3.2 });
   for (let i = 0; i < 4; i++) W.addBox(-14 + i * 7, 0, 54, 4, 1, 1.6, L.mat(0x506040));
   L.secret(V3(15, 0, 52), 2.5, () => { Pickups.spawn('intel', V3(15, 1, 53), { life: 1e9, data: 'rr_memo_2', vel: V3() }); Pickups.spawn('armor', V3(16, 1, 51), { life: 1e9, vel: V3() }); });
-  L.secret(V3(-10, 7.6, 48), 3, () => { L.pickups([['armor', -10, 8.6, 47], ['ki', -8, 8.6, 49], ['ammo', -12, 8.6, 49]]); });
+  L.secret(V3(-10, 7.6, 48), 3, () => { L.pickups([['megaArmor', -10, 8.6, 47], ['ki', -8, 8.6, 49], ['cells', -12, 8.6, 49]]); });
   // inside: relay, cover, two watchtowers with stairs
   for (const [x, z, a] of [[-10, -14, 'x'], [10, -14, 'x'], [-16, 0, 'z'], [16, 0, 'z'], [-10, 14, 'x'], [10, 14, 'x']]) L.blockade(x, z, 6, a, 2, 'sandbag');
   for (const [x, z] of [[-22, -22], [22, -22]]) { W.addBox(x, 0, z, 5, 6, 5, conc); W.addBox(x, 6, z, 6, 0.4, 6, red); L.stairs(x, z + 12.6, 0, -1, 6.4, 2.4); }

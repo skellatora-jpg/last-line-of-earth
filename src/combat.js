@@ -1,7 +1,7 @@
 // Combat core: team hostility, instanced projectile pool (shared by enemies, allies, player & bullet-hell bosses),
 // hitscan, radius damage, pickups.
 import { THREE, G, rand, V3, clamp, pick } from './core.js';
-import { FX } from './fx.js';
+import { FX, fxTex } from './fx.js';
 import { SFX } from './audio.js';
 import { UI_URLS } from './spriteAssets.js';
 
@@ -43,6 +43,9 @@ export const Proj = {
     this.mesh = new THREE.InstancedMesh(geo, mat, MAXPROJ); this.mesh.frustumCulled = false; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, new THREE.Color(1, 1, 1)); this.mesh.renderOrder = 11;
     G.scene.add(this.mesh);
+    // drawn projectile art on top of the glow: a pool of camera-facing sprites, rotated to the flight direction on screen
+    this.spr = []; this.sprN = 0;
+    for (let i = 0; i < 160; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.1, depthWrite: false, fog: true, toneMapped: false })); s.visible = false; s.renderOrder = 12; G.scene.add(s); this.spr.push(s); }
     this.list = []; for (let i = 0; i < MAXPROJ; i++) this.list.push(new Projectile());
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.s = V3(); this.c = new THREE.Color(); this.up = V3(0, 0, 1);
     this.count = 0;
@@ -56,11 +59,12 @@ export const Proj = {
     pr.color = new THREE.Color(o.color ?? 0xff66ff); pr.life = o.life ?? 5; pr.homing = o.homing || 0; pr.accel = o.accel || 0; pr.explode = o.explode || 0;
     pr.gravity = o.gravity || 0; pr.owner = o.owner || null; pr.pierce = o.pierce || 0; pr.stretch = o.stretch ?? 1.6; pr.onHit = o.onHit || null; pr.kind = o.kind || 'ki';
     pr.maxSpeed = o.maxSpeed || 200; pr.hitList = null; pr.age = 0; pr.homingDelay = o.homingDelay || 0; pr.homingTime = o.homingTime ?? 99; pr.trail = o.trail ?? true;
-    pr.target = o.target || null; pr.curve = o.curve || 0; pr.noWorld = !!o.noWorld;
+    pr.target = o.target || null; pr.isRocket = !!o.isRocket; pr.curve = o.curve || 0; pr.noWorld = !!o.noWorld;
     return pr;
   },
   update(dt) {
     const W = G.world; let n = 0; const P = G.player;
+    let sn = 0; const cam = G.camera; const _a = this._a || (this._a = V3()), _b = this._b || (this._b = V3());
     for (const pr of this.list) {
       if (!pr.alive) continue;
       pr.age += dt; pr.life -= dt; if (pr.life <= 0) { pr.alive = false; continue; }
@@ -82,9 +86,17 @@ export const Proj = {
       // render
       const sp = pr.v.length(); this.q.setFromUnitVectors(this.up, pr.v.clone().divideScalar(sp || 1));
       const st = 1 + Math.min(pr.stretch, sp * 0.03) ; this.s.set(pr.size, pr.size, pr.size * st);
+      const art = sn < this.spr.length && pr.size >= 0.1 ? projArt(pr) : null;
+      if (art) {
+        const s = this.spr[sn++]; const tex = fxTex(art); if (s.material.map !== tex) { s.material.map = tex; s.material.needsUpdate = true; }
+        const asp = tex.userData.aspect || 1, h = pr.size * (art === 'rocket' ? 2.2 : art === 'orb' ? 3.2 : 3); s.scale.set(h * asp, h, 1); s.position.copy(pr.p); s.visible = true;
+        _a.copy(pr.p).project(cam); _b.copy(pr.p).addScaledVector(pr.v, 0.05).project(cam); s.material.rotation = Math.atan2((_b.y - _a.y) / cam.aspect * 1, _b.x - _a.x) + Math.PI * 0; // art points right
+        this.s.multiplyScalar(0.55);
+      }
       this.m.compose(pr.p, this.q, this.s); this.mesh.setMatrixAt(n, this.m); this.mesh.setColorAt(n, pr.color); n++;
       if (pr.trail && Math.random() < 0.8) FX.add.emit(pr.p.x, pr.p.y, pr.p.z, -pr.v.x * 0.04, -pr.v.y * 0.04, -pr.v.z * 0.04, 0.22, pr.size * 1.6, 0.05, pr.color.r, pr.color.g, pr.color.b, 0.7);
     }
+    for (let i = sn; i < this.sprN; i++) this.spr[i].visible = false; this.sprN = sn;
     this.mesh.count = n; this.count = n;
     this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   },
@@ -107,7 +119,7 @@ export const Proj = {
   impact(pr, at, who) {
     pr.alive = false;
     if (pr.explode > 0) { FX.explosion(at, pr.explode, { color: [pr.color.r, pr.color.g, pr.color.b].map(v => Math.min(1, v + 0.2)), noDebris: pr.explode < 3 }); Combat.radiusDamage(at, pr.explode * 1.3, pr.dmg, pr.team, pr.owner, who); }
-    else { FX.sparks(at, 5, [pr.color.r, pr.color.g, pr.color.b], 5, 0.12); FX.flash(at, pr.color.getHex(), 6, 0.08, 6); }
+    else { FX.sparks(at, 5, [pr.color.r, pr.color.g, pr.color.b], 5, 0.12); FX.flash(at, pr.color.getHex(), 6, 0.08, 6); FX.hitSprite(at, pr.color, Math.max(0.5, pr.size * 4)); }
     if (pr.onHit) pr.onHit(pr, at, who);
     // destructible props take damage from projectiles that hit them
     if (!who && G.world) { const c = G.world.solidAt(at) || G.world.solidAt(at.clone().addScaledVector(pr.v, 0.02)); if (c && c.dd) G.world.damageProp(c.dd, pr.dmg, at); }
@@ -115,6 +127,16 @@ export const Proj = {
   // utility: clear hostile projectiles near a point (used by player shockwave)
   clearHostileNear(pos, r, team = 'player') { let k = 0; for (const pr of this.list) if (pr.alive && hostile(pr.team, team) && pr.p.distanceTo(pos) < r) { pr.alive = false; FX.sparks(pr.p, 2, [pr.color.r, pr.color.g, pr.color.b], 3); k++; } return k; },
 };
+
+// which drawn projectile fits: rockets by kind, ki bolts by colour (purple orb, blue ki, red laser, else a fireball)
+function projArt(pr) {
+  if (pr.kind === 'rocket' || pr.isRocket) return 'rocket';
+  const c = pr.color; const mx = Math.max(c.r, c.g, c.b);
+  if (c.r > 0.5 && c.b > 0.6 && c.g < 0.6) return 'orb';
+  if (c.b >= mx - 0.05 && c.r < 0.6) return 'kiBlue';
+  if (c.r > 0.8 && c.g < 0.35 && c.b < 0.35) return 'laser';
+  return 'fireball';
+}
 
 // ---------- Hitscan & area damage ----------
 const _o = V3(), _d = V3();
@@ -172,9 +194,11 @@ const PICK = {
   dragonball: { color: 0xff9a20, size: 0.45 },
   intel: { color: 0xffffff, size: 0.35 },
   weapon: { color: 0xffe080, size: 0.6 },
+  bigArmor: { color: 0x40c060, size: 0.55 }, megaArmor: { color: 0xffffff, size: 0.6 }, cells: { color: 0x60c0ff, size: 0.4 }, bullets: { color: 0xffcc40, size: 0.32 },
+  luckybag: { color: 0xffd080, size: 0.45 }, radar: { color: 0x60ff80, size: 0.45 },
 };
 // hand-drawn pickup art (assets/ui_user); weapons use an 8-angle strip so they turn in place
-const ART = { health: 'pickup_health', bigHealth: 'pickup_bigHealth', ammo: 'pickup_ammo', ki: 'pickup_ki', armor: 'pickup_armor', senzu: 'pickup_senzu' };
+const ART = { health: 'pickup_health', bigHealth: 'pickup_bigHealth', ammo: 'pickup_ammo', ki: 'pickup_ki', armor: 'pickup_armor', senzu: 'pickup_senzu', bigArmor: 'pickup_armor2', megaArmor: 'pickup_armor3', cells: 'pickup_cell', bullets: 'pickup_bullets', luckybag: 'pickup_luckybag', radar: 'pickup_radar' };
 const artImg = {};
 function artTexture(key, frames, onAspect) {
   const url = UI_URLS[key]; if (!url) return null;

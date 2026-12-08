@@ -64,7 +64,7 @@ export const UI = {
     set('ammo', W.ammo ? (W.mag ? P.mag[P.cur] + ' / ' + Math.floor(P.ammo[W.ammo] || 0) : Math.floor(P.ammo[W.ammo] || 0)) : '∞');
     const cat = !W.ammo ? 'ki' : W.ammo === 'rockets' ? 'rockets' : (W.ammo === 'rifle' || W.ammo === 'shells') ? 'bullets' : 'plasma';
     if (f.last.cat !== cat) { f.last.cat = cat; for (const k in f.cats) f.cats[k].classList.toggle('on', k === cat); }
-    set('wname', W.name.toUpperCase()); f.reload.classList.toggle('on', P.reloadT > 0);
+    set('wname', W.name.toUpperCase()); if (f.last.wicon !== P.cur) { f.last.wicon = P.cur; f.wicon.style.backgroundImage = UI_URLS['wside_' + P.cur] ? `url(${UI_URLS['wside_' + P.cur]})` : 'none'; } f.reload.classList.toggle('on', P.reloadT > 0);
     let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; if (f.last.dash !== pips) { f.last.dash = pips; f.dash.innerHTML = pips; }
     f.root.classList.toggle('low', P.hp / P.maxHp < 0.3);
     // face: calm with the odd glance, shouting while firing hard, flinch on hits, bloodier as health drops
@@ -82,7 +82,7 @@ export const UI = {
     const g = id => $('hf-' + id); const radar = g('radar'); const mw = $('minimap'); if (mw) radar.appendChild(mw);
     return { root, last: {}, stage: g('stage'), score: g('score'), target: g('target'), threat: g('threat'), db: [0, 1, 2, 3, 4, 5, 6].map(i => g('db' + i)),
       ki: g('ki'), kimask: g('kimask').firstChild, face: g('face'), dash: g('dash'), power: g('power'), rage: g('rage').firstChild, rageW: g('rage'), hp: g('hp'), armor: g('armor'), ammo: g('ammo'),
-      cats: { bullets: g('c-bullets'), plasma: g('c-plasma'), rockets: g('c-rockets'), ki: g('c-ki') }, wname: g('wname'), reload: g('reload') };
+      cats: { bullets: g('c-bullets'), plasma: g('c-plasma'), rockets: g('c-rockets'), ki: g('c-ki') }, wname: g('wname'), wicon: g('wicon'), reload: g('reload') };
   },
   // ---------- minimap: player-up radar. Static geometry is pre-rendered once per level, actors/markers drawn live ----------
   buildMapBase() {

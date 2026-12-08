@@ -11,6 +11,7 @@ import { SFX, creature } from './audio.js';
 import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
+import { buildTank } from './vehicles.js';
 import { Progress } from './progress.js';
 import { Level } from './level.js';
 import { crater } from './city.js';
@@ -42,7 +43,7 @@ function layoutM6() {
   compound(-20, 60, { side: 'e', w: 5 }, { westHole: true });
   L.breakWall(-31.5, 0, 60, 0.8, 3.2, 3);
   L.box(-36, 56, -35.4, 64, 4, ffWall()); L.box(-36, 55.4, -31.9, 56, 4, ffWall()); L.box(-36, 64, -31.9, 64.6, 4, ffWall());
-  L.secret(V3(-34, 0, 60), 2, () => { L.pickups([['senzu', -34, 1, 58], ['ammo', -34, 1, 62]]); });
+  L.secret(V3(-34, 0, 60), 2, () => { L.pickups([['senzu', -34, 1, 58], ['ammo', -34, 1, 62], ['radar', -32, 1, 60]]); });
   // N compound (BLUE door): raised platform with the YELLOW key; watchtower secret
   const blue = compound(-20, 20, { side: 's', w: 6, key: 'blue' });
   W.addBox(-13, 0, 13, 6, 4, 6, L.metal([120, 110, 140])); L.stairs(-21.4, 13, 1, 0, 4, 2.4);
@@ -124,7 +125,7 @@ function layoutM7() {
   for (const x of [-30, 30]) { L.room(x, 4, 12, 8, 3.4, [{ side: 's', at: 0, w: 5 }], { color: 0x6a6450, lightI: 5 }); }
   // no man's land: craters, wrecks, wire
   for (let i = 0; i < 14; i++) crater(W, rand(-60, 60), rand(24, 70), rand(2, 4), W.root);
-  for (const [x, z] of [[-40, 50], [10, 40], [40, 60], [-12, 30], [55, 30]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.6, 6), L.mat(0x2c2a26, { flatShading: true })); m.position.set(x, 0.8, z); m.rotation.y = rand(0, 3); W.root.add(m); W.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5); W.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 }); }
+  for (const [x, z] of [[-40, 50], [10, 40], [40, 60], [-12, 30], [55, 30]]) { const m = buildTank(true); m.position.set(x, 0, z); m.rotation.y = rand(0, 3); W.root.add(m); W.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5); W.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 }); }
   for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L.blockade(x, z, 10, 'x', 1.2, 'rubble');
   // three mesas: stairs (east), lift (west), grapple/jet only (north)
   mesa(62, -38, 78, -22, 14); L.stairs(39.6, -30, 1, 0, 14.5, 3);
@@ -237,7 +238,7 @@ function layoutM8() {
   // warehouse behind the start
   L.room(0, 70, 30, 14, 7, [{ side: 'n', at: 0, w: 8, h: 5 }], { color: 0x7a8088, lightI: 7 });
   W.addBox(0, 7.6, 70, 6, 0.4, 4, L.mat(0x555555), { collide: false });
-  L.secret(V3(10, 7.6, 70), 3, () => { L.pickups([['armor', 10, 8.6, 70], ['ammo', 12, 8.6, 71]]); });
+  L.secret(V3(10, 7.6, 70), 3, () => { L.pickups([['bigArmor', 10, 8.6, 70], ['cells', 12, 8.6, 71], ['luckybag', 11, 8.6, 69]]); });
   for (const [x, z] of [[-30, 20], [30, 20], [0, 40]]) { const pad = new THREE.Mesh(new THREE.CircleGeometry(6, 32), L.mat(0x444a50)); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, z); W.root.add(pad); }
   return { lifts };
 }
@@ -251,9 +252,10 @@ export const M8 = { id: 'm8', act: 2, title: 'Harbor Exodus', loc: 'Port Ginger 
       yield* c.cam(V3(30, 15, 90), V3(10, 6, 70), V3(0, 5, -20), V3(0, 3, 0), 4);
       yield* c.say('kesh', 'I am Kesh, of Namek. My people know what it means to lose a world. Not this one. I will shield the shuttles; you must silence the Barge\'s guns.');
       yield* c.say('quarro', 'From the quay you\'ll never get the angle. Ride the crane lifts — eighteen metres up, clear shot over the bay. And watch the piers: they\'re landing boarders.');
-      yield* c.say('quarro', 'Galactic Patrol issue Ki-Rail. Charge it, aim at those cannons. Show the Barge what Earth thinks of it.');
+      yield* c.say('quarro', 'One more thing. Capsule Corp sent a crate down with the last shuttle.');
+      yield* c.say('scientist', 'Dr. Ume, Capsule Corp. That is our Ki-Rail prototype. Hold the trigger to charge it, let go to fire. It goes through anything, so aim at those cannons.');
     });
-    c.hint('NEW WEAPON: GP Ki-Rail [5] — hold fire to charge');
+    c.hint('NEW WEAPON: CC Ki-Rail [5] — hold fire to charge');
     let lost = 0; const shuttles = [V3(-30, 0, 20), V3(30, 0, 20), V3(0, 0, 40)].map((p, i) => { const s = c.structure('shuttle', p, { team: 'ally', hp: 2600, label: `SHUTTLE ${i + 1}`, onDestroy: () => { lost++; c.radio('quarro', `Shuttle ${i + 1} is down! ...Kami.`); if (lost >= 3) c.fail('All shuttles were destroyed.'); } }); UI.marker(() => s.dead ? null : s.center().setY(6), 'SHUTTLE', '#60c0ff'); return s; });
     c.objective('Protect the shuttles & destroy the Barge\'s cannons', 'Ride a crane lift for the angle');
     const cranesMk = [UI.marker(() => V3(-21.4, 2, -36), 'CRANE LIFT', '#40ff80'), UI.marker(() => V3(34.6, 2, -36), 'CRANE LIFT', '#40ff80')];

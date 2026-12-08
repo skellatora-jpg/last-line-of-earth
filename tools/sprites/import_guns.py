@@ -36,4 +36,8 @@ if __name__ == '__main__':
         st = Image.new('RGBA', (s * 8, s))
         for i, f in enumerate(fr): st.paste(f, (i * s + (s - f.width) // 2, (s - f.height) // 2), f)
         st.putalpha(st.getchannel('A').point(lambda v: 255 if v > 110 else 0)); st.save(os.path.join(ui, 'wpick_' + wid + '.png'), optimize=True)
+    # 3/4 side views (guns_side col 0) -> HUD weapon icon
+    sd = slice_sheet(os.path.join(ROOT, 'assets', 'user_sheets', 'guns_side.png'), *GRIDS['guns_side'])
+    for r, wid in enumerate(ROWS):
+        f = sd[r][0]['img']; f = f.crop(f.getbbox()); f.putalpha(f.getchannel('A').point(lambda v: 255 if v > 110 else 0)); f.save(os.path.join(ui, 'wside_' + wid + '.png'))
     json.dump(meta, open(os.path.join(OUT, 'weapons.json'), 'w'), indent=1)

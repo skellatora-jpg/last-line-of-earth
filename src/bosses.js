@@ -23,10 +23,8 @@ const MODELS = {
     const hb = []; const turrets = [];
     for (let i = 0; i < 4; i++) {
       const a = i / 4 * Math.PI * 2 + Math.PI / 4; const t = new THREE.Group(); t.position.set(Math.cos(a) * 15, -3, Math.sin(a) * 15);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12), turretMat); t.add(ball);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 3, 8), turretMat); barrel.rotation.x = Math.PI / 2; barrel.position.z = 1.8; t.add(barrel);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff40ff })); eye.position.z = 1.3; eye.position.y = 0.6; t.add(eye);
-      g.add(t); turrets.push(t); hb.push({ name: 'turret' + i, obj: t, r: 2.0, mult: 1, part: { hp: 650, max: 650, label: 'TURRET' } });
+      t.add(turretPod(1.15, 0x4a3a60)); t.position.y = -3.6;
+      g.add(t); turrets.push(t); hb.push({ name: 'turret' + i, obj: t, r: 2.6, mult: 1, part: { hp: 650, max: 650, label: 'TURRET' } });
     }
     const core = new THREE.Mesh(new THREE.SphereGeometry(3, 24, 16), glowMat(0xff50ff)); core.position.y = -4; g.add(core);
     hb.push({ name: 'core', obj: core, r: 3.2, mult: 1.5, locked: true });
@@ -64,10 +62,8 @@ const MODELS = {
     const bridge = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9050c0, emissive: 0x401870, roughness: 0.1 })); bridge.position.y = 6; g.add(bridge);
     const hb = []; const cannons = [];
     for (let i = 0; i < 4; i++) {
-      const c = new THREE.Group(); c.position.set(-21 + i * 14, -5, 9); const m = new THREE.Mesh(new THREE.SphereGeometry(2, 12, 10), acc); c.add(m);
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 5, 10), acc); bar.rotation.x = Math.PI / 2; bar.position.z = 2.5; c.add(bar);
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff60ff })); glow.position.z = 5; c.add(glow);
-      g.add(c); cannons.push(c); hb.push({ name: 'cannon' + i, obj: c, r: 2.6, mult: 1, part: { hp: 900, max: 900, label: 'CANNON' } });
+      const c = new THREE.Group(); c.position.set(-21 + i * 14, -5.5, 9); c.add(turretPod(1.45, 0x6a2a90));
+      g.add(c); cannons.push(c); hb.push({ name: 'cannon' + i, obj: c, r: 3.2, mult: 1, part: { hp: 900, max: 900, label: 'CANNON' } });
     }
     for (let i = 0; i < 6; i++) { const e = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 8), new THREE.MeshBasicMaterial({ color: 0xc070ff })); e.position.set(-30, rand(-2, 2), rand(-6, 6)); g.add(e); }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -93,6 +89,20 @@ const MODELS = {
   },
 };
 
+// A gun pod that reads as a target from the ground: armoured housing, swivel dome, twin barrels, a red
+// targeting band and a pulsing beacon. Hidden when the part is destroyed (the hull keeps a scorched socket).
+function turretPod(s = 1, accent = 0x4a3a60) {
+  const t = new THREE.Group(); const metal = new THREE.MeshStandardMaterial({ color: 0x3a3a44, metalness: 0.8, roughness: 0.35 }); const acc = new THREE.MeshStandardMaterial({ color: accent, metalness: 0.6, roughness: 0.4 });
+  const mount = new THREE.Mesh(new THREE.CylinderGeometry(1.9 * s, 2.3 * s, 1.0 * s, 16), metal); mount.position.y = 0.5 * s; t.add(mount);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.7 * s, 18, 12), acc); t.add(dome);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1.72 * s, 0.16 * s, 6, 28), new THREE.MeshBasicMaterial({ color: 0xff3030, toneMapped: false })); band.rotation.x = Math.PI / 2; t.add(band);
+  for (const x of [-0.55, 0.55]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.36 * s, 3.4 * s, 10), metal); b.rotation.x = Math.PI / 2; b.position.set(x * s, -0.1 * s, 2.2 * s); t.add(b);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.4 * s, 0.4 * s, 0.4 * s, 10), new THREE.MeshBasicMaterial({ color: 0xff60ff, toneMapped: false })); tip.rotation.x = Math.PI / 2; tip.position.set(x * s, -0.1 * s, 3.9 * s); t.add(tip); }
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.45 * s, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2020, toneMapped: false })); eye.position.set(0, 0.7 * s, 1.45 * s); t.add(eye);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.6 * s, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); t.add(beacon);
+  t.userData.beacon = beacon; return t;
+}
+
 // ---------- Boss ----------
 export class Boss {
   constructor(def, pos, opts = {}) {
@@ -104,6 +114,8 @@ export class Boss {
     G.scene.add(this.group); this.group.position.copy(this.pos);
     this.arena = opts.arena || pos.clone(); this.anim = 'idle'; this.animT = 0; this.flashT = 0; this.allyTargetable = def.allyTargetable ?? true;
     this.chargeWidth = def.chargeWidth || 4; this.hover = def.move === 'hover'; this.altitude = def.altitude || 0;
+    // destructible gun parts get an on-screen target marker with their remaining health
+    this.partMarks = this.hitboxes.filter(h => h.part).map(h => { const mk = UI.marker(() => h.world(), h.part.label, '#ff4a3a'); return { h, mk, shown: -1 }; });
     G.bosses.push(this); this.onDefeat = opts.onDefeat || null; this.onPhase = opts.onPhase || null;
     if (!opts.dormant) this.start();
   }
@@ -139,7 +151,7 @@ export class Boss {
     if (this.dead) return;
     if (hb && hb.part) { // destructible sub-part
       if (hb.part.dead) return; hb.part.hp -= dmg; this.flashT = 0.05; FX.sparks(point || hb.world(), 6, [1, 0.6, 1], 8);
-      if (hb.part.hp <= 0) { hb.part.dead = true; FX.explosion(hb.world(), 5); if (hb.obj) hb.obj.visible = false; UI.toast(`${hb.part.label || 'PART'} DESTROYED`, '#ffb040', 1); this.onPartDestroyed && this.onPartDestroyed(hb); this.def.onPart && this.def.onPart(this, hb); }
+      if (hb.part.hp <= 0) { hb.part.dead = true; const pm = this.partMarks && this.partMarks.find(m => m.h === hb); if (pm) { pm.mk.remove(); pm.dead = true; } FX.explosion(hb.world(), 5); if (hb.obj) hb.obj.visible = false; UI.toast(`${hb.part.label || 'PART'} DESTROYED`, '#ffb040', 1); this.onPartDestroyed && this.onPartDestroyed(hb); this.def.onPart && this.def.onPart(this, hb); }
       return;
     }
     if (hb && hb.locked && !hb.unlocked) { FX.sparks(point || hb.world(), 3, [0.6, 0.4, 1], 4); UI.toast('SHIELDED', '#a080ff', 0.4); return; }
@@ -152,7 +164,7 @@ export class Boss {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill();
+    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill(); this.clearPartMarks();
     const self = this;
     Tasks.run((function* () {
       self.setAnim('death'); creature(self.pos, self.vox, 1.4, 'death');
@@ -164,9 +176,12 @@ export class Boss {
     Progress.addXP(this.def.xp || 300, this.name + ' DEFEATED');
     if (this.onDefeat) this.onDefeat(this);
   }
-  remove() { this.dead = true; this.loop && this.loop.kill(); G.scene.remove(this.group); }
+  remove() { this.dead = true; this.loop && this.loop.kill(); this.clearPartMarks(); G.scene.remove(this.group); }
+  clearPartMarks() { (this.partMarks || []).forEach(m => { if (!m.dead) { m.mk.remove(); m.dead = true; } }); }
   update(dt) {
     this.animT += dt; this.flashT -= dt;
+    if (this.partMarks) for (const m of this.partMarks) { if (m.dead) continue; const pct = Math.ceil(m.h.part.hp / m.h.part.max * 100); if (pct !== m.shown) { m.shown = pct; m.mk.label = `${m.h.part.label} ${pct}%`; }
+      const bc = m.h.obj && m.h.obj.children[0] && m.h.obj.children[0].userData.beacon; if (bc) bc.material.opacity = 0.08 + 0.1 * (0.5 + 0.5 * Math.sin(G.time * 6)); if (pct < 50 && Math.random() < dt * 6) FX.puff(m.h.world(), 1, [0.2, 0.2, 0.2], 1.2); }
     if (!this.dead && this.started) this.move(dt);
     this.group.position.copy(this.pos);
     const P = G.player;

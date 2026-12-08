@@ -8,6 +8,7 @@
 //  M12 Last Line       — debris-field approach into a wreckage arena: fuel fires, anchors on top of the wrecks.
 import { THREE, G, V3, rand, pick, Tasks } from './core.js';
 import { FX } from './fx.js';
+import { shipDressing } from './world.js';
 import { SFX, creature, Music } from './audio.js';
 import { UI } from './ui.js';
 import { spawn, alive, hostilesAlive } from './actors.js';
@@ -58,9 +59,9 @@ function layoutM9() {
   for (const [x, z] of [[0, 72], [0, 50], [0, 25], [0, 0], [-25, 40], [-45, 40], [25, 20], [-22, 52], [-51, 28], [27, 30], [49, 33], [12, -8], [-12, -8]]) light(x, 4.3, z, 0xc8d8ff, 5, 14);
   const alarm = L.alarm([V3(0, 4.6, 40), V3(-30, 4.6, 40), V3(30, 4.6, 20), V3(0, 4.6, 0), V3(0, 4.6, 70)]);
   // secrets: vent pocket stash, bricked cell, rafters in the lab
-  L.secret(V3(-8, 0, 53), 3, () => { L.pickups([['armor', -8, 1, 52], ['ammo', -7, 1, 54], ['ki', -9, 1, 54]]); });
+  L.secret(V3(-8, 0, 53), 3, () => { L.pickups([['megaArmor', -8, 1, 52], ['ammo', -7, 1, 54], ['ki', -9, 1, 54], ['radar', -6, 1, 52]]); });
   L.secret(V3(-20, 0, -18), 1.6, () => { L.pickups([['senzu', -21, 1, -18.5]]); });
-  W.addBox(24, 8, -54, 8, 0.4, 3, L.metal([100, 100, 110])); L.secret(V3(24, 8.4, -54), 2.4, () => { L.pickups([['armor', 23, 9.4, -54], ['ammo', 25, 9.4, -54]]); });
+  W.addBox(24, 8, -54, 8, 0.4, 3, L.metal([100, 100, 110])); L.secret(V3(24, 8.4, -54), 2.4, () => { L.pickups([['bigArmor', 23, 9.4, -54], ['cells', 25, 9.4, -54]]); });
   return { labDoor, alarm };
 }
 export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon Base Scarlet', brief: 'Infiltrate Base Scarlet. Three power junctions feed the Project LAST LINE lab; the lab itself needs a security keycard. Stay quiet: every alarm floods the halls.',
@@ -75,9 +76,10 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
       yield* c.cam(V3(0, 3.5, 79), V3(0, 2.6, 74), V3(0, 2, 60), V3(0, 2, 50), 3);
       yield* c.say('dot', 'We\'re in. Three junctions — west wing, east wing, and one right by the lab. Wreck all three and Last Line is scrap.');
       yield* c.say('dot', 'The lab door wants a RED security card. Security office, west wing. And Kenji — they don\'t know we\'re here. Let\'s keep it that way. Vents are your friend: slide.');
-      yield* c.say('dot', 'Oh, and I modded you a captured arm cannon. You\'re welcome.');
+      yield* c.say('ninja', 'Shade, Red Ribbon Infiltration. Not everyone in this army signed up for murder. I have the cameras on a loop for the next ten minutes. Don\'t waste them.');
+      yield* c.say('dot', 'Oh, and I liberated one of their charge cannons for you. Hold fire to grow the orb. You\'re welcome.');
     });
-    c.hint('NEW WEAPON: Arm Cannon Mk.V [6] — hold fire to grow a massive ki orb');
+    c.hint('NEW WEAPON: RR Charge Cannon [6] — hold fire to grow a massive plasma orb');
     Tasks.run((function* () { yield 8; c.hint('Guards spot you in light and at close range. Low vents (slide) bypass guarded rooms.'); })());
     // garrison
     const guards = [
@@ -235,6 +237,8 @@ function layoutM11() {
   L.secret(V3(24, 2.8, 98), 2.5, () => { L.pickups([['armor', 24, 3.8, 98]]); });
   W.addBox(-30, 13.6, 14, 6, 0.4, 6, plat); L.secret(V3(-30, 14, 14), 3, () => { L.pickups([['senzu', -30, 15, 14], ['ki', -29, 15, 15]]); });
   L.box(44, -40, 48, -36, 8, m); L.breakWall(46, 0, -35.7, 4, 3, 0.6); L.box(44, -36.2, 48, -35.4, 5, m, { y: 3 }); L.secret(V3(46, 0, -34), 1.8, () => { L.pickups([['armor', 46, 1, -33.6], ['ammo', 45, 1, -33.6]]); });
+  shipDressing.call(W, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || (Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72));
+  shipDressing.call(W, m, [-46, -104, 46, -30], 34, (x, z) => (Math.abs(x) < 8 && z > -40) || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || (Math.abs(x) < 3 && Math.abs(z + 32) < 3) || (Math.abs(x) < 3 && z < -96));
   return { d1, d2, lift };
 }
 export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Force Flagship — Orbit', brief: 'Board Zorvath\'s flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor before the bombardment begins.',

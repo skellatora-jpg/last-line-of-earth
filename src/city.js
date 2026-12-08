@@ -3,7 +3,7 @@
 import { THREE, G, rand, randi, pick, V3, canvasTex, noiseFill } from './core.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FX } from './fx.js';
-import { pxFacade, pxRoad, pxWalk, pxGrass, pxConcrete } from './pixeltex.js';
+import { pxFacade, pxRoad, pxWalk, pxGrass, pxConcrete, pxHull } from './pixeltex.js';
 
 const PAL = ['#f4ecd8', '#cfe3f2', '#f6d2c2', '#d8ecd0', '#f8f0c8', '#e4d4ee', '#f2f2f2', '#c8d8e0', '#f8dca8', '#ffe0e8'];
 const ACC = [0xe05a3a, 0x3a7ad8, 0x4ab070, 0xf0b030, 0x9a5ad0, 0xff8a40, 0x30b0c0];
@@ -206,7 +206,7 @@ export function buildCity(W) {
     const x = horiz ? along : k + lane, z = horiz ? k + lane : along;
     if (!W.isClear(x, z, 2.5)) continue;
     const wreck = R() < 0.35 * war + 0.1;
-    const grp = new THREE.Group(); const cm = new THREE.MeshStandardMaterial({ color: wreck ? 0x2a2624 : pick(carColors), metalness: 0.4, roughness: wreck ? 1 : 0.3 });
+    const grp = new THREE.Group(); const cc = wreck ? 0x2a2624 : pick(carColors); const cm = new THREE.MeshStandardMaterial({ map: pxHull('#' + new THREE.Color(cc).getHexString(), wreck ? '#3a2a20' : '#ffffff'), metalness: 0.4, roughness: wreck ? 1 : 0.3 });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.9, 2.4, 4, 12), cm); body.rotation.x = Math.PI / 2; body.scale.set(1.1, 1, 0.65); body.position.y = 0.9; grp.add(body);
     const cab = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), wreck ? burnt : glass); cab.position.set(0, 1.35, -0.2); cab.scale.set(1, 0.8, 1.3); grp.add(cab);
     for (const sx of [-0.9, 0.9]) { const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.5, 10), cm); pod.rotation.z = Math.PI / 2; pod.position.set(sx, 0.45, 1.1); grp.add(pod); const pod2 = pod.clone(); pod2.position.z = -1.1; grp.add(pod2); }

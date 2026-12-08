@@ -92,7 +92,10 @@ export class Player {
     if (type === 'health' || type === 'bigHealth') return this.hp < this.maxHp;
     if (type === 'armor') return this.shield < this.maxShield * 1.5;
     if (type === 'ki') return this.ki < this.maxKi;
-    if (type === 'weapon') return true;
+    if (type === 'weapon' || type === 'luckybag' || type === 'radar') return true;
+    if (type === 'bigArmor' || type === 'megaArmor') return this.shield < this.maxShield * 1.5;
+    if (type === 'cells') return (this.ammo.cells || 0) < AMMO_MAX.cells * this.ammoMult() || (this.ammo.rail || 0) < AMMO_MAX.rail * this.ammoMult();
+    if (type === 'bullets') return (this.ammo.rifle || 0) < AMMO_MAX.rifle * this.ammoMult();
     if (type === 'ammo') return Object.keys(AMMO_MAX).some(k => this.ammo[k] < AMMO_MAX[k] * this.ammoMult());
     return true;
   }
@@ -109,6 +112,15 @@ export class Player {
         if (W.ammo) this.ammo[W.ammo] = Math.min(AMMO_MAX[W.ammo] * this.ammoMult(), (this.ammo[W.ammo] || 0) + (W.mag || 10) * 2);
         if (!this.weapons.includes(id)) { Progress.unlockWeapon(id); UI.toast('NEW WEAPON — ' + W.name.toUpperCase() + '  [' + (W.slot % 10) + ']', '#ffe080', 2.2); SFX.play('pickupBig'); }
         else { UI.toast('+' + W.name.toUpperCase() + ' AMMO', '#ffcc40'); SFX.play('pickup'); } break; }
+      case 'bigArmor': this.shield = Math.min(this.maxShield * 1.5, this.shield + 50); SFX.play('shieldUp'); UI.toast('+50 ARMOR', '#60ff90'); break;
+      case 'megaArmor': this.shield = this.maxShield * 1.5; SFX.play('pickupBig'); UI.toast('SAIYAN BATTLE ARMOR — MAX ARMOR', '#ffffff'); break;
+      case 'cells': for (const k of ['cells', 'rail']) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k] * 1.5); SFX.play('pickup'); UI.toast('+ENERGY CELLS', '#60c0ff'); break;
+      case 'bullets': this.ammo.rifle = Math.min(AMMO_MAX.rifle * this.ammoMult(), (this.ammo.rifle || 0) + 30); SFX.play('pickup'); break;
+      case 'luckybag': { this.hp = Math.min(this.maxHp, this.hp + 20); this.ki = Math.min(this.maxKi, this.ki + 30); for (const k in AMMO_MAX) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k]); Progress.addXP(40); SFX.play('pickupBig'); UI.toast('LUCKY BAG — supplies and +40 XP', '#ffd080'); break; }
+      case 'radar': { SFX.play('dragonBall'); const hid = Pickups.list.filter(q => q.type === 'dragonball' || q.type === 'intel');
+        if (!hid.length) { UI.toast('DRAGON RADAR — nothing on this map', '#60ff80'); break; }
+        UI.toast('DRAGON RADAR — ' + hid.length + ' signal' + (hid.length > 1 ? 's' : '') + ' marked', '#60ff80');
+        hid.forEach(q => { const m = UI.marker(() => q.pos, q.type === 'dragonball' ? 'DRAGON BALL' : 'INTEL', '#ffa020'); const t = setInterval(() => { if (!Pickups.list.includes(q)) { m.remove(); clearInterval(t); } }, 500); }); break; }
       case 'dragonball': SFX.play('dragonBall'); Progress.collectDragonBall(p.data); break;
       case 'intel': SFX.play('pickupBig'); Progress.collectIntel(p.data); break;
     }
@@ -344,7 +356,7 @@ export class Player {
       const tgt = Combat.hitscan(o, f, 200, 'player', null).point;
       for (let i = 0; i < (W.pellets || 1); i++) {
         const d = tgt.clone().sub(muzzle).normalize(); if (W.spread) { d.x += rand(-W.spread, W.spread); d.y += rand(-W.spread, W.spread); d.z += rand(-W.spread, W.spread); d.normalize(); }
-        Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * this.dmgMult(), radius: W.explode ? 0.4 : 0.3, size: W.size || (W.explode ? 0.35 : 0.14), color: W.color, explode: W.explode || 0, homing: W.homing || 0, owner: this, kind: W.explode ? 'explosive' : 'ki', life: W.life || 3 });
+        Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * this.dmgMult(), radius: W.explode ? 0.4 : 0.3, size: W.size || (W.explode ? 0.35 : 0.14), color: W.color, explode: W.explode || 0, homing: W.homing || 0, owner: this, kind: W.explode ? 'explosive' : 'ki', life: W.life || 3, isRocket: W === WEAPONS.rocket });
       }
       this.recoil += W.explode ? 0.1 : 0.015; this.kick = W.explode ? 0.12 : 0.03;
     }

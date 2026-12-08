@@ -43,7 +43,7 @@ export const CAST = {
   linshui: { p: 'linshui', name: 'Master Lin Shui' }, dot: { p: 'dot', name: 'Dot' }, zorvath: { p: 'zorvath', name: 'Admiral Zorvath' },
   nyx: { p: 'nyx', name: 'Captain Nyx' }, kragg: { p: 'kragg', name: 'Kragg the Breaker' }, command: { p: 'command', name: 'RR Command' },
   radio: { p: 'radio', name: 'Radio' }, okafor: { p: 'okafor', name: 'Cpl. Okafor' }, sato: { p: 'sato', name: 'Pvt. Sato' }, grell: { p: 'grell', name: 'Pvt. Grell' },
-  mom: { p: null, name: 'Mom (phone)' }, brandt: { p: 'brandt', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' },
+  mom: { p: null, name: 'Mom (phone)' }, brandt: { p: 'brandt', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffSoldier', name: 'Frieza Force' }, civ: { p: 'civilian', name: 'Civilian' }, narrator: { p: null, name: '' }, scientist: { p: 'scientist', name: 'Dr. Ume, Capsule Corp.' }, ninja: { p: 'ninja', name: 'Shade, RR Infiltration' },
 };
 export function portrait(id) { const c = CAST[id]; return c && c.p ? PORTRAIT_URLS[c.p] || null : null; }
 export function castName(id) { return CAST[id] ? CAST[id].name : id; }

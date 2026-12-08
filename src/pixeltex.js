@@ -196,3 +196,74 @@ export const pxTileFloor = (hex = '#a8a090') => make('tile' + hex, 64, 64, p => 
   for (let i = 0; i < 4; i++) p.stain(p.r() * 64 | 0, p.r() * 64 | 0, 4 + p.r() * 8 | 0, R, 1);
   p.crack(p.r() * 64 | 0, p.r() * 64 | 0, 10, R[0], R[4]); p.speck(0, 0, 64, 64, 16, R[1]);
 });
+
+// ---------- vehicles ----------
+// car body faces (box UVs: each face gets the whole texture). wreck = burnt shell, rust, smashed glass.
+const carRamp = (hex, wreck) => wreck ? ramp('#3a3230', 6, 0.5) : ramp(hex, 6, 0.75);
+const GLASS = ramp('#3a5a78', 6, 0.8), CHROME = ramp('#9a9aa4', 5, 0.8), RUST = ramp('#8a4a22', 5, 0.6);
+function grime(p, R, wreck, w, h) {
+  for (let i = 0; i < (wreck ? 60 : 10); i++) p.set(p.r() * w | 0, p.r() * h | 0, wreck ? RUST[p.r() * 4 | 0] : R[1]);
+  if (wreck) for (let i = 0; i < 5; i++) p.stain(p.r() * w | 0, p.r() * h * 0.5 | 0, 6 + p.r() * 10 | 0, R, 0);
+}
+export const pxCarSide = (hex = '#c03030', wreck = false) => make('cside' + hex + wreck, 128, 48, p => {
+  const R = carRamp(hex, wreck);
+  p.cluster(0, 0, 128, 48, R, 2, 3, 10, 0.6);
+  p.rect(0, 30, 128, 2, R[5]); p.rect(0, 32, 128, 1, R[1]);                    // shoulder highlight + crease
+  p.rect(0, 44, 128, 4, R[0]);                                                  // sill shadow
+  for (let x = 8; x < 120; x++) for (let y = 4; y < 22; y++) {                  // window strip with slanted pillars
+    const pil = (x > 58 && x < 64) || x < 8 + (22 - y) * 0.6 || x > 120 - (22 - y) * 0.5; if (pil) continue;
+    const k = wreck ? (p.r() < 0.6 ? 0 : 1) : Math.min(5, 1 + ((x + y * 2) % 23 < 3 ? 4 : (y < 8 ? 2 : 1)));
+    p.set(x, y, GLASS[k]);
+  }
+  p.rect(6, 22, 116, 1, CHROME[wreck ? 1 : 3]);
+  for (const x of [60, 96]) { p.rect(x, 23, 1, 20, R[0]); }                     // door seams
+  for (const x of [50, 86]) { p.rect(x, 27, 5, 2, CHROME[wreck ? 1 : 4]); }     // handles
+  for (const cx of [24, 104]) for (let x = -14; x <= 14; x++) for (let y = 34; y < 48; y++) if (Math.hypot(x, (y - 48) * 1.1) < 14) p.set(cx + x, y, [14, 12, 14]);
+  p.bevel(0, 0, 128, 48, R, 4, 0); grime(p, R, wreck, 128, 48);
+});
+export const pxCarFront = (hex = '#c03030', wreck = false) => make('cfront' + hex + wreck, 64, 32, p => {
+  const R = carRamp(hex, wreck); p.cluster(0, 0, 64, 32, R, 2, 3, 8, 0.6);
+  p.rect(14, 10, 36, 9, [20, 20, 24]); for (let x = 15; x < 49; x += 3) p.rect(x, 11, 1, 7, CHROME[2]);   // grille
+  for (const x of [3, 51]) { p.rect(x, 9, 10, 7, wreck ? [40, 36, 30] : [255, 244, 200]); p.bevel(x, 9, 10, 7, CHROME, 4, 0); }
+  p.rect(0, 23, 64, 5, CHROME[wreck ? 1 : 2]); p.rect(24, 24, 16, 3, [230, 220, 120]); grime(p, R, wreck, 64, 32);
+});
+export const pxCarBack = (hex = '#c03030', wreck = false) => make('cback' + hex + wreck, 64, 32, p => {
+  const R = carRamp(hex, wreck); p.cluster(0, 0, 64, 32, R, 2, 3, 8, 0.6);
+  for (const x of [2, 50]) { p.rect(x, 8, 12, 6, wreck ? [50, 20, 20] : [230, 40, 30]); p.rect(x, 8, 12, 1, [255, 140, 120]); }
+  p.rect(22, 14, 20, 7, [220, 220, 210]); p.rect(24, 16, 16, 3, [40, 40, 50]); p.rect(0, 24, 64, 4, CHROME[wreck ? 1 : 2]); grime(p, R, wreck, 64, 32);
+});
+export const pxCarTop = (hex = '#c03030', wreck = false) => make('ctop' + hex + wreck, 64, 64, p => {
+  const R = carRamp(hex, wreck); p.cluster(0, 0, 64, 64, R, 2, 4, 12, 0.6);
+  p.rect(8, 6, 48, 16, GLASS[wreck ? 0 : 2]); p.rect(8, 44, 48, 12, GLASS[wreck ? 0 : 1]); p.rect(10, 24, 44, 18, R[3]); p.bevel(10, 24, 44, 18, R, 5, 1); grime(p, R, wreck, 64, 64);
+});
+export const pxTire = () => make('tire', 32, 32, p => {
+  const R = ramp('#2a2a2e', 5, 0.5); p.rect(0, 0, 32, 32, R[1]); for (let y = 0; y < 32; y += 4) { p.rect(0, y, 32, 2, R[0]); p.rect(0, y + 2, 32, 1, R[2]); }
+});
+export const pxRim = () => make('rim', 32, 32, p => {
+  const R = ramp('#2a2a2e', 5, 0.5); p.rect(0, 0, 32, 32, R[1]);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const d = Math.hypot(x - 15.5, y - 15.5); if (d < 9) p.set(x, y, CHROME[d < 3 ? 1 : d > 7.5 ? 1 : 3]); }
+  for (let a = 0; a < 5; a++) for (let r = 3; r < 8; r++) p.set(15.5 + Math.cos(a * 1.257) * r | 0, 15.5 + Math.sin(a * 1.257) * r | 0, CHROME[0]);
+});
+// military plate: camo blotches, panel seams, rivets, a stencilled RR star and number
+export const pxArmor = (hex = '#5a6a3a', wreck = false) => make('armor' + hex + wreck, 128, 128, p => {
+  const R = wreck ? ramp('#33302c', 6, 0.5) : ramp(hex, 6, 0.6), C = wreck ? ramp('#24201e', 4, 0.3) : ramp('#3a3a2a', 4, 0.4);
+  p.cluster(0, 0, 128, 128, R, 1, 4, 14, 1.1);
+  for (let i = 0; i < 9; i++) { const x = p.r() * 128 | 0, y = p.r() * 128 | 0, rx = 8 + p.r() * 14, ry = 5 + p.r() * 9; for (let j = -ry; j < ry; j++) for (let k = -rx; k < rx; k++) if ((k / rx) ** 2 + (j / ry) ** 2 < 1 - p.r() * 0.15) p.set(x + k, y + j, C[1 + (p.r() < 0.3 ? 1 : 0)]); }
+  for (const s of [0, 64]) { p.rect(0, s, 128, 1, R[0]); p.rect(0, s + 1, 128, 1, R[5]); p.rect(s, 0, 1, 128, R[0]); p.rect(s + 1, 0, 1, 128, R[5]); }
+  for (let x = 4; x < 128; x += 10) { p.rivet(x, 4, R, 3); p.rivet(x, 68, R, 3); }
+  if (!wreck) { p.rect(80, 84, 30, 18, [180, 30, 30]); p.rect(84, 88, 22, 10, [240, 230, 210]); p.rect(88, 90, 3, 6, [180, 30, 30]); p.rect(99, 90, 3, 6, [180, 30, 30]); }
+  if (wreck) for (let i = 0; i < 80; i++) p.set(p.r() * 128 | 0, p.r() * 128 | 0, RUST[p.r() * 4 | 0]);
+});
+export const pxTracks = () => make('tracks', 64, 32, p => {
+  const R = ramp('#3a3834', 5, 0.6); p.rect(0, 0, 64, 32, R[1]); for (let x = 0; x < 64; x += 6) { p.rect(x, 0, 4, 32, R[2]); p.rect(x, 0, 1, 32, R[4]); p.rect(x + 3, 0, 1, 32, R[0]); }
+  p.rect(0, 0, 64, 3, R[0]); p.rect(0, 29, 64, 3, R[0]);
+});
+// starship hull: plating with seams, vents and glowing strips (Frieza Force pearl / Red Ribbon crimson)
+export const pxHull = (hex = '#d8d0e8', glow = '#c070ff') => make('hull' + hex + glow, 128, 128, p => {
+  const R = ramp(hex, 6, 0.55), Gl = ramp(glow, 4, 0.5);
+  p.cluster(0, 0, 128, 128, R, 2, 4, 16, 0.8);
+  for (let y = 0; y < 128; y += 32) { p.rect(0, y, 128, 1, R[0]); p.rect(0, y + 1, 128, 1, R[5]); const off = (y / 32 % 2) * 24; for (let x = off; x < 128; x += 48) { p.rect(x, y, 1, 32, R[0]); p.rect(x + 1, y, 1, 32, R[5]); } }
+  for (let i = 0; i < 6; i++) { const x = p.r() * 110 | 0, y = (p.r() * 4 | 0) * 32 + 10; for (let k = 0; k < 4; k++) p.rect(x, y + k * 3, 14, 1, R[0]); }
+  for (const y of [48, 112]) { p.rect(0, y, 128, 2, Gl[3]); p.rect(0, y + 2, 128, 1, Gl[1]); }
+  for (let x = 6; x < 128; x += 16) p.rivet(x, 20, R, 3);
+});

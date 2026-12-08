@@ -21,7 +21,7 @@ export const TYPES = {
   namekian: { sprite: 'namekian', hp: 500, speed: 7, team: 'ally', ai: 'gunner', range: [8, 24], xp: 0, vox: 'ally', hero: true, weapon: { kind: 'ki', dmg: 25, rate: 1.5, burst: 2, burstGap: 0.3, speed: 50, spread: 0.02, color: 0xffff80, explode: 2.5 } },
   rrBazooka: { sprite: 'rrBazooka', hp: 55, speed: 4.6, team: 'rr', ai: 'gunner', range: [14, 34], xp: 16, vox: 'rrTrooper', weapon: { kind: 'rocket', dmg: 20, rate: 3.4, burst: 1, speed: 24, spread: 0.03, color: 0xff7030, explode: 3.2 } },
   rrTank: { sprite: 'rrTank', hp: 520, speed: 2.4, team: 'rr', ai: 'heavy', range: [12, 40], xp: 60, vox: 'rrRobot', radius: 1.7, height: 2.6, headMult: 1, weapon: { kind: 'rocket', dmg: 26, rate: 3.0, burst: 1, speed: 30, spread: 0.02, color: 0xffa040, explode: 4 } },
-  rrDrone: { sprite: 'rrDrone', hp: 32, speed: 8, team: 'rr', ai: 'flyer', range: [10, 26], xp: 12, vox: 'rrRobot', radius: 0.5, height: 1.0, headMult: 1, weapon: { kind: 'bullet', dmg: 5, rate: 1.6, burst: 3, burstGap: 0.12, speed: 90, spread: 0.03, color: 0xff3020 } },
+  rrDrone: { sprite: 'rrDrone', hp: 32, speed: 8, team: 'rr', ai: 'flyer', range: [10, 26], xp: 12, vox: 'rrRobot', radius: 0.5, height: 1.0, headMult: 1, weapon: { kind: 'ki', dmg: 5, rate: 1.6, burst: 3, burstGap: 0.12, speed: 60, spread: 0.03, color: 0xff2010 } },
   civilian: { sprite: 'civilian', hp: 25, speed: 4.5, team: 'civ', ai: 'civilian', xp: 0, vox: 'ally' },
 };
 
@@ -95,7 +95,9 @@ export class Actor {
     if (Math.random() < 0.28 * scav * mult) Pickups.spawn('health', c);
     if (Math.random() < 0.35 * scav * mult) Pickups.spawn('ammo', c);
     if (Math.random() < 0.25 * scav * mult) Pickups.spawn('ki', c);
-    if (this.T.ai === 'heavy' && Math.random() < 0.4) Pickups.spawn('armor', c);
+    if (this.T.ai === 'heavy' && Math.random() < 0.4) Pickups.spawn(Math.random() < 0.3 ? 'bigArmor' : 'armor', c);
+    if (Math.random() < 0.08 * scav * mult) Pickups.spawn(this.T.weapon && this.T.weapon.kind === 'bullet' ? 'bullets' : 'cells', c);
+    if (Math.random() < 0.015 * mult) Pickups.spawn('luckybag', c);
     if (Math.random() < 0.008 * scav) Pickups.spawn('senzu', c);
   }
   remove() { this.removed = true; G.scene.remove(this.body.group); this.body.dispose(); }

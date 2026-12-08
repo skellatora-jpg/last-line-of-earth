@@ -1,6 +1,18 @@
 // VFX: GPU particle pool, explosions, flash lights, beams, tracers, debris physics, decals, telegraph markers.
 import { THREE, G, rand, V3, clamp, Tasks } from './core.js';
 import { SFX } from './audio.js';
+import { UI_URLS } from './spriteAssets.js';
+
+// hand-drawn effect art (assets/ui_user/fx_*.png)
+const artTex = {};
+export function fxTex(name) {
+  if (artTex[name] !== undefined) return artTex[name];
+  const url = UI_URLS['fx_' + name]; if (!url) return (artTex[name] = null);
+  const t = new THREE.Texture(); const img = new Image(); img.onload = () => { t.image = img; t.userData.aspect = img.width / img.height; t.needsUpdate = true; }; img.src = url;
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.userData.aspect = 1;
+  return (artTex[name] = t);
+}
+const BOOM = ['boom1', 'boom2', 'boom3', 'boom4', 'dust'];
 
 // ---------- Particles (single Points draw call, additive + alpha variants) ----------
 const MAXP = 6000;
@@ -193,9 +205,27 @@ export const FX = {
   kiBurst(pos, color = [0.4, 0.8, 1], n = 30, speed = 12, size = 0.4) {
     for (let i = 0; i < n; i++) { const v = V3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(speed * rand(0.4, 1)); this.add.emit(pos.x, pos.y, pos.z, v.x, v.y, v.z, rand(0.3, 0.7), size, 0.02, color[0], color[1], color[2], 1, 0, 3); }
   },
+  // flipbook explosion from the drawn frames: fireball -> blast -> smoke -> dust
+  boomSprite(pos, radius, tint) {
+    const frames = BOOM.map(fxTex); if (!frames[0]) return;
+    const mat = new THREE.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false });
+    if (tint) mat.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45);
+    const s = new THREE.Sprite(mat); s.position.copy(pos); s.position.y += radius * 0.25; const sz = radius * 2.3; s.scale.set(sz, sz, 1); s.renderOrder = 12;
+    const life = 0.55 + radius * 0.06;
+    this.addTransient(s, life, (t, k) => { const f = Math.min(frames.length - 1, Math.floor(k * frames.length)); if (mat.map !== frames[f]) { mat.map = frames[f]; mat.needsUpdate = true; } const g = sz * (0.8 + k * 0.6); s.scale.set(g, g, 1); mat.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1; s.position.y += 0.6 * G.dt; }, () => mat.dispose());
+    if (radius > 5.5 && fxTex('smokeRing')) { const rm = new THREE.SpriteMaterial({ map: fxTex('smokeRing'), transparent: true, depthWrite: false, fog: true }); const r = new THREE.Sprite(rm); r.position.copy(pos); r.position.y += 0.5; this.addTransient(r, 0.7, (t, k) => { const g = radius * (1.5 + k * 3); r.scale.set(g, g * 0.5, 1); rm.opacity = 1 - k; }, () => rm.dispose()); }
+  },
+  // small hit burst (projectile impacts)
+  hitSprite(pos, color, size = 0.7) {
+    const tex = fxTex(color && color.r > 0.8 && color.g < 0.4 ? 'sparkRed' : 'burst'); if (!tex) return;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
+    const s = new THREE.Sprite(mat); s.position.copy(pos); s.material.rotation = Math.random() * 6.28; s.scale.set(size, size, 1);
+    this.addTransient(s, 0.12, (t, k) => { s.scale.setScalar(size * (1 + k)); mat.opacity = 1 - k; }, () => mat.dispose());
+  },
   explosion(pos, radius = 4, opts = {}) {
     const col = opts.color || [1, 0.55, 0.15];
-    const n = Math.min(120, 30 + radius * 12);
+    this.boomSprite(pos, radius, opts.color);
+    const n = Math.min(70, 16 + radius * 7);
     for (let i = 0; i < n; i++) {
       const v = V3(rand(-1, 1), rand(-0.2, 1), rand(-1, 1)).normalize().multiplyScalar(radius * rand(1, 4));
       this.add.emit(pos.x, pos.y, pos.z, v.x, v.y, v.z, rand(0.3, 0.8), radius * 0.6, radius * 0.1, col[0], col[1] * rand(0.7, 1.1), col[2], 1, 2, 3);

@@ -98,11 +98,15 @@ CHARS = {
     'hollis':      ('soldiers', 5, 0, 'soldiers', 5, 0, SOLDIER, HUMAN, V8),
     'rrRobot':     ('soldiers', 6, 0, 'soldiers', 6, 0, SOLDIER, HUMAN * 1.1, V8),
     'rrRobot_2':   ('soldiers', 7, 0, 'soldiers', 7, 0, SOLDIER, HUMAN * 1.1, V8),
+    # resistance fighters: the trooper art re-dyed (olive -> slate blue, Red Ribbon red -> gold) so they never read as enemies
+    'resistance':   ('soldiers', 0, 0, 'soldiers', 0, 0, SOLDIER, HUMAN, V8, (215, 0.55)),
+    'resistance_2': ('soldiers', 2, 0, 'soldiers', 2, 0, SOLDIER, HUMAN, V8, (200, 0.35)),
+    'resistance_3': ('soldiers', 5, 0, 'soldiers', 5, 0, SOLDIER, HUMAN, V8, (32, 0.5)),
     'rrTank':      ('uniques', 0, 0, 'uniques', 0, 0, R(UNIQUE, fire=('a', 9), aim=('a', 8), kiThrow=('a', 12), pain=('A', 13),
                     death=[('A', 13), ('A', 14), ('A', 14), ('A', 15), ('A', 15), ('A', 15)]), HUMAN * 0.62, V8),
     # --- civilians and allies
     'civilian':   ('civilians', 0, 0, 'civilians', 0, 0, CIVILIAN, HUMAN, V8),
-    'civilian_2': ('civilians', 1, 0, 'civilians', 1, 0, CIVILIAN, HUMAN * 0.95, V8),
+    'dot':        ('civilians', 1, 0, 'civilians', 1, 0, CIVILIAN, HUMAN * 0.95, V8),   # Dot, resistance mechanic
     'civilian_3': ('civilians', 2, 0, 'civilians', 2, 0, CIVILIAN, HUMAN, V8),
     'civilian_4': ('civilians', 3, 0, 'civilians', 3, 0, CIVILIAN, HUMAN * 0.95, V8),
     'namekian':   ('uniques', 3, 0, 'uniques', 3, 0, R(UNIQUE, fire=('a', 10), beam=('a', 12), kiThrow=('a', 10), charge=('a', 9), leap=('a', 11)), HUMAN * 1.06, V8),
@@ -142,9 +146,20 @@ def rotate(im, deg):
     big = Image.new('RGBA', (im.width * 2, im.height * 2)); big.paste(im, (im.width // 2, im.height // 2))
     r = big.rotate(deg, resample=Image.BICUBIC, center=(im.width, im.height * 1.5)); return r.crop(r.getbbox())
 
+def redye(im, hue, sat):
+    a = np.asarray(im).astype(np.float32) / 255; rgb, al = a[..., :3], a[..., 3:]
+    hsv = np.asarray(Image.fromarray((rgb * 255).astype(np.uint8)).convert('HSV')).astype(np.float32)
+    h, s = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255
+    green = (h > 50) & (h < 170) & (s > 0.12)
+    red = ((h < 14) | (h > 340)) & (s > 0.45)
+    hsv[..., 0] = np.where(green, hue * 255 / 360, np.where(red, 46 * 255 / 360, hsv[..., 0]))
+    hsv[..., 1] = np.where(green, np.clip(s * sat / 0.5, 0, 1) * 255, hsv[..., 1])
+    out = np.asarray(Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')).astype(np.float32) / 255
+    return Image.fromarray((np.concatenate([out, al], -1) * 255).astype(np.uint8), 'RGBA')
+
 def build(key, spec):
     global CW, CH, FOOT
-    vs, vrow, voff, as_, arow, aoff, recipe, height, vmap = spec
+    vs, vrow, voff, as_, arow, aoff, recipe, height, vmap = spec[:9]; dye = spec[9] if len(spec) > 9 else None
     res = RES[vs]; CW, CH, FOOT = BASE_CW * res, BASE_CH * res, BASE_FOOT * res; height *= res
     if recipe is GRUNT_HURT: aoff = 0  # hurt set lives in cols 8-15 already (recipe uses 8+)
     views = {r: (frame(vs, vrow, voff + vi), mir) for r, (vi, mir) in vmap.items()}
@@ -171,6 +186,7 @@ def build(key, spec):
     slot(5, recipe['aim']); slot(6, recipe['fire']); slot(7, recipe['pain'])
     for i, it in enumerate(recipe['death']): slot(8 + i, it)
     for i, k in enumerate(['leap', 'kiThrow', 'charge', 'beam', 'powerUp', 'hover']): slot(14 + i, recipe[k])
+    if dye: atlas = redye(atlas, *dye); ref = redye(ref, *dye)
     atlas.quantize(256, method=Image.FASTOCTREE, dither=Image.NONE).save(os.path.join(OUT, key + '.png'), optimize=True)
     # dialogue portrait: head and shoulders from the front view
     bb = ref.getbbox(); hh = bb[3] - bb[1]
