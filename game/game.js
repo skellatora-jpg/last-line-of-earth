@@ -50604,7 +50604,39 @@ void main() {
       FX.sparks(V3(cg.x + 2, 1.5, cg.z), 20, [1, 0.8, 0.4], 6);
       SFX.play("clang", V3(cg.x + 2, 1, cg.z));
     };
-    return { blue, yellow, southGate, cages, openCage };
+    const hov = L2.mat(5913210, { metalness: 0.5, roughness: 0.4 });
+    for (const [x, z] of [[76, 20], [84, 14], [84, 30]]) {
+      W3.addBox(x, 0.6, z, 3.4, 2.2, 7, hov);
+      const g = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(3, 0.2, 6.4), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
+      g.position.set(x, 0.4, z);
+      W3.root.add(g);
+    }
+    for (const [x, z, a] of [[74, 8, "x"], [86, 36, "x"]]) L2.blockade(x, z, 5, a, 2, "sandbag");
+    L2.sign("MOTOR POOL 7", V3(71.8, 4, 20), "#c060ff", 0.8).rotation.y = Math.PI / 2;
+    const tw = L2.mat(14210248);
+    W3.addBox(62, 0, -22, 12, 6, 12, tw, { tile: 4 });
+    L2.stairs(47.2, -22, 1, 0, 6, 3);
+    for (const [x, z] of [[56.3, -16.3], [67.7, -16.3], [56.3, -27.7], [67.7, -27.7]]) W3.addBox(x, 6, z, 0.4, 1.1, 0.4, tw, { collide: false });
+    W3.addBox(65, 6, -25, 0.7, 20, 0.7, L2.metal([170, 50, 40]));
+    for (let k = 0; k < 4; k++) W3.addBox(65, 9 + k * 4.5, -25, 2.4 - k * 0.4, 0.2, 0.2, L2.metal([200, 200, 200]), { collide: false });
+    const beacon = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.6, 10, 8), new three_module_exports.MeshBasicMaterial({ color: 16719888 }));
+    beacon.position.set(65, 26.4, -25);
+    W3.root.add(beacon);
+    W3.addBox(60, 6, -19, 2, 1.2, 1, L2.metal([80, 90, 120]));
+    for (const [x, z, a] of [[58, -26, "x"], [66, -18, "z"]]) L2.blockade(x, z, 3.5, a, 2, "sandbag");
+    L2.sign("ECB \u2014 EAST CITY BROADCASTING", V3(55.9, 4, -22), "#40c0ff", 0.9).rotation.y = -Math.PI / 2;
+    L2.pickups([["ammo", 62, 7, -21], ["health", 62, 7, -23], ["ammo", 80, 1, 4]]);
+    const ym = ffWall();
+    L2.box(48.5, -31.5, 71.5, -30.7, 5, ym);
+    L2.box(48.5, -9.3, 71.5, -8.5, 5, ym);
+    L2.box(48.5, -31.5, 49.3, -8.5, 5, ym);
+    L2.box(70.7, -31.5, 71.5, -23.5, 5, ym);
+    L2.box(70.7, -16.5, 71.5, -8.5, 5, ym);
+    const towerGate = L2.door(71.1, -20, 7, 5, "z", { scripted: true });
+    W3.addBox(68, 5, -20, 6, 0.3, 9, L2.metal([90, 80, 110]));
+    L2.stairs(68, -10.2, 0, -1, 5, 2);
+    W3.addBox(53, 0, -12.5, 5, 3, 4, L2.metal([110, 100, 130]));
+    return { blue, yellow, southGate, cages, openCage, towerGate };
   }
   function mesa(x0, z0, x1, z1, h) {
     L2.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true });
@@ -50669,6 +50701,32 @@ void main() {
       W3.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
     }
     for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L2.blockade(x, z, 10, "x", 1.2, "rubble");
+    const earth = new three_module_exports.MeshStandardMaterial({ color: 6967864, roughness: 1 }), plank = L2.mat(5915696);
+    const berm = (x0, z0, x1, z1) => {
+      L2.box(x0, z0, x1, z1, 2.5, earth, { tile: 3 });
+    };
+    berm(-3, -7.8, -2.2, 0);
+    berm(2.2, -12.2, 3, 0);
+    berm(-14.2, -8.6, -2.2, -7.8);
+    berm(-9.8, -12.2, 3, -11.4);
+    berm(-14.2, -24.2, -13.4, -7.8);
+    berm(-10.6, -19.8, -9.8, -11.4);
+    berm(-14.2, -24.2, -2.2, -23.4);
+    berm(-9.8, -20.6, -2.2, -19.8);
+    berm(-3, -27, -2.2, -23.4);
+    berm(2.2, -27, 3, -19.8);
+    berm(2.2, -19.8, 3, -12.2);
+    for (const [x, z, a] of [[0, -4, 1], [-6, -10, 0], [-12, -16, 1], [-6, -22, 0], [-4, -16, 0]]) W3.addBox(x, 0.02, z, a ? 4.2 : 3, 0.06, a ? 3 : 4.2, plank, { collide: false });
+    W3.addBox(-6, 0, -14, 3, 1, 1.4, L2.metal([90, 80, 70]));
+    W3.addBox(0, 0, -17.5, 1.4, 1.6, 1.4, L2.mat(6969914));
+    const dl = new three_module_exports.PointLight(16756832, 3, 10);
+    dl.position.set(-4, 2, -16);
+    W3.root.add(dl);
+    L2.room(0, -32, 14, 10, 3.4, [{ side: "s", at: 0, w: 4 }], { color: 6972496, light: 16736320, lightI: 4 });
+    const bunkerDoor = L2.door(0, -27, 4, 3.2, "x", { key: "red" });
+    W3.addBox(-4, 0, -35, 4, 1, 2, L2.mat(5917242));
+    W3.addBox(4, 0, -34.5, 1.2, 1.4, 3, L2.metal([70, 70, 90]));
+    L2.sign("FIRE CONTROL", V3(0, 3.8, -26.6), "#ff5040", 0.7);
     dressBattlefield(W3);
     mesa(62, -38, 78, -22, 14);
     L2.stairs(39.6, -30, 1, 0, 14.5, 3);
@@ -50690,7 +50748,7 @@ void main() {
     L2.secret(V3(0, 16, -85), 3, () => {
       L2.pickups([["armor", 1, 17, -85]]);
     });
-    return { lift };
+    return { lift, bunkerDoor };
   }
   function crane(x, z) {
     const W3 = G.world, m = L2.mat(13672480, { metalness: 0.4, roughness: 0.5 }), H = 18;
@@ -50740,7 +50798,7 @@ void main() {
       L2.pickups([["armor", -61, 1, 31.3], ["senzu", -59, 1, 31.3]]);
     });
     const lifts = [crane(-28, -36), crane(28, -36)];
-    L2.room(0, 70, 30, 14, 7, [{ side: "n", at: 0, w: 8, h: 5 }], { color: 8028296, lightI: 7 });
+    L2.room(0, 70, 30, 14, 7, [{ side: "n", at: 0, w: 8, h: 5 }, { side: "s", at: -8, w: 3.4 }], { color: 8028296, lightI: 7 });
     W3.addBox(0, 7.6, 70, 6, 0.4, 4, L2.mat(5592405), { collide: false });
     L2.secret(V3(10, 7.6, 70), 3, () => {
       L2.pickups([["bigArmor", 10, 8.6, 70], ["cells", 12, 8.6, 71], ["luckybag", 11, 8.6, 69]]);
@@ -50751,8 +50809,37 @@ void main() {
       pad.position.set(x, 0.05, z);
       W3.root.add(pad);
     }
+    L2.room(-25, 94, 30, 24, 8, [{ side: "e", at: -6, w: 4 }], { color: 9080968, lightI: 6, flicker: true });
+    const cw = L2.mat(9080968), steel = L2.metal([120, 125, 130]);
+    L2.box(-28.3, 82, -27.7, 86, 8, cw);
+    L2.box(-28.3, 90, -27.7, 106, 8, cw);
+    L2.box(-28.3, 86, -27.7, 90, 4.6, cw, { y: 3.4 });
+    const pumpDoor = L2.door(-28, 88, 4, 3.4, "z", { key: "yellow" });
+    for (const z of [88, 95]) {
+      W3.addBox(-18, 0, z, 14, 1, 1.6, steel, { tile: 3 });
+      const belt = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(14, 1.3), L2.mat(2236962, { plain: true }));
+      belt.rotation.x = -Math.PI / 2;
+      belt.position.set(-18, 1.02, z);
+      W3.root.add(belt);
+    }
+    for (const x of [-24, -18, -12]) W3.addBox(x, 0, 84, 3, 2.4, 2.4, L2.mat(3828346, { plain: true, transparent: true, opacity: 0.75 }));
+    W3.addBox(-19.3, 4, 103.3, 16.6, 0.3, 4.4, steel);
+    L2.stairs(-12.4, 95.6, 0, 1, 4, 2.2);
+    W3.addBox(-19.3, 4.3, 101.1, 16.6, 1, 0.1, steel, { collide: false });
+    W3.addBox(-25.5, 4.3, 104.5, 2.4, 1, 1.2, L2.mat(5915696));
+    L2.sign("FOREMAN", V3(-25.5, 6.6, 105.6), "#ffe0a0", 0.6).rotation.y = Math.PI;
+    for (const z of [86, 92, 100]) {
+      const pm = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(1.4, 1.4, 3.4, 12), L2.metal([90, 110, 90]));
+      pm.position.set(-35, 1.7, z);
+      pm.castShadow = true;
+      W3.root.add(pm);
+      W3.addCollider(-36.4, 0, z - 1.4, -33.6, 3.4, z + 1.4);
+    }
+    W3.addBox(-30, 0, 96, 1, 1.4, 1.4, L2.metal([200, 170, 40]));
+    L2.sign("GINGER BAY CANNERY", V3(-9.6, 5.5, 94), "#ffd070", 1).rotation.y = Math.PI / 2;
+    L2.pickups([["ammo", -20, 1, 91.5], ["health", -16, 1, 91.5], ["armor", -22, 4.6, 104]]);
     dressHarbor(W3);
-    return { lifts };
+    return { lifts, pumpDoor };
   }
   function dressHarbor(W3) {
     const flat2 = (geo, mat2, x, y, z, rz = 0) => {
@@ -50843,8 +50930,8 @@ void main() {
         act: 2,
         title: "Occupied",
         loc: "East City \u2014 Occupation Zone",
-        brief: "East City has fallen. Three suppression pylons jam all resistance comms, each one sealed deeper inside the occupation zone. Find the keys, blow the pylons, and stay out of sight \u2014 every alarm brings a dropship.",
-        world: { theme: "city", sky: "night", seed: 606, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72], [-32, -32, -8, -8]], clear: [{ x: 0, z: 100, r: 8 }, { x: 0, z: 0, r: 8 }] },
+        brief: "East City has fallen. Three suppression pylons jam all resistance comms, each one sealed deeper inside the occupation zone. Find the keys, blow the pylons, and stay out of sight \u2014 every alarm brings a dropship. Then tell the city the truth.",
+        world: { theme: "city", sky: "night", seed: 606, size: 110, war: 0.5, solidLots: true, noParks: true, emptyRects: [[-32, 8, -8, 32], [8, 8, 32, 32], [-32, 48, -8, 72], [8, 48, 32, 72], [-32, -32, -8, -8], [48, -32, 72, -8]], clear: [{ x: 0, z: 100, r: 8 }, { x: 0, z: 0, r: 8 }, { x: 60, z: -20, r: 15 }, { x: 80, z: 22, r: 12 }] },
         start: { pos: V3(0, 0, 100), yaw: 0 },
         music: "tense",
         rrHostile: true,
@@ -50983,7 +51070,85 @@ void main() {
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(5, 3, 50), V3(3, 2.4, 46), V3(0, 1.5, 40), V3(0, 1.5, 40), 3);
             yield* c2.say("dot", "You beat an ELITE. With a gun! I'm telling everyone.");
-            yield* c2.say("quarro", "Comms are back. And the first message in... the wasteland front is collapsing. We're needed.");
+            yield* c2.say("dot", "...Actually. I CAN tell everyone. The jammers are down. If I patch into the ECB tower, every screen in East City hears us.");
+            yield* c2.say("quarro", "Tell them what Kenji heard at Base Crimson. That Hollis sold them out. That the resistance is still fighting.");
+            yield* c2.say("dot", "Tower's east, on Ninth. Their motor pool is on the way. If we leave it, they'll run us down before I finish.");
+          });
+          c.music("war", 0.7);
+          c.objective("Sabotage the motor pool", "Ninth Avenue, east of the crossing: two fuel cells");
+          let cells = 2;
+          [V3(78, 0, 28), V3(82, 0, 12)].forEach((p) => {
+            const s = c.structure("generator", p, { team: "ff", hp: 700, label: "FUEL CELL", onDestroy: () => {
+              cells--;
+              UI.objectiveSub(`${cells} remaining`);
+              FX.explosion(p.clone().setY(2), 7);
+              SFX.play("bigExplosion", p);
+            } });
+            s.mk = UI.marker(() => s.dead ? null : s.center(), "FUEL CELL", "#ff60ff");
+          });
+          L2.group(["ffSoldier", "ffHeavy", "ffSoldier", "ffSoldier", "ffElite"], pts2([74, 18], [80, 22], [86, 20], [78, 32], [82, 8]));
+          Tasks.run((function* () {
+            yield 14;
+            if (cells > 0) {
+              c.drop(V3(80, 0, 40), ["ffSoldier", "saibaman", "ffSoldier"], 5);
+              c.radio("dot", "Dropship over the motor pool!");
+            }
+          })());
+          yield () => cells <= 0;
+          c.radio("quarro", "Their transports are scrap. Now the tower.");
+          yield* c.waitClear(40, 1);
+          c.objective("Get into the ECB tower yard", "The shuttered gate on Ninth Avenue");
+          L2.group(["ffSoldier", "saibaman", "ffSoldier", "ffSoldier"], pts2([58, -12], [52, -24], [66, -14], [62, -28]));
+          yield* c.reach(V3(75, 0, -20), 5, "TOWER GATE");
+          c.radio("dot", "Shutter's on a lockout. Stand on me while I crack it!");
+          Tasks.run((function* () {
+            yield 3;
+            c.pods(V3(80, 0, -30), ["saibaman", "ffSoldier"], 4);
+            yield 5;
+            L2.group(["ffSoldier", "ffElite"], pts2([68, -14], [68, -24])).forEach((a) => {
+              a.pos.y = 5.4;
+              a.alertNow && a.alertNow();
+            });
+            c.radio("quarro", "On the catwalk above the gate!");
+          })());
+          yield* c.interact(V3(73.4, 0, -20), "DOT HACKING SHUTTER", 6, 3);
+          lay.towerGate.openNow();
+          SFX.play("clang");
+          c.objective("Get Dot to the ECB tower roof", "Stairs on the west side of the tower");
+          yield* c.reach(V3(60, 6, -21), 5, "ECB ROOF");
+          yield* c.interact(V3(60, 6, -20.2), "PATCH DOT IN", 3);
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(54, 9, -14), V3(57, 8, -17), V3(65, 12, -25), V3(65, 16, -25), 2.4);
+            yield* c2.say("dot", "I'm in. Every screen in the city, every radio. Ninety seconds to push the recording through their filters.");
+            yield* c2.say("quarro", "They will feel it the moment it starts. Here they come.");
+          });
+          c.objective("Hold the roof during the broadcast");
+          c.music("war", 1);
+          const assault = Tasks.run((function* () {
+            yield 3;
+            c.drop(V3(70, 0, -8), ["ffSoldier", "ffSoldier", "saibaman", "ffHeavy"], 6);
+            yield 14;
+            c.pods(V3(52, 0, -30), ["saibaman", "ffSoldier"], 6);
+            c.radio("dot", "Pods! They're trying to climb the stairs!");
+            yield 14;
+            L2.group(["ffElite", "ffElite"], pts2([62, -40], [70, -36])).forEach((a) => {
+              a.pos.y = 14;
+              a.alertNow && a.alertNow();
+            });
+            c.radio("quarro", "Flyers, south side! Aim high!");
+            yield 14;
+            c.drop(V3(50, 0, -6), ["ffHeavy", "ffSoldier", "ffElite"], 5);
+          })());
+          yield* c.survive(55, "BROADCAST");
+          assault.kill();
+          yield* c.waitClear(30, 0);
+          c.music("hope", 0.8);
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(56, 8, -12), V3(58, 7.4, -15), V3(62, 6.6, -20), V3(62, 6.6, -20), 3);
+            yield* c2.say("kenji", "(on every screen) My name is Kenji Akagi. I was a Red Ribbon soldier. General Hollis made a deal with the invaders. He let them in.", { radio: true });
+            yield* c2.say("kenji", "The resistance is still fighting. If you can hold a rifle, find us. If you can't, hide, and don't give up.", { radio: true });
+            yield* c2.say("dot", "...It went out. All of it. Kenji, you're the most wanted man on the planet now.");
+            yield* c2.say("quarro", "Comms are flooding in. And the first message... the wasteland front is collapsing. We're needed.");
           });
         }
       };
@@ -51031,6 +51196,40 @@ void main() {
           L2.group(["rrTrooper", "rrRobot", "rrTrooper"], pts2([26, 0], [34, -4], [30, 8]));
           yield* L2.capture(V3(30, 0, 4), 4, 6, "BUNKER EAST");
           feed.kill();
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(V3(-6, 4, 6), V3(-3, 3.5, 2), V3(-8, 1, -14), V3(-6, 1, -18), 2.6);
+            yield* c2.say("quarro", "Their communication trench runs back to a fire-control bunker. Whoever sits in there is aiming every gun on this front.");
+            yield* c2.say("kenji", "So we go down the trench and pull the plug. Tight corners. Lovely.");
+          });
+          c.objective("Push up the communication trench", "The fire-control bunker is at the far end");
+          L2.group(["rrTrooper", "ffSoldier"], pts2([-6, -10], [-12, -14]));
+          L2.group(["saibaman", "saibaman", "ffSoldier"], pts2([-12, -20], [-8, -22], [-4, -22]));
+          let gotKey = false;
+          const major = spawn("rrTrooper", V3(-4, 0, -15.5), { name: "Major Kessler, RR" });
+          major.maxHp = major.hp = major.hp * 3;
+          spawn("rrBazooka", V3(0, 0, -15), {});
+          major.onDeath = () => {
+            L2.key("red", major.pos.clone().setY(0), () => {
+              gotKey = true;
+              c.radio("quarro", "Red keycard. That's the bunker door.");
+            });
+            c.radio("quarro", "Their major dropped something!");
+          };
+          yield* c.reach(V3(-12, 0, -16), 5, "TRENCH");
+          c.radio("quarro", "Dugout off the last leg \u2014 their major's holed up in it. He'll have the bunker key.");
+          c.objective("Take the bunker key", "Major Kessler, in the dugout");
+          const mjm = UI.marker(() => major.dead ? null : major.center(), "MAJOR", "#ff6040");
+          yield () => gotKey;
+          mjm.remove();
+          c.objective("Get into the fire-control bunker", "Use the RED key");
+          const bdm = UI.marker(() => lay.bunkerDoor.open ? null : V3(0, 2, -25.5), "BUNKER", "#ff6040");
+          yield () => lay.bunkerDoor.open;
+          bdm.remove();
+          L2.group(["rrTrooper", "ffSoldier", "rrTrooper"], pts2([-4, -33], [4, -31], [0, -35])).forEach((a) => a.alertNow && a.alertNow());
+          yield* c.waitClear(30, 0);
+          yield* c.interact(V3(4, 0, -32.6), "TAKE FIRING PLOT", 2.5);
+          SFX.play("objective");
+          c.radio("kenji", "Firing plot. Grid references for three siege guns behind the ridge.");
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(-26, 4, 8), V3(-22, 6, 4), V3(0, 4, -50), V3(0, 6, -55), 3);
             yield* c2.say("quarro", "Trench is ours. But that artillery is still walking shells onto us \u2014 three siege guns dug in past the ridge.");
@@ -51190,6 +51389,39 @@ void main() {
             wheel.position.set(v.x, 1.5, v.z + 0.8);
             W3.root.add(wheel);
           }
+          c.radio("scientist", "Wait. Fuel pressure is zero. The pumps feeding the pads are in the old cannery, out the back of the warehouse. Someone shut them down.");
+          c.radio("quarro", "Red Ribbon Security, on their way out. Kenji, get them running.");
+          c.objective("Restart the fuel pumps", "The old cannery, out the back door of the warehouse");
+          yield* c.reach(V3(-8, 0, 88), 5, "CANNERY");
+          L2.group(["saibaman", "ffSoldier", "saibaman"], pts2([-20, 91.5], [-14, 98], [-24, 98]));
+          let ambush = false;
+          L2.trigger(V3(-18, 0, 91.5), 4, () => {
+            if (ambush) return;
+            ambush = true;
+            creature(V3(-18, 1, 84), "saibaman", 1.2, "roar");
+            for (const x of [-24, -18, -12]) {
+              FX.puff(V3(x, 1.5, 84), 10, [0.4, 0.6, 0.7], 2);
+              spawn("saibaman", V3(x, 0, 86.5), {}).alertNow();
+            }
+            c.radio("kesh", "Something in the tanks!");
+          }, { flat: true });
+          let gotY = false;
+          c.radio("kenji", "Pump room's locked. The foreman would have a key. Office up on the catwalk.");
+          c.objective("Find the pump room key", "The foreman's office, up on the catwalk");
+          L2.key("yellow", V3(-25.5, 5.6, 104.5), () => {
+            gotY = true;
+            c.radio("kenji", "Got it.");
+            L2.group(["ffSoldier", "ffHeavy"], pts2([-12, 90], [-14, 86])).forEach((a) => a.alertNow && a.alertNow());
+            c.radio("quarro", "Boarders followed you in, front door!");
+          });
+          yield () => gotY;
+          c.objective("Open the pump room", "Use the YELLOW key");
+          const pdm = UI.marker(() => lay.pumpDoor.open ? null : V3(-27, 2, 88), "PUMP ROOM", "#ffd040");
+          yield () => lay.pumpDoor.open;
+          pdm.remove();
+          yield* c.interact(V3(-31, 0, 96), "RESTART PUMPS", 3);
+          SFX.play("clang");
+          c.radio("scientist", "Pressure coming up! Get back to the pads.");
           const early = Tasks.run((function* () {
             yield 8;
             for (let i = 0; ; i++) {
