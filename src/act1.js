@@ -80,7 +80,7 @@ export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9
     c.music('war', 0.6);
     yield* c.cine(function* (c) {
       yield* c.cam(V3(-15, 24, 120), V3(0, 9, 100), V3(0, 10, 0), V3(0, 6, 40), 4);
-      G.world.skyDuel(true);
+      G.world.skyDuel(true, V3(rand(-40, 40), 80, -230), 7);
       yield* c.say('voss', 'Look — north horizon. Something\'s fighting up there. Two lights... that\'s not ours.');
       yield* c.say('kenji', 'Whatever they are, they\'re throwing beams the size of buildings.');
       yield* c.say('voss', 'Not our fight. Ours is the column coming down this canyon. Three lines — forward trench, the tank graveyard, the overpass. We hold each one until I say fall back.');
@@ -368,7 +368,7 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
     L.group(['rrTrooper', 'rrRobot', 'rrTrooper', 'rrDrone'], pts([-50, 4], [-56, 0], [-50, -4], [-46, 0]));
     yield* c.reach(V3(-34, 0, 0), 5, 'WEST GATE');
     c.objective('Reach the storm drain', 'Outside the walls, south-west'); c.radio('voss', 'Storm drain past the motor pool. It runs under the lower yards. Don\'t look back, Kenji.');
-    L.group(['rrTrooper', 'rrBazooka', 'rrTank', 'rrTrooper'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50]));
+    L.group(['rrTrooper', 'rrBazooka', 'rrTank', 'rrTrooper', 'rrHeli'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50], [-68, -46]));
     yield* c.reach(V3(-80, 0, -70), 3.5, 'STORM DRAIN');
     alarm.on(false);
   } };
@@ -450,7 +450,7 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     L.group(['rrTrooper', 'rrTrooper'], pts([10, 14], [8, 26]));
     yield* c.reach(V3(-4, 0, 16), 6, 'NORTH CORRIDOR');
     c.radio('quarro', 'Fuel fire in the north corridor — wait for it to gutter, then go!');
-    L.group(['rrTrooper', 'rrDrone', 'rrTrooper', 'rrDrone'], pts([-8, -30], [0, -30], [-4, -38], [4, -36]));
+    L.group(['rrTrooper', 'rrDrone', 'rrTrooper', 'rrHeli'], pts([-8, -30], [0, -30], [-4, -38], [4, -36]));
     yield* c.reach(V3(-4, 0, -14), 4, 'CORRIDOR'); lay.shut[2].closeNow();
     L.pickups([['health', -10, 1, -30], ['armor', -14, 1, -32]]);
     yield* c.reach(V3(-16, 0, -40), 6, 'PARADE GROUND');

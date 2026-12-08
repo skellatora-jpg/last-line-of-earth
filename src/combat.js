@@ -158,7 +158,7 @@ export const Combat = {
       if (b.dead) continue;
       for (const h of b.hitboxes) { const c = h.world(); const t = raySphere(origin, dir, c, h.r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), boss: b, hitbox: h }; }
     }
-    if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; const t = raySphere(origin, dir, st.center(), st.r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), structure: st }; }
+    if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; for (const [c, r] of st.spheres()) { const t = raySphere(origin, dir, c, r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), structure: st }; } }
     if (G.player && hostile(team, 'player') && G.player !== ignore) { const t = raySphere(origin, dir, G.player.center(), 0.6); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), player: true }; }
     return best;
   },
@@ -177,7 +177,7 @@ export const Combat = {
     if (P && !P.dead && hostile(team, 'player') && P !== skip) { const d = P.center().distanceTo(pos); if (d < r) { const k = 1 - d / r; P.damage(dmg * (0.3 + 0.7 * k), pos, P.center().sub(pos).normalize(), src, true); P.vel.addScaledVector(P.center().sub(pos).normalize(), 10 * k); } }
     for (const a of G.actors) { if (a.dead || !hostile(team, a.team) || a === skip) continue; const d = a.center().distanceTo(pos); if (d < r + a.radius) { const k = 1 - clamp(d / r, 0, 1); a.damage(dmg * (0.35 + 0.65 * k), pos, a.center().sub(pos).normalize(), src, 'explosive'); a.knock(a.center().sub(pos).setY(0.6).normalize().multiplyScalar(12 * k)); } }
     if (isFriendly(team) || team === 'env') for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { const d = h.world().distanceTo(pos); if (d < r + h.r) { b.damage(dmg * 0.6 * h.mult, pos, h); break; } } }
-    if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; const d = st.center().distanceTo(pos); if (d < r + st.r) st.damage(dmg * (1 - clamp(d / (r + st.r), 0, 0.7)), pos); }
+    if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; let d = 1e9, sr = st.r; for (const [c, rr] of st.spheres()) { const e = c.distanceTo(pos) - rr; if (e < d) { d = e; sr = rr; } } d += sr; if (d < r + sr) st.damage(dmg * (1 - clamp(d / (r + sr), 0, 0.7)), pos); }
     if (G.world) for (const dd of G.world.destructibles) { if (dd.hp <= 0) continue; const d = dd.pos.distanceTo(pos); if (d < r + dd.size * 0.5) G.world.damageProp(dd, dmg * 0.8, null); }
   },
 };

@@ -86,7 +86,7 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
     const guards = [
       ...L.group('rrTrooper', pts([0, 56], [-2, 30])), ...L.group(['rrTrooper', 'rrTrooper'], pts([-38, 40], [-24, 50])),
       ...L.group(['rrTrooper', 'rrRobot'], pts([-50, 25], [-54, 32])), ...L.group(['rrTrooper', 'rrBazooka', 'rrTrooper'], pts([20, 30], [28, 26], [34, 32])),
-      ...L.group(['rrTank', 'rrBazooka'], pts([48, 30], [54, 38])), ...L.group(['rrTrooper', 'rrTrooper', 'rrDrone'], pts([12, -2], [-12, -2], [0, 2])),
+      ...L.group(['rrTank', 'rrBazooka', 'rrHeli'], pts([48, 30], [54, 38], [44, 40])), ...L.group(['rrTrooper', 'rrTrooper', 'rrDrone'], pts([12, -2], [-12, -2], [0, 2])),
     ];
     const pat = L.group('rrTrooper', pts([0, 10]))[0]; const loop = () => L.walk(pat, pts([0, 10], [0, 40], [-30, 40], [0, 40]), loop); loop();
     // alarm: being seen sounds it; reinforcements pour in from the far end of the facility; it resets after 30s
@@ -343,7 +343,7 @@ export const M12 = { id: 'm12', act: 3, title: 'Last Line of Earth', loc: 'Diabl
       const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), glowOrb()); orb.position.set(0, 42, -20); G.scene.add(orb);
       G.world.beamClash(V3(0, 4, 20), V3(0, 42, -20), 70, [1, 0.85, 0.3], [1, 0.4, 0.1], true);
       let anchors = 4; const T0 = G.time; const LIMIT = 75;
-      [V3(40, 8, 40), V3(-40, 8, 40), V3(40, 8, -40), V3(-40, 8, -40)].forEach(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 1300, label: 'ANCHOR', collide: false, onDestroy: () => { anchors--; } }); UI.marker(() => s.dead ? null : s.center(), 'ANCHOR', '#ff8030'); L.group(['ffSoldier', 'ffElite'], [p.clone().add(V3(3, 0.2, 0)), p.clone().add(V3(-3, 0.2, 0))]); });
+      [V3(40, 8, 40), V3(-40, 8, 40), V3(40, 8, -40), V3(-40, 8, -40)].forEach(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 1300, label: 'ANCHOR', collide: false, onDestroy: () => { anchors--; } }); s.mk = UI.marker(() => s.dead ? null : s.center(), 'ANCHOR 100%', '#ff8030'); L.group(['ffSoldier', 'ffElite'], [p.clone().add(V3(3, 0.2, 0)), p.clone().add(V3(-3, 0.2, 0))]); });
       c.objective('Destroy the 4 Supernova anchors', 'Climb the wrecks — before the Supernova lands!');
       const rainTask = Tasks.run((function* () { while (true) { yield 3; G.world.artillery(c.P.pos.clone().add(V3(rand(-10, 10), 0, rand(-10, 10))), 5, 1.5, 40); } })());
       while (anchors > 0) { const left = LIMIT - (G.time - T0); orb.scale.setScalar(6 + (1 - left / LIMIT) * 14); orb.material.uniforms.uTime.value = G.time; UI.objectiveSub(`Climb the wrecks — ANCHORS: ${anchors} — <b>${Math.ceil(left)}s</b>`); if (left <= 0) { rainTask.kill(); c.fail('The Supernova reached the surface.'); return; } yield null; }

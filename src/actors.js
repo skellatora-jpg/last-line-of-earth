@@ -21,6 +21,7 @@ export const TYPES = {
   namekian: { sprite: 'namekian', hp: 500, speed: 7, team: 'ally', ai: 'gunner', range: [8, 24], xp: 0, vox: 'ally', hero: true, weapon: { kind: 'ki', dmg: 25, rate: 1.5, burst: 2, burstGap: 0.3, speed: 50, spread: 0.02, color: 0xffff80, explode: 2.5 } },
   rrBazooka: { sprite: 'rrBazooka', hp: 55, speed: 4.6, team: 'rr', ai: 'gunner', range: [14, 34], xp: 16, vox: 'rrTrooper', weapon: { kind: 'rocket', dmg: 20, rate: 3.4, burst: 1, speed: 24, spread: 0.03, color: 0xff7030, explode: 3.2 } },
   rrTank: { sprite: 'rrTank', hp: 520, speed: 2.4, team: 'rr', ai: 'heavy', range: [12, 40], xp: 60, vox: 'rrRobot', radius: 1.7, height: 2.6, headMult: 1, weapon: { kind: 'rocket', dmg: 26, rate: 3.0, burst: 1, speed: 30, spread: 0.02, color: 0xffa040, explode: 4 } },
+  rrHeli: { sprite: 'rrHeli', hp: 320, speed: 7, team: 'rr', ai: 'flyer', alt: [9, 14], range: [16, 40], xp: 50, vox: 'rrRobot', radius: 1.6, height: 2.2, headMult: 1, weapon: { kind: 'rocket', dmg: 16, rate: 2.8, burst: 2, burstGap: 0.3, speed: 30, spread: 0.05, color: 0xff6020, explode: 3, homing: 0.8 } },
   rrDrone: { sprite: 'rrDrone', hp: 32, speed: 8, team: 'rr', ai: 'flyer', range: [10, 26], xp: 12, vox: 'rrRobot', radius: 0.5, height: 1.0, headMult: 1, weapon: { kind: 'ki', dmg: 5, rate: 1.6, burst: 3, burstGap: 0.12, speed: 60, spread: 0.03, color: 0xff2010 } },
   civilian: { sprite: 'civilian', hp: 25, speed: 4.5, team: 'civ', ai: 'civilian', xp: 0, vox: 'ally' },
 };
@@ -38,7 +39,7 @@ export class Actor {
     this.dead = false; this.removed = false; this.state = 'idle'; this.target = null; this.thinkT = rand(0, 0.5);
     this.fireT = rand(0.5, 2); this.burstLeft = 0; this.burstT = 0; this.animT = 0; this.walkDist = 0; this.painT = 0; this.deathT = 0;
     this.moveGoal = null; this.strafeDir = Math.random() < 0.5 ? 1 : -1; this.strafeT = 0; this.grounded = true; this.stuckT = 0;
-    this.fly = T.ai === 'flyer'; this.altitude = this.fly ? rand(4, 9) : 0; if (this.fly) this.pos.y = Math.max(this.pos.y, 3);
+    this.fly = T.ai === 'flyer'; this.altitude = this.fly ? (T.alt ? rand(T.alt[0], T.alt[1]) : rand(4, 9)) : 0; if (this.fly) this.pos.y = Math.max(this.pos.y, 3);
     this.name = opts.name || null; this.leash = opts.leash || null; this.squad = opts.squad || null;
     this.follow = opts.follow || null; this.followOffset = opts.followOffset || V3(rand(-4, 4), 0, rand(-4, 4));
     this.goal = opts.goal || null; this.onDeath = opts.onDeath || null; this.onArrive = opts.onArrive || null;
@@ -74,7 +75,7 @@ export class Actor {
     const look = lookOf(this.sprite);
     const overkill = dmg > this.maxHp * 0.9 || kind === 'explosive';
     this.deathStyle = kind === 'beam' || kind === 'kiburst' ? 'dissolve' : overkill && this.T.ai !== 'heavy' && Math.random() < 0.7 ? 'gib' : 'fall';
-    if (this.sprite.startsWith('rrRobot') || this.sprite === 'rrTank' || this.sprite === 'rrDrone') this.deathStyle = 'explode';
+    if (this.sprite.startsWith('rrRobot') || this.sprite === 'rrTank' || this.sprite === 'rrDrone' || this.sprite === 'rrHeli') this.deathStyle = 'explode';
     creature(this.pos, this.T.vox, 1, 'death');
     if (this.deathStyle === 'gib') { // Build-engine style gib burst
       const c = this.center(); FX.blood(c, 40, look.blood);

@@ -93,12 +93,12 @@ export const M6 = { id: 'm6', act: 2, title: 'Occupied', loc: 'East City — Occ
     L.group(['ffSoldier', 'saibaman'], pts([18, 60], [22, 62]));
     const patrolT = Tasks.run((function* () { while (true) { yield 35; L.group(['ffSoldier', 'saibaman', 'ffSoldier'], pts([0, 70], [-2, 72], [2, 72])); } })());
     let down = 0; const mks = [];
-    c.objective('Destroy the suppression pylons', '0 / 3 — the first one is in the west compound');
+    c.objective('Destroy the suppression pylons', '0 / 3 — shoot them down; the first one is in the west compound');
     const pyl = [V3(-22, 0, 60), V3(-24, 0, 18), V3(20, 0, 16)];
     pyl.forEach((p, i) => { const s = c.structure('pylon', p, { team: 'ff', hp: 900, label: 'PYLON', onDestroy: () => { down++; UI.objectiveSub(`${down} / 3`); mks[i].remove(); c.radio('dot', down < 3 ? 'Pylon down! Comms getting clearer!' : 'That\'s all three! Comms are LIVE!');
       if (i === 0) { const off = spawn('ffElite', V3(-14, 0, 60), { name: 'Officer Vrell' }); off.alertNow(); c.radio('quarro', 'Their officer — Vrell. He carries the BLUE key. Drop him!'); off.onDeath = () => { L.key('blue', off.pos.clone().setY(0)); if (down < 3) c.objective('Destroy the suppression pylons', '1 / 3 — BLUE key opens the north compound'); }; }
       if (i === 1) UI.objectiveSub('2 / 3 — the YELLOW key is on the platform');
-    } }); mks.push(UI.marker(() => s.dead ? null : s.center(), 'PYLON', '#ff60ff')); });
+    } }); s.mk = UI.marker(() => s.dead ? null : s.center(), 'PYLON 100%', '#ff60ff'); mks.push(s.mk); });
     const yk = L.key('yellow', V3(-13, 4, 13), () => { c.radio('dot', 'Yellow key! East compound — and heads up, you just tripped something.'); for (let i = 0; i < 5; i++) Tasks.run((function* () { yield i * 0.3; Level.podDrop(V3(rand(-28, -12), 0, rand(12, 28)), pick(['saibaman', 'ffSoldier', 'saibaman'])); })()); }, { hidden: true });
     L.trigger(V3(-20, 0, 27), 4, () => yk.reveal(), { flat: true });
     yield () => down >= 3;
@@ -208,10 +208,10 @@ export const M7 = { id: 'm7', act: 2, title: 'The Wasteland Line', loc: 'Diablo 
       yield* c.say('tarra', 'Great Ape. I\'ll keep him busy. The moon is projected from relays on top of the three mesas — get UP there and destroy them!');
       yield* c.say('quarro', 'East mesa has stairs. West has a cargo lift. The north one... you\'ll have to grapple, Kenji.');
     });
-    c.objective('Destroy the moon relays on the mesas', '0 / 3 — the Great Ape cannot be harmed');
+    c.objective('Destroy the moon relays on the mesas', '0 / 3 — shoot their glowing tops; the Great Ape cannot be harmed');
     const moon = c.structure('powerball', V3(0, 0, -60), { team: 'none', collide: false, invuln: true });
     let relays = 3; const ape = c.boss('oozaru', V3(0, 0, -50), { objectiveText: () => `MOON RELAYS: ${relays} REMAINING` });
-    [V3(70, 14, -30), V3(-70, 14, -20), V3(0, 16, -85)].forEach(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 1100, label: 'MOON RELAY', collide: false, onDestroy: () => { relays--; UI.objectiveSub(`${3 - relays} / 3`); c.radio('tarra', relays > 0 ? 'The moon flickers! Keep going!' : 'It\'s fading — NOW!'); } }); UI.marker(() => s.dead ? null : s.center(), 'RELAY', '#ff60ff'); L.group(['ffSoldier', 'ffSoldier'], [p.clone().add(V3(3, 0.2, 3)), p.clone().add(V3(-3, 0.2, -3))]); });
+    [V3(70, 14, -30), V3(-70, 14, -20), V3(0, 16, -85)].forEach(p => { const s = c.structure('pylon', p, { team: 'ff', hp: 1100, label: 'MOON RELAY', collide: false, onDestroy: () => { relays--; UI.objectiveSub(`${3 - relays} / 3`); c.radio('tarra', relays > 0 ? 'The moon flickers! Keep going!' : 'It\'s fading — NOW!'); } }); s.mk = UI.marker(() => s.dead ? null : s.center(), 'RELAY 100%', '#ff60ff'); L.group(['ffSoldier', 'ffSoldier'], [p.clone().add(V3(3, 0.2, 3)), p.clone().add(V3(-3, 0.2, -3))]); });
     yield () => relays <= 0;
     moon.remove(); ape.remove(); UI.setBoss(null);
     yield* c.cine(function* (c) {

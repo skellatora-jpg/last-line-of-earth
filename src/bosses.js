@@ -245,9 +245,13 @@ export class Structure {
     if (opts.marker) this.marker = true;
   }
   center() { return this.pos.clone().add(V3(0, this.hy || 2, 0)); }
-  hitTest(p, r) { return !this.dead && this.center().distanceTo(p) < this.r + r ? this.hitboxes[0] : null; }
+  // hit volume: a stack of spheres up the whole object (vol = [[y, r], ...]), so the base, column and glowing top all take hits
+  spheres() { const v = this.vol || [[this.hy || 2, this.r]]; return v.map(([y, r]) => [this.pos.clone().add(V3(0, y, 0)), r]); }
+  hitTest(p, r) { if (this.dead) return null; for (const [c, rr] of this.spheres()) if (c.distanceTo(p) < rr + r) return this.hitboxes[0]; return null; }
   damage(dmg, point) {
-    if (this.dead || this.invuln) return; this.hp -= dmg; this.flashT = 0.06; FX.sparks(point || this.center(), 4, this.team === 'ff' ? [1, 0.5, 1] : [0.6, 0.9, 1], 6);
+    if (this.dead || this.invuln) return; this.hp -= dmg; this.flashT = 0.06; this.hitPulse = 1;
+    if (this.mk) this.mk.label = `${this.label} ${Math.max(1, Math.ceil(this.hp / this.maxHp * 100))}%`;
+    if (this.team === 'ff' && !this.hinted) { this.hinted = true; UI.toast(`${this.label} TAKING DAMAGE — KEEP FIRING`, '#ff80ff', 1.6); } FX.sparks(point || this.center(), 4, this.team === 'ff' ? [1, 0.5, 1] : [0.6, 0.9, 1], 6);
     if (this.team !== 'ff' && this.hp < this.maxHp * 0.3 && !this.warned) { this.warned = true; UI.toast(`${this.label} CRITICAL!`, '#ff4040', 1.5); SFX.play('alarm'); }
     if (this.hp <= 0) this.destroy();
   }
@@ -258,6 +262,7 @@ export class Structure {
   }
   update(dt) {
     if (this.dead) return; this.flashT -= dt; if (this.spin) this.spin.rotation.y += dt * 1.5;
+    if (this.glow) { this.hitPulse = Math.max(0, (this.hitPulse || 0) - dt * 6); const k = 1 + this.hitPulse * 0.35 + (this.team === 'ff' ? (1 - this.hp / this.maxHp) * Math.max(0, Math.sin(G.time * (6 + 14 * (1 - this.hp / this.maxHp)))) * 0.25 : 0); this.glow.scale.setScalar(k); }
     if (this.glow && this.glow.material.uniforms) this.glow.material.uniforms.uTime.value = G.time;
     if (this.beamUp && Math.random() < 0.5) FX.add.emit(this.pos.x, (this.hy || 2) * 2 + rand(0, 20), this.pos.z, 0, 20, 0, 0.4, 0.6, 0.1, this.team === 'ff' ? 1 : 0.4, 0.5, 1, 1);
   }
@@ -270,7 +275,7 @@ const STRUCT = {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 6, 8), m); col.position.y = 4; g.add(col);
     const orb = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), glowMat(0xff50ff)); orb.position.y = 7.6; g.add(orb); s.glow = orb;
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.15, 6, 24), new THREE.MeshBasicMaterial({ color: 0xff70ff })); ring.position.y = 7.6; g.add(ring); s.spin = ring; ring.rotation.x = 1.2;
-    s.hy = 5; s.r = 2.2; s.beamUp = true;
+    s.hy = 5; s.r = 2.2; s.beamUp = true; s.vol = [[0.7, 2.3], [2.4, 1.3], [4.2, 1.3], [6, 1.3], [7.6, 2.1]];
   },
   shuttle(g, s) { // evacuation shuttle (defend)
     const ship = makeDropship('gp'); ship.scale.setScalar(0.9); ship.position.y = 2.2; g.add(ship); s.hy = 2.5; s.r = 4;
@@ -319,7 +324,7 @@ export const BOSSES = {
       { at: 0.66, title: 'NYX GOES SUPERSONIC', attacks: [P('spiral', { arms: 5, duration: 4, spin: 2.8, color: 0x40ffe0, wobble: true }), P('beam', { charge: 1.2, duration: 2.2, radius: 1.5, color: 0x40ffe0 }), P('wall', { waves: 3, rows: 3, color: 0x60f0ff }), P('homing', { count: 12 }), P('summon', { count: 2, type: 'ffElite' }, 0.5)], pause: 0.7 },
       { at: 0.3, title: 'COMET STORM', attacks: [P('cross', { duration: 4.5, arms: 3, color: 0x40ffe0 }), P('spiral', { arms: 6, duration: 4, accelSpin: true, color: 0x80ffff }), P('rain', { count: 20, color: 0x40e0ff }), P('beam', { charge: 1.0, duration: 2.6, radius: 1.8, track: 1.0, color: 0x40ffe0 })], pause: 0.6 },
     ] },
-  oozaru: { name: 'GORRATH — GREAT APE', sub: 'Saiyan mercenary under an artificial moon — DESTROY THE MOON RELAYS', model: 'oozaru', scale: 5.5, move: 'ground', speed: 3.2, range: [20, 40], hp: 99999, invulnerable: true, xp: 600, vox: 'giant', smash: 9, chargeWidth: 9, turn: 1.2,
+  oozaru: { name: 'GORRATH — GREAT APE', sub: 'Saiyan mercenary under an artificial moon — DESTROY THE MOON RELAYS', model: 'oozaru', scale: 9, move: 'ground', speed: 3.2, range: [20, 40], hp: 99999, invulnerable: true, xp: 600, vox: 'giant', smash: 9, chargeWidth: 9, turn: 1.2,
     phases: [{ at: 1, attacks: [P('beam', { charge: 2.0, duration: 2.8, radius: 3.2, length: 160, track: 0.5, color: 0xff60ff, dmg: 60 }, 1.3), P('nova', { count: 2, radius: 55, speed: 20, dmg: 30 }), P('aoe', { mode: 'player', count: 6, radius: 6, delay: 1.4, dmg: 40 }), P('rain', { count: 22, color: 0xa08060 }), P('charge', { count: 1, speed: 28, dmg: 50 }, 0.6)], pause: 1.4 }] },
   gunship: { name: 'TYRANT BARGE', sub: 'Orbital Bombardment Ship — PROTECT THE SHUTTLES', model: 'gunship', move: 'ship', hp: 3600, xp: 600, vox: 'ffHeavy', introDelay: 3,
     phases: [

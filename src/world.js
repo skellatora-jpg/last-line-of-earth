@@ -341,22 +341,76 @@ export class World {
       yield null;
     }
   }
-  // Two elite warriors clashing far away: streaks + ki exchange + occasional beam clash
-  skyDuel(beamClash = Math.random() < 0.25) {
-    const a = rand(0, Math.PI * 2), r = rand(180, 420); const c = V3(Math.cos(a) * r, rand(60, 160), Math.sin(a) * r);
-    const ca = pick([[1, 0.85, 0.2], [0.3, 0.7, 1], [0.8, 0.3, 1], [1, 0.3, 0.3]]), cb = pick([[0.6, 0.2, 1], [1, 0.4, 0.2], [0.3, 1, 0.5]]);
-    if (beamClash) { this.beamClash(c.clone().add(V3(-60, 0, 0)), c.clone().add(V3(60, 0, 0)), 4, ca, cb); return; }
+  // Two elite warriors fighting far away, the way the shows stage it: they rush in and SLAM together (white flash,
+  // shockwave ring, sparks), grind in a lock, get knocked apart, trade ki volleys that sometimes meet mid-air,
+  // flash-step behind each other for a hit, and now and then finish in a beam struggle.
+  skyDuel(finale = Math.random() < 0.25, at = null, dur = null) {
+    const ang = rand(0, Math.PI * 2), rr = rand(170, 380); const c = at ? at.clone() : V3(Math.cos(ang) * rr, rand(60, 150), Math.sin(ang) * rr);
+    const ca = pick([[1, 0.85, 0.2], [0.3, 0.7, 1], [0.8, 0.3, 1], [1, 0.3, 0.3]]), cb = pick([[0.6, 0.2, 1], [1, 0.45, 0.15], [0.3, 1, 0.5], [0.9, 0.9, 1]]);
+    const world = this;
+    // effects scale with distance so a far-off fight still reads (sizes and spark speeds), capped for very far ones
+    const S = clamp(c.distanceTo(G.camera.position) / 150, 0.9, 2.6);
+    const E = (x, y, z, vx, vy, vz, life, s0, s1, r, g, b, al, gr = 0, dr = 0) => FX.add.emit(x, y, z, vx * S, vy * S, vz * S, life, s0 * S, s1 * S, r, g, b, al, gr, dr);
     Tasks.run((function* () {
-      let t = 0; const pa = c.clone(), pb = c.clone().add(V3(30, 0, 0));
-      while (t < 4) {
-        t += G.dt; const k = t * 3;
-        pa.set(c.x + Math.cos(k) * 30, c.y + Math.sin(k * 1.7) * 15, c.z + Math.sin(k) * 30);
-        pb.set(c.x + Math.cos(k + 2.5) * 25, c.y + Math.sin(k * 1.3 + 1) * 18, c.z + Math.sin(k + 2.5) * 25);
-        FX.add.emit(pa.x, pa.y, pa.z, 0, 0, 0, 0.35, 6, 1, ca[0], ca[1], ca[2], 1);
-        FX.add.emit(pb.x, pb.y, pb.z, 0, 0, 0, 0.35, 6, 1, cb[0], cb[1], cb[2], 1);
-        if (Math.random() < 0.08) { for (let i = 0; i < 20; i++) FX.add.emit((pa.x + pb.x) / 2, (pa.y + pb.y) / 2, (pa.z + pb.z) / 2, rand(-30, 30), rand(-30, 30), rand(-30, 30), 0.5, 5, 0, 1, 1, 0.9, 1); if (Math.random() < 0.4) SFX.play('distantBoom', null, 0.3); }
-        yield null;
+      const F = [{ p: c.clone().add(V3(-40, rand(-8, 8), rand(-10, 10))), v: V3(), col: ca, hidden: 0 }, { p: c.clone().add(V3(40, rand(-8, 8), rand(-10, 10))), v: V3(), col: cb, hidden: 0 }];
+      const dist = () => { const d = c.distanceTo(G.camera.position); return d; };
+      const boom = (v) => { const d = dist(); SFX.play('distantBoom', null, Math.min(1, v * 220 / Math.max(120, d))); };
+      const last = F.map(f => f.p.clone());
+      const draw = () => { // aura + white core + a trail that stays continuous at high speed
+        F.forEach((f, i) => {
+          if (f.hidden > 0) { last[i].copy(f.p); return; }
+          const steps = Math.min(8, 1 + Math.floor(last[i].distanceTo(f.p) / 2.5));
+          for (let k = 1; k <= steps; k++) { const q = last[i].clone().lerp(f.p, k / steps); E(q.x, q.y, q.z, 0, 0, 0, 0.4, 3.4, 0.8, f.col[0], f.col[1], f.col[2], 1); }
+          E(f.p.x, f.p.y, f.p.z, rand(-2, 2), rand(1, 5), rand(-2, 2), 0.18, 5 + Math.random() * 2, 2.5, f.col[0] * 0.8, f.col[1] * 0.8, f.col[2] * 0.8, 1);
+          E(f.p.x, f.p.y, f.p.z, 0, 0, 0, 0.06, 1.5, 1.5, 1, 1, 1, 1);
+          last[i].copy(f.p);
+        });
+      };
+      const clash = (m, big = 1) => {
+        E(m.x, m.y, m.z, 0, 0, 0, 0.2, 16 * big, 30 * big, 1, 1, 0.95, 1);
+        E(m.x, m.y, m.z, 0, 0, 0, 0.4, 12 * big, 30 * big, (ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2, (ca[2] + cb[2]) / 2, 0.8);
+        const ax = V3(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize(), u = V3(0, 1, 0).cross(ax).normalize(), w = ax.clone().cross(u);
+        for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2; const d = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w, Math.sin(t)).multiplyScalar(95 * big); E(m.x, m.y, m.z, d.x, d.y, d.z, 0.42, 3, 0.5, 1, 0.95, 0.8, 1, 0, 3); }
+        for (let i = 0; i < 26; i++) E(m.x, m.y, m.z, rand(-60, 60), rand(-60, 60), rand(-60, 60), rand(0.25, 0.6), 2.2, 0.2, 1, rand(0.8, 1), 0.6, 1, 0, 2);
+        boom(0.55 * big);
+      };
+      const bolt = (from, to, col) => Tasks.run((function* () {
+        const a = from.clone(), b = to.clone().add(V3(rand(-4, 4), rand(-4, 4), rand(-4, 4))), dur = rand(0.35, 0.6); let t = 0, prev = a.clone();
+        while (t < dur) { t += G.dt; const q = a.clone().lerp(b, Math.min(1, t / dur)); for (let k = 1; k <= 3; k++) { const s = prev.clone().lerp(q, k / 3); E(s.x, s.y, s.z, 0, 0, 0, 0.12, 2.6, 1.2, col[0], col[1], col[2], 1); } E(q.x, q.y, q.z, 0, 0, 0, 0.05, 3.4, 3.4, 1, 1, 1, 1); prev = q; yield null; }
+        E(b.x, b.y, b.z, 0, 0, 0, 0.25, 6, 14, col[0], col[1], col[2], 1); for (let i = 0; i < 8; i++) E(b.x, b.y, b.z, rand(-25, 25), rand(-25, 25), rand(-25, 25), 0.35, 1.8, 0.2, 1, 0.9, 0.7, 1);
+      })());
+      const moveTo = function* (f, tgt, speed, tMax = 1.2) { let t = 0; while (t < tMax && f.p.distanceTo(tgt) > 2) { t += G.dt; const d = tgt.clone().sub(f.p); const step = Math.min(d.length(), speed * G.dt); f.p.addScaledVector(d.normalize(), step); draw(); yield null; } };
+      let T = dur || rand(9, 14), first = true;
+      while (T > 0) {
+        const mode = first ? 'rush' : pick(['rush', 'rush', 'volley', 'volley', 'blink']); first = false; const t0 = G.time;
+        if (mode === 'rush') { // both charge in and SLAM together, grind, then knock apart
+          const m = F[0].p.clone().lerp(F[1].p, 0.5).add(V3(rand(-6, 6), rand(-4, 4), rand(-6, 6)));
+          let t = 0; while (t < 1.4 && F[0].p.distanceTo(F[1].p) > 3) { t += G.dt; for (const f of F) { const d = m.clone().sub(f.p); f.p.addScaledVector(d.normalize(), Math.min(d.length(), (60 + t * 180) * G.dt)); } draw(); yield null; }
+          clash(m, 1.1); const ax = F[1].p.clone().sub(F[0].p).normalize(); const lock = rand(0.3, 0.8); t = 0;
+          while (t < lock) { t += G.dt; const j = V3(rand(-0.6, 0.6), rand(-0.6, 0.6), rand(-0.6, 0.6)); F[0].p.copy(m).addScaledVector(ax, -1.6).add(j); F[1].p.copy(m).addScaledVector(ax, 1.6).sub(j); for (let i = 0; i < 5; i++) E(m.x, m.y, m.z, rand(-40, 40), rand(-40, 40), rand(-40, 40), 0.3, 1.8, 0.2, 1, 0.95, 0.7, 1, 0, 2); E(m.x, m.y, m.z, 0, 0, 0, 0.06, 8 + Math.random() * 6, 8, 1, 1, 0.9, 1); if (Math.random() < 0.12) clash(m, 0.45); draw(); yield null; }
+          clash(m, 0.8); F[0].v.copy(ax).multiplyScalar(-rand(70, 110)).add(V3(rand(-20, 20), rand(-15, 25), rand(-20, 20))); F[1].v.copy(ax).multiplyScalar(rand(70, 110)).add(V3(rand(-20, 20), rand(-15, 25), rand(-20, 20)));
+          t = 0; while (t < 0.6) { t += G.dt; for (const f of F) { f.p.addScaledVector(f.v, G.dt); f.v.multiplyScalar(Math.pow(0.04, G.dt)); } draw(); yield null; }
+        } else if (mode === 'volley') { // hold apart and trade ki blasts; some meet mid-air
+          const ax = F[1].p.clone().sub(F[0].p); const len = ax.length(); ax.normalize(); const side = V3(0, 1, 0).cross(ax).normalize();
+          if (len < 40) { const m = F[0].p.clone().lerp(F[1].p, 0.5); yield* moveTo(F[0], m.clone().addScaledVector(ax, -30), 120, 0.4); }
+          let t = 0, cd = [0, 0.1]; const dur = rand(1.2, 2);
+          while (t < dur) { t += G.dt; for (const [i, f] of F.entries()) { f.p.addScaledVector(side, Math.sin(G.time * 5 + i * 2) * 28 * G.dt).add(V3(0, Math.cos(G.time * 4 + i) * 10 * G.dt, 0)); cd[i] -= G.dt; if (cd[i] <= 0) { cd[i] = rand(0.1, 0.22); const o = F[1 - i]; if (Math.random() < 0.18) { const mid = f.p.clone().lerp(o.p, rand(0.4, 0.6)); bolt(f.p, mid, f.col); bolt(o.p, mid, o.col); Tasks.run((function* () { yield 0.45; clash(mid, 0.4); })()); } else bolt(f.p, o.p, f.col); } } draw(); yield null; }
+        } else { // flash step: one vanishes, reappears behind the other and strikes it away
+          const [a, b] = Math.random() < 0.5 ? F : [F[1], F[0]];
+          E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1); a.hidden = 1; let t = 0; while (t < 0.25) { t += G.dt; draw(); yield null; }
+          const dir = b.p.clone().sub(a.p).setY(0).normalize(); a.p.copy(b.p).addScaledVector(dir, 5).add(V3(0, 2, 0)); a.hidden = 0; E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1);
+          t = 0; while (t < 0.12) { t += G.dt; draw(); yield null; }
+          clash(b.p.clone(), 0.9); b.v.copy(dir).multiplyScalar(-150).add(V3(0, -40, 0));
+          t = 0; while (t < 0.7) { t += G.dt; b.p.addScaledVector(b.v, G.dt); b.v.multiplyScalar(Math.pow(0.05, G.dt)); a.p.addScaledVector(dir, -40 * G.dt); draw(); yield null; }
+        }
+        T -= G.time - t0;
+        // keep the fight from drifting away from where it started
+        for (const f of F) if (f.p.distanceTo(c) > 90) f.p.lerp(c, 0.3);
       }
+      if (finale) { const ax = F[1].p.clone().sub(F[0].p).normalize(); const m = F[0].p.clone().lerp(F[1].p, 0.5); world.beamClash(m.clone().addScaledVector(ax, -50), m.clone().addScaledVector(ax, 50), 3.5, ca, cb); return; }
+      // part ways: both streak off
+      const away = [V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize(), V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize()];
+      let t = 0; while (t < 0.8) { t += G.dt; F.forEach((f, i) => f.p.addScaledVector(away[i], 160 * G.dt)); draw(); yield null; }
     })());
   }
   beamClash(a, b, dur = 5, ca = [0.3, 0.7, 1], cb = [1, 0.85, 0.2], loud = false) {
