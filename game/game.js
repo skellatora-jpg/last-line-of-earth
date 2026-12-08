@@ -35349,8 +35349,8 @@ void main() {
       a.volume = Math.max(0, Math.min(1, a._vol * mv));
       if (a !== decks[deckI] || !Music.current) a._target = 0;
       if (a._target === 0 && a._vol === 0 && !a.paused) a.pause();
-      const L5 = a._loop;
-      if (L5 && !a.paused && a.currentTime >= L5.end) a.currentTime = L5.start + (L5.loopFrom || 0);
+      const L6 = a._loop;
+      if (L6 && !a.paused && a.currentTime >= L6.end) a.currentTime = L6.start + (L6.loopFrom || 0);
     }
   }
   var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, baking, RAPID, baked, SFX, VOX, VPROF, VOWEL, LINES, voiceBufs, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
@@ -35720,8 +35720,8 @@ void main() {
         play(name, intensity) {
           if (intensity !== void 0) this.setIntensity(intensity);
           if (this.current === name) return;
-          const L5 = loops_default[name];
-          if (!L5) return;
+          const L6 = loops_default[name];
+          if (!L6) return;
           deck();
           if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
           const old = decks[deckI];
@@ -35733,8 +35733,8 @@ void main() {
             old.pause();
           }
           a.src = "music/" + name + ".mp3";
-          a._loop = L5;
-          a.currentTime = L5.start;
+          a._loop = L6;
+          a.currentTime = L6.start;
           a._vol = 0;
           a._target = this.level();
           a.volume = 0;
@@ -35965,17 +35965,17 @@ void main() {
           this.c0[i * 4 + 3] = a;
         }
         update(dt) {
-          const p = this.pos, v = this.vel, L5 = this.life;
+          const p = this.pos, v = this.vel, L6 = this.life;
           for (let i = 0; i < MAXP; i++) {
-            if (L5[i] <= 0) {
+            if (L6[i] <= 0) {
               if (this.size[i] !== 0) {
                 this.size[i] = 0;
                 this.col[i * 4 + 3] = 0;
               }
               continue;
             }
-            L5[i] -= dt;
-            const t = 1 - L5[i] / this.maxLife[i];
+            L6[i] -= dt;
+            const t = 1 - L6[i] / this.maxLife[i];
             const dr = Math.exp(-this.drag[i] * dt);
             v[i * 3] *= dr;
             v[i * 3 + 1] = v[i * 3 + 1] * dr - this.grav[i] * dt;
@@ -36941,7 +36941,7 @@ void main() {
         }
       });
       pxFacade = (base = "#f4ecd8", night = false, style = 0) => make(`fac${base}${night}${style}`, 128, 128, (p) => {
-        const R = ramp(base, 7, 0.6), G2 = ramp(night ? "#1a2238" : "#3e6488", 5, 0.7), L5 = ramp("#ffd070", 5, 0.5);
+        const R = ramp(base, 7, 0.6), G2 = ramp(night ? "#1a2238" : "#3e6488", 5, 0.7), L6 = ramp("#ffd070", 5, 0.5);
         p.cluster(0, 0, 128, 128, R, 3, 4, 8, 0.9);
         for (let f = 0; f < 2; f++) {
           const y = f * 64 + 16;
@@ -36949,9 +36949,9 @@ void main() {
           p.rect(0, f * 64 + 58, 128, 1, R[6]);
           for (let i = 0; i < 4; i++) {
             const x = i * 32 + 6, w = style === 0 ? 26 : 20, h = style === 2 ? 30 : 24, lit = night && p.r() < 0.45;
-            const W2 = lit ? L5 : G2;
+            const W3 = lit ? L6 : G2;
             p.rect(x - 1, y - 1, w + 2, h + 2, R[0]);
-            for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) p.set(x + k, y + j, W2[j < 3 ? 3 : (k + (h - j)) % 11 < 2 ? 4 : 1 + (j > h * 0.6 | 0)]);
+            for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) p.set(x + k, y + j, W3[j < 3 ? 3 : (k + (h - j)) % 11 < 2 ? 4 : 1 + (j > h * 0.6 | 0)]);
             p.rect(x + (w >> 1), y, 1, h, R[1]);
             if (style !== 1) p.rect(x, y + (h >> 1), w, 1, R[1]);
             p.rect(x - 2, y + h + 1, w + 4, 2, R[6]);
@@ -37037,20 +37037,20 @@ void main() {
         }
       });
       pxCrate = () => make("crate", 64, 64, (p) => {
-        const W2 = ramp("#a07040", 6, 0.6), M = ramp("#6a6a72", 5, 0.6);
+        const W3 = ramp("#a07040", 6, 0.6), M = ramp("#6a6a72", 5, 0.6);
         for (let i = 0; i < 4; i++) {
-          p.cluster(0, i * 16, 64, 16, W2, 1, 3, 4, 1.2);
-          p.rect(0, i * 16 + 15, 64, 1, W2[0]);
-          p.rect(0, i * 16, 64, 1, W2[4]);
+          p.cluster(0, i * 16, 64, 16, W3, 1, 3, 4, 1.2);
+          p.rect(0, i * 16 + 15, 64, 1, W3[0]);
+          p.rect(0, i * 16, 64, 1, W3[4]);
         }
         for (let k = 0; k < 64; k++) {
           const j = k;
-          p.set(k, j, W2[5]);
-          p.set(k + 1, j, W2[4]);
-          p.set(k + 2, j, W2[0]);
+          p.set(k, j, W3[5]);
+          p.set(k + 1, j, W3[4]);
+          p.set(k + 2, j, W3[0]);
         }
-        p.bevel(0, 0, 64, 64, W2, 0, 0);
-        p.bevel(1, 1, 62, 62, W2, 5, 1);
+        p.bevel(0, 0, 64, 64, W3, 0, 0);
+        p.bevel(1, 1, 62, 62, W3, 5, 1);
         for (const [a, b] of [[2, 2], [56, 2], [2, 56], [56, 56]]) {
           p.rect(a, b, 6, 6, M[2]);
           p.bevel(a, b, 6, 6, M, 4, 0);
@@ -37357,9 +37357,9 @@ void main() {
     }
     return g;
   }
-  function buildCity(W2) {
-    const S = W2.S, night = W2.def.sky === "night", rng2 = W2.rng, R = () => rng2();
-    const root = W2.root;
+  function buildCity(W3) {
+    const S = W3.S, night = W3.def.sky === "night", rng2 = W3.rng, R = () => rng2();
+    const root = W3.root;
     const mats2 = [];
     for (let i = 0; i < 9; i++) {
       const style = i % 3;
@@ -37385,14 +37385,14 @@ void main() {
       root.add(mesh);
       return mesh;
     };
-    W2.fires = W2.fires || [];
+    W3.fires = W3.fires || [];
     const roadT = pxRoad();
     const walkT = pxWalk();
     const roadM = new three_module_exports.MeshStandardMaterial({ map: roadT, roughness: 0.92 }), walkM = new three_module_exports.MeshStandardMaterial({ map: walkT, roughness: 0.9 });
     const lineM = new three_module_exports.MeshBasicMaterial({ color: 15259760 }), zebraM = new three_module_exports.MeshBasicMaterial({ color: 15263968 });
     const ROADS = [];
     for (let k = -S + 30; k < S; k += 40) ROADS.push(k);
-    W2.roads = ROADS;
+    W3.roads = ROADS;
     const roadGeos = [], walkGeos = [], lineGeos = [], zebraGeos = [];
     const plane = (w, d, x, y, z, tile) => {
       const g = new three_module_exports.PlaneGeometry(w, d);
@@ -37429,7 +37429,7 @@ void main() {
           const band = add(new three_module_exports.Mesh(roundedBox(w + 0.5, d + 0.5, 0.5, r + 0.25), ruined ? burnt : white), false);
           band.position.set(x, y, z);
         }
-        W2.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+        W3.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
         if (ruined) B.ruinTop(x, z, w, d, h, r);
         else {
           const cap = R();
@@ -37467,7 +37467,7 @@ void main() {
         }
         const scorch2 = add(new three_module_exports.Mesh(roundedBox(w + 0.05, d + 0.05, 5, r), new three_module_exports.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.55, depthWrite: false })), false);
         scorch2.position.set(x, h - 5, z);
-        W2.fires.push({ p: V3(x + rand(-w, w) * 0.25, h + 1, z + rand(-d, d) * 0.25), s: Math.min(w, d) * 0.35, t: 0 });
+        W3.fires.push({ p: V3(x + rand(-w, w) * 0.25, h + 1, z + rand(-d, d) * 0.25), s: Math.min(w, d) * 0.35, t: 0 });
         for (let i = 0; i < 10; i++) {
           const s = rand(0.6, 2.2);
           const rb = add(new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), i % 3 ? concrete : burnt));
@@ -37492,14 +37492,14 @@ void main() {
           const dm = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(rad, 24, 10, 0, Math.PI * 1.2, 0, Math.PI / 2), burnt));
           dm.position.set(x, h, z);
           dm.rotation.y = rand(0, 6);
-          W2.fires.push({ p: V3(x, h, z), s: rad * 0.5, t: 0 });
+          W3.fires.push({ p: V3(x, h, z), s: rad * 0.5, t: 0 });
         }
         const door = add(new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 2.6, 0.6), new three_module_exports.MeshStandardMaterial({ color: 3359829, roughness: 0.3, metalness: 0.4 })));
         const a = rand(0, 6.28);
         door.position.set(x + Math.cos(a) * rad, 1.3, z + Math.sin(a) * rad);
         door.rotation.y = -a + Math.PI / 2;
         const i = rad * 0.75;
-        W2.addCollider(x - i, 0, z - i, x + i, h + (ruined ? 0 : rad * 0.7), z + i);
+        W3.addCollider(x - i, 0, z - i, x + i, h + (ruined ? 0 : rad * 0.7), z + i);
       },
       pill(x, z, rad, h) {
         const m = pick(mats2);
@@ -37514,7 +37514,7 @@ void main() {
           ring.position.set(x, 4 + k * h / 3, z);
         }
         const i = rad * 0.75;
-        W2.addCollider(x - i, 0, z - i, x + i, h + rad * 2 + 1.5, z + i);
+        W3.addCollider(x - i, 0, z - i, x + i, h + rad * 2 + 1.5, z + i);
       },
       cake(x, z, w, d) {
         let y = 0, ww = w, dd = d;
@@ -37525,8 +37525,8 @@ void main() {
           b.position.set(x, y, z);
           const rim = add(new three_module_exports.Mesh(roundedBox(ww + 0.6, dd + 0.6, 0.5, Math.min(ww, dd) * 0.35 + 0.3), pick(accents)), false);
           rim.position.set(x, y + hh, z);
-          if (i === 0) W2.addCollider(x - ww / 2, 0, z - dd / 2, x + ww / 2, hh, z + dd / 2);
-          else W2.addCollider(x - ww / 2, y, z - dd / 2, x + ww / 2, y + hh, z + dd / 2);
+          if (i === 0) W3.addCollider(x - ww / 2, 0, z - dd / 2, x + ww / 2, hh, z + dd / 2);
+          else W3.addCollider(x - ww / 2, y, z - dd / 2, x + ww / 2, y + hh, z + dd / 2);
           y += hh;
           ww *= 0.72;
           dd *= 0.72;
@@ -37543,18 +37543,18 @@ void main() {
       const sx = x1 - x0 > 20 && R() < 0.7 ? 2 : 1, sz = z1 - z0 > 20 && R() < 0.7 ? 2 : 1;
       for (let a = 0; a < sx; a++) for (let b = 0; b < sz; b++) lots.push({ x0: x0 + (x1 - x0) * a / sx, x1: x0 + (x1 - x0) * (a + 1) / sx, z0: z0 + (z1 - z0) * b / sz, z1: z0 + (z1 - z0) * (b + 1) / sz });
     }
-    const war = W2.def.war ?? 0.6;
-    for (const L5 of lots) {
-      const cx = (L5.x0 + L5.x1) / 2, cz = (L5.z0 + L5.z1) / 2, w = L5.x1 - L5.x0 - 2, d = L5.z1 - L5.z0 - 2;
+    const war = W3.def.war ?? 0.6;
+    for (const L6 of lots) {
+      const cx = (L6.x0 + L6.x1) / 2, cz = (L6.z0 + L6.z1) / 2, w = L6.x1 - L6.x0 - 2, d = L6.z1 - L6.z0 - 2;
       const edge = Math.max(Math.abs(cx), Math.abs(cz)) > S - 22;
-      if (W2.def.emptyRects && W2.def.emptyRects.some((r2) => cx > r2[0] && cx < r2[2] && cz > r2[1] && cz < r2[3])) continue;
-      if (!W2.isClear(cx, cz, Math.min(w, d) / 2 - 1)) {
-        if (W2.isClear(cx, cz, 2) && !W2.def.noParks) parkLot(cx, cz, w, d);
+      if (W3.def.emptyRects && W3.def.emptyRects.some((r2) => cx > r2[0] && cx < r2[2] && cz > r2[1] && cz < r2[3])) continue;
+      if (!W3.isClear(cx, cz, Math.min(w, d) / 2 - 1)) {
+        if (W3.isClear(cx, cz, 2) && !W3.def.noParks) parkLot(cx, cz, w, d);
         continue;
       }
       const ruined = !edge && R() < 0.22 * war + 0.05;
       const r = R();
-      if (W2.def.solidLots) {
+      if (W3.def.solidLots) {
         const fw = w + 2, fd = d + 2;
         if (!edge && R() < 0.3) B.cake(cx, cz, fw, fd);
         else B.tower(cx, cz, fw, fd, edge ? rand(30, 55) : rand(14, 40), ruined);
@@ -37564,18 +37564,18 @@ void main() {
       else if (r < 0.2) B.dome(cx, cz, Math.min(w, d) / 2 - 0.5, ruined);
       else if (r < 0.32 && Math.min(w, d) > 9) B.pill(cx, cz, Math.min(w, d) / 2 - 1.2, rand(14, 30));
       else if (r < 0.48) B.cake(cx, cz, w, d);
-      else if (r < 0.58 && ruined && !W2.def.solidLots) {
+      else if (r < 0.58 && ruined && !W3.def.solidLots) {
         for (let i = 0; i < 16; i++) {
           const s = rand(0.8, 2.8);
           const rb = add(new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), i % 3 ? concrete : burnt));
           rb.position.set(cx + rand(-w, w) * 0.45, s * 0.35, cz + rand(-d, d) * 0.45);
           rb.rotation.set(rand(0, 3), rand(0, 3), 0);
-          if (s > 1.8) W2.addCollider(rb.position.x - s * 0.6, 0, rb.position.z - s * 0.6, rb.position.x + s * 0.6, s, rb.position.z + s * 0.6);
+          if (s > 1.8) W3.addCollider(rb.position.x - s * 0.6, 0, rb.position.z - s * 0.6, rb.position.x + s * 0.6, s, rb.position.z + s * 0.6);
         }
         const wall = add(new three_module_exports.Mesh(roundedBox(w * 0.8, 1.2, rand(4, 9), 0.5), pick(mats2)));
         wall.position.set(cx, 0, cz - d * 0.3);
-        W2.addCollider(cx - w * 0.4, 0, cz - d * 0.3 - 0.6, cx + w * 0.4, 9, cz - d * 0.3 + 0.6);
-        W2.fires.push({ p: V3(cx, 1, cz), s: 2.5, t: 0 });
+        W3.addCollider(cx - w * 0.4, 0, cz - d * 0.3 - 0.6, cx + w * 0.4, 9, cz - d * 0.3 + 0.6);
+        W3.fires.push({ p: V3(cx, 1, cz), s: 2.5, t: 0 });
       } else B.tower(cx, cz, Math.min(w, d * 1.4), Math.min(d, w * 1.4), rand(12, 38), ruined);
     }
     function tree(x, z, kind = R() < 0.6 ? "lolly" : "palm") {
@@ -37600,7 +37600,7 @@ void main() {
           leaf.rotation.set(0.5, k / 7 * 6.28, 0, "YXZ");
         }
       }
-      W2.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 3, z + 0.3);
+      W3.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 3, z + 0.3);
     }
     const trunkM = new three_module_exports.MeshStandardMaterial({ color: 8016434, roughness: 1 });
     const leafMs = [4892744, 3838016, 6338640].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.9, side: three_module_exports.DoubleSide }));
@@ -37618,7 +37618,7 @@ void main() {
       add(g, false);
       for (let i = 0; i < Math.floor(w * d / 60); i++) {
         const x = cx + rand(-w, w) * 0.42, z = cz + rand(-d, d) * 0.42;
-        if (W2.isClear(x, z, 1)) tree(x, z);
+        if (W3.isClear(x, z, 1)) tree(x, z);
       }
     }
     const lampM = new three_module_exports.MeshStandardMaterial({ color: 15263976, roughness: 0.4, metalness: 0.3 });
@@ -37626,13 +37626,13 @@ void main() {
     for (const k of ROADS) for (let j = -S + 6; j < S - 6; j += 16) for (const s of [-1, 1]) {
       if (ROADS.some((r) => Math.abs(j - r) < 10)) continue;
       for (const [x, z] of [[j, k + s * 7], [k + s * 7, j]]) {
-        if (!W2.isClear(x, z, 0.6) && Math.hypot(x, z) > 5) continue;
+        if (!W3.isClear(x, z, 0.6) && Math.hypot(x, z) > 5) continue;
         if ((j / 16 | 0) % 2) {
           const pole = add(new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.08, 0.12, 6, 6), lampM));
           pole.position.set(x, 3, z);
           const head = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.4, 10, 8), bulbM), false);
           head.position.set(x, 6.2, z);
-          W2.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
+          W3.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
         } else if (R() < 0.7) tree(x, z, R() < 0.75 ? "lolly" : "palm");
       }
     }
@@ -37641,7 +37641,7 @@ void main() {
       const k = pick(ROADS), along = rand(-S + 8, S - 8), lane = pick([-2.5, 2.5]);
       const horiz = R() < 0.5;
       const x = horiz ? along : k + lane, z = horiz ? k + lane : along;
-      if (!W2.isClear(x, z, 2.5)) continue;
+      if (!W3.isClear(x, z, 2.5)) continue;
       const wreck = R() < 0.35 * war + 0.1;
       const grp = new three_module_exports.Group();
       const cc = wreck ? 2762276 : pick(carColors);
@@ -37668,7 +37668,7 @@ void main() {
       grp.rotation.y = (horiz ? Math.PI / 2 : 0) + (wreck ? rand(-0.6, 0.6) : 0) + (R() < 0.5 ? Math.PI : 0);
       if (wreck) {
         grp.rotation.z = rand(-0.3, 0.3);
-        if (R() < 0.5) W2.fires.push({ p: V3(x, 1.2, z), s: 1.2, t: 0 });
+        if (R() < 0.5) W3.fires.push({ p: V3(x, 1.2, z), s: 1.2, t: 0 });
       }
       grp.traverse((o) => {
         if (o.isMesh) {
@@ -37677,15 +37677,15 @@ void main() {
       });
       root.add(grp);
       const hw = horiz ? 2.1 : 1.1, hd = horiz ? 1.1 : 2.1;
-      const dd = { col: W2.addCollider(x - hw, 0, z - hd, x + hw, 1.8, z + hd), mesh: grp, hp: 70, maxHp: 70, explosive: true, color: 4473924, pos: V3(x, 1, z), size: 3 };
+      const dd = { col: W3.addCollider(x - hw, 0, z - hd, x + hw, 1.8, z + hd), mesh: grp, hp: 70, maxHp: 70, explosive: true, color: 4473924, pos: V3(x, 1, z), size: 3 };
       dd.col.dd = dd;
-      W2.destructibles.push(dd);
+      W3.destructibles.push(dd);
     }
     const ADS = [["HOI-POI", "CAPSULES", "#e83a2a"], ["KAME", "NOODLES", "#f0a020"], ["WORLD", "TOURNAMENT", "#3a6ad8"], ["STAY CALM", "RR SECURITY", "#c01818"], ["ORANGE", "STAR CITY", "#ff7a1a"], ["DINO", "CAFE", "#30a060"]];
     for (let i = 0; i < 10; i++) {
-      const L5 = pick(lots);
-      const x = (L5.x0 + L5.x1) / 2, z = L5.z0 - 0.5;
-      if (!W2.isClear(x, z + 3, 2)) continue;
+      const L6 = pick(lots);
+      const x = (L6.x0 + L6.x1) / 2, z = L6.z0 - 0.5;
+      if (!W3.isClear(x, z + 3, 2)) continue;
       const ad = pick(ADS);
       const t = canvasTex(256, 128, (c, w, h2) => {
         c.fillStyle = ad[2];
@@ -37715,27 +37715,27 @@ void main() {
     const nCraters = Math.round(4 + war * 10);
     for (let i = 0; i < nCraters; i++) {
       const x = rand(-S + 10, S - 10), z = rand(-S + 10, S - 10), r = rand(3, 6);
-      if (!W2.isClear(x, z, r * 0.6) && !onRoad(x, z)) continue;
-      crater(W2, x, z, r, root);
+      if (!W3.isClear(x, z, r * 0.6) && !onRoad(x, z)) continue;
+      crater(W3, x, z, r, root);
       if (R() < 0.6) {
         const pod = podMesh(podM, podWin);
         pod.position.set(x, r * 0.15, z);
         pod.rotation.set(rand(-0.5, 0.5), rand(0, 6), rand(-0.5, 0.5));
         root.add(pod);
-        W2.addCollider(x - 1.1, 0, z - 1.1, x + 1.1, 2, z + 1.1);
-        if (R() < 0.4) W2.fires.push({ p: V3(x, 1.5, z), s: 0.8, t: 0, smokeOnly: true });
+        W3.addCollider(x - 1.1, 0, z - 1.1, x + 1.1, 2, z + 1.1);
+        if (R() < 0.4) W3.fires.push({ p: V3(x, 1.5, z), s: 0.8, t: 0, smokeOnly: true });
       }
     }
     if (war > 0.5) {
       const k = pick(ROADS.filter((r) => Math.abs(r) > 20) || ROADS);
       const x = rand(-S * 0.5, S * 0.5);
-      if (W2.isClear(x, k, 6)) {
-        const L5 = 26, wd = 7;
-        const t = add(new three_module_exports.Mesh(roundedBox(wd, wd, L5, 2), pick(mats2)));
+      if (W3.isClear(x, k, 6)) {
+        const L6 = 26, wd = 7;
+        const t = add(new three_module_exports.Mesh(roundedBox(wd, wd, L6, 2), pick(mats2)));
         t.rotation.z = Math.PI / 2 - 0.12;
-        t.position.set(x + L5 / 2, 0.5, k);
-        W2.addCollider(x, 0, k - wd / 2, x + L5, wd * 0.9, k + wd / 2);
-        W2.fires.push({ p: V3(x + L5 * 0.8, wd, k), s: 2.5, t: 0 });
+        t.position.set(x + L6 / 2, 0.5, k);
+        W3.addCollider(x, 0, k - wd / 2, x + L6, wd * 0.9, k + wd / 2);
+        W3.fires.push({ p: V3(x + L6 * 0.8, wd, k), s: 2.5, t: 0 });
       }
     }
     const skyGeos = {};
@@ -37760,7 +37760,7 @@ void main() {
       g.translate(x, 0, z);
       const key = i % 6;
       (skyGeos[key] = skyGeos[key] || []).push(g.index ? g.toNonIndexed() : g);
-      if (R() < 0.2 * war) W2.fires.push({ p: V3(x, 30 + rand(0, 30), z), s: 6, t: 0, far: true });
+      if (R() < 0.2 * war) W3.fires.push({ p: V3(x, 30 + rand(0, 30), z), s: 6, t: 0, far: true });
     }
     for (const [k, gs] of Object.entries(skyGeos)) {
       gs.forEach((g) => {
@@ -37792,7 +37792,7 @@ void main() {
     });
     return g;
   }
-  function crater(W2, x, z, r, root) {
+  function crater(W3, x, z, r, root) {
     const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(r * 2.6, r * 2.6), new three_module_exports.MeshBasicMaterial({ map: craterTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, 0.06, z);
@@ -37807,10 +37807,10 @@ void main() {
       root.add(rb);
     }
   }
-  function updateFires(W2) {
-    if (!W2.fires || !W2.fires.length) return;
+  function updateFires(W3) {
+    if (!W3.fires || !W3.fires.length) return;
     const cam = G.camera.position, dt = G.dt;
-    for (const f of W2.fires) {
+    for (const f of W3.fires) {
       const d = cam.distanceTo(f.p);
       if (!f.far && d > 140) continue;
       f.t -= dt;
@@ -37956,17 +37956,17 @@ void main() {
     return list;
   }
   function queueCliff(...args) {
-    const W2 = G.world;
-    (W2._cliffQ || (W2._cliffQ = [])).push(args);
-    if (W2._cliffQ.length === 1) Tasks.run((function* () {
+    const W3 = G.world;
+    (W3._cliffQ || (W3._cliffQ = [])).push(args);
+    if (W3._cliffQ.length === 1) Tasks.run((function* () {
       yield 0.05;
-      if (G.world !== W2) return;
-      for (const a of W2._cliffQ) dressCliff(...a);
-      W2._cliffQ = [];
+      if (G.world !== W3) return;
+      for (const a of W3._cliffQ) dressCliff(...a);
+      W3._cliffQ = [];
     })());
   }
   function dressCliff(x0, z0, x1, z1, h, baseMat) {
-    const W2 = G.world, mats2 = rockMaterials(baseMat);
+    const W3 = G.world, mats2 = rockMaterials(baseMat);
     const minX = Math.min(x0, x1), maxX = Math.max(x0, x1), minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
     const faces = [
       { n: [1, 0], at: maxX, a: minZ, b: maxZ },
@@ -37979,23 +37979,23 @@ void main() {
       if (len < 4) continue;
       const pt = (t, off) => nx ? [f.at + nx * off, t] : [t, f.at + nz * off];
       const mid = pt((f.a + f.b) / 2, 2.5);
-      if (Math.abs(mid[0]) > W2.S - 1 || Math.abs(mid[1]) > W2.S - 1) continue;
-      if (W2.solidAt(V3(mid[0], 1, mid[1]))) continue;
+      if (Math.abs(mid[0]) > W3.S - 1 || Math.abs(mid[1]) > W3.S - 1) continue;
+      if (W3.solidAt(V3(mid[0], 1, mid[1]))) continue;
       const far = pt((f.a + f.b) / 2, 9);
-      if (W2.solidAt(V3(far[0], 1, far[1]))) continue;
+      if (W3.solidAt(V3(far[0], 1, far[1]))) continue;
       for (let t = f.a + rand(1.5, 3); t < f.b - 2; t += rand(4, 7.5)) {
         const w = Math.min(rand(3, 6.5), (f.b - t) * 2 - 1), dep = rand(1, 2.4), hh = h * rand(0.45, 1.08);
         if (w < 2) continue;
         const [cx, cz] = pt(t, dep / 2 - 0.5), [px2, pz2] = pt(t, dep + 0.3);
-        if (W2.solidAt(V3(px2, 1, pz2))) continue;
+        if (W3.solidAt(V3(px2, 1, pz2))) continue;
         const m = new three_module_exports.Mesh(rockGeo(nx ? dep : w, hh, nx ? w : dep, 0.32, t), pick(mats2));
         m.position.set(cx, hh / 2, cz);
         m.rotation.y = rand(-0.08, 0.08);
         m.castShadow = m.receiveShadow = true;
-        W2.root.add(m);
+        W3.root.add(m);
         const e = f.at + (nx || nz) * (dep - 0.4), hw = w / 2 - 0.4;
-        if (nx) W2.addCollider(Math.min(f.at, e), 0, t - hw, Math.max(f.at, e), hh * 0.9, t + hw);
-        else W2.addCollider(t - hw, 0, Math.min(f.at, e), t + hw, hh * 0.9, Math.max(f.at, e));
+        if (nx) W3.addCollider(Math.min(f.at, e), 0, t - hw, Math.max(f.at, e), hh * 0.9, t + hw);
+        else W3.addCollider(t - hw, 0, Math.min(f.at, e), t + hw, hh * 0.9, Math.max(f.at, e));
       }
       for (const yk of [0.32, 0.58, 0.82]) {
         for (let t = f.a + rand(0, 4); t < f.b - 3; t += rand(7, 14)) {
@@ -38004,19 +38004,19 @@ void main() {
           const [cx, cz] = pt(t + w / 2, 0.25);
           const m = new three_module_exports.Mesh(rockGeo(nx ? 0.9 : w, rand(0.5, 1.1), nx ? w : 0.9, 0.22, t * 3 + yk), pick(mats2));
           m.position.set(cx, h * yk + rand(-0.6, 0.6), cz);
-          W2.root.add(m);
+          W3.root.add(m);
         }
       }
       for (let t = f.a + 1; t < f.b - 1; t += rand(2.5, 5)) {
         const off = rand(0.4, 3.2), [x, z] = pt(t, off);
-        if (W2.solidAt(V3(x, 0.5, z))) continue;
+        if (W3.solidAt(V3(x, 0.5, z))) continue;
         const r = Math.random();
         if (r < 0.5) {
           const s = rand(0.25, 0.7);
           const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), pick(mats2));
           m.position.set(x, s * 0.35, z);
           m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-          W2.root.add(m);
+          W3.root.add(m);
         } else if (r < 0.85) brush(x, z, rand(0.6, 1.2));
         else if (r < 0.93) deadTree(x, z, rand(2.2, 4));
       }
@@ -38043,16 +38043,16 @@ void main() {
     return brushTex = new three_module_exports.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, side: three_module_exports.DoubleSide, roughness: 1 });
   }
   function brush(x, z, s = 1) {
-    const W2 = G.world, m = brushMat();
+    const W3 = G.world, m = brushMat();
     for (let k = 0; k < 2; k++) {
       const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1.4 * s, 1.05 * s), m);
       p.position.set(x, 0.5 * s, z);
       p.rotation.y = k * Math.PI / 2 + rand(0, 1);
-      W2.root.add(p);
+      W3.root.add(p);
     }
   }
   function deadTree(x, z, h = 3) {
-    const W2 = G.world, g = new three_module_exports.Group();
+    const W3 = G.world, g = new three_module_exports.Group();
     const trunk = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.1, 0.2, h, 5), barkM);
     trunk.position.y = h / 2;
     trunk.rotation.z = rand(-0.12, 0.12);
@@ -38067,11 +38067,11 @@ void main() {
     }
     g.position.set(x, 0, z);
     g.rotation.y = rand(0, 6);
-    W2.root.add(g);
-    W2.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2);
+    W3.root.add(g);
+    W3.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2);
   }
   function lampPost(x, z, facing = 0, lit = true) {
-    const W2 = G.world, g = new three_module_exports.Group();
+    const W3 = G.world, g = new three_module_exports.Group();
     const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.09, 0.13, 6, 6), metalM);
     p.position.y = 3;
     g.add(p);
@@ -38091,28 +38091,28 @@ void main() {
     }
     g.position.set(x, 0, z);
     g.rotation.y = facing;
-    W2.root.add(g);
-    W2.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
+    W3.root.add(g);
+    W3.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
   }
   function fireBarrel(x, z, light2 = true) {
-    const W2 = G.world;
+    const W3 = G.world;
     const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.42, 0.42, 1, 10, 1, true), new three_module_exports.MeshStandardMaterial({ color: 5913130, roughness: 0.7, metalness: 0.4, side: three_module_exports.DoubleSide }));
     b.position.set(x, 0.5, z);
-    W2.root.add(b);
+    W3.root.add(b);
     const glow = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(0.38, 10), new three_module_exports.MeshBasicMaterial({ color: 16747056 }));
     glow.rotation.x = -Math.PI / 2;
     glow.position.set(x, 0.92, z);
-    W2.root.add(glow);
-    W2.addCollider(x - 0.45, 0, z - 0.45, x + 0.45, 1, z + 0.45);
-    W2.fires.push({ p: V3(x, 1.1, z), s: 0.5, t: 0 });
+    W3.root.add(glow);
+    W3.addCollider(x - 0.45, 0, z - 0.45, x + 0.45, 1, z + 0.45);
+    W3.fires.push({ p: V3(x, 1.1, z), s: 0.5, t: 0 });
     if (!light2) return;
     const l = new three_module_exports.PointLight(16744496, 7, 12, 1.8);
     l.position.set(x, 1.8, z);
-    W2.root.add(l);
-    (W2.flicker || (W2.flicker = [])).push(l);
+    W3.root.add(l);
+    (W3.flicker || (W3.flicker = [])).push(l);
   }
   function jersey(x, z, rotY = 0, n = 1) {
-    const W2 = G.world;
+    const W3 = G.world;
     for (let i = 0; i < n; i++) {
       const ox = Math.cos(rotY) * i * 2.1, oz = -Math.sin(rotY) * i * 2.1;
       const s = new three_module_exports.Shape();
@@ -38129,26 +38129,26 @@ void main() {
       m.position.set(x + ox, 0, z + oz);
       m.rotation.y = rotY + Math.PI / 2 + rand(-0.06, 0.06);
       m.castShadow = true;
-      W2.root.add(m);
+      W3.root.add(m);
       const stripe = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(2, 0.12), new three_module_exports.MeshBasicMaterial({ color: 13647920, side: three_module_exports.DoubleSide }));
       stripe.position.copy(m.position).setY(0.7);
       stripe.rotation.y = m.rotation.y + Math.PI / 2;
       stripe.scale.x = 0.98;
-      W2.root.add(stripe);
-      W2.addCollider(x + ox - 1.05, 0, z + oz - 1.05, x + ox + 1.05, 0.85, z + oz + 1.05);
+      W3.root.add(stripe);
+      W3.addCollider(x + ox - 1.05, 0, z + oz - 1.05, x + ox + 1.05, 0.85, z + oz + 1.05);
     }
   }
   function telephoneLine(x, z0, z1, step = 22) {
-    const W2 = G.world, tops = [];
+    const W3 = G.world, tops = [];
     for (let z = z0; z <= z1; z += step) {
       const lean = rand(-0.05, 0.05), p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.12, 0.16, 8, 6), poleM);
       p.position.set(x, 4, z);
       p.rotation.z = lean;
-      W2.root.add(p);
+      W3.root.add(p);
       const bar = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 0.12, 0.12), poleM);
       bar.position.set(x - lean * 7.5, 7.4, z);
-      W2.root.add(bar);
-      W2.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, 8, z + 0.2);
+      W3.root.add(bar);
+      W3.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, 8, z + 0.2);
       tops.push([x - lean * 7.5, z]);
     }
     for (let i = 0; i < tops.length - 1; i++) for (const dx of [-0.9, 0, 0.9]) {
@@ -38157,11 +38157,11 @@ void main() {
         const t = k / 10;
         pts4.push(new three_module_exports.Vector3(ax + (bx - ax) * t + dx, 7.5 - Math.sin(t * Math.PI) * 1.1, az + (bz - az) * t));
       }
-      W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), wireM));
+      W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), wireM));
     }
   }
   function tent(x, z, rotY = 0) {
-    const W2 = G.world, g = new three_module_exports.Group();
+    const W3 = G.world, g = new three_module_exports.Group();
     const s = new three_module_exports.Shape();
     s.moveTo(-2, 0);
     s.lineTo(2, 0);
@@ -38175,48 +38175,48 @@ void main() {
     g.add(flap);
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
-    W2.root.add(g);
+    W3.root.add(g);
     const c = Math.abs(Math.cos(rotY)) > 0.5;
-    W2.addCollider(x - (c ? 2 : 2), 0, z - (c ? 2 : 2), x + 2, 2.2, z + 2);
+    W3.addCollider(x - (c ? 2 : 2), 0, z - (c ? 2 : 2), x + 2, 2.2, z + 2);
   }
   function crateStack(x, z) {
-    const W2 = G.world, m = new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 });
-    W2.addBox(x, 0, z, 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
-    W2.addBox(x + 1.25, 0, z + rand(-0.2, 0.2), 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
-    if (Math.random() < 0.6) W2.addBox(x + 0.6, 1.2, z, 1.1, 1.1, 1.1, m, { hp: 25, debrisColor: 9071162 });
+    const W3 = G.world, m = new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 });
+    W3.addBox(x, 0, z, 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    W3.addBox(x + 1.25, 0, z + rand(-0.2, 0.2), 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    if (Math.random() < 0.6) W3.addBox(x + 0.6, 1.2, z, 1.1, 1.1, 1.1, m, { hp: 25, debrisColor: 9071162 });
   }
   function roadDebris(x0, z0, x1, z1, n = 30) {
-    const W2 = G.world, dark = new three_module_exports.MeshBasicMaterial({ color: 1579034, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+    const W3 = G.world, dark = new three_module_exports.MeshBasicMaterial({ color: 1579034, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
     for (let i = 0; i < n; i++) {
       const x = rand(x0, x1), z = rand(z0, z1), r = Math.random();
       const g = r < 0.5 ? new three_module_exports.PlaneGeometry(0.25, rand(3, 9)) : new three_module_exports.CircleGeometry(rand(0.4, 1.1), 7);
       const m = new three_module_exports.Mesh(g, dark);
       m.rotation.set(-Math.PI / 2, 0, r < 0.5 ? rand(-0.3, 0.3) : rand(0, 6));
       m.position.set(x, 0.04, z);
-      W2.root.add(m);
+      W3.root.add(m);
     }
   }
-  function flickerLights(W2, t) {
-    if (W2.flicker) for (const [i, l] of W2.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
+  function flickerLights(W3, t) {
+    if (W3.flicker) for (const [i, l] of W3.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
   }
   function barbedWire(x0, z0, x1, z1) {
-    const W2 = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px2 = -uz, pz2 = ux;
+    const W3 = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px2 = -uz, pz2 = ux;
     const loops = Math.max(3, Math.round(len / 0.9)), pts4 = [];
     for (let k = 0; k <= loops * 14; k++) {
       const t = k / (loops * 14), a = t * loops * 6.283, r = 0.42 + Math.sin(t * 23) * 0.04, along = t * len + Math.sin(a) * 0.12;
       pts4.push(new three_module_exports.Vector3(x0 + ux * along + px2 * Math.cos(a) * r, 0.45 + Math.sin(a) * r + Math.sin(t * 9) * 0.05, z0 + uz * along + pz2 * Math.cos(a) * r));
     }
-    W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), barbM));
-    for (const h of [0.95, 0.15]) W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints([new three_module_exports.Vector3(x0, h, z0), new three_module_exports.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new three_module_exports.Vector3(x1, h, z1)]), barbM));
+    W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), barbM));
+    for (const h of [0.95, 0.15]) W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints([new three_module_exports.Vector3(x0, h, z0), new three_module_exports.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new three_module_exports.Vector3(x1, h, z1)]), barbM));
     for (let s = 0; s <= len + 0.01; s += Math.max(2.4, len / Math.ceil(len / 3))) {
       const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.07, 1.15, 0.07), rustM);
       p.position.set(x0 + ux * s, 0.55, z0 + uz * s);
       p.rotation.set(rand(-0.12, 0.12), 0, rand(-0.12, 0.12));
-      W2.root.add(p);
+      W3.root.add(p);
     }
   }
   function tankTrap(x, z) {
-    const W2 = G.world, g = new three_module_exports.Group();
+    const W3 = G.world, g = new three_module_exports.Group();
     for (let i = 0; i < 3; i++) {
       const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.16, 1.9, 0.16), rustM);
       b.rotation.set(i === 0 ? 0.95 : 0, i * 2.094, i === 0 ? 0 : 0.95);
@@ -38228,8 +38228,8 @@ void main() {
     g.children[0].rotation.set(0.6, 0.8, 0.6);
     g.position.set(x, 0.75, z);
     g.rotation.y = rand(0, 6.28);
-    W2.root.add(g);
-    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
+    W3.root.add(g);
+    W3.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
   }
   function scorchMap() {
     if (scorchTex) return scorchTex;
@@ -38291,15 +38291,15 @@ void main() {
   }
   function sandbagGeo() {
     if (_bagGeo) return _bagGeo;
-    const L5 = 0.86, H = 0.26, D2 = 0.46, g = new three_module_exports.BoxGeometry(L5, H, D2, 10, 3, 5), p = g.attributes.position;
+    const L6 = 0.86, H = 0.26, D2 = 0.46, g = new three_module_exports.BoxGeometry(L6, H, D2, 10, 3, 5), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const nx = x / (L5 / 2), nz = z / (D2 / 2), ny = y / (H / 2);
+      const nx = x / (L6 / 2), nz = z / (D2 / 2), ny = y / (H / 2);
       const pinch = 1 - 0.5 * Math.pow(Math.abs(nx), 5);
       const puff = (1 - nx * nx * 0.6) * (1 - nz * nz * 0.7);
       y = ny * (H / 2) * pinch * (0.75 + 0.35 * puff) - (ny < 0 ? 0 : 0.02 * nx * nx);
       z = nz * (D2 / 2) * pinch * (0.9 + 0.12 * (1 - ny * ny));
-      x = nx * (L5 / 2) * (1 - 0.08 * (1 - Math.abs(ny)) * (1 - Math.abs(nz)));
+      x = nx * (L6 / 2) * (1 - 0.08 * (1 - Math.abs(ny)) * (1 - Math.abs(nz)));
       p.setXYZ(i, x, y, z);
     }
     g.computeVertexNormals();
@@ -38310,7 +38310,7 @@ void main() {
     return _bagMat || (_bagMat = new three_module_exports.MeshStandardMaterial({ map: bagTex(), roughness: 1, color: 16777215 }));
   }
   function sandbagWall(x, z, len, axis, rows = 5, deep = 2) {
-    const W2 = G.world, perRow = Math.ceil(len / 0.84) + 1, list = [];
+    const W3 = G.world, perRow = Math.ceil(len / 0.84) + 1, list = [];
     for (let r = 0; r < rows; r++) for (let d = 0; d < deep - (r === rows - 1 ? 1 : 0); d++) for (let i = 0; i < perRow; i++) {
       const t = -len / 2 + (i + (r % 2 ? 0.5 : 0)) * 0.84;
       if (t > len / 2 - 0.2) continue;
@@ -38329,23 +38329,23 @@ void main() {
     });
     m.castShadow = true;
     m.receiveShadow = true;
-    W2.root.add(m);
+    W3.root.add(m);
     return m;
   }
   function sandbagArc(x, z, r, a0, a1) {
-    const W2 = G.world, n = Math.round((a1 - a0) * r / 0.75);
+    const W3 = G.world, n = Math.round((a1 - a0) * r / 0.75);
     for (let row = 0; row < 3; row++) for (let i = 0; i <= n - row % 2; i++) {
       const a = a0 + (i + row % 2 * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
       const b = new three_module_exports.Mesh(sandbagGeo(), sandbagMat());
       b.position.set(bx, row * 0.245, bz);
       b.rotation.y = -a + Math.PI / 2;
       b.castShadow = true;
-      W2.root.add(b);
-      if (row === 0) W2.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
+      W3.root.add(b);
+      if (row === 0) W3.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
     }
   }
   function rubbleWall(x, z, len, axis, h, natural = false) {
-    const W2 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
+    const W3 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
     const [cc, dc] = natural ? [10119754, 5913130] : pick([[9341570, 3814706], [9341570, 3814706], [10510410, 4860450], [12630184, 6971992], [6446680, 2235932]]);
     const concM = new three_module_exports.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new three_module_exports.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
     const chunks = [], slabs = [];
@@ -38383,7 +38383,7 @@ void main() {
       });
       m.castShadow = true;
       m.receiveShadow = true;
-      W2.root.add(m);
+      W3.root.add(m);
     };
     mk(lightC.filter((_, k) => k % 3 !== 0), concM);
     mk(lightC.filter((_, k) => k % 3 === 0), darkM);
@@ -38397,18 +38397,18 @@ void main() {
       sm.setMatrixAt(k, o.matrix);
     });
     sm.castShadow = true;
-    W2.root.add(sm);
+    W3.root.add(sm);
     for (let k = 0; k < Math.round(len / 2.5); k++) {
       const [px2, pz2] = at(rand(-len / 2, len / 2), rand(-0.6, 0.6));
       const r = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM);
       r.position.set(px2, rand(h * 0.4, h * 0.8), pz2);
       r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1));
-      W2.root.add(r);
+      W3.root.add(r);
     }
     const dust = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new three_module_exports.MeshBasicMaterial({ color: 6972508, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     dust.rotation.x = -Math.PI / 2;
     dust.position.set(x, 0.03, z);
-    W2.root.add(dust);
+    W3.root.add(dust);
     if (!natural) rubbleJunk(x, z, len, axis, h, at);
   }
   function iBeam(l, m) {
@@ -38426,7 +38426,7 @@ void main() {
     return g;
   }
   function rubbleJunk(x, z, len, axis, h, at) {
-    const W2 = G.world;
+    const W3 = G.world;
     at = at || ((t, o) => axis === "x" ? [x + t, z + o] : [x + o, z + t]);
     const yaw = axis === "x" ? 0 : Math.PI / 2;
     for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) {
@@ -38434,7 +38434,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2 + 1, len / 2 - 1), rand(-1.5, 1.5));
       b.position.set(px2, rand(h * 0.3, h * 0.75), pz2);
       b.rotation.set(rand(-0.7, 0.7), yaw + rand(-1.2, 1.2), rand(-0.5, 0.5));
-      W2.root.add(b);
+      W3.root.add(b);
     }
     for (let k = 0; k < Math.round(len / 5); k++) {
       const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.14, 0.14, rand(1.6, 3.2), 8), pipeM);
@@ -38442,7 +38442,7 @@ void main() {
       p.position.set(px2, rand(0.3, h * 0.5), pz2);
       p.rotation.set(rand(0.6, 1.5), rand(0, 3), rand(-0.4, 0.4));
       p.castShadow = true;
-      W2.root.add(p);
+      W3.root.add(p);
     }
     for (let k = 0; k < Math.round(len / 6); k++) {
       const g = new three_module_exports.Group(), fw = rand(1.2, 1.8), fh = rand(1.4, 2);
@@ -38459,7 +38459,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(0.8, 2.4));
       g.position.set(px2, rand(0.4, h * 0.5), pz2);
       g.rotation.set(rand(-1.2, -0.3), rand(0, 6), rand(-0.4, 0.4));
-      W2.root.add(g);
+      W3.root.add(g);
     }
     for (let k = 0; k < Math.round(len / 7); k++) {
       const a = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.1, 0.8, 0.7), acM);
@@ -38467,7 +38467,7 @@ void main() {
       a.position.set(px2, 0.4, pz2);
       a.rotation.set(rand(-0.3, 0.3), rand(0, 3), rand(-0.5, 0.5));
       a.castShadow = true;
-      W2.root.add(a);
+      W3.root.add(a);
       const gr = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.28, 0.28, 0.05, 12), steelM2);
       gr.rotation.z = Math.PI / 2;
       gr.position.set(0.56, 0, 0);
@@ -38478,7 +38478,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.2, 3.4));
       t.position.set(px2, 0.2, pz2);
       t.rotation.set(Math.PI / 2 + rand(-0.3, 0.3), 0, rand(0, 3));
-      W2.root.add(t);
+      W3.root.add(t);
     }
     if (len > 9 && Math.random() < 0.6) {
       const g = new three_module_exports.Group();
@@ -38492,7 +38492,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.5, 3));
       g.position.set(px2, 0.1, pz2);
       g.rotation.set(rand(1.1, 1.4), rand(0, 6), 0);
-      W2.root.add(g);
+      W3.root.add(g);
     }
   }
   function sandTex() {
@@ -38525,24 +38525,24 @@ void main() {
     return _sandMat || (_sandMat = new three_module_exports.MeshStandardMaterial({ map: sandTex(), roughness: 1 }));
   }
   function sandFloor(size, pads = []) {
-    const W2 = G.world, m = sandMat().clone();
+    const W3 = G.world, m = sandMat().clone();
     m.map = sandTex();
     m.map.repeat.set(size / 5, size / 5);
     const g = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(size, size), m);
     g.rotation.x = -Math.PI / 2;
     g.position.y = 0.012;
     g.receiveShadow = true;
-    W2.root.add(g);
+    W3.root.add(g);
     for (const [x0, z0, x1, z1] of pads) {
-      const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(x1 - x0, z1 - z0), W2.concMat || new three_module_exports.MeshStandardMaterial({ color: 9078400, roughness: 0.9 }));
+      const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(x1 - x0, z1 - z0), W3.concMat || new three_module_exports.MeshStandardMaterial({ color: 9078400, roughness: 0.9 }));
       p.rotation.x = -Math.PI / 2;
       p.position.set((x0 + x1) / 2, 0.02, (z0 + z1) / 2);
       p.receiveShadow = true;
-      W2.root.add(p);
+      W3.root.add(p);
     }
   }
   function dune(x, z, rx, rz, h) {
-    const W2 = G.world, prof = (d) => d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
+    const W3 = G.world, prof = (d) => d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
     const seg = Math.max(12, Math.min(40, Math.round(Math.max(rx, rz) / 1.6)));
     const g = new three_module_exports.PlaneGeometry(rx * 2, rz * 2, seg, seg);
     g.rotateX(-Math.PI / 2);
@@ -38560,12 +38560,12 @@ void main() {
     m.position.set(x, 0, z);
     m.receiveShadow = true;
     m.castShadow = h > 3;
-    W2.root.add(m);
+    W3.root.add(m);
     const STEP = 0.45;
     for (let k = 1; k * STEP <= h + 0.01; k++) {
       const d = Math.acos(Math.max(-1, Math.min(1, 2 * (k * STEP - STEP * 0.5) / h - 1))) / Math.PI, s = 0.8 * d;
       if (s < 0.04) break;
-      const c = W2.addCollider(x - rx * s, (k - 1) * STEP - (k === 1 ? 1 : 0), z - rz * s, x + rx * s, k * STEP, z + rz * s);
+      const c = W3.addCollider(x - rx * s, (k - 1) * STEP - (k === 1 ? 1 : 0), z - rz * s, x + rx * s, k * STEP, z + rz * s);
       c.terrain = true;
     }
     return m;
@@ -38670,8 +38670,8 @@ void main() {
     for (; o; o = o.parent) if (!o.visible) return false;
     return true;
   }
-  function onWall(W2, kind, w, h, yMin, yMax, minWallH, floor = false) {
-    const C = W2.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
+  function onWall(W3, kind, w, h, yMin, yMax, minWallH, floor = false) {
+    const C = W3.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
     for (let tries = 0; tries < 12 && C.length; tries++) {
       const c = pick(C), face = Math.random() * 4 | 0, nx = [1, -1, 0, 0][face], nz = [0, 0, 1, -1][face];
       const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
@@ -38680,9 +38680,9 @@ void main() {
       const x = nx ? nx > 0 ? c.max.x + 0.03 : c.min.x - 0.03 : cx + along, z = nz ? nz > 0 ? c.max.z + 0.03 : c.min.z - 0.03 : cz + along;
       const y = rand(yMin, Math.min(yMax, c.max.y - h / 2 - 0.1));
       if (y < h / 2) continue;
-      if (Math.abs(x) > W2.S - 2 || Math.abs(z) > W2.S - 2) continue;
-      if (W2.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
-      if (floor && (W2.solidAt(V3(x + nx * 1.6, 0.5, z + nz * 1.6)) || W2.solidAt(V3(x + nx * 4.5, 0.5, z + nz * 4.5)) || [-1.4, 1.4].some((s) => W2.solidAt(V3(x + nx * 1 + nz * s, 0.5, z + nz * 1 + nx * s))))) continue;
+      if (Math.abs(x) > W3.S - 2 || Math.abs(z) > W3.S - 2) continue;
+      if (W3.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
+      if (floor && (W3.solidAt(V3(x + nx * 1.6, 0.5, z + nz * 1.6)) || W3.solidAt(V3(x + nx * 4.5, 0.5, z + nz * 4.5)) || [-1.4, 1.4].some((s) => W3.solidAt(V3(x + nx * 1 + nz * s, 0.5, z + nz * 1 + nx * s))))) continue;
       RC.set(V3(x + nx * 4, y, z + nz * 4), V3(-nx, 0, -nz));
       RC.far = 8;
       RC.camera = G.camera;
@@ -38691,19 +38691,19 @@ void main() {
       const fn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
       if (fn.x * nx + fn.z * nz < 0.85) continue;
       const sx = hit.point.x + nx * 0.03, sz = hit.point.z + nz * 0.03;
-      if (Math.abs(sx) > W2.S - 2 || Math.abs(sz) > W2.S - 2) continue;
+      if (Math.abs(sx) > W3.S - 2 || Math.abs(sz) > W3.S - 2) continue;
       if (typeof kind === "function") return kind(sx, y, sz, Math.atan2(nx, nz), c, nx, nz);
       const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, h), mat(kind === "graffiti" ? "graffiti" + (Math.random() * 5 | 0) : kind, kind === "vending"));
       m.position.set(sx, y, sz);
       m.userData.decor = true;
       m.rotation.y = Math.atan2(nx, nz);
       m.rotation.z = kind === "graffiti" ? 0 : rand(-0.04, 0.04);
-      W2.root.add(m);
+      W3.root.add(m);
       return m;
     }
     return null;
   }
-  function vending(W2, x, z, ry) {
+  function vending(W3, x, z, ry) {
     const g = new three_module_exports.Group();
     const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, 2, 0.8), new three_module_exports.MeshStandardMaterial({ color: 11542560, roughness: 0.5, metalness: 0.3 }));
     body.position.y = 1;
@@ -38716,10 +38716,10 @@ void main() {
     g.add(l);
     g.position.set(x, 0, z);
     g.rotation.y = ry;
-    W2.root.add(g);
-    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
+    W3.root.add(g);
+    W3.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
   }
-  function capsule(W2, x, z) {
+  function capsule(W3, x, z) {
     const g = new three_module_exports.Group(), cm = pick(capM.slice(1));
     const a = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.11, 0.14, 4, 8), capM[0]);
     a.position.x = -0.08;
@@ -38731,7 +38731,7 @@ void main() {
     g.add(b);
     g.position.set(x, 0.12, z);
     g.rotation.y = rand(0, 6.28);
-    W2.root.add(g);
+    W3.root.add(g);
   }
   function floorMats() {
     if (FM) return FM;
@@ -38748,41 +38748,41 @@ void main() {
       rubble: new three_module_exports.MeshStandardMaterial({ color: 9077880, roughness: 1, flatShading: true })
     };
   }
-  function decalAt(W2, m, x, z, s, round) {
+  function decalAt(W3, m, x, z, s, round) {
     const g = round ? new three_module_exports.CircleGeometry(s / 2, 9) : new three_module_exports.PlaneGeometry(s, s);
     const d = new three_module_exports.Mesh(g, m);
     d.rotation.set(-Math.PI / 2, 0, rand(0, 6.28));
     d.position.set(x, 0.025, z);
     d.userData.decor = true;
-    W2.root.add(d);
+    W3.root.add(d);
   }
-  function dressFloor(W2, K = 1) {
-    const F = FLOOR[W2.theme];
+  function dressFloor(W3, K = 1) {
+    const F = FLOOR[W3.theme];
     if (!F) return;
-    const M = floorMats(), S = W2.S, k = (W2.def.bare ? 1 : 0.4) * K;
-    for (const [kind, n] of Object.entries(F.hug)) for (let i = 0; i < Math.round(n * k); i++) onWall(W2, HUG[kind](W2), 2.6, 1, 0.6, 0.6, 1.5, true);
+    const M = floorMats(), S = W3.S, k = (W3.def.bare ? 1 : 0.4) * K;
+    for (const [kind, n] of Object.entries(F.hug)) for (let i = 0; i < Math.round(n * k); i++) onWall(W3, HUG[kind](W3), 2.6, 1, 0.6, 0.6, 1.5, true);
     for (let i = 0; i < F.decals * k; i++) {
       const x = rand(-S + 4, S - 4), z = rand(-S + 4, S - 4);
-      if (W2.solidAt(V3(x, 0.3, z))) continue;
+      if (W3.solidAt(V3(x, 0.3, z))) continue;
       const r = Math.random();
-      if (r < 0.55) decalAt(W2, pick(M.debris), x, z, rand(1.4, 2.6));
-      else if (r < 0.75 && W2.theme !== "wasteland") decalAt(W2, M.grate, x, z, rand(2, 3));
-      else decalAt(W2, M.stain, x, z, rand(0.8, 2.4), true);
+      if (r < 0.55) decalAt(W3, pick(M.debris), x, z, rand(1.4, 2.6));
+      else if (r < 0.75 && W3.theme !== "wasteland") decalAt(W3, M.grate, x, z, rand(2, 3));
+      else decalAt(W3, M.stain, x, z, rand(0.8, 2.4), true);
     }
     for (let i = 0; i < F.rubble * k; i++) {
       const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
-      if (!W2.isClear(x, z, 1.8, 3)) continue;
+      if (!W3.isClear(x, z, 1.8, 3)) continue;
       for (let j = 0, n = randi(4, 8); j < n; j++) {
         const s = rand(0.2, 0.65);
         const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
         m.position.set(x + rand(-1.4, 1.4), s * 0.35, z + rand(-1.4, 1.4));
         m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-        W2.root.add(m);
+        W3.root.add(m);
       }
     }
   }
-  function trimWalls(W2) {
-    const T = TRIM[W2.theme];
+  function trimWalls(W3) {
+    const T = TRIM[W3.theme];
     let total = 0;
     const geoA = [], geoB = [];
     const box = (arr, cx, y, cz, w, h, d) => {
@@ -38790,7 +38790,7 @@ void main() {
       g.translate(cx, y, cz);
       arr.push(g);
     };
-    for (const c of W2.colliders) {
+    for (const c of W3.colliders) {
       if (c.noDecor || c.dd || c.min.y > 0.5) continue;
       const H = c.max.y - c.min.y;
       if (H < 3) continue;
@@ -38801,7 +38801,7 @@ void main() {
         const out2 = (t) => nx ? [at + nx * 0.8, t] : [t, at + nz * 0.8];
         const exposed = (t) => {
           const [x, z] = out2(t);
-          return Math.abs(x) < W2.S - 1 && Math.abs(z) < W2.S - 1 && !W2.solidAt(V3(x, 1, z));
+          return Math.abs(x) < W3.S - 1 && Math.abs(z) < W3.S - 1 && !W3.solidAt(V3(x, 1, z));
         };
         if (!exposed(a + len / 2) && !exposed(a + len * 0.2) && !exposed(a + len * 0.8)) continue;
         total += len;
@@ -38824,26 +38824,26 @@ void main() {
     }
     if (!T) return total;
     const mA = new three_module_exports.MeshStandardMaterial({ color: T[0], roughness: 0.8, metalness: 0.2 });
-    const mB = W2.theme === "ship" ? new three_module_exports.MeshBasicMaterial({ color: T[1] }) : new three_module_exports.MeshStandardMaterial({ color: T[1], roughness: 0.9 });
+    const mB = W3.theme === "ship" ? new three_module_exports.MeshBasicMaterial({ color: T[1] }) : new three_module_exports.MeshStandardMaterial({ color: T[1], roughness: 0.9 });
     for (const [arr, m] of [[geoA, mA], [geoB, mB]]) if (arr.length) {
       const mesh = new three_module_exports.Mesh(mergeGeometries(arr), m);
       mesh.castShadow = mesh.receiveShadow = true;
-      W2.root.add(mesh);
+      W3.root.add(mesh);
     }
     return total;
   }
-  function floodlights(W2, n) {
-    const S = W2.S, poleM2 = new three_module_exports.MeshStandardMaterial({ color: 4868688, roughness: 0.6, metalness: 0.5 }), headM = new three_module_exports.MeshBasicMaterial({ color: 16773328 });
+  function floodlights(W3, n) {
+    const S = W3.S, poleM2 = new three_module_exports.MeshStandardMaterial({ color: 4868688, roughness: 0.6, metalness: 0.5 }), headM = new three_module_exports.MeshBasicMaterial({ color: 16773328 });
     const placed = [];
     for (let i = 0; i < 400 && placed.length < n; i++) {
       const x = rand(-S + 10, S - 10), z = rand(-S + 10, S - 10);
-      if (!W2.isClear(x, z, 2.5, 12) || placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 30)) continue;
+      if (!W3.isClear(x, z, 2.5, 12) || placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 30)) continue;
       let open = 0;
-      for (let a = 0; a < 8; a++) if (!W2.solidAt(V3(x + Math.cos(a * 0.785) * 10, 1, z + Math.sin(a * 0.785) * 10))) open++;
+      for (let a = 0; a < 8; a++) if (!W3.solidAt(V3(x + Math.cos(a * 0.785) * 10, 1, z + Math.sin(a * 0.785) * 10))) open++;
       if (open < 6) continue;
       let walls = 0;
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const h = W2.raycast(V3(x, 1.5, z), V3(dx, 0, dz), 35);
+        const h = W3.raycast(V3(x, 1.5, z), V3(dx, 0, dz), 35);
         if (h && h.col && Math.abs(h.point.x) < S - 3 && Math.abs(h.point.z) < S - 3) walls++;
       }
       if (walls < 3) continue;
@@ -38869,43 +38869,43 @@ void main() {
       g.add(l);
       g.position.set(x, 0, z);
       g.rotation.y = rand(0, 6.28);
-      W2.root.add(g);
-      W2.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 10, z + 0.3);
+      W3.root.add(g);
+      W3.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 10, z + 0.3);
       placed.push([x, z]);
     }
   }
-  function dressProps(W2) {
-    const T = THEMES[W2.theme];
-    if (!T || W2.def.noDecor) return;
-    const K = Math.min(3.5, Math.max(0.7, trimWalls(W2) / 450));
+  function dressProps(W3) {
+    const T = THEMES[W3.theme];
+    if (!T || W3.def.noDecor) return;
+    const K = Math.min(3.5, Math.max(0.7, trimWalls(W3) / 450));
     G.scene.updateMatrixWorld(true);
     for (const [k, n] of T.wall) for (let i = 0; i < n * K; i++) {
       const [w, h] = SIZE[k];
-      onWall(W2, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
+      onWall(W3, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
     }
-    for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W2, k, 1.2, 3.2, 4, 7, 6);
-    dressFloor(W2, K);
-    const dark = ["night", "storm"].includes(W2.def.sky) && ["base", "harbor", "wasteland"].includes(W2.theme);
-    if (dark) floodlights(W2, 5);
-    const F = FIXTURES[W2.theme];
+    for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W3, k, 1.2, 3.2, 4, 7, 6);
+    dressFloor(W3, K);
+    const dark = ["night", "storm"].includes(W3.def.sky) && ["base", "harbor", "wasteland"].includes(W3.theme);
+    if (dark) floodlights(W3, 5);
+    const F = FIXTURES[W3.theme];
     if (F) {
-      for (let i = 0; i < F.pipe * K; i++) onWall(W2, FIX.pipe(W2), 0.7, 1, 1.2, 1.3, 3.5);
-      for (let i = 0; i < F.vent * K; i++) onWall(W2, FIX.vent(W2), 1.4, 0.8, 0.6, 2.6, 2.4);
+      for (let i = 0; i < F.pipe * K; i++) onWall(W3, FIX.pipe(W3), 0.7, 1, 1.2, 1.3, 3.5);
+      for (let i = 0; i < F.vent * K; i++) onWall(W3, FIX.vent(W3), 1.4, 0.8, 0.6, 2.6, 2.4);
       const [lc, ln, lit0] = F.lamp, lit = dark ? lit0 + 4 : lit0;
-      for (let i = 0; i < ln * K; i++) onWall(W2, FIX.lamp(W2, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
+      for (let i = 0; i < ln * K; i++) onWall(W3, FIX.lamp(W3, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
     }
-    const S = W2.S;
+    const S = W3.S;
     for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {
       const x = rand(-S + 8, S - 8), z = rand(-S + 8, S - 8);
-      if (!W2.isClear(x, z, 2.5, 3)) continue;
-      vending(W2, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
+      if (!W3.isClear(x, z, 2.5, 3)) continue;
+      vending(W3, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
       placed++;
     }
     for (let i = 0; i < T.capsules; i++) {
       const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
-      if (W2.isClear(x, z, 0.5, 1)) capsule(W2, x, z);
+      if (W3.isClear(x, z, 0.5, 1)) capsule(W3, x, z);
     }
-    W2.gridDirty = true;
+    W3.gridDirty = true;
   }
   var TEX, RC, txt, ART, mats, art, mat, capM, pipeM2, ventM, deco, FIX, FIXTURES, FM, HUG, FLOOR, TRIM, THEMES, SIZE;
   var init_props = __esm({
@@ -39119,16 +39119,16 @@ void main() {
       capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
       pipeM2 = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
       ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
-      deco = (W2, o) => {
+      deco = (W3, o) => {
         o.userData.decor = true;
         o.traverse((k) => {
           k.userData.decor = true;
         });
-        W2.root.add(o);
+        W3.root.add(o);
         return o;
       };
       FIX = {
-        pipe: (W2) => (x, y, z, ry, c) => {
+        pipe: (W3) => (x, y, z, ry, c) => {
           const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
           const m = col === 6972512 ? pipeM2 : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
           for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
@@ -39143,9 +39143,9 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W2, g);
+          deco(W3, g);
         },
-        vent: (W2) => (x, y, z, ry) => {
+        vent: (W3) => (x, y, z, ry) => {
           const g = new three_module_exports.Group();
           const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
           g.add(f);
@@ -39157,9 +39157,9 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W2, g);
+          deco(W3, g);
         },
-        lamp: (W2, color, lit) => (x, y, z, ry) => {
+        lamp: (W3, color, lit) => (x, y, z, ry) => {
           const g = new three_module_exports.Group();
           const cage = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.45, 0.3, 0.3), ventM);
           cage.position.z = 0.15;
@@ -39174,32 +39174,32 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W2, g);
+          deco(W3, g);
         }
       };
       FIXTURES = { base: { pipe: 14, vent: 10, lamp: [16760944, 10, 6] }, harbor: { pipe: 10, vent: 6, lamp: [16756832, 8, 5] }, ship: { pipe: 10, vent: 12, lamp: [12615935, 10, 4] }, city: { pipe: 6, vent: 8, lamp: [16765072, 6, 3] } };
       FM = null;
       HUG = {
-        crates: (W2) => (x, y, z, ry, c, nx, nz) => {
+        crates: (W3) => (x, y, z, ry, c, nx, nz) => {
           const M = floorMats(), px2 = x + nx * 0.75, pz2 = z + nz * 0.75;
-          W2.addBox(px2, 0, pz2, 1.2, 1.2, 1.2, M.crate, { hp: 30, debrisColor: 9071162 });
-          if (Math.random() < 0.6) W2.addBox(px2 + nz * 1.25, 0, pz2 + nx * 1.25, 1.1, 1.1, 1.1, M.crate, { hp: 25, debrisColor: 9071162 });
-          if (Math.random() < 0.5) W2.addBox(px2, 1.2, pz2, 1, 1, 1, M.crate, { hp: 20, debrisColor: 9071162 });
+          W3.addBox(px2, 0, pz2, 1.2, 1.2, 1.2, M.crate, { hp: 30, debrisColor: 9071162 });
+          if (Math.random() < 0.6) W3.addBox(px2 + nz * 1.25, 0, pz2 + nx * 1.25, 1.1, 1.1, 1.1, M.crate, { hp: 25, debrisColor: 9071162 });
+          if (Math.random() < 0.5) W3.addBox(px2, 1.2, pz2, 1, 1, 1, M.crate, { hp: 20, debrisColor: 9071162 });
         },
-        barrels: (W2) => (x, y, z, ry, c, nx, nz) => {
+        barrels: (W3) => (x, y, z, ry, c, nx, nz) => {
           const M = floorMats();
           for (let k = 0, n = randi(2, 4); k < n; k++) {
             const bx = x + nx * rand(0.5, 1.1) + nz * (k - 1) * 0.95, bz = z + nz * rand(0.5, 1.1) + nx * (k - 1) * 0.95, mi = randi(0, 2);
             const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.45, 0.45, 1.2, 12), [M.barrels[mi], M.lid, M.lid]);
             b.position.set(bx, 0.6, bz);
             b.castShadow = true;
-            W2.root.add(b);
-            const dd = { col: W2.addCollider(bx - 0.45, 0, bz - 0.45, bx + 0.45, 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, 0.6, bz), size: 1.2 };
+            W3.root.add(b);
+            const dd = { col: W3.addCollider(bx - 0.45, 0, bz - 0.45, bx + 0.45, 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, 0.6, bz), size: 1.2 };
             dd.col.dd = dd;
-            W2.destructibles.push(dd);
+            W3.destructibles.push(dd);
           }
         },
-        pallet: (W2) => (x, y, z, ry, c, nx, nz) => {
+        pallet: (W3) => (x, y, z, ry, c, nx, nz) => {
           const M = floorMats(), g = new three_module_exports.Group();
           const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 0.18, 1.2), M.pallet);
           p.position.y = 0.09;
@@ -39212,10 +39212,10 @@ void main() {
           }
           g.position.set(x + nx * 0.8, 0, z + nz * 0.8);
           g.rotation.y = ry;
-          W2.root.add(g);
-          W2.addCollider(x + nx * 0.8 - 0.8, 0, z + nz * 0.8 - 0.8, x + nx * 0.8 + 0.8, 0.8, z + nz * 0.8 + 0.8);
+          W3.root.add(g);
+          W3.addCollider(x + nx * 0.8 - 0.8, 0, z + nz * 0.8 - 0.8, x + nx * 0.8 + 0.8, 0.8, z + nz * 0.8 + 0.8);
         },
-        nature: (W2) => (x, y, z, ry, c, nx, nz) => {
+        nature: (W3) => (x, y, z, ry, c, nx, nz) => {
           const r = Math.random();
           if (r < 0.55) brush(x + nx * rand(0.6, 2), z + nz * rand(0.6, 2), rand(0.7, 1.3));
           else if (r < 0.8) deadTree(x + nx * 1.4, z + nz * 1.4, rand(2.5, 4));
@@ -39226,7 +39226,7 @@ void main() {
               const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
               m.position.set(x + nx * rand(0.4, 2) + nz * rand(-1, 1), s * 0.35, z + nz * rand(0.4, 2) + nx * rand(-1, 1));
               m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-              W2.root.add(m);
+              W3.root.add(m);
             }
           }
         }
@@ -39623,16 +39623,16 @@ void main() {
           this.buildBounds();
           if (!def.noPerimeter) this.buildPerimeter();
           if (def.extra) def.extra(this);
-          Tasks.run((function* (W2) {
+          Tasks.run((function* (W3) {
             yield 0.15;
             let last = -1, still = 0;
             for (let t = 0; t < 900 && still < 8; t++) {
               yield 0.1;
-              if ((G.state === "play" || G.state === "cutscene") && W2.colliders.length === last) still++;
+              if ((G.state === "play" || G.state === "cutscene") && W3.colliders.length === last) still++;
               else still = 0;
-              last = W2.colliders.length;
+              last = W3.colliders.length;
             }
-            if (G.world === W2) dressProps(W2);
+            if (G.world === W3) dressProps(W3);
           })(this));
           this.ambientTask = Tasks.run(this.ambientWar());
         }
@@ -40073,10 +40073,10 @@ void main() {
         }
         lineOfSight(a, b) {
           const d = b.clone().sub(a);
-          const L5 = d.length();
-          d.divideScalar(L5);
-          const h = this.raycast(a, d, L5);
-          return !h || h.t >= L5 - 0.3;
+          const L6 = d.length();
+          d.divideScalar(L6);
+          const h = this.raycast(a, d, L6);
+          return !h || h.t >= L6 - 0.3;
         }
         buildGrid() {
           const C = 8;
@@ -40546,23 +40546,23 @@ void main() {
           const fbm = (P2, oct, seed) => {
             const g = [];
             for (let i = 0; i < 4096; i++) g.push(Math.random());
-            const L5 = (ix, iy, p) => g[(ix % p + p) % p * 61 + (iy % p + p) % p * 13 + seed * 7 & 4095];
+            const L6 = (ix, iy, p) => g[(ix % p + p) % p * 61 + (iy % p + p) % p * 13 + seed * 7 & 4095];
             return (u, v) => {
               let s = 0, a = 0.5, p = P2;
               for (let o = 0; o < oct; o++, a *= 0.5, p *= 2) {
                 const x = u * p, y = v * p, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-                const a0 = L5(ix, iy, p) + (L5(ix + 1, iy, p) - L5(ix, iy, p)) * sx, a1 = L5(ix, iy + 1, p) + (L5(ix + 1, iy + 1, p) - L5(ix, iy + 1, p)) * sx;
+                const a0 = L6(ix, iy, p) + (L6(ix + 1, iy, p) - L6(ix, iy, p)) * sx, a1 = L6(ix, iy + 1, p) + (L6(ix + 1, iy + 1, p) - L6(ix, iy + 1, p)) * sx;
                 s += a * (a0 + (a1 - a0) * sy);
               }
               return s;
             };
           };
           const land = fbm(4, 6, 1), dry = fbm(3, 4, 2), cloud = fbm(5, 6, 3), swirl = fbm(2, 3, 4);
-          const W2 = 1024, H = 512;
-          const earthT = canvasTex(W2, H, (x) => {
-            const img = x.createImageData(W2, H), d = img.data;
-            for (let j = 0; j < H; j++) for (let i = 0; i < W2; i++) {
-              const u = i / W2, v = j / H, n = land(u, v), k = (j * W2 + i) * 4;
+          const W3 = 1024, H = 512;
+          const earthT = canvasTex(W3, H, (x) => {
+            const img = x.createImageData(W3, H), d = img.data;
+            for (let j = 0; j < H; j++) for (let i = 0; i < W3; i++) {
+              const u = i / W3, v = j / H, n = land(u, v), k = (j * W3 + i) * 4;
               let r, gg, b;
               if (n < 0.54) {
                 const t = Math.min(1, (0.54 - n) * 5);
@@ -40590,10 +40590,10 @@ void main() {
             }
             x.putImageData(img, 0, 0);
           });
-          const cloudT = canvasTex(W2, H, (x) => {
-            const img = x.createImageData(W2, H), d = img.data;
-            for (let j = 0; j < H; j++) for (let i = 0; i < W2; i++) {
-              const u = i / W2, v = j / H, w2 = swirl(u, v) * 0.25, c = cloud(u + w2, v + w2 * 0.6), k = (j * W2 + i) * 4;
+          const cloudT = canvasTex(W3, H, (x) => {
+            const img = x.createImageData(W3, H), d = img.data;
+            for (let j = 0; j < H; j++) for (let i = 0; i < W3; i++) {
+              const u = i / W3, v = j / H, w2 = swirl(u, v) * 0.25, c = cloud(u + w2, v + w2 * 0.6), k = (j * W3 + i) * 4;
               d[k] = d[k + 1] = d[k + 2] = 255;
               d[k + 3] = Math.max(0, Math.min(235, (c - 0.57) * 1500));
             }
@@ -41062,7 +41062,7 @@ void main() {
           return pr;
         },
         update(dt) {
-          const W2 = G.world;
+          const W3 = G.world;
           let n = 0;
           const P2 = G.player;
           let sn = 0;
@@ -41099,7 +41099,7 @@ void main() {
             if (pr.gravity) pr.v.y -= pr.gravity * dt;
             const prev = pr.p.clone();
             pr.p.addScaledVector(pr.v, dt);
-            if (!pr.noWorld && (pr.p.y < 0 || W2.solidAt(pr.p))) {
+            if (!pr.noWorld && (pr.p.y < 0 || W3.solidAt(pr.p))) {
               this.impact(pr, prev, null);
               continue;
             }
@@ -41541,7 +41541,9 @@ void main() {
         ninja: { p: "ninja_g", name: "Shade, RR Infiltration" },
         okran: { p: "okran", name: "Okran" },
         frostDemon: { p: "frostDemon", name: "Lord Kryost" },
-        pilot: { p: "gpOfficer", name: "Wing Lead Ferra, GP" }
+        pilot: { p: "gpOfficer", name: "Wing Lead Ferra, GP" },
+        gpPilot: { p: "gpOfficer", name: "Patrol Pilot" },
+        brenn: { p: "gpOfficer", name: "Officer Brenn, GP" }
       };
       SpriteBody = class {
         constructor(type, variant = 0, scale = 1) {
@@ -41894,19 +41896,19 @@ void main() {
           return best;
         }
         blink(tp) {
-          const W2 = G.world, [rmin, rmax] = this.T.range || [6, 16];
+          const W3 = G.world, [rmin, rmax] = this.T.range || [6, 16];
           const base = Math.atan2(this.pos.x - tp.x, this.pos.z - tp.z);
           for (let i = 0; i < 8; i++) {
             const a = base + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.7), r = rand(rmin, Math.min(rmax, rmin + 10));
             const x = tp.x + Math.sin(a) * r, z = tp.z + Math.cos(a) * r;
-            if (Math.abs(x) > W2.S - 3 || Math.abs(z) > W2.S - 3 || Math.hypot(x - this.pos.x, z - this.pos.z) > 16) continue;
-            const gy = W2.groundHeightAt(x, z, this.pos.y + 4);
+            if (Math.abs(x) > W3.S - 3 || Math.abs(z) > W3.S - 3 || Math.hypot(x - this.pos.x, z - this.pos.z) > 16) continue;
+            const gy = W3.groundHeightAt(x, z, this.pos.y + 4);
             if (Math.abs(gy - this.pos.y) > 4) continue;
             const dest = V3(x, gy, z);
             const c = dest.clone();
             c.y += this.height * 0.6;
-            if (W2.pointInSolid(V3(x, gy + 0.9, z)) || W2.pointInSolid(V3(x, gy + 1.7, z))) continue;
-            if (!W2.lineOfSight(this.center(), c) || !W2.lineOfSight(c, tp)) continue;
+            if (W3.pointInSolid(V3(x, gy + 0.9, z)) || W3.pointInSolid(V3(x, gy + 1.7, z))) continue;
+            if (!W3.lineOfSight(this.center(), c) || !W3.lineOfSight(c, tp)) continue;
             this.afterimage();
             FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25);
             FX.zip(this.center(), this.height * 1.6);
@@ -41946,12 +41948,12 @@ void main() {
           requestAnimationFrame(step);
         }
         reFollow() {
-          const W2 = G.world, f = this.follow;
+          const W3 = G.world, f = this.follow;
           if (!f) return;
           for (let i = 0; i < 12; i++) {
             const o = V3(rand(-5, 5), 0, rand(-5, 5));
             if (o.length() < 2.5) continue;
-            if (W2.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) {
+            if (W3.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) {
               this.followOffset = o;
               return;
             }
@@ -41967,7 +41969,7 @@ void main() {
         }
         update(dt) {
           if (this.removed) return;
-          const W2 = G.world;
+          const W3 = G.world;
           if (this.dead) {
             this.updateDeath(dt);
             return;
@@ -41987,7 +41989,7 @@ void main() {
               this.alertPlayed = true;
               creature(this.pos, this.T.vox, 0.8, this.T.ai === "rusher" ? "roar" : "alert");
             }
-            this.los = this.target ? W2.lineOfSight(this.center(), this.targetPos(this.target)) : false;
+            this.los = this.target ? W3.lineOfSight(this.center(), this.targetPos(this.target)) : false;
           }
           const ai = this.T.ai;
           let wish = V3();
@@ -42073,7 +42075,7 @@ void main() {
               this.facing = Math.atan2(d.x, d.z);
             }
             if (d.length() > 60) {
-              this.pos.copy(W2.randomOpenPoint(this.follow.pos.x, this.follow.pos.z, 4, 10));
+              this.pos.copy(W3.randomOpenPoint(this.follow.pos.x, this.follow.pos.z, 4, 10));
             }
           } else if (this.goal) {
             const d = V3(this.goal.x - this.pos.x, 0, this.goal.z - this.pos.z);
@@ -42143,7 +42145,7 @@ void main() {
           } else this.vel.y -= 24 * dt;
           const before = this.pos.clone();
           this.pos.addScaledVector(this.vel, dt);
-          const res = W2.collide(this.pos, this.vel, this.radius, this.height);
+          const res = W3.collide(this.pos, this.vel, this.radius, this.height);
           this.grounded = res.ground || this.pos.y <= 1e-3;
           if (res.wall && wish.lengthSq() > 0.1) {
             if (res.wallNormal && !(this.slideT > 0)) {
@@ -42984,10 +42986,10 @@ void main() {
           let pips = "";
           for (let i = 0; i < P2.maxDash; i++) pips += `<i class="${i < P2.dashes ? "on" : ""}"></i>`;
           $("dashes").innerHTML = pips;
-          const W2 = P2.weaponDef ? P2.weaponDef() : this.weaponDefs[P2.cur];
-          $("wname").textContent = W2.name;
-          $("ammo").textContent = W2.ammo ? Math.floor(P2.ammo[W2.ammo] || 0) : "\u221E";
-          $("charge").style.width = P2.charge > 0 ? Math.min(100, P2.charge / (W2.charge || 1.5) * 100) + "%" : "0%";
+          const W3 = P2.weaponDef ? P2.weaponDef() : this.weaponDefs[P2.cur];
+          $("wname").textContent = W3.name;
+          $("ammo").textContent = W3.ammo ? Math.floor(P2.ammo[W3.ammo] || 0) : "\u221E";
+          $("charge").style.width = P2.charge > 0 ? Math.min(100, P2.charge / (W3.charge || 1.5) * 100) + "%" : "0%";
           const sk = P2.cur + "|" + P2.weapons.length;
           if (sk !== this._sk && !P2.weaponDef) {
             this._sk = sk;
@@ -43010,7 +43012,7 @@ void main() {
             if (d.t <= 0) d.e.remove();
           }
           this.dirs = (this.dirs || []).filter((d) => d.t > 0);
-          this.updateFrame(P2, W2);
+          this.updateFrame(P2, W3);
           this.updateMarkers();
           this.updateBoss();
           this.updateMap();
@@ -43018,7 +43020,7 @@ void main() {
           if (this.remT > 0) this.updateRemind();
         },
         // ---------- hand-drawn HUD frame: live read-outs over the art ----------
-        updateFrame(P2, W2) {
+        updateFrame(P2, W3) {
           const f = this.hf || (this.hf = this.initFrame());
           if (!f) return;
           const set = (k, v) => {
@@ -43065,13 +43067,13 @@ void main() {
           f.rageW.classList.toggle("ready", P2.ult >= 100);
           set("hp", Math.max(0, Math.ceil(P2.hp / P2.maxHp * 100)) + "%");
           set("armor", Math.ceil(P2.shield / P2.maxShield * 100) + "%");
-          set("ammo", W2.ammo ? W2.mag ? P2.mag[P2.cur] + " / " + Math.floor(P2.ammo[W2.ammo] || 0) : Math.floor(P2.ammo[W2.ammo] || 0) : "\u221E");
-          const cat = !W2.ammo ? "ki" : W2.ammo === "rockets" ? "rockets" : W2.ammo === "rifle" || W2.ammo === "shells" ? "bullets" : "plasma";
+          set("ammo", W3.ammo ? W3.mag ? P2.mag[P2.cur] + " / " + Math.floor(P2.ammo[W3.ammo] || 0) : Math.floor(P2.ammo[W3.ammo] || 0) : "\u221E");
+          const cat = !W3.ammo ? "ki" : W3.ammo === "rockets" ? "rockets" : W3.ammo === "rifle" || W3.ammo === "shells" ? "bullets" : "plasma";
           if (f.last.cat !== cat) {
             f.last.cat = cat;
             for (const k in f.cats) f.cats[k].classList.toggle("on", k === cat);
           }
-          set("wname", W2.name.toUpperCase());
+          set("wname", W3.name.toUpperCase());
           if (f.last.wicon !== P2.cur) {
             f.last.wicon = P2.cur;
             f.wicon.style.backgroundImage = !P2.weaponDef && UI_URLS["wside_" + P2.cur] ? `url(${UI_URLS["wside_" + P2.cur]})` : "none";
@@ -43135,7 +43137,7 @@ void main() {
         },
         // ---------- minimap: player-up radar. Static geometry is pre-rendered once per level, actors/markers drawn live ----------
         buildMapBase() {
-          const W2 = G.world, S = W2.S, ppm = 2, n = Math.ceil(S * 2 * ppm);
+          const W3 = G.world, S = W3.S, ppm = 2, n = Math.ceil(S * 2 * ppm);
           const b = this.mapBase || (this.mapBase = document.createElement("canvas"));
           b.width = b.height = n;
           const x = b.getContext("2d");
@@ -43155,11 +43157,11 @@ void main() {
             x.fillStyle = col;
             x.fillRect((c.min.x + S) * ppm, (c.min.z + S) * ppm, Math.max(1.5, (c.max.x - c.min.x) * ppm), Math.max(1.5, (c.max.z - c.min.z) * ppm));
           };
-          for (const c of W2.colliders) {
+          for (const c of W3.colliders) {
             if (c.max.y > 150 || c.min.y > 2.5 || !c.terrain) continue;
             draw(c, c.max.y > 2 ? "#6b4a30" : "#4c3626");
           }
-          for (const c of W2.colliders) {
+          for (const c of W3.colliders) {
             if (c.max.y > 150 || c.min.y > 2.5 || c.terrain) continue;
             const h = c.max.y - c.min.y;
             if (h < 0.5) continue;
@@ -43168,16 +43170,16 @@ void main() {
           x.strokeStyle = "#ff7a1a";
           x.lineWidth = 3;
           x.strokeRect(1.5, 1.5, n - 3, n - 3);
-          this.mapW = W2;
-          this.mapN = W2.colliders.length;
+          this.mapW = W3;
+          this.mapN = W3.colliders.length;
           this.mapT = G.time + 1;
         },
         updateMap() {
           const c = this.mapC || (this.mapC = $("minimap"));
           if (!c || !G.world || !G.player) return;
           if ((this.mapF = (this.mapF || 0) + 1) % 2) return;
-          const W2 = G.world, P2 = G.player, S = W2.S;
-          if (this.mapW !== W2 || this.mapN !== W2.colliders.length && G.time > this.mapT) this.buildMapBase();
+          const W3 = G.world, P2 = G.player, S = W3.S;
+          if (this.mapW !== W3 || this.mapN !== W3.colliders.length && G.time > this.mapT) this.buildMapBase();
           const x = c.getContext("2d"), N = c.width, H = N / 2, R = 46, k = H / R, yaw = P2.yaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
           x.imageSmoothingEnabled = false;
           x.fillStyle = "#0b0a12";
@@ -43230,10 +43232,10 @@ void main() {
             const p = m.getPos();
             if (!p) continue;
             let [a, b] = to(p.x, p.z);
-            const L5 = Math.hypot(a, b), lim = H - 7, out2 = L5 > lim;
+            const L6 = Math.hypot(a, b), lim = H - 7, out2 = L6 > lim;
             if (out2) {
-              a *= lim / L5;
-              b *= lim / L5;
+              a *= lim / L6;
+              b *= lim / L6;
             }
             x.save();
             x.translate(Math.round(H + a), Math.round(H + b));
@@ -44969,7 +44971,7 @@ void main() {
         minigun: { name: "Thunder Minigun", slot: 9, ammo: "rifle", mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: "hitscan", spread: 0.045, spin: 0.35, sfx: "minigun", tracer: 16769184, desc: "Spins up, then shreds. Shares rifle ammo." },
         flamer: { name: "Dragon Breath Flamer", slot: 10, ammo: "fuel", mag: 60, reload: 2, rate: 14, dmg: 6, pellets: 2, kind: "proj", speed: 24, life: 0.45, size: 0.32, color: 16740384, spread: 0.08, sfx: "flamer", desc: "Short-range fire stream. Burns through crowds." }
       };
-      slotKey = (W2) => "Digit" + W2.slot % 10;
+      slotKey = (W3) => "Digit" + W3.slot % 10;
       AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 240 };
       AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 40 };
       VM_Z = -0.5;
@@ -45131,15 +45133,15 @@ void main() {
               G.stats.senzu++;
               break;
             case "weapon": {
-              const id = p.data, W2 = WEAPONS[id];
-              if (!W2) break;
-              if (W2.ammo) this.ammo[W2.ammo] = Math.min(AMMO_MAX[W2.ammo] * this.ammoMult(), (this.ammo[W2.ammo] || 0) + (W2.mag || 10) * 2);
+              const id = p.data, W3 = WEAPONS[id];
+              if (!W3) break;
+              if (W3.ammo) this.ammo[W3.ammo] = Math.min(AMMO_MAX[W3.ammo] * this.ammoMult(), (this.ammo[W3.ammo] || 0) + (W3.mag || 10) * 2);
               if (!this.weapons.includes(id)) {
                 Progress.unlockWeapon(id);
-                UI.toast("NEW WEAPON \u2014 " + W2.name.toUpperCase() + "  [" + W2.slot % 10 + "]", "#ffe080", 2.2);
+                UI.toast("NEW WEAPON \u2014 " + W3.name.toUpperCase() + "  [" + W3.slot % 10 + "]", "#ffe080", 2.2);
                 SFX.play("pickupBig");
               } else {
-                UI.toast("+" + W2.name.toUpperCase() + " AMMO", "#ffcc40");
+                UI.toast("+" + W3.name.toUpperCase() + " AMMO", "#ffcc40");
                 SFX.play("pickup");
               }
               break;
@@ -45527,7 +45529,7 @@ void main() {
           if (Input.hit("KeyG")) this.kiGrenade();
           if (Input.hit("KeyX") && this.skill("kiai") > 0) this.kiai();
           if (Input.hit("KeyV")) this.ultimate();
-          const W2 = WEAPONS[this.cur];
+          const W3 = WEAPONS[this.cur];
           if (this.swapT > 0) return;
           const fire = Input.mouse[0] && G.state === "play";
           if (this.reloadT > 0) {
@@ -45539,27 +45541,27 @@ void main() {
             this.startReload();
             if (this.reloadT > 0) return;
           }
-          const hasAmmo = () => !W2.ammo || (W2.mag ? this.mag[this.cur] : this.ammo[W2.ammo] || 0) >= (W2.ammoCost || 1);
-          if (fire && W2.mag && !hasAmmo() && (this.ammo[W2.ammo] || 0) > 0) {
+          const hasAmmo = () => !W3.ammo || (W3.mag ? this.mag[this.cur] : this.ammo[W3.ammo] || 0) >= (W3.ammoCost || 1);
+          if (fire && W3.mag && !hasAmmo() && (this.ammo[W3.ammo] || 0) > 0) {
             this.startReload();
             return;
           }
-          if (W2.spin) {
+          if (W3.spin) {
             this.spinT = fire && hasAmmo() ? this.spinT + dt : Math.max(0, this.spinT - dt * 2);
-            if (this.spinT < W2.spin) return;
+            if (this.spinT < W3.spin) return;
           }
-          if (W2.kind === "rail" || W2.kind === "chargeOrb") {
+          if (W3.kind === "rail" || W3.kind === "chargeOrb") {
             if (fire && hasAmmo() && this.fireT <= 0) {
               if (this.charge === 0) SFX.play("railCharge");
               this.charge += dt;
               const c = this.muzzleWorld();
-              if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W2.kind === "rail" ? 0.3 : 1, W2.kind === "rail" ? 0.9 : 0.8, W2.kind === "rail" ? 1 : 0.3, 1);
+              if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W3.kind === "rail" ? 0.3 : 1, W3.kind === "rail" ? 0.9 : 0.8, W3.kind === "rail" ? 1 : 0.3, 1);
             } else if (!fire && this.charge > 0) {
-              if (W2.kind === "rail" && this.charge >= W2.charge) this.fireRail(W2);
-              else if (W2.kind === "chargeOrb") this.fireOrb(W2, Math.min(1.5, this.charge));
+              if (W3.kind === "rail" && this.charge >= W3.charge) this.fireRail(W3);
+              else if (W3.kind === "chargeOrb") this.fireOrb(W3, Math.min(1.5, this.charge));
               this.charge = 0;
             }
-            if (this.vms.rail.userData.coil) this.vms.rail.userData.coil.material.color.setHSL(0.52, 1, 0.3 + Math.min(1, this.charge / W2.charge) * 0.5);
+            if (this.vms.rail.userData.coil) this.vms.rail.userData.coil.material.color.setHSL(0.52, 1, 0.3 + Math.min(1, this.charge / W3.charge) * 0.5);
             return;
           }
           if (fire && this.fireT <= 0) {
@@ -45570,25 +45572,25 @@ void main() {
               }
               return;
             }
-            this.fireT = 1 / (W2.rate * (1 + 0.05 * this.skill("marksman")));
-            if (W2.mag) this.mag[this.cur] -= W2.ammoCost || 1;
-            else if (W2.ammo) this.ammo[W2.ammo] -= W2.ammoCost || 1;
-            this.fireWeapon(W2);
+            this.fireT = 1 / (W3.rate * (1 + 0.05 * this.skill("marksman")));
+            if (W3.mag) this.mag[this.cur] -= W3.ammoCost || 1;
+            else if (W3.ammo) this.ammo[W3.ammo] -= W3.ammoCost || 1;
+            this.fireWeapon(W3);
           }
         }
         startReload() {
-          const W2 = WEAPONS[this.cur];
-          if (!W2.mag || this.reloadT > 0 || this.mag[this.cur] >= W2.mag || !(this.ammo[W2.ammo] > 0)) return;
-          this.reloadDur = this.reloadT = W2.reload / (1 + 0.1 * this.skill("marksman"));
+          const W3 = WEAPONS[this.cur];
+          if (!W3.mag || this.reloadT > 0 || this.mag[this.cur] >= W3.mag || !(this.ammo[W3.ammo] > 0)) return;
+          this.reloadDur = this.reloadT = W3.reload / (1 + 0.1 * this.skill("marksman"));
           this.charge = 0;
           this.spinT = 0;
           SFX.play("reload");
         }
         finishReload() {
-          const W2 = WEAPONS[this.cur];
-          const n = Math.min(W2.mag - this.mag[this.cur], Math.floor(this.ammo[W2.ammo] || 0));
+          const W3 = WEAPONS[this.cur];
+          const n = Math.min(W3.mag - this.mag[this.cur], Math.floor(this.ammo[W3.ammo] || 0));
           this.mag[this.cur] += n;
-          this.ammo[W2.ammo] -= n;
+          this.ammo[W3.ammo] -= n;
           this.reloadT = 0;
           SFX.play("reloadDone");
         }
@@ -45598,9 +45600,9 @@ void main() {
             const p = 1 - this.reloadT / this.reloadDur;
             return [2, 3, 4, 5, 6, 7][Math.min(5, Math.floor(p * 6))];
           }
-          const W2 = WEAPONS[this.cur], since = G.time - this.lastShot;
-          if (since < (W2.single ? 0.09 : Math.min(0.06, 0.5 / W2.rate))) return 1;
-          if (W2.single && since < 0.3 && W2.mag) return 2;
+          const W3 = WEAPONS[this.cur], since = G.time - this.lastShot;
+          if (since < (W3.single ? 0.09 : Math.min(0.06, 0.5 / W3.rate))) return 1;
+          if (W3.single && since < 0.3 && W3.mag) return 2;
           return 0;
         }
         muzzleWorld() {
@@ -45610,17 +45612,17 @@ void main() {
         dmgMult() {
           return (1 + 0.1 * this.skill("marksman")) * (G.wishDamage || 1);
         }
-        fireWeapon(W2) {
+        fireWeapon(W3) {
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
           const moving = Math.hypot(this.vel.x, this.vel.z) > 10 || !this.grounded;
-          SFX.play(W2.sfx);
+          SFX.play(W3.sfx);
           this.muzzleFlash();
           G.stats.shots++;
           this.lastShot = G.time;
-          if (W2.kind === "hitscan") {
-            const n = W2.pellets || 1;
-            const spr = W2.spread * (moving && n === 1 ? 1.8 : 1);
+          if (W3.kind === "hitscan") {
+            const n = W3.pellets || 1;
+            const spr = W3.spread * (moving && n === 1 ? 1.8 : 1);
             for (let i = 0; i < n; i++) {
               const d = f.clone();
               d.x += rand(-spr, spr);
@@ -45628,32 +45630,32 @@ void main() {
               d.z += rand(-spr, spr);
               d.normalize();
               const h = Combat.hitscan(o, d, 300, "player", null);
-              const r = Combat.applyHit(h, W2.dmg * this.dmgMult(), d, "player", this, "bullet");
-              if (i < 4 || Math.random() < 0.4) FX.tracer(muzzle, h.point, W2.tracer, n > 1 ? 0.02 : 0.025, 0.05);
+              const r = Combat.applyHit(h, W3.dmg * this.dmgMult(), d, "player", this, "bullet");
+              if (i < 4 || Math.random() < 0.4) FX.tracer(muzzle, h.point, W3.tracer, n > 1 ? 0.02 : 0.025, 0.05);
               if (r === "head" || r === "body") G.stats.hits++;
             }
             this.recoil += n > 1 ? 0.12 : 0.025;
             this.kick = n > 1 ? 0.12 : 0.04;
             this.pitch += n > 1 ? 0.02 : 4e-3;
-          } else if (W2.kind === "proj") {
+          } else if (W3.kind === "proj") {
             const tgt = Combat.hitscan(o, f, 200, "player", null).point;
-            for (let i = 0; i < (W2.pellets || 1); i++) {
+            for (let i = 0; i < (W3.pellets || 1); i++) {
               const d = tgt.clone().sub(muzzle).normalize();
-              if (W2.spread) {
-                d.x += rand(-W2.spread, W2.spread);
-                d.y += rand(-W2.spread, W2.spread);
-                d.z += rand(-W2.spread, W2.spread);
+              if (W3.spread) {
+                d.x += rand(-W3.spread, W3.spread);
+                d.y += rand(-W3.spread, W3.spread);
+                d.z += rand(-W3.spread, W3.spread);
                 d.normalize();
               }
-              Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W2.speed), team: "player", dmg: W2.dmg * this.dmgMult(), radius: W2.explode ? 0.4 : 0.3, size: W2.size || (W2.explode ? 0.35 : 0.14), color: W2.color, explode: W2.explode || 0, homing: W2.homing || 0, owner: this, kind: W2.explode ? "explosive" : "ki", life: W2.life || 3, isRocket: W2 === WEAPONS.rocket });
+              Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W3.speed), team: "player", dmg: W3.dmg * this.dmgMult(), radius: W3.explode ? 0.4 : 0.3, size: W3.size || (W3.explode ? 0.35 : 0.14), color: W3.color, explode: W3.explode || 0, homing: W3.homing || 0, owner: this, kind: W3.explode ? "explosive" : "ki", life: W3.life || 3, isRocket: W3 === WEAPONS.rocket });
             }
-            this.recoil += W2.explode ? 0.1 : 0.015;
-            this.kick = W2.explode ? 0.12 : 0.03;
+            this.recoil += W3.explode ? 0.1 : 0.015;
+            this.kick = W3.explode ? 0.12 : 0.03;
           }
         }
-        fireRail(W2) {
-          if (W2.mag) this.mag[this.cur] -= 1;
-          this.fireT = 1 / W2.rate;
+        fireRail(W3) {
+          if (W3.mag) this.mag[this.cur] -= 1;
+          this.fireT = 1 / W3.rate;
           this.lastShot = G.time;
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
@@ -45671,7 +45673,7 @@ void main() {
             const p = o.clone().addScaledVector(f, t);
             if (p.distanceTo(c) < a.radius + 0.5) {
               const head = p.distanceTo(a.headPos()) < a.headR + 0.15;
-              a.damage(W2.dmg * this.dmgMult() * (head ? 1.5 : 1), p, f, this, "beam", head);
+              a.damage(W3.dmg * this.dmgMult() * (head ? 1.5 : 1), p, f, this, "beam", head);
               G.stats.hits++;
             }
           }
@@ -45682,12 +45684,12 @@ void main() {
               const t = c.clone().sub(o).dot(f);
               if (t < 0 || t > maxT) continue;
               if (o.clone().addScaledVector(f, t).distanceTo(c) < h.r) {
-                b.damage(W2.dmg * this.dmgMult() * h.mult, c, h);
+                b.damage(W3.dmg * this.dmgMult() * h.mult, c, h);
                 break;
               }
             }
           }
-          if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, W2.dmg, wh.point);
+          if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, W3.dmg, wh.point);
           FX.tracer(muzzle, end, 4251903, 0.09, 0.35);
           FX.tracer(muzzle, end, 16777215, 0.03, 0.2);
           FX.kiBurst(end, [0.4, 0.9, 1], 20, 8, 0.3);
@@ -45697,18 +45699,18 @@ void main() {
           this.pitch += 0.03;
           G.shake = Math.max(G.shake, 0.12);
         }
-        fireOrb(W2, c) {
-          const cost = W2.ammoCost || 1;
+        fireOrb(W3, c) {
+          const cost = W3.ammoCost || 1;
           if (this.mag[this.cur] < cost) return;
           this.mag[this.cur] -= cost;
-          this.fireT = 1 / W2.rate;
+          this.fireT = 1 / W3.rate;
           this.lastShot = G.time;
           const k = 0.4 + c / 1.5 * 1.6;
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
           const tgt = Combat.hitscan(o, f, 200, "player", null).point;
           const d = tgt.clone().sub(muzzle).normalize();
-          Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W2.speed), team: "player", dmg: W2.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W2.color, explode: 2.5 + k * 2.5, owner: this, kind: "explosive", life: 4, pierce: k > 1.6 ? 3 : 0 });
+          Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W3.speed), team: "player", dmg: W3.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W3.color, explode: 2.5 + k * 2.5, owner: this, kind: "explosive", life: 4, pierce: k > 1.6 ? 3 : 0 });
           SFX.play("plasma");
           this.muzzleFlash();
           this.recoil += 0.1 * k;
@@ -46687,12 +46689,12 @@ void main() {
           "Three shuttles. One harbour. Hold the docks until every one of them is in the air."
         ] },
         m9: { arts: ["story/m9a.jpg", "story/m9b.jpg"], lines: [
-          "Among the wreckage at the harbour, the resistance recovered General Hollis's private files.",
+          "The Tyrant Barge's data core survived the crash at the harbour. Inside: General Hollis's private files.",
           "They point to Base Scarlet, the Red Ribbon's most secret facility \u2014 and to something called Project LAST LINE.",
           "Whatever Hollis is building down there, he means to use it on his own planet. Kenji goes in quietly. No alarms. No witnesses."
         ] },
         m9b: { arts: ["story/m9xa.jpg", "story/m9xb.jpg"], lines: [
-          "Base Scarlet is rubble \u2014 but its vault was already empty. General Hollis got out first, and took Project LAST LINE with him.",
+          "Base Scarlet is rubble \u2014 but its vault was already empty. General Hollis was never there: he had already moved Project LAST LINE out.",
           "At Scarlet Field, the far end of the canyon, the Red Ribbon flying battleship Crimson Sovereign is fuelling to carry him and the drives to Zorvath.",
           "The resistance is fighting its way up the canyon on foot. Kenji has a stolen gunship, one simulator lesson, and maybe half an hour."
         ] },
@@ -46702,17 +46704,18 @@ void main() {
           "Nobody on Earth can beat him. But a few soldiers might keep him busy long enough for the evacuation columns to get out."
         ] },
         m10b: { arts: ["story/m10xa.jpg", "story/m10xb.jpg"], lines: [
-          "North City's columns got out. Zorvath didn't chase them. He went back up, and gave a simpler order: burn the city from orbit.",
+          "North City's columns got out \u2014 two million people now in open camps on the southern plain. Zorvath didn't chase them. He went back up, and gave a simpler order: burn the camps from orbit.",
           "High above Earth, the Frost Demon Lord Kryost is charging three bombardment lances. Nothing on the ground can reach them. Nobody on Earth can fly that high.",
           "Except one. Okran \u2014 Tarra's brother, a Saiyan who wore Frieza's armour for twenty years \u2014 has just walked out on the empire. He is already up there."
         ] },
         m11: { arts: ["story/m11a.jpg", "story/m11b.jpg"], lines: [
           "North City's people escaped. Sergeant Mara Voss did not.",
           "The lances are dust, and Zorvath's flagship lost its shields with them. The Galactic Patrol can put one boarding party aboard \u2014 once.",
-          "Kenji, Tarra and Quarro are going up. If the flagship's reactor goes, the whole splinter fleet loses its heart."
+          "Kenji, Tarra and Quarro are going up. Master Lin Shui \u2014 the old martial artist who has hidden the resistance since the first night \u2014 came to the launch pad to see them off.",
+          "Okran is already up there, keeping the hangar door open. If the flagship's reactor goes, the whole splinter fleet loses its heart."
         ] },
         m12: { arts: ["story/m12a.jpg", "story/m12b.jpg"], lines: [
-          "The flagship fell out of the sky in flames. Zorvath's escape pod came down in the Diablo Wastes, where this war began.",
+          "The flagship fell out of the sky in flames. Zorvath's escape pod came down in the Diablo Wastes, where Earth first held the line.",
           "Wounded and furious, the Admiral is pulling every scrap of power he has left out of the wreckage.",
           "There is no one else coming. This is the last line of Earth."
         ] }
@@ -46772,7 +46775,7 @@ void main() {
         // A barricade that stops short of the wall beside it is not a barricade. Once the level exists, close any gap of a few
         // metres between each end and the nearest solid thing (kerbs, pavements, the slot beside a building).
         fitBlocks() {
-          const W2 = G.world;
+          const W3 = G.world;
           let n = 0;
           for (const b of (this.blocks || []).slice()) {
             if (b.style === "sandbag" || b.h < 3) continue;
@@ -46781,7 +46784,7 @@ void main() {
               const ex = b.x + ax * sd * (b.len / 2 + 0.05), ez = b.z + az * sd * (b.len / 2 + 0.05);
               let t = 99;
               for (const y of [0.8, 1.8]) for (const off of [-0.9, 0, 0.9]) {
-                const hit = W2.raycast(V3(ex + az * off, y, ez + ax * off), V3(ax * sd, 0, az * sd), 12);
+                const hit = W3.raycast(V3(ex + az * off, y, ez + ax * off), V3(ax * sd, 0, az * sd), 12);
                 t = Math.min(t, hit ? hit.t : 99);
               }
               if (t < 0.35 || t > 9) continue;
@@ -46792,7 +46795,7 @@ void main() {
           }
           this.fitted = true;
           this.fitCount = n;
-          W2.gridDirty = true;
+          W3.gridDirty = true;
         },
         update(dt) {
           const P2 = G.player;
@@ -46844,7 +46847,7 @@ void main() {
         },
         // sliding door / gate. axis 'x' = door spans along X (blocks movement in Z)
         door(x, z, width, height, axis, opts = {}) {
-          const W2 = G.world, thick = 0.8;
+          const W3 = G.world, thick = 0.8;
           const col = opts.key ? KEYC[opts.key] : 9079440;
           const hex = "#" + col.toString(16).padStart(6, "0");
           const leafTex = canvasTex(64, 64, (c2, w, h) => {
@@ -46900,7 +46903,7 @@ void main() {
           const gw = axis === "x" ? width : thick, gd = axis === "x" ? thick : width;
           const mesh = new three_module_exports.Group();
           mesh.position.set(x, height / 2, z);
-          W2.root.add(mesh);
+          W3.root.add(mesh);
           const leaves = Math.max(2, Math.round(width / Math.max(3, height * 0.7))), lw = width / leaves;
           for (let i = 0; i < leaves; i++) {
             const o = -width / 2 + lw * (i + 0.5);
@@ -46923,7 +46926,7 @@ void main() {
           }
           thr.rotation.x = -Math.PI / 2;
           thr.position.set(x, 0.03, z);
-          W2.root.add(thr);
+          W3.root.add(thr);
           const fm = new three_module_exports.MeshStandardMaterial({ color: 2763312, metalness: 0.7, roughness: 0.4 });
           const strip = new three_module_exports.MeshBasicMaterial({ color: col });
           const lampMat = new three_module_exports.MeshBasicMaterial({ color: opts.startOpen ? 4259696 : 16724e3 });
@@ -46932,26 +46935,26 @@ void main() {
             const post = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, height + 1.5, 1.2), fm);
             post.position.set(px2, (height + 1.5) / 2, pz2);
             post.castShadow = true;
-            W2.root.add(post);
+            W3.root.add(post);
             const st = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, height + 1.2, 0.2), strip);
             st.position.set(px2, (height + 1.2) / 2, pz2);
             if (axis !== "x") st.rotation.y = Math.PI / 2;
-            W2.root.add(st);
-            W2.addCollider(px2 - 0.5, 0, pz2 - 0.6, px2 + 0.5, height + 1.5, pz2 + 0.6);
+            W3.root.add(st);
+            W3.addCollider(px2 - 0.5, 0, pz2 - 0.6, px2 + 0.5, height + 1.5, pz2 + 0.6);
             for (const f of [-1, 1]) {
               const lamp = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.34, 0.34, 0.34), lampMat);
               lamp.position.set(px2 + (axis === "x" ? 0 : f * 0.62), Math.min(height - 0.4, 2.6), pz2 + (axis === "x" ? f * 0.62 : 0));
-              W2.root.add(lamp);
+              W3.root.add(lamp);
             }
           }
           const lintel = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? width + 2 : 1.2, 1, axis === "x" ? 1.2 : width + 2), fm);
           lintel.position.set(x, height + 1, z);
-          W2.root.add(lintel);
-          const c = W2.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
+          W3.root.add(lintel);
+          const c = W3.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
           c.noDecor = true;
           let openK = 0, warnT = 0;
           if (opts.startOpen) {
-            W2.colliders.splice(W2.colliders.indexOf(c), 1);
+            W3.colliders.splice(W3.colliders.indexOf(c), 1);
             openK = 1;
             mesh.position.y = height * 1.5 - 0.3;
           }
@@ -46975,7 +46978,7 @@ void main() {
           });
           fieldMat.map.magFilter = three_module_exports.NearestFilter;
           const addField = (cx, cz, len) => {
-            const y0 = height + 1.5, up = W2.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22);
+            const y0 = height + 1.5, up = W3.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22);
             if (fh < 0.8) return;
             const g = new three_module_exports.PlaneGeometry(len, fh);
             const uv = g.attributes.uv;
@@ -46983,33 +46986,33 @@ void main() {
             const m = new three_module_exports.Mesh(g, fieldMat);
             m.position.set(cx, y0 + fh / 2, cz);
             if (!ax) m.rotation.y = Math.PI / 2;
-            W2.root.add(m);
+            W3.root.add(m);
             const fc = { min: V3(cx - (ax ? len / 2 : 0.4), y0, cz - (ax ? 0.4 : len / 2)), max: V3(cx + (ax ? len / 2 : 0.4), y0 + fh, cz + (ax ? 0.4 : len / 2)), field: true };
             fields.push({ m, fc });
             if (!d.open) {
-              W2.colliders.push(fc);
-              W2.gridDirty = true;
+              W3.colliders.push(fc);
+              W3.gridDirty = true;
             } else m.visible = false;
           };
           const setFields = (on) => {
             for (const f of fields) {
               f.m.visible = on;
-              const i = W2.colliders.indexOf(f.fc);
-              if (on && i < 0) W2.colliders.push(f.fc);
-              if (!on && i >= 0) W2.colliders.splice(i, 1);
+              const i = W3.colliders.indexOf(f.fc);
+              if (on && i < 0) W3.colliders.push(f.fc);
+              if (!on && i >= 0) W3.colliders.splice(i, 1);
             }
-            W2.gridDirty = true;
+            W3.gridDirty = true;
           };
           const bypass = () => {
-            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W2.colliders.includes(cc));
-            for (const cc of added) W2.colliders.push(cc);
-            W2.gridDirty = true;
+            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W3.colliders.includes(cc));
+            for (const cc of added) W3.colliders.push(cc);
+            W3.gridDirty = true;
             const p = V3(), s1 = (px2, pz2) => {
-              if (Math.abs(px2) > W2.S || Math.abs(pz2) > W2.S) return true;
+              if (Math.abs(px2) > W3.S || Math.abs(pz2) > W3.S) return true;
               p.set(px2, 0.7, pz2);
-              if (W2.solidAt(p)) return true;
+              if (W3.solidAt(p)) return true;
               p.y = 1.6;
-              return !!W2.solidAt(p);
+              return !!W3.solidAt(p);
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const A = [Math.round(x + az * 3), Math.round(z + ax * 3)], B = [Math.round(x - az * 3), Math.round(z - ax * 3)];
@@ -47033,20 +47036,20 @@ void main() {
               path = [];
               for (let i = found; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) path.push(q[i]);
             }
-            for (const cc of added) W2.colliders.splice(W2.colliders.indexOf(cc), 1);
-            W2.gridDirty = true;
+            for (const cc of added) W3.colliders.splice(W3.colliders.indexOf(cc), 1);
+            W3.gridDirty = true;
             return path;
           };
           const guard = () => {
-            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W2.colliders.includes(cc));
-            for (const cc of added) W2.colliders.push(cc);
-            W2.gridDirty = true;
+            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W3.colliders.includes(cc));
+            for (const cc of added) W3.colliders.push(cc);
+            W3.gridDirty = true;
             const p = V3(), s1 = (px2, pz2) => {
-              if (Math.abs(px2) > W2.S || Math.abs(pz2) > W2.S) return true;
+              if (Math.abs(px2) > W3.S || Math.abs(pz2) > W3.S) return true;
               p.set(px2, 0.7, pz2);
-              if (W2.solidAt(p)) return true;
+              if (W3.solidAt(p)) return true;
               p.y = 1.6;
-              return !!W2.solidAt(p);
+              return !!W3.solidAt(p);
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const flood = (sx, sz) => {
@@ -47063,10 +47066,10 @@ void main() {
               return seen;
             };
             const A = flood(Math.round(x + az * 3), Math.round(z + ax * 3)), B = flood(Math.round(x - az * 3), Math.round(z - ax * 3));
-            for (const cc of added) W2.colliders.splice(W2.colliders.indexOf(cc), 1);
-            W2.gridDirty = true;
+            for (const cc of added) W3.colliders.splice(W3.colliders.indexOf(cc), 1);
+            W3.gridDirty = true;
             if (A.size < 4 || B.size < 4) return;
-            const list = W2.colliders.filter((o) => !o.field && !o.terrain && o !== c && o.max.y < 30 && o.max.y > 1.4 && o.min.y < 1 && o.max.x - o.min.x < 90 && o.max.z - o.min.z < 90);
+            const list = W3.colliders.filter((o) => !o.field && !o.terrain && o !== c && o.max.y < 30 && o.max.y > 1.4 && o.min.y < 1 && o.max.x - o.min.x < 90 && o.max.z - o.min.z < 90);
             for (const o of list) {
               const x0 = Math.floor(o.min.x) - 1, x1 = Math.ceil(o.max.x) + 1, z0 = Math.floor(o.min.z) - 1, z1 = Math.ceil(o.max.z) + 1;
               let hA = false, hB = false;
@@ -47081,24 +47084,24 @@ void main() {
                 if (B.has(k)) hB = true;
               }
               if (!hA || !hB) continue;
-              const cx = (o.min.x + o.max.x) / 2, cz = (o.min.z + o.max.z) / 2, y0 = o.max.y, up = W2.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 50), top = Math.min(46, up ? y0 + up.t - 0.05 : 46), fh = top - y0;
+              const cx = (o.min.x + o.max.x) / 2, cz = (o.min.z + o.max.z) / 2, y0 = o.max.y, up = W3.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 50), top = Math.min(46, up ? y0 + up.t - 0.05 : 46), fh = top - y0;
               if (fh < 1.5) continue;
               p.set(cx, y0 + 1, cz);
-              W2.gridDirty = true;
-              const ab = W2.solidAt(p);
+              W3.gridDirty = true;
+              const ab = W3.solidAt(p);
               if (ab && ab.field) continue;
               const sx = o.max.x - o.min.x, sz = o.max.z - o.min.z, m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(sx, fh, sz), fieldMat);
               const g = m.geometry, uv = g.attributes.uv, nrm = g.attributes.normal;
               for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (Math.abs(nrm.getX(i)) > 0.5 ? sz : sx) / 2, uv.getY(i) * fh / 2);
               m.position.set(cx, y0 + fh / 2, cz);
-              W2.root.add(m);
+              W3.root.add(m);
               const fc = { min: V3(o.min.x, y0, o.min.z), max: V3(o.max.x, top, o.max.z), field: true };
               fields.push({ m, fc });
-              if (!d.open) W2.colliders.push(fc);
+              if (!d.open) W3.colliders.push(fc);
               else m.visible = false;
               d.guards = (d.guards || 0) + 1;
             }
-            W2.gridDirty = true;
+            W3.gridDirty = true;
           };
           const seal = () => {
             if (opts.noSeal) return;
@@ -47121,14 +47124,14 @@ void main() {
                   best = along;
                 }
               }
-              if (best === null || bd > 1 || Math.abs(best - mid) > 70) {
+              if (best === null || bd > 1.5 || Math.abs(best - mid) > W3.S * 2) {
                 console.warn("door still bypassable", x, z);
                 return;
               }
               const o = V3(ax ? best : line, 1.2, ax ? line : best);
               let lo = best, hi = best;
               for (const sd of [-1, 1]) {
-                const hit = W2.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4;
+                const hit = W3.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4;
                 if (sd < 0) lo = best - t;
                 else hi = best + t;
               }
@@ -47137,15 +47140,15 @@ void main() {
                 else hi = mid - width / 2 - 0.98;
               }
               const len = hi - lo, cc = (lo + hi) / 2, cx = ax ? cc : line, cz = ax ? line : cc;
-              W2.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
+              W3.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
               const cap = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(ax ? len : 1, 0.3, ax ? 1 : len), fm);
               cap.position.set(cx, wh + 0.15, cz);
-              W2.root.add(cap);
+              W3.root.add(cap);
               const band = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(ax ? len : 0.86, 0.5, ax ? 0.86 : len), strip);
               band.position.set(cx, wh - 0.6, cz);
-              W2.root.add(band);
+              W3.root.add(band);
               addField(cx, cz, len);
-              W2.gridDirty = true;
+              W3.gridDirty = true;
               d.wings = (d.wings || 0) + 1;
             }
             if (bypass()) console.warn("door still bypassable", x, z);
@@ -47173,8 +47176,8 @@ void main() {
               this.locked = true;
               openK = 0;
               mesh.position.y = height / 2;
-              W2.colliders.push(c);
-              W2.gridDirty = true;
+              W3.colliders.push(c);
+              W3.gridDirty = true;
               SFX.play("clang", mesh.position, 1);
               G.shake = Math.max(G.shake, 0.3);
               FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5);
@@ -47186,9 +47189,9 @@ void main() {
               this.open = true;
               SFX.play("clang", mesh.position, 0.8);
               SFX.play("objective");
-              const i = W2.colliders.indexOf(c);
-              if (i >= 0) W2.colliders.splice(i, 1);
-              W2.gridDirty = true;
+              const i = W3.colliders.indexOf(c);
+              if (i >= 0) W3.colliders.splice(i, 1);
+              W3.gridDirty = true;
               opts.onOpen && opts.onOpen();
             },
             update(dt, P2) {
@@ -47219,10 +47222,10 @@ void main() {
         },
         // destructible wall hiding something; any damage type breaks it
         breakWall(x, y, z, w, h, d, onBreak) {
-          const W2 = G.world;
+          const W3 = G.world;
           const m = new three_module_exports.MeshStandardMaterial({ map: crackTex(), roughness: 0.95 });
-          W2.addBox(x, y, z, w, h, d, m, { hp: 45, debrisColor: 10129536, tile: 3 });
-          const dd = W2.destructibles[W2.destructibles.length - 1];
+          W3.addBox(x, y, z, w, h, d, m, { hp: 45, debrisColor: 10129536, tile: 3 });
+          const dd = W3.destructibles[W3.destructibles.length - 1];
           dd.onDestroy = () => {
             FX.puff(dd.pos, 12, [0.6, 0.55, 0.5], 2);
             onBreak && onBreak();
@@ -47257,7 +47260,7 @@ void main() {
         },
         // enterable interior: walls with openings, ceiling, interior lights. openings: [{side:'n'|'s'|'e'|'w', at:offset, w, h}]
         room(cx, cz, w, d, h, openings = [], opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const Y = opts.y || 0;
           const wallM = opts.wallMat || new three_module_exports.MeshStandardMaterial({ map: pxConcrete("#" + new three_module_exports.Color(opts.color || 13156528).getHexString()), roughness: 0.85 });
           const floorM = new three_module_exports.MeshStandardMaterial({ map: pxTileFloor().clone(), roughness: 0.7 });
@@ -47267,7 +47270,7 @@ void main() {
           fl.rotation.x = -Math.PI / 2;
           fl.position.set(cx, Y + 0.08, cz);
           fl.receiveShadow = true;
-          W2.root.add(fl);
+          W3.root.add(fl);
           const T = 0.6;
           const sides = { n: { z: cz - d / 2, len: w, axis: "x" }, s: { z: cz + d / 2, len: w, axis: "x" }, w: { x: cx - w / 2, len: d, axis: "z" }, e: { x: cx + w / 2, len: d, axis: "z" } };
           for (const [k, s] of Object.entries(sides)) {
@@ -47282,22 +47285,22 @@ void main() {
             segs.push([cur, s.len / 2, 0, h]);
             for (const [a, b, y0, y1] of segs) {
               if (b - a < 0.05 || y1 - y0 < 0.05) continue;
-              const L5 = b - a, mid = (a + b) / 2;
-              if (s.axis === "x") W2.addBox(cx + mid, Y + y0, s.z, L5, y1 - y0, T, wallM, { tile: 4 });
-              else W2.addBox(s.x, Y + y0, cz + mid, T, y1 - y0, L5, wallM, { tile: 4 });
+              const L6 = b - a, mid = (a + b) / 2;
+              if (s.axis === "x") W3.addBox(cx + mid, Y + y0, s.z, L6, y1 - y0, T, wallM, { tile: 4 });
+              else W3.addBox(s.x, Y + y0, cz + mid, T, y1 - y0, L6, wallM, { tile: 4 });
             }
           }
-          const roof = opts.noRoof ? null : W2.addBox(cx, Y + h, cz, w + T, 0.6, d + T, opts.roofMat || wallM, { tile: 4 });
+          const roof = opts.noRoof ? null : W3.addBox(cx, Y + h, cz, w + T, 0.6, d + T, opts.roofMat || wallM, { tile: 4 });
           const lightM = new three_module_exports.MeshBasicMaterial({ color: 16774877 });
           for (let i = 0; i < Math.max(1, Math.round(w * d / 120)); i++) {
             const lx = cx + rand(-w, w) * 0.3, lz = cz + rand(-d, d) * 0.3;
             const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.4, 0.12, 0.5), lightM);
             p.position.set(lx, Y + h - 0.08, lz);
-            W2.root.add(p);
+            W3.root.add(p);
             if (i < 2 && !opts.dark) {
               const l = new three_module_exports.PointLight(opts.light || 16773328, opts.lightI || 10, Math.max(w, d) * 0.9, 1.4);
               l.position.set(lx, Y + h - 0.6, lz);
-              W2.root.add(l);
+              W3.root.add(l);
               if (opts.flicker) Level.items.push({ done: false, update() {
                 l.intensity = Math.random() < 0.06 ? 0.5 : (opts.lightI || 10) * (0.8 + Math.random() * 0.2);
               } });
@@ -47307,13 +47310,13 @@ void main() {
         },
         // hidden monster closet: a panel hides enemies until open() is called (or the player trips the trigger)
         closet(x, z, axis, types, n, opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const pw = opts.w || 4, ph = opts.h || 3.5;
           const m = new three_module_exports.MeshStandardMaterial({ color: opts.color || 14209216, roughness: 0.8 });
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? pw : 0.5, ph, axis === "x" ? 0.5 : pw), m);
           mesh.position.set(x, ph / 2, z);
-          W2.root.add(mesh);
-          const c = W2.addCollider(x - (axis === "x" ? pw / 2 : 0.25), 0, z - (axis === "x" ? 0.25 : pw / 2), x + (axis === "x" ? pw / 2 : 0.25), ph, z + (axis === "x" ? 0.25 : pw / 2));
+          W3.root.add(mesh);
+          const c = W3.addCollider(x - (axis === "x" ? pw / 2 : 0.25), 0, z - (axis === "x" ? 0.25 : pw / 2), x + (axis === "x" ? pw / 2 : 0.25), ph, z + (axis === "x" ? 0.25 : pw / 2));
           c.noDecor = true;
           const behind = V3(x + (axis === "x" ? 0 : (opts.dir || 1) * 2), 0, z + (axis === "x" ? (opts.dir || 1) * 2 : 0));
           const it = {
@@ -47323,13 +47326,13 @@ void main() {
               if (this.opened) return;
               this.opened = true;
               this.done = true;
-              const i = W2.colliders.indexOf(c);
-              if (i >= 0) W2.colliders.splice(i, 1);
-              W2.gridDirty = true;
+              const i = W3.colliders.indexOf(c);
+              if (i >= 0) W3.colliders.splice(i, 1);
+              W3.gridDirty = true;
               FX.explosion(mesh.position.clone(), 2.5, { silent: true });
               FX.puff(mesh.position, 10, [0.6, 0.55, 0.5], 1.5);
               SFX.play("debris", mesh.position);
-              W2.root.remove(mesh);
+              W3.root.remove(mesh);
               for (let k = 0; k < n; k++) {
                 const a = spawn(Array.isArray(types) ? types[k % types.length] : types, behind.clone().add(V3(rand(-1.2, 1.2), 0, rand(-1.2, 1.2))));
                 a.alertNow && a.alertNow();
@@ -47344,7 +47347,7 @@ void main() {
         },
         // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
         blockade(x, z, len, axis, h = 4.5, style = "rubble", fill2 = false) {
-          const W2 = G.world;
+          const W3 = G.world;
           if (!fill2) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
           const conc = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95 }), burnt = new three_module_exports.MeshStandardMaterial({ color: 2893862, roughness: 1, flatShading: true });
           const sand = new three_module_exports.MeshStandardMaterial({ color: 11573352, roughness: 1 });
@@ -47360,33 +47363,33 @@ void main() {
               rb.position.set(px2 + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz2 + rand(-0.6, 0.6));
               rb.rotation.set(rand(0, 3), rand(0, 3), 0);
               rb.castShadow = true;
-              W2.root.add(rb);
+              W3.root.add(rb);
             }
           }
           const hh = style === "sandbag" ? 1.5 : h, hw = style === "sandbag" ? 0.6 : 1.2;
-          if (axis === "x") W2.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
-          else W2.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
+          if (axis === "x") W3.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
+          else W3.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
         },
         // simple steps up to a ledge (accessible route; grapple/jet are faster)
         stairs(x, z, dirX, dirZ, height, width = 3) {
-          const W2 = G.world;
+          const W3 = G.world;
           const m = new three_module_exports.MeshStandardMaterial({ color: 10131086, roughness: 0.9 });
           const steps = Math.ceil(height / 0.5);
           for (let i = 0; i < steps; i++) {
             const px2 = x + dirX * i * 0.8, pz2 = z + dirZ * i * 0.8;
-            W2.addBox(px2, 0, pz2, dirX ? 0.8 : width, (i + 1) * 0.5, dirZ ? 0.8 : width, m, { tile: 2 });
+            W3.addBox(px2, 0, pz2, dirX ? 0.8 : width, (i + 1) * 0.5, dirZ ? 0.8 : width, m, { tile: 2 });
           }
         },
         // Saiyan-style attack pod: streaks in from the sky, craters, cracks open, an enemy climbs out
         podDrop(at, type, opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const from = at.clone().add(V3(rand(-40, 40), 120, rand(-40, 40)));
           if (!opts.noTele) FX.teleCircle(at, 2.2, 1, 16724064);
           const podM = Level._podM || (Level._podM = new three_module_exports.MeshStandardMaterial({ color: 15790320, roughness: 0.3, metalness: 0.4 }));
           const winM = Level._winM || (Level._winM = new three_module_exports.MeshBasicMaterial({ color: 12591200 }));
           const pod = podMesh(podM, winM);
           pod.position.copy(from);
-          W2.root.add(pod);
+          W3.root.add(pod);
           const dur = opts.dur || 1;
           return Tasks.run((function* () {
             let t = 0;
@@ -47404,7 +47407,7 @@ void main() {
             FX.explosion(at.clone().setY(0.8), 4, { color: [1, 0.6, 0.3] });
             FX.shockwave && FX.shockwave(at, 8, 16755302, 0.5);
             G.shake = Math.max(G.shake, 0.4 / Math.max(1, G.camera.position.distanceTo(at) / 15));
-            crater(W2, at.x, at.z, 3, W2.root);
+            crater(W3, at.x, at.z, 3, W3.root);
             if (opts.radius !== 0 && G.combat !== void 0) {
             }
             if (type) {
@@ -47436,10 +47439,10 @@ void main() {
         },
         // canyon / cliff wall: rock box + boulder silhouette on top
         cliff(x0, z0, x1, z1, h, opts = {}) {
-          const W2 = G.world, m = this.rock();
+          const W3 = G.world, m = this.rock();
           this.box(x0, z0, x1, z1, h, m, { tile: 6 });
           if (!opts.plain) queueCliff(x0, z0, x1, z1, h, m);
-          const bm = W2.boulderMat || m;
+          const bm = W3.boulderMat || m;
           const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
           const n = Math.ceil(len / 5);
           for (let i = 0; i < n; i++) {
@@ -47450,7 +47453,7 @@ void main() {
             b.position.set(x + rand(-1, 1), h + rand(-1, s * 0.6), z + rand(-1, 1));
             b.rotation.set(rand(0, 3), rand(0, 3), 0);
             b.castShadow = true;
-            W2.root.add(b);
+            W3.root.add(b);
           }
           if (!opts.noBase) for (let i = 0; i < n; i++) {
             const t = rand(0, 1);
@@ -47459,7 +47462,7 @@ void main() {
             const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), bm);
             b.position.set(x, s * 0.4, z);
             b.rotation.set(rand(0, 3), rand(0, 3), 0);
-            W2.root.add(b);
+            W3.root.add(b);
           }
         },
         // spawn a group at explicit points (no random placement through walls)
@@ -47469,11 +47472,11 @@ void main() {
         // walk an actor along waypoints (no navmesh: authored routes)
         walk(a, pts4, done) {
           let i = 0, best = 1e9, t = 0, tries = 0, backing = false;
-          const W2 = { done: false };
+          const W3 = { done: false };
           const next = () => {
             backing = false;
             if (i >= pts4.length) {
-              W2.done = true;
+              W3.done = true;
               done && done(a);
               return;
             }
@@ -47482,9 +47485,9 @@ void main() {
             best = 1e9;
             t = 0;
           };
-          W2.update = (dt) => {
+          W3.update = (dt) => {
             if (a.dead || a.removed || !a.goal) {
-              W2.done = a.dead || a.removed;
+              W3.done = a.dead || a.removed;
               return;
             }
             const d = Math.hypot(a.pos.x - a.goal.x, a.pos.z - a.goal.z);
@@ -47514,19 +47517,19 @@ void main() {
           };
           a.follow = null;
           next();
-          this.items.push(W2);
+          this.items.push(W3);
         },
         // moving platform / lift: carries the player because collide() snaps onto tops that rise < step per frame
         lift(x, z, w, d, y0, y1, opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const m = opts.mat || this.metal([120, 118, 130]);
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, 0.5, d), m);
           mesh.castShadow = mesh.receiveShadow = true;
-          W2.root.add(mesh);
+          W3.root.add(mesh);
           const stripe = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w + 0.05, 0.12, d + 0.05), new three_module_exports.MeshBasicMaterial({ color: opts.color || 16760864 }));
           mesh.add(stripe);
           stripe.position.y = 0.2;
-          const c = W2.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
+          const c = W3.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
           c.noDecor = true;
           let y = y0, target = y0, waitT = 0;
           const it = {
@@ -47569,7 +47572,7 @@ void main() {
                   P2.pos.y = Math.max(P2.pos.y, y);
                   if (P2.vel.y < 0) P2.vel.y = 0;
                 }
-                if (Math.abs(target - y) < 0.01) W2.gridDirty = true;
+                if (Math.abs(target - y) < 0.01) W3.gridDirty = true;
               }
               mesh.position.set(x, y - 0.25, z);
             }
@@ -47580,16 +47583,16 @@ void main() {
         },
         // damaging floor: acid / fire / electric. Toggleable (electric floors pulse)
         hazard(x, z, w, d, dps, opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const col = opts.color || (opts.type === "fire" ? 16736288 : opts.type === "electric" ? 6340863 : 6356800);
           const m = new three_module_exports.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false });
           const pl = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, d), m);
           pl.rotation.x = -Math.PI / 2;
           pl.position.set(x, (opts.y || 0) + 0.06, z);
-          W2.root.add(pl);
+          W3.root.add(pl);
           const light2 = new three_module_exports.PointLight(col, 4, Math.max(w, d));
           light2.position.set(x, (opts.y || 0) + 1.5, z);
-          W2.root.add(light2);
+          W3.root.add(light2);
           let tick = 0;
           const it = { done: false, on: true, mesh: pl, update(dt, P2) {
             if (opts.pulse) {
@@ -47623,13 +47626,13 @@ void main() {
         },
         // building that collapses into the street (shrinking arena): telegraph shake, sink + dust, leaves a rubble block
         collapse(x, z, w, d, h, opts = {}) {
-          const W2 = G.world;
+          const W3 = G.world;
           const m = opts.mat || new three_module_exports.MeshStandardMaterial({ color: 14209216, roughness: 0.8 });
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, h, d), m);
           mesh.position.set(x, h / 2, z);
           mesh.castShadow = mesh.receiveShadow = true;
-          W2.root.add(mesh);
-          const c = W2.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+          W3.root.add(mesh);
+          const c = W3.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
           c.noDecor = true;
           return { mesh, *fall(dir = V3(0, 0, 1)) {
             SFX.play("distantBoom", mesh.position, 1);
@@ -47661,16 +47664,16 @@ void main() {
               P2.pos.x += (P2.pos.x > fx ? 1 : -1) * (fw / 2 + 1) * (dir.x ? 0 : 1);
               P2.pos.z += (P2.pos.z > fz ? 1 : -1) * (fd / 2 + 1) * (dir.z ? 0 : 1);
             }
-            const i = W2.colliders.indexOf(c);
-            if (i >= 0) W2.colliders.splice(i, 1);
-            W2.addCollider(fx - fw / 2, 0, fz - fd / 2, fx + fw / 2, Math.min(w, d) * 0.9, fz + fd / 2);
-            crater(W2, fx, fz, Math.max(fw, fd) * 0.4, W2.root);
-            W2.fires.push({ p: V3(fx, 2, fz), s: 3, t: 0 });
+            const i = W3.colliders.indexOf(c);
+            if (i >= 0) W3.colliders.splice(i, 1);
+            W3.addCollider(fx - fw / 2, 0, fz - fd / 2, fx + fw / 2, Math.min(w, d) * 0.9, fz + fd / 2);
+            crater(W3, fx, fz, Math.max(fw, fd) * 0.4, W3.root);
+            W3.fires.push({ p: V3(fx, 2, fz), s: 3, t: 0 });
           } };
         },
         // rotating alarm beacons; on(true/false)
         alarm(points) {
-          const W2 = G.world;
+          const W3 = G.world;
           const lights = points.map((p) => {
             const g = new three_module_exports.Group();
             const l = new three_module_exports.SpotLight(16719888, 0, 30, 0.5, 0.5);
@@ -47683,7 +47686,7 @@ void main() {
             const bulb = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.3, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 6295568 }));
             g.add(bulb);
             g.position.copy(p);
-            W2.root.add(g);
+            W3.root.add(g);
             return { g, l, bulb };
           });
           const it = {
@@ -47773,12 +47776,12 @@ void main() {
 
   // src/m1.js
   function layout() {
-    const W2 = G.world, L5 = Level;
+    const W3 = G.world, L6 = Level;
     const conc = new three_module_exports.MeshStandardMaterial({ color: 9078912, roughness: 0.9 }), olive = new three_module_exports.MeshStandardMaterial({ color: 4872754, roughness: 0.7 }), red = new three_module_exports.MeshStandardMaterial({ color: 11541012, roughness: 0.6 });
-    L5.blockade(-8, 86, 10, "x", 2, "sandbag");
-    L5.blockade(8, 86, 10, "x", 2, "sandbag");
-    W2.addBox(-8, 0, 96, 5, 9, 5, olive, { tile: 4 });
-    W2.addBox(-8, 9, 96, 6.5, 0.5, 6.5, conc);
+    L6.blockade(-8, 86, 10, "x", 2, "sandbag");
+    L6.blockade(8, 86, 10, "x", 2, "sandbag");
+    W3.addBox(-8, 0, 96, 5, 9, 5, olive, { tile: 4 });
+    W3.addBox(-8, 9, 96, 6.5, 0.5, 6.5, conc);
     const tank = new three_module_exports.Group();
     const hull = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(3.6, 1.4, 6), olive);
     hull.position.y = 1.1;
@@ -47803,10 +47806,10 @@ void main() {
     tank.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W2.root.add(tank);
-    W2.addCollider(5, 0, 95, 9, 2.8, 101);
-    L5.blockade(-21, 90, 40, "z", 5);
-    L5.blockade(21, 90, 40, "z", 5);
+    W3.root.add(tank);
+    W3.addCollider(5, 0, 95, 9, 2.8, 101);
+    L6.blockade(-21, 90, 40, "z", 5);
+    L6.blockade(21, 90, 40, "z", 5);
     const towerG = new three_module_exports.Group();
     towerG.position.set(-13, 0, 47);
     towerG.rotation.order = "YXZ";
@@ -47838,11 +47841,11 @@ void main() {
     towerG.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W2.root.add(towerG);
-    const towerCol = W2.addCollider(-17, 0, 43, -9, 30, 51);
-    L5.sign("CAPSULE CORP. EAST", V3(-8.8, 5, 47), "#ffffff", 0.8).rotation.y = Math.PI / 2;
+    W3.root.add(towerG);
+    const towerCol = W3.addCollider(-17, 0, 43, -9, 30, 51);
+    L6.sign("CAPSULE CORP. EAST", V3(-8.8, 5, 47), "#ffffff", 0.8).rotation.y = Math.PI / 2;
     const collapseTower = () => Tasks.run((function* () {
-      W2.addCollider(-9, 0, 47, 9, 7, 49);
+      W3.addCollider(-9, 0, 47, 9, 7, 49);
       FX.explosion(V3(-10, 2, 47), 6);
       SFX.play("bigExplosion", V3(-10, 2, 47));
       G.shake = 0.9;
@@ -47860,46 +47863,46 @@ void main() {
         if (Math.random() < 0.5) FX.debris.spawn(V3(-13 + rand(-2, 6), rand(4, 20) * (1 - k), 47 + rand(-3, 3)), V3(rand(-3, 6), rand(0, 4), rand(-3, 3)), rand(0.3, 0.9), 15260872);
         yield null;
       }
-      const i = W2.colliders.indexOf(towerCol);
-      if (i >= 0) W2.colliders.splice(i, 1);
-      W2.gridDirty = true;
+      const i = W3.colliders.indexOf(towerCol);
+      if (i >= 0) W3.colliders.splice(i, 1);
+      W3.gridDirty = true;
       G.shake = 1.6;
       SFX.play("bigExplosion", V3(0, 2, 42));
       FX.explosion(V3(8, 2, 40), 8);
       for (let n = 0; n < 10; n++) FX.puff(V3(rand(-14, 16), rand(0.5, 3), 40 + rand(-8, 8)), 16, [0.62, 0.58, 0.52], 4);
-      L5.blockade(0, 48, 18, "x", 7);
-      L5.blockade(0, 32, 18, "x", 7);
-      L5.blockade(-11, 40, 18, "z", 7);
-      W2.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+      L6.blockade(0, 48, 18, "x", 7);
+      L6.blockade(0, 32, 18, "x", 7);
+      L6.blockade(-11, 40, 18, "z", 7);
+      W3.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
     })());
-    L5.room(20, 60, 23, 23, 6, [{ side: "w", at: 0, w: 4 }, { side: "n", at: -1, w: 4 }], { color: 15787208, light: 16774368 });
+    L6.room(20, 60, 23, 23, 6, [{ side: "w", at: 0, w: 4 }, { side: "n", at: -1, w: 4 }], { color: 15787208, light: 16774368 });
     const shelfM = new three_module_exports.MeshStandardMaterial({ color: 13647920, roughness: 0.6 }), goods = [15777840, 4235488, 5292128, 15757456].map((c) => new three_module_exports.MeshStandardMaterial({ color: c }));
     for (let r = 0; r < 3; r++) {
       const z = 54 + r * 4;
-      W2.addBox(22, 0, z, 10, 1.8, 1, shelfM, { tile: 2 });
+      W3.addBox(22, 0, z, 10, 1.8, 1, shelfM, { tile: 2 });
       for (let k = 0; k < 8; k++) {
         const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.8, 0.5, 0.5), pick(goods));
         b.position.set(18 + k * 1.1, 1.95, z);
-        W2.root.add(b);
+        W3.root.add(b);
       }
     }
-    W2.addBox(12.5, 0, 52, 1.2, 1.1, 4, conc, { tile: 2 });
-    W2.addBox(10.4, 0, 66, 3.2, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W2.addBox(19.5, 0, 66, 7, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W2.addBox(28.75, 0, 66, 5.5, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W2.addBox(14, 3.5, 66, 4, 2.5, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W2.addBox(24.5, 3, 66, 3, 3, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    L5.breakWall(24.5, 0, 66, 3, 3, 0.6);
-    const closet = L5.closet(14, 66, "x", ["saibaman"], 4, { dir: 1, w: 4, h: 3.5, color: 15787208 });
-    L5.secret(V3(24, 0, 69), 2.5, () => {
+    W3.addBox(12.5, 0, 52, 1.2, 1.1, 4, conc, { tile: 2 });
+    W3.addBox(10.4, 0, 66, 3.2, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W3.addBox(19.5, 0, 66, 7, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W3.addBox(28.75, 0, 66, 5.5, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W3.addBox(14, 3.5, 66, 4, 2.5, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W3.addBox(24.5, 3, 66, 3, 3, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    L6.breakWall(24.5, 0, 66, 3, 3, 0.6);
+    const closet = L6.closet(14, 66, "x", ["saibaman"], 4, { dir: 1, w: 4, h: 3.5, color: 15787208 });
+    L6.secret(V3(24, 0, 69), 2.5, () => {
       Pickups.spawn("senzu", V3(26, 1, 69.5), { life: 1e9, vel: V3() });
     });
-    L5.blockade(54, 40, 18, "z", 6);
-    L5.blockade(40, 56, 18, "x", 6);
-    W2.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 });
-    W2.addBox(54, 7, 32, 10, 0.4, 10, red);
-    for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W2.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
-    L5.stairs(38.6, 33, 1, 0, 7, 3);
+    L6.blockade(54, 40, 18, "z", 6);
+    L6.blockade(40, 56, 18, "x", 6);
+    W3.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 });
+    W3.addBox(54, 7, 32, 10, 0.4, 10, red);
+    for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W3.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
+    L6.stairs(38.6, 33, 1, 0, 7, 3);
     for (let i = 0; i < 3; i++) {
       const sh = new three_module_exports.Group();
       const roof = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(6, 0.3, 3), new three_module_exports.MeshStandardMaterial({ color: 3836632 }));
@@ -47912,38 +47915,38 @@ void main() {
       p2.position.x = 2.8;
       sh.add(p2);
       sh.position.set(28 + i * 8, 0, 50);
-      W2.root.add(sh);
+      W3.root.add(sh);
     }
-    W2.addBox(28, 0, 30, 4, 3.2, 0.5, conc, { tile: 2 });
-    W2.addBox(26.25, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
-    W2.addBox(29.75, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
-    W2.addBox(28, 3.2, 32, 4, 0.4, 4.5, red);
-    L5.breakWall(28, 0, 34, 3, 3.2, 0.5);
-    L5.secret(V3(28, 0, 32), 1.6, () => {
+    W3.addBox(28, 0, 30, 4, 3.2, 0.5, conc, { tile: 2 });
+    W3.addBox(26.25, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
+    W3.addBox(29.75, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
+    W3.addBox(28, 3.2, 32, 4, 0.4, 4.5, red);
+    L6.breakWall(28, 0, 34, 3, 3.2, 0.5);
+    L6.secret(V3(28, 0, 32), 1.6, () => {
       Pickups.spawn("intel", V3(28, 1, 31.5), { life: 1e9, data: "ff_orders", vel: V3() });
       Pickups.spawn("armor", V3(27, 1, 32.5), { life: 1e9, vel: V3() });
     });
-    const gate = L5.door(40, 14, 19, 6, "x", { key: "red" });
-    L5.blockade(52, 0, 18, "z", 7);
-    L5.blockade(27, 0, 10, "z", 4, "sandbag");
+    const gate = L6.door(40, 14, 19, 6, "x", { key: "red" });
+    L6.blockade(52, 0, 18, "z", 7);
+    L6.blockade(27, 0, 10, "z", 4, "sandbag");
     for (const z of [-3, 3]) {
       const tr = buildCar(z < 0 ? 11541012 : 14209216, true);
       tr.scale.set(1.3, 1.5, 1.6);
       tr.position.set(30, 0, z);
       tr.rotation.y = Math.PI / 2 + z * 0.08;
-      W2.root.add(tr);
-      W2.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
-      W2.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
+      W3.root.add(tr);
+      W3.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
+      W3.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
     }
-    L5.blockade(52, -40, 18, "z", 7);
-    L5.blockade(40, -52, 18, "x", 7);
-    L5.blockade(-12, -40, 18, "z", 7);
-    L5.blockade(0, -52, 18, "x", 7);
+    L6.blockade(52, -40, 18, "z", 7);
+    L6.blockade(40, -52, 18, "x", 7);
+    L6.blockade(-12, -40, 18, "z", 7);
+    L6.blockade(0, -52, 18, "x", 7);
     const busM = new three_module_exports.MeshStandardMaterial({ color: 15249440, roughness: 0.6 }), glass = new three_module_exports.MeshStandardMaterial({ color: 1714744, roughness: 0.2, metalness: 0.4 });
-    W2.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
-    W2.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
-    W2.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
-    L5.blockade(-30, 0, 18, "z", 7);
+    W3.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
+    W3.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
+    W3.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
+    L6.blockade(-30, 0, 18, "z", 7);
     const whiteT = pxConcrete("#ecebe4").clone();
     whiteT.repeat.set(0.25, 0.25);
     whiteT.needsUpdate = true;
@@ -47951,12 +47954,12 @@ void main() {
     const ring = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(6, 0.6, 8, 40), white);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(0, 0.6, 6);
-    W2.root.add(ring);
+    W3.root.add(ring);
     const water = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(5.6, 40), new three_module_exports.MeshStandardMaterial({ color: 3836624, roughness: 0.05, metalness: 0.5 }));
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, 0.5, 6);
-    W2.root.add(water);
-    W2.addBox(0, 0, 6, 2.4, 3.5, 2.4, white, { tile: 2 });
+    W3.root.add(water);
+    W3.addBox(0, 0, 6, 2.4, 3.5, 2.4, white, { tile: 2 });
     const statue = new three_module_exports.Group();
     const sm = new three_module_exports.MeshStandardMaterial({ color: 12099696, roughness: 0.4, metalness: 0.6 });
     const torso = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.7, 1.4, 4, 10), sm);
@@ -47987,7 +47990,7 @@ void main() {
     statue.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W2.root.add(statue);
+    W3.root.add(statue);
     const tower2 = new three_module_exports.Group();
     const tm = new three_module_exports.MeshStandardMaterial({ color: 16052454, roughness: 0.4 }), tg = new three_module_exports.MeshStandardMaterial({ color: 5937880, metalness: 0.5, roughness: 0.15, emissive: 662064 });
     const shaft = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(4, 52, 6, 24), tm);
@@ -48012,9 +48015,9 @@ void main() {
     tower2.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W2.root.add(tower2);
-    W2.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
-    L5.secret(V3(-8, 9.5, 96), 3, () => {
+    W3.root.add(tower2);
+    W3.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
+    L6.secret(V3(-8, 9.5, 96), 3, () => {
       Pickups.spawn("armor", V3(-8, 10.5, 95), { life: 1e9, vel: V3() });
       Pickups.spawn("ammo", V3(-7, 10.5, 97), { life: 1e9, vel: V3() });
       Pickups.spawn("ki", V3(-9, 10.5, 97), { life: 1e9, vel: V3() });
@@ -48320,9 +48323,9 @@ void main() {
 
   // src/battlefront.js
   function blocked(a, b) {
-    const W2 = G.world;
+    const W3 = G.world;
     _d2.subVectors(b, a);
-    for (const c of W2.colliders) {
+    for (const c of W3.colliders) {
       if (c.max.y < 1.5 || c.min.y > 30) continue;
       let t0 = 0, t1 = 1, ok = true;
       for (const ax of ["x", "y", "z"]) {
@@ -48348,7 +48351,7 @@ void main() {
     return false;
   }
   function battlefront(cfg = {}) {
-    const I = cfg.I ?? 1, dir = cfg.dir ?? -1, W2 = G.world, S = W2.S - 6;
+    const I = cfg.I ?? 1, dir = cfg.dir ?? -1, W3 = G.world, S = W3.S - 6;
     const inMap = (p) => Math.abs(p.x) < S && Math.abs(p.z) < S;
     const P2 = () => G.player.pos;
     const allyPt = () => {
@@ -48401,7 +48404,7 @@ void main() {
           const p = enemyPt();
           p.z += dir * 30;
           p.y = 0;
-          if (inMap(p)) W2.dropship(p, "ff", null);
+          if (inMap(p)) W3.dropship(p, "ff", null);
         }
         if ((tReinf -= dt) <= 0) {
           tReinf = 6;
@@ -48409,14 +48412,14 @@ void main() {
           if (!bossOn || cfg.duringBoss) {
             const na = extras.filter((a) => a.team === "ally").length, ne = extras.length - na;
             if (cfg.allies && na < (cfg.nAllies ?? 4)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W2.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
+              const p = P2(), q = W3.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
               if (!inMap(q) || !far(q, 10)) continue;
               const a = spawn(pick(cfg.allies), q, { team: "ally", follow: G.player, followOffset: V3(rand(-12, 12), 0, rand(-6, 10)) });
               a.extra = true;
               extras.push(a);
             }
             if (cfg.enemies && ne < (cfg.nEnemies ?? 5)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W2.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
+              const p = P2(), q = W3.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
               if (!inMap(q) || !far(q, 40)) continue;
               const e = spawn(pick(cfg.enemies), q, { goal: V3(p.x + rand(-15, 15), 0, p.z + dir * rand(8, 20)) });
               e.extra = true;
@@ -48442,16 +48445,16 @@ void main() {
       })());
     }
     function airStrike() {
-      const p = P2(), z = p.z + dir * rand(55, 85), x0 = -W2.S - 140, x1 = W2.S + 140, y = rand(26, 36), flip = Math.random() < 0.5;
+      const p = P2(), z = p.z + dir * rand(55, 85), x0 = -W3.S - 140, x1 = W3.S + 140, y = rand(26, 36), flip = Math.random() < 0.5;
       const from = V3(flip ? x1 : x0, y, z), to = V3(flip ? x0 : x1, y, z), speed = 95;
-      W2.flyover({ faction: "gp", from, to, y, speed });
-      W2.flyover({ faction: "gp", from: from.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), to: to.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), y, speed });
+      W3.flyover({ faction: "gp", from, to, y, speed });
+      W3.flyover({ faction: "gp", from: from.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), to: to.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), y, speed });
       SFX.play("dash", null, 0.5);
       const dur = from.distanceTo(to) / speed;
       for (let k = 0; k < 9; k++) {
         const x = -S + 2 * S * (k + rand(0, 0.6)) / 9, frac = (flip ? x1 - x : x - x0) / (x1 - x0);
         setTimeout(() => {
-          if (G.world !== W2) return;
+          if (G.world !== W3) return;
           const q = V3(x, 0.4, z + rand(-6, 6));
           if (!inMap(q) || !far(q, 25)) return;
           FX.explosion(q, rand(3.5, 5), { color: [1, 0.55, 0.2] });
@@ -48485,14 +48488,14 @@ void main() {
     return m;
   }
   function tankWreck(x, z, rot = 0) {
-    const W2 = G.world;
+    const W3 = G.world;
     const g = buildTank(true);
     g.position.set(x, 0, z);
     g.rotation.y = rot;
-    W2.root.add(g);
-    W2.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 });
+    W3.root.add(g);
+    W3.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 });
     const r = Math.abs(Math.sin(rot)) > 0.7;
-    W2.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3));
+    W3.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3));
   }
   function dball(n, pos) {
     if (G.save.dragonBalls.includes(n)) return;
@@ -48500,19 +48503,19 @@ void main() {
     p.magnet = false;
   }
   function tower(x, z, h = 8) {
-    const W2 = G.world, m = L.mat(4872754), c = L.mat(9078912);
-    W2.addBox(x, 0, z, 3, h, 3, m);
-    W2.addBox(x, h, z, 5, 0.4, 5, c);
-    for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W2.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false });
+    const W3 = G.world, m = L.mat(4872754), c = L.mat(9078912);
+    W3.addBox(x, 0, z, 3, h, 3, m);
+    W3.addBox(x, h, z, 5, 0.4, 5, c);
+    for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W3.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false });
   }
   function layoutM2() {
-    const W2 = G.world;
+    const W3 = G.world;
     road(-7, -140, 7, 140);
     for (let z = -136; z < 140; z += 9) {
       const l = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(0.35, 4), new three_module_exports.MeshBasicMaterial({ color: 14205008 }));
       l.rotation.x = -Math.PI / 2;
       l.position.set(0, 0.05, z);
-      W2.root.add(l);
+      W3.root.add(l);
     }
     L.cliff(-44, -140, -22, -24, 22);
     L.cliff(-44, -16, -22, 60, 22);
@@ -48523,37 +48526,37 @@ void main() {
     const archM = L.rock().clone();
     archM.color = new three_module_exports.Color(15779984);
     archM.emissive = new three_module_exports.Color(3809296);
-    const arch = [W2.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W2.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W2.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
+    const arch = [W3.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W3.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W3.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
     const archL = new three_module_exports.PointLight(16756848, 6, 30);
     archL.position.set(0, 8, -112);
-    W2.root.add(archL);
+    W3.root.add(archL);
     arch.push(archL);
     for (let i = 0; i < 7; i++) {
       const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(1.5, 2.6), 0), archM);
       b.position.set(-12 + i * 4, 15.4 + rand(-0.3, 0.6), -121 + rand(-1, 1));
       b.rotation.set(rand(0, 3), rand(0, 3), 0);
-      W2.root.add(b);
+      W3.root.add(b);
       arch.push(b);
     }
     const kilo = buildCar(4872754, true);
     kilo.scale.set(1.3, 1.5, 1.8);
     kilo.position.set(4, 0, -108);
     kilo.rotation.y = 0.5;
-    W2.root.add(kilo);
-    W2.addCollider(2, 0, -111, 6, 2.2, -105);
-    W2.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
-    W2.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(6974048));
+    W3.root.add(kilo);
+    W3.addCollider(2, 0, -111, 6, 2.2, -105);
+    W3.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
+    W3.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(6974048));
     tankWreck(-8, -96, 0.9);
     tankWreck(9, -78, -1.3);
     L.blockade(-9, -70, 7, "x", 2, "sandbag");
     L.blockade(10, -66, 6, "x", 2, "sandbag");
     const blowArch = () => {
       for (const m of arch) {
-        W2.root.remove(m);
-        const i = W2.colliders.findIndex((c) => c.mesh === m);
-        if (i >= 0) W2.colliders.splice(i, 1);
+        W3.root.remove(m);
+        const i = W3.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W3.colliders.splice(i, 1);
       }
-      W2.gridDirty = true;
+      W3.gridDirty = true;
       L.blockade(0, -121, 26, "x", 9, "rock");
       for (let i = 0; i < 40; i++) FX.debris.spawn(V3(rand(-12, 12), rand(4, 14), -121 + rand(-2, 2)), V3(rand(-8, 8), rand(2, 12), rand(-6, 10)), rand(0.4, 1.4), 8022618);
     };
@@ -48561,7 +48564,7 @@ void main() {
     L.box(-34, -24, -22, -16, 14, L.rock(), { y: 8 });
     const caveL = new three_module_exports.PointLight(16752704, 8, 14);
     caveL.position.set(-28, 3, -20);
-    W2.root.add(caveL);
+    W3.root.add(caveL);
     L.breakWall(-22.4, 0, -20, 1, 8, 8);
     L.cliff(22, -140, 64, -4, 22);
     L.cliff(22, 4, 64, 140, 22);
@@ -48570,8 +48573,8 @@ void main() {
     let sealed = false;
     for (const z of [-2, 2]) {
       const tm = new three_module_exports.MeshStandardMaterial({ color: 13148208, metalness: 0.4, roughness: 0.5 });
-      W2.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 13148208 });
-      const dd = W2.destructibles[W2.destructibles.length - 1];
+      W3.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 13148208 });
+      const dd = W3.destructibles[W3.destructibles.length - 1];
       tanks.push(dd);
       dd.onDestroy = () => {
         if (sealed) return;
@@ -48602,13 +48605,13 @@ void main() {
       const car = buildCar(pick([10040098, 3364249, 7829367]), true);
       car.position.set(x, 0, z);
       car.rotation.y = rand(-0.5, 0.5);
-      W2.root.add(car);
-      W2.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.6, z + 2.4);
+      W3.root.add(car);
+      W3.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.6, z + 2.4);
     }
     const conc = L.mat(10525328);
-    for (const x of [-12, 12]) W2.addBox(x, 0, 51, 2, 7, 2, conc);
-    W2.addBox(0, 7, 51, 44, 0.8, 10, conc);
-    for (const z of [46.2, 55.8]) W2.addBox(0, 7.8, z, 44, 1, 0.3, conc);
+    for (const x of [-12, 12]) W3.addBox(x, 0, 51, 2, 7, 2, conc);
+    W3.addBox(0, 7, 51, 44, 0.8, 10, conc);
+    for (const z of [46.2, 55.8]) W3.addBox(0, 7.8, z, 44, 1, 0.3, conc);
     L.stairs(18, 66, 0, -1, 7, 3);
     L.stairs(-18, 66, 0, -1, 7, 3);
     L.sign("HIGHWAY 9 \u2014 EAST CITY 40km", V3(0, 10, 55.9), "#40d070", 1.6);
@@ -48646,23 +48649,23 @@ void main() {
     lampPost(8.2, -88, -Math.PI / 2, true);
     for (let i = 0; i < 52; i++) {
       const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-112, 135);
-      if (W2.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
+      if (W3.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
     }
-    for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W2.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
+    for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W3.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
     return { tanks, sealed: () => sealed, blowArch };
   }
   function apartments() {
-    const W2 = G.world, m = L.mat(15259840);
+    const W3 = G.world, m = L.mat(15259840);
     L.room(-20, 60, 20, 20, 5, [{ side: "e", at: 0, w: 3.5 }], { color: 15259840, flicker: true, lightI: 6 });
-    W2.addBox(-26, 0, 54, 6, 1.2, 1.2, L.mat(6965808));
-    W2.addBox(-14, 0, 66, 1.2, 1.6, 4, L.mat(8425632));
+    W3.addBox(-26, 0, 54, 6, 1.2, 1.2, L.mat(6965808));
+    W3.addBox(-14, 0, 66, 1.2, 1.6, 4, L.mat(8425632));
     const up = L.room(-20, 60, 20, 20, 4.5, [{ side: "s", at: 4, w: 3, h: 3 }, { side: "n", at: 0, w: 3, h: 3 }], { color: 14207152, y: 5.6, flicker: true, lightI: 6 });
     L.stairs(-28, 72.5, 1, 0, 5.6, 2);
-    W2.addBox(-16, 0, 72.5, 4.5, 5.6, 2.6, m);
-    W2.addBox(-26, 5.6, 56, 1.2, 1, 4, L.mat(6971520));
-    W2.addBox(-12, 5.6, 54, 3, 0.9, 1.6, L.mat(7360576));
+    W3.addBox(-16, 0, 72.5, 4.5, 5.6, 2.6, m);
+    W3.addBox(-26, 5.6, 56, 1.2, 1, 4, L.mat(6971520));
+    W3.addBox(-12, 5.6, 54, 3, 0.9, 1.6, L.mat(7360576));
     L.breakWall(-20, 5.6, 50, 3, 3, 0.6);
-    W2.addBox(-20, 5.6, 48.6, 5, 0.3, 2.2, m);
+    W3.addBox(-20, 5.6, 48.6, 5, 0.3, 2.2, m);
     L.secret(V3(-20, 5.9, 48.8), 1.6, () => {
       Pickups.spawn("intel", V3(-20, 6.6, 48.6), { life: 1e9, data: "rr_memo_1", vel: V3() });
       Pickups.spawn("armor", V3(-21.5, 6.6, 48.6), { life: 1e9, vel: V3() });
@@ -48676,12 +48679,12 @@ void main() {
     return { inside: V3(-24, 5.6, 60), door: V3(-16, 0, 72.8), path: pts([-16, 66.5], [-16, 72.8], [-29.5, 73], [-30, 78], [-2, 78], [-2, 60], [18, 60]), guards: pts([-22, 56], [-16, 64]) };
   }
   function clinic() {
-    const W2 = G.world, wm = L.mat(13689056);
+    const W3 = G.world, wm = L.mat(13689056);
     L.room(20, 20, 22, 22, 5, [{ side: "s", at: -6, w: 4 }], { color: 13689056, flicker: true, lightI: 4 });
     L.box(9, 23.7, 27, 24.3, 5, wm);
     L.box(26.7, 14, 27.3, 24, 5, wm);
     for (let i = 0; i < 4; i++) {
-      W2.addBox(12 + i * 4, 0, 19, 2, 0.8, 3.6, L.mat(15790320));
+      W3.addBox(12 + i * 4, 0, 19, 2, 0.8, 3.6, L.mat(15790320));
     }
     L.closet(27, 19, "z", ["saibaman", "ffSoldier"], 3, { dir: -1, h: 3.5, color: 13689056, triggerPos: V3(29, 0, 18), triggerR: 3.5 });
     L.closet(20, 23.9, "x", ["saibaman"], 2, { dir: -1, h: 3.5, color: 13689056, triggerPos: V3(28.5, 0, 12), triggerR: 3 });
@@ -48693,7 +48696,7 @@ void main() {
     return { inside: V3(16, 0, 14), door: V3(14, 0, 33), path: pts([18, 12], [29, 11.5], [29, 27], [14, 28], [14, 34], [2, 38], [2, 60], [18, 60]), guards: pts([14, 27], [29, 20], [12, 12]) };
   }
   function temple() {
-    const W2 = G.world, wall = L.mat(13154464), red = L.mat(11545114), roof = L.mat(2771514);
+    const W3 = G.world, wall = L.mat(13154464), red = L.mat(11545114), roof = L.mat(2771514);
     L.box(-31, 8.7, -29, 9.3, 4, wall);
     L.box(-27, 8.7, -9, 9.3, 4, wall);
     L.box(-31.3, 9, -30.7, 31, 4, wall);
@@ -48706,15 +48709,15 @@ void main() {
       r.rotation.y = Math.PI / 4;
       r.position.set(-20, 5.2 + k * 1.6, 17);
       r.castShadow = true;
-      W2.root.add(r);
+      W3.root.add(r);
     }
-    for (const x of [-24, -16]) W2.addBox(x, 0, 30.5, 0.8, 6, 0.8, red);
-    W2.addBox(-20, 6, 30.5, 10, 0.6, 1, red);
+    for (const x of [-24, -16]) W3.addBox(x, 0, 30.5, 0.8, 6, 0.8, red);
+    W3.addBox(-20, 6, 30.5, 10, 0.6, 1, red);
     for (const [x, z] of [[-27, 26], [-13, 26], [-27, 12], [-13, 12]]) {
       const l = new three_module_exports.PointLight(16744512, 4, 10);
       l.position.set(x, 2, z);
-      W2.root.add(l);
-      W2.addBox(x, 0, z, 0.6, 1.6, 0.6, red);
+      W3.root.add(l);
+      W3.addBox(x, 0, z, 0.6, 1.6, 0.6, red);
     }
     L.box(-30.5, 4.5, -25.5, 5, 4, wall);
     L.box(-31, 4.5, -30.5, 8.7, 4, wall);
@@ -48728,26 +48731,26 @@ void main() {
     return { inside: V3(-20, 0, 17), door: V3(-20, 0, 33), path: pts([-20, 24], [-20, 34], [-2, 36], [-2, 60], [18, 60]), court: V3(-20, 0, 25) };
   }
   function metro() {
-    const W2 = G.world, tile = L.mat(13160648);
+    const W3 = G.world, tile = L.mat(13160648);
     L.room(-20, -60, 20, 20, 5, [{ side: "s", at: 0, w: 4 }], { color: 12108988, flicker: true, lightI: 3 });
-    for (let i = 0; i < 5; i++) W2.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
-    W2.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180]));
-    W2.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(1052692, { plain: true }), { collide: false });
-    for (let k = 0; k < 4; k++) W2.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(14729280, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
-    W2.addBox(-27, 0, -64, 1.2, 2.2, 4, tile);
-    W2.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
+    for (let i = 0; i < 5; i++) W3.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
+    W3.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180]));
+    W3.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(1052692, { plain: true }), { collide: false });
+    for (let k = 0; k < 4; k++) W3.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(14729280, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
+    W3.addBox(-27, 0, -64, 1.2, 2.2, 4, tile);
+    W3.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
     L.closet(-10.6, -58, "z", ["saibaman", "saibaman", "ffSoldier"], 3, { dir: -1, h: 3.5, color: 12108988, triggerPos: V3(-18, 0, -60), triggerR: 3.5 });
     L.sign("METRO", V3(-20, 4.2, -49.6), "#ffd040", 1.3);
     const busM = L.mat(14196768, { plain: true });
-    const bus = [W2.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W2.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false }), W2.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false })];
+    const bus = [W3.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W3.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false }), W3.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false })];
     L.sign("QUARANTINE", V3(0, 4, 5.4), "#ff6040", 1);
     const openBus = () => {
       for (const m of bus) {
-        W2.root.remove(m);
-        const i = W2.colliders.findIndex((c) => c.mesh === m);
-        if (i >= 0) W2.colliders.splice(i, 1);
+        W3.root.remove(m);
+        const i = W3.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W3.colliders.splice(i, 1);
       }
-      W2.gridDirty = true;
+      W3.gridDirty = true;
       FX.explosion(V3(0, 2, 4), 7);
       SFX.play("bigExplosion", V3(0, 2, 4));
       G.shake = 0.8;
@@ -48757,15 +48760,15 @@ void main() {
     return { inside: V3(-20, 0, -63), door: V3(-20, 0, -50), path: pts([-20, -56], [-20, -46], [-18, -40], [0, -38], [0, -2], [1, 12], [2, 38], [2, 60], [18, 60]), guards: pts([-24, -58], [-16, -60], [-20, -46]), openBus };
   }
   function evacPlaza() {
-    const W2 = G.world;
+    const W3 = G.world;
     const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(7, 32), new three_module_exports.MeshStandardMaterial({ color: 4212816, roughness: 0.8 }));
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(20, 0.05, 60);
-    W2.root.add(pad);
+    W3.root.add(pad);
     const ring = new three_module_exports.Mesh(new three_module_exports.RingGeometry(6.2, 6.8, 32), new three_module_exports.MeshBasicMaterial({ color: 16764992 }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(20, 0.07, 60);
-    W2.root.add(ring);
+    W3.root.add(ring);
     L.blockade(12, 50, 6, "x", 2, "sandbag");
     L.blockade(28, 50, 6, "x", 2, "sandbag");
     L.blockade(10, 66, 6, "z", 2, "sandbag");
@@ -48773,12 +48776,12 @@ void main() {
       const t = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(2.6, 2.4, 4), L.mat(5925434));
       t.rotation.y = Math.PI / 4;
       t.position.set(x, 1.2, z);
-      W2.root.add(t);
+      W3.root.add(t);
     }
     L.pickups([["ammo", 18, 1, 66], ["health", 22, 1, 66], ["ammo", 24, 1, 54], ["weapon", 20, 1, 60, "smg"]]);
   }
   function layoutM4() {
-    const W2 = G.world, brick = L.brick(), red = L.mat(10493976), conc = L.metal();
+    const W3 = G.world, brick = L.brick(), red = L.mat(10493976), conc = L.metal();
     const seg = (x0, z0, x1, z1) => L.box(x0, z0, x1, z1, 7, brick);
     seg(-30, -30.8, -6, -29.2);
     seg(6, -30.8, 30, -29.2);
@@ -48789,8 +48792,8 @@ void main() {
     seg(29.2, -30, 30.8, -6);
     seg(29.2, 6, 30.8, 30);
     for (const [x, z] of [[-30, -30], [30, -30], [-30, 30], [30, 30]]) {
-      W2.addBox(x, 0, z, 3, 8, 3, conc);
-      W2.addBox(x, 8, z, 3.4, 0.6, 3.4, red);
+      W3.addBox(x, 0, z, 3, 8, 3, conc);
+      W3.addBox(x, 8, z, 3.4, 0.6, 3.4, red);
     }
     const gates = { N: L.door(0, -30, 10, 6, "x", { scripted: true }), E: L.door(30, 0, 10, 6, "z", { scripted: true }), W: L.door(-30, 0, 10, 6, "z", { scripted: true }), S: L.door(0, 30, 10, 6, "x", { scripted: true, startOpen: true }) };
     for (const [k, p] of [["N", V3(0, 8.8, -31.2)], ["E", V3(31.2, 8.8, 0)], ["W", V3(-31.2, 8.8, 0)]]) {
@@ -48804,7 +48807,7 @@ void main() {
     L.box(11.7, 53, 12.3, 55.7, 7, brick);
     L.breakWall(12, 0, 51.5, 0.6, 3.2, 3);
     L.box(11.7, 50, 12.3, 53, 3.8, brick, { y: 3.2 });
-    for (let i = 0; i < 4; i++) W2.addBox(-14 + i * 7, 0, 54, 4, 1, 1.6, L.mat(5267520));
+    for (let i = 0; i < 4; i++) W3.addBox(-14 + i * 7, 0, 54, 4, 1, 1.6, L.mat(5267520));
     L.secret(V3(15, 0, 52), 2.5, () => {
       Pickups.spawn("intel", V3(15, 1, 53), { life: 1e9, data: "rr_memo_2", vel: V3() });
       Pickups.spawn("armor", V3(16, 1, 51), { life: 1e9, vel: V3() });
@@ -48814,17 +48817,17 @@ void main() {
     });
     for (const [x, z, a] of [[-10, -14, "x"], [10, -14, "x"], [-16, 0, "z"], [16, 0, "z"], [-10, 14, "x"], [10, 14, "x"]]) L.blockade(x, z, 6, a, 2, "sandbag");
     for (const [x, z] of [[-22, -22], [22, -22]]) {
-      W2.addBox(x, 0, z, 5, 6, 5, conc);
-      W2.addBox(x, 6, z, 6, 0.4, 6, red);
+      W3.addBox(x, 0, z, 5, 6, 5, conc);
+      W3.addBox(x, 6, z, 6, 0.4, 6, red);
       L.stairs(x, z + 12.6, 0, -1, 6.4, 2.4);
     }
     L.pickups([["ammo", -3, 1, 10], ["ammo", 3, 1, 10], ["health", 0, 1, 12], ["weapon", 0, 1, 8, "rocket"]]);
     const drain = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(5, 0.2, 5), new three_module_exports.MeshStandardMaterial({ color: 1118481, metalness: 0.8 }));
     drain.position.set(-80, 0.1, -70);
-    W2.root.add(drain);
-    for (let i = 0; i < 5; i++) W2.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
+    W3.root.add(drain);
+    for (let i = 0; i < 5; i++) W3.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
     for (const [x, z, l, a] of [[-60, 20, 14, "x"], [-50, -40, 12, "z"], [-70, -30, 10, "x"]]) L.blockade(x, z, l, a, 2, "sandbag");
-    sandFloor(W2.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
+    sandFloor(W3.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
     duneField(0, 0, 46, 108, 28, [[0, 0, 38], [0, 50, 24], [0, -46, 9], [46, 0, 9], [-46, 0, 9], [-60, 20, 10], [-50, -40, 10], [-70, -30, 9], [-68, -46, 12], [-80, -70, 10], [-42, -22, 8], [-60, -58, 8]], 404);
     return { gates };
   }
@@ -48844,7 +48847,7 @@ void main() {
     })());
   }
   function layoutM5() {
-    const W2 = G.world, wall = L.brick(), conc = L.metal([110, 108, 100]), H = 12;
+    const W3 = G.world, wall = L.brick(), conc = L.metal([110, 108, 100]), H = 12;
     const w = (x0, z0, x1, z1) => L.box(x0, z0, x1, z1, H, wall);
     w(50, 87, 71, 88);
     w(78, 87, 101, 88);
@@ -48855,11 +48858,11 @@ void main() {
     w(50, 13, 51, 88);
     w(35, 13, 51, 14);
     for (const [x, z] of [[46, 74], [40, 58], [45, 40]]) {
-      W2.addBox(x, 0, z, 3, 3.4, 10, L.mat(8007712, { roughness: 0.7 }));
+      W3.addBox(x, 0, z, 3, 3.4, 10, L.mat(8007712, { roughness: 0.7 }));
     }
     L.room(20, 20, 32, 20, 8, [{ side: "e", at: 0, w: 8, h: 6 }, { side: "w", at: 0, w: 8, h: 6 }], { wallMat: wall, light: 16769216, lightI: 7 });
     L.box(19.7, 10, 20.3, 30, 6.7, conc, { y: 1.3 });
-    W2.addBox(20, 0, 20, 0.2, 0.2, 20, conc, { collide: false });
+    W3.addBox(20, 0, 20, 0.2, 0.2, 20, conc, { collide: false });
     L.sign("CLEARANCE 1.3m \u2014 SLIDE", V3(20.4, 3.6, 20), "#ffd020", 0.9).rotation.y = Math.PI / 2;
     const zap = L.hazard(12, 20, 10, 20, 30, { type: "electric", pulse: 2.2 });
     w(-13, -60, -12, -46);
@@ -48873,7 +48876,7 @@ void main() {
     w(-56, -61, -12, -60);
     w(-71, -20, -12, -19);
     w(-71, -60, -70, -20);
-    for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W2.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+    for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W3.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
     w(-71, -101, -70, -87);
     w(-71, -75, -70, -60);
     w(-50, -101, -49, -61);
@@ -48882,24 +48885,24 @@ void main() {
     w(-106, -102, -71, -101);
     w(-106, -101, -105, -40);
     w(-106, -41, -71, -40);
-    for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W2.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+    for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W3.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
     for (const [x, z] of [[-90, -86], [-88, -52]]) {
-      W2.addBox(x, 0, z, 7, 1.2, 7, L.mat(6974042));
+      W3.addBox(x, 0, z, 7, 1.2, 7, L.mat(6974042));
       L.blockade(x, z - 5, 8, "x", 2, "sandbag");
     }
     const yardLamp = new three_module_exports.PointLight(16736320, 5, 40);
     yardLamp.position.set(-88, 10, -70);
-    W2.root.add(yardLamp);
+    W3.root.add(yardLamp);
     const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(7, 32), new three_module_exports.MeshStandardMaterial({ color: 4212816 }));
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(-60, 0.05, -90);
-    W2.root.add(pad);
+    W3.root.add(pad);
     const shut = [L.door(52, 95, 14, 8, "z", { scripted: true, startOpen: true }), L.door(36, 20, 8, 6, "z", { scripted: true, startOpen: true }), L.door(-4, -8, 16, 8, "x", { scripted: true, startOpen: true })];
     const gate = L.door(-60, -60, 8, 8, "x", { scripted: true });
     L.secret(V3(46, 3.4, 74), 2.5, () => {
       L.pickups([["armor", 46, 4.4, 73], ["ammo", 46, 4.4, 76], ["weapon", 47.5, 4.4, 74.5, "minigun"]]);
     });
-    W2.addBox(30, 6, 26, 8, 0.4, 3, conc);
+    W3.addBox(30, 6, 26, 8, 0.4, 3, conc);
     L.secret(V3(30, 6.4, 26), 2.5, () => {
       L.pickups([["ki", 29, 7.4, 26], ["health", 31, 7.4, 26]]);
     });
@@ -48961,7 +48964,7 @@ void main() {
           yield* c.reach(V3(0, 0, -40), 10, "LINE A");
           c.radio("sato", "Line A's empty. Kilo came through here an hour ago.");
           const scouts = L.group(["ffSoldier", "saibaman", "ffSoldier", "saibaman", "ffSoldier"], pts([-9, -74], [10, -70], [-4, -80], [6, -82], [11, -64]), {});
-          yield* c.reach(V3(0, 0, -60), 9, "NARROWS");
+          yield* c.reach(V3(0, 0, -60), 9, "SCOUTS");
           scouts.forEach((a) => a.alertNow && a.alertNow());
           c.radio("voss", "Contact! Scouts behind the bags \u2014 clear them!");
           yield* c.waitClear(40, 1);
@@ -49188,7 +49191,7 @@ void main() {
           yield () => found >= 3;
           yield () => groupsOut >= 3 && civs.every((cv) => cv.dead || cv.removed);
           yield* c.cine(function* (c2) {
-            yield* c2.radioWait("sato", "Akagi \u2014 a fourth beacon just lit up. Weak. South of the quarantine fence... the old Metro station.");
+            yield* c2.radioWait("sato", "Akagi \u2014 a fourth beacon just lit up. Weak. North of the quarantine fence... the old Metro station.");
             yield* c2.radioWait("civ", "(static) ...school trip... six children with me... they're scratching at the shutters... please...");
             yield* c2.radioWait("voss", "Kids. Right. The bus wreck is blocking the north road \u2014 I'll blow it. Akagi, take point.");
           });
@@ -49201,7 +49204,7 @@ void main() {
             yield 1.2;
           });
           const metroMk = UI.marker(() => MT.inside.clone().setY(2), "METRO", "#60ff90");
-          c.objective("Find the school group", "Old Quarter Metro \u2014 the south-west block");
+          c.objective("Find the school group", "Old Quarter Metro \u2014 the north-west block");
           c.music("tense", 0.6);
           L.group(["ffSoldier", "saibaman", "ffSoldier", "ffHeavy"], pts([-3, -20], [3, -24], [-2, -30], [2, -36])).forEach((a) => a.alertNow && a.alertNow());
           L.group(["saibaman", "ffSoldier", "saibaman"], MT.guards);
@@ -49230,7 +49233,7 @@ void main() {
             })());
           }
           c.objective("Escort the school group to the plaza", "Stay ahead of them \u2014 keep the road clear");
-          c.hint("The children follow the road north. Clear anything in their way.");
+          c.hint("The children follow the road south. Clear anything in their way.");
           Tasks.run((function* () {
             yield 9;
             L.group(["ffSoldier", "saibaman", "saibaman"], pts([-30, -40], [-32, -36], [-28, -44])).forEach((a) => a.alertNow && a.alertNow());
@@ -49266,9 +49269,9 @@ void main() {
           c.objective("Hold the evac plaza until the shuttle lands");
           c.radio("voss", "Contacts \u2014 north road AND west street!");
           const assault = Tasks.run((function* () {
-            const W2 = [[V3(0, 0, 14), ["ffSoldier", "saibaman", "ffSoldier"]], [V3(-30, 0, 40), ["ffSoldier", "ffHeavy"]], [V3(0, 0, 18), ["saibaman", "saibaman", "ffElite"]], [V3(-28, 0, 80), ["ffSoldier", "ffSoldier", "ffHeavy"]]];
+            const W3 = [[V3(0, 0, 14), ["ffSoldier", "saibaman", "ffSoldier"]], [V3(-30, 0, 40), ["ffSoldier", "ffHeavy"]], [V3(0, 0, 18), ["saibaman", "saibaman", "ffElite"]], [V3(-28, 0, 80), ["ffSoldier", "ffSoldier", "ffHeavy"]]];
             for (let i = 0; ; i++) {
-              const [p, t] = W2[i % W2.length];
+              const [p, t] = W3[i % W3.length];
               L.group(t, [0, 1, 2, 3].map((k) => p.clone().add(V3(k % 2 * 3 - 1.5, 0, Math.floor(k / 2) * 3)))).forEach((a) => a.alertNow());
               yield 11;
             }
@@ -49317,13 +49320,13 @@ void main() {
             yield* c2.say("voss", "The relay is the only reason this base still matters. Towers in the corners give you a view of all three gates. Use them.");
           });
           {
-            const W2 = G.world;
-            W2.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80]));
+            const W3 = G.world;
+            W3.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80]));
             const lamp = new three_module_exports.PointLight(6356864, 3, 8);
             lamp.position.set(-10, 3, 49);
-            W2.root.add(lamp);
-            W2.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120]));
-            W2.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120]));
+            W3.root.add(lamp);
+            W3.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120]));
+            W3.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120]));
           }
           c.objective("Bring the relay online", "Generator in the HQ, then the relay console, then align the dish on the NW tower");
           c.radio("voss", "Place has been running on batteries for a day. Kick the generator first \u2014 HQ, back room.");
@@ -49407,12 +49410,12 @@ void main() {
           L.group(["rrTrooper", "rrTrooper", "rrTrooper"], pts([-6, 26], [0, 26], [6, 26])).forEach((a) => a.alertNow());
           L.group(["rrTrooper", "rrRobot", "rrTrooper", "rrDrone"], pts([-50, 4], [-56, 0], [-50, -4], [-46, 0]));
           yield* c.reach(V3(-34, 0, 0), 5, "WEST GATE");
-          c.objective("Reach the storm drain", "Outside the walls, south-west");
+          c.objective("Reach the storm drain", "Outside the walls, north-west");
           c.radio("voss", "Storm drain past the motor pool. It runs under the lower yards. Don't look back, Kenji.");
           L.group(["rrTrooper", "rrBazooka", "rrTank", "rrTrooper", "rrHeli"], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50], [-68, -46]));
           yield* c.reach(V3(-80, 0, -70), 4, "STORM DRAIN");
           c.radio("kenji", "The grate's welded shut! Of course it is...");
-          c.objective("Cut through the grate", "Your ki can burn through it \u2014 hold position while it cuts");
+          c.objective("Cut through the grate", "The rifle's charge cell can burn through it \u2014 hold position while it cuts");
           const hunters = Tasks.run((function* () {
             yield 3;
             c.drop(V3(-60, 0, -56), ["rrTrooper", "rrTrooper", "rrBazooka", "rrRobot"], 6, "rr");
@@ -49447,7 +49450,7 @@ void main() {
           c.music("tense", 0.6);
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(96, 3, 98), V3(94, 2.2, 96), V3(80, 2, 95), V3(76, 2, 95), 2);
-            yield* c2.say("quarro", "\u2014 anyone on this frequency, this is Inspector Quarro, Galactic Patrol. Private Akagi, your broadcast reached us. You want off this base? Get to the north landing pad.");
+            yield* c2.say("quarro", "\u2014 anyone on this frequency, this is Inspector Quarro, Galactic Patrol. Private Akagi, your relay uplink carried that intercept to every frequency. You want off this base? Get to the north landing pad.");
             yield* c2.say("kenji", "Galactic... Patrol? Sure. Why not. Aliens are the good guys today.");
             SFX.play("alarm");
             yield 1;
@@ -49640,18 +49643,18 @@ void main() {
     return door;
   }
   function layoutM6() {
-    const W2 = G.world;
+    const W3 = G.world;
     const southGate = L2.door(0, 4, 12, 6, "x", { scripted: true });
     for (const x of [-7, 7]) {
-      W2.addBox(x, 0, 4, 1.6, 7.4, 1.6, ffWall());
+      W3.addBox(x, 0, 4, 1.6, 7.4, 1.6, ffWall());
       const b = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.4, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
       b.position.set(x, 7.8, 4);
-      W2.root.add(b);
+      W3.root.add(b);
     }
-    W2.addBox(6.6, 0, 6.2, 0.8, 1.4, 0.5, L2.metal([80, 60, 110]));
+    W3.addBox(6.6, 0, 6.2, 0.8, 1.4, 0.5, L2.metal([80, 60, 110]));
     const panelL = new three_module_exports.PointLight(12607743, 2, 5);
     panelL.position.set(6.6, 1.8, 6.6);
-    W2.root.add(panelL);
+    W3.root.add(panelL);
     compound(-20, -20, { side: "e", w: 6 });
     const cages = [];
     for (const [cx, cz] of [[-26, -26], [-26, -14], [-16, -27]]) {
@@ -49659,18 +49662,18 @@ void main() {
       const g = [];
       for (let i = 0; i <= 8; i++) {
         const t = -2 + i * 0.5;
-        for (const [x, z] of [[cx + t, cz - 2], [cx + t, cz + 2], [cx - 2, cz + t]]) W2.addBox(x, 0, z, 0.12, 3, 0.12, bar, { collide: false });
-        g.push(W2.addBox(cx + 2, 0, cz + t, 0.12, 3, 0.12, bar, { collide: false }));
+        for (const [x, z] of [[cx + t, cz - 2], [cx + t, cz + 2], [cx - 2, cz + t]]) W3.addBox(x, 0, z, 0.12, 3, 0.12, bar, { collide: false });
+        g.push(W3.addBox(cx + 2, 0, cz + t, 0.12, 3, 0.12, bar, { collide: false }));
       }
-      W2.addBox(cx, 3, cz, 4.3, 0.15, 4.3, bar);
-      W2.addCollider(cx - 2.1, 0, cz - 2.1, cx + 2.1, 3, cz + 2.1);
-      const col = W2.colliders[W2.colliders.length - 1];
+      W3.addBox(cx, 3, cz, 4.3, 0.15, 4.3, bar);
+      W3.addCollider(cx - 2.1, 0, cz - 2.1, cx + 2.1, 3, cz + 2.1);
+      const col = W3.colliders[W3.colliders.length - 1];
       cages.push({ x: cx, z: cz, door: g, col });
     }
-    for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W2.addBox(x, 0, z, 2.4, 1.6, 2.4, L2.metal([100, 90, 110]), { hp: 120 });
+    for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W3.addBox(x, 0, z, 2.4, 1.6, 2.4, L2.metal([100, 90, 110]), { hp: 120 });
     const lampC = new three_module_exports.PointLight(16736511, 4, 26);
     lampC.position.set(-20, 8, -20);
-    W2.root.add(lampC);
+    W3.root.add(lampC);
     L2.sign("DETENTION", V3(-8, 6.8, -20), "#c060ff", 1).rotation.y = Math.PI / 2;
     L2.blockade(-37, 40, 12, "z", 7);
     L2.blockade(37, 40, 12, "z", 7);
@@ -49685,20 +49688,20 @@ void main() {
       L2.pickups([["senzu", -34, 1, 58], ["ammo", -34, 1, 62], ["radar", -32, 1, 60]]);
     });
     const blue = compound(-20, 20, { side: "s", w: 6, key: "blue" });
-    W2.addBox(-13, 0, 13, 6, 4, 6, L2.metal([120, 110, 140]));
+    W3.addBox(-13, 0, 13, 6, 4, 6, L2.metal([120, 110, 140]));
     L2.stairs(-21.4, 13, 1, 0, 4, 2.4);
-    W2.addBox(-28, 0, 12, 3, 9, 3, ffWall());
-    W2.addBox(-28, 9, 12, 5, 0.4, 5, L2.mat(4202592));
+    W3.addBox(-28, 0, 12, 3, 9, 3, ffWall());
+    W3.addBox(-28, 9, 12, 5, 0.4, 5, L2.mat(4202592));
     L2.secret(V3(-28, 9.4, 12), 2.2, () => {
       L2.pickups([["armor", -28, 10.4, 12], ["ki", -27, 10.4, 13]]);
     });
     const yellow = compound(20, 20, { side: "s", w: 6, key: "yellow" });
-    for (const [x, z] of [[14, 14], [26, 24]]) W2.addBox(x, 0, z, 3, 2, 3, L2.metal([100, 90, 110]), { hp: 120 });
+    for (const [x, z] of [[14, 14], [26, 24]]) W3.addBox(x, 0, z, 3, 2, 3, L2.metal([100, 90, 110]), { hp: 120 });
     for (const [x, z] of [[14, 54], [26, 54], [14, 66]]) {
       const t = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(3, 3, 6), L2.mat(6965898));
       t.position.set(x, 1.5, z);
-      W2.root.add(t);
-      W2.addCollider(x - 1.8, 0, z - 1.8, x + 1.8, 2.4, z + 1.8);
+      W3.root.add(t);
+      W3.addCollider(x - 1.8, 0, z - 1.8, x + 1.8, 2.4, z + 1.8);
     }
     L2.box(26, 64, 30, 64.5, 3, ffWall());
     L2.box(26, 67.5, 30, 68, 3, ffWall());
@@ -49715,10 +49718,10 @@ void main() {
     }
     L2.sign("OCCUPATION ZONE 7 \u2014 CURFEW", V3(0, 5, 47), "#c060ff", 1.4);
     const openCage = (cg) => {
-      for (const m of cg.door) W2.root.remove(m);
-      const i = W2.colliders.indexOf(cg.col);
-      if (i >= 0) W2.colliders.splice(i, 1);
-      W2.gridDirty = true;
+      for (const m of cg.door) W3.root.remove(m);
+      const i = W3.colliders.indexOf(cg.col);
+      if (i >= 0) W3.colliders.splice(i, 1);
+      W3.gridDirty = true;
       FX.sparks(V3(cg.x + 2, 1.5, cg.z), 20, [1, 0.8, 0.4], 6);
       SFX.play("clang", V3(cg.x + 2, 1, cg.z));
     };
@@ -49728,21 +49731,21 @@ void main() {
     L2.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true });
     L2.box(x0, z0, x1, z1, h, L2.rock(), { tile: 6 });
   }
-  function dressBattlefield(W2) {
+  function dressBattlefield(W3) {
     for (const [zw, gaps] of [[20.5, [-36, -8, 8, 36]], [72.5, [-30, 0, 30]], [46, [-44, -14, 18, 46]]]) {
       let x = -78;
       for (const g of gaps.concat([78])) {
         const e = g - 3.5;
         if (e - x > 3) for (let s = x; s < e - 0.5; s += 7) {
           const s1 = Math.min(e, s + 7);
-          if (W2.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6));
+          if (W3.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6));
         }
         x = g + 3.5;
       }
     }
     for (let i = 0, n = 0; i < 80 && n < 22; i++) {
       const x = rand(-70, 70), z = rand(26, 68);
-      if (W2.isClear(x, z, 2.2, 20)) {
+      if (W3.isClear(x, z, 2.2, 20)) {
         tankTrap(x, z);
         n++;
       }
@@ -49753,17 +49756,17 @@ void main() {
     }
     for (let i = 0, n = 0; i < 40 && n < 7; i++) {
       const x = rand(-55, 55), z = rand(28, 66), r = rand(2.6, 3.4);
-      if (!W2.isClear(x, z, r + 1, 20)) continue;
-      crater(W2, x, z, r, W2.root);
+      if (!W3.isClear(x, z, r + 1, 20)) continue;
+      crater(W3, x, z, r, W3.root);
       scorch(x, z, r * 1.4);
       const a = Math.atan2(14 - z, 0) + rand(-0.4, 0.4);
       sandbagArc(x, z, r * 0.9, a - 1.1, a + 1.1);
-      if (Math.random() < 0.6) W2.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true });
+      if (Math.random() < 0.6) W3.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true });
       n++;
     }
     for (let i = 0, n = 0; i < 30 && n < 9; i++) {
       const x = rand(-80, 80), z = rand(-10, 80);
-      if (W2.isClear(x, z, 1.5, 20)) {
+      if (W3.isClear(x, z, 1.5, 20)) {
         deadTree(x, z, rand(2.4, 4));
         n++;
       }
@@ -49771,29 +49774,29 @@ void main() {
     for (const [x, z, l] of [[-6, 84, 1], [8, 86, 0], [-38, 80, 1], [40, 80, 0]]) fireBarrel(x, z, !!l);
   }
   function layoutM7() {
-    const W2 = G.world;
+    const W3 = G.world;
     for (const x of [-48, -24, 24, 48]) L2.blockade(x, 78, 16, "x", 2, "sandbag");
     for (const x of [-50, -16, 16, 50]) L2.blockade(x, 14, 22, "x", 2, "sandbag");
     for (const x of [-30, 30]) {
       L2.room(x, 4, 12, 8, 3.4, [{ side: "s", at: 0, w: 5 }], { color: 6972496, lightI: 5 });
     }
-    for (let i = 0; i < 14; i++) crater(W2, rand(-60, 60), rand(24, 70), rand(2, 4), W2.root);
+    for (let i = 0; i < 14; i++) crater(W3, rand(-60, 60), rand(24, 70), rand(2, 4), W3.root);
     for (const [x, z] of [[-40, 50], [10, 40], [40, 60], [-12, 30], [55, 30]]) {
       const m = buildTank(true);
       m.position.set(x, 0, z);
       m.rotation.y = rand(0, 3);
-      W2.root.add(m);
-      W2.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5);
-      W2.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
+      W3.root.add(m);
+      W3.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5);
+      W3.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
     }
     for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L2.blockade(x, z, 10, "x", 1.2, "rubble");
-    dressBattlefield(W2);
+    dressBattlefield(W3);
     mesa(62, -38, 78, -22, 14);
     L2.stairs(39.6, -30, 1, 0, 14.5, 3);
     mesa(-78, -28, -62, -12, 14);
     const lift = L2.lift(-60, -20, 4, 4, 0, 14, { color: 4243711 });
     mesa(-8, -93, 8, -77, 16);
-    for (const [x, z, y] of [[-6, -74.5, 4], [4, -74.5, 8.5], [-3, -74.5, 12.5]]) W2.addBox(x, y - 0.5, z, 4, 0.5, 5, L2.rock());
+    for (const [x, z, y] of [[-6, -74.5, 4], [4, -74.5, 8.5], [-3, -74.5, 12.5]]) W3.addBox(x, y - 0.5, z, 4, 0.5, 5, L2.rock());
     L2.sign("RELAY LIFT", V3(-57.5, 3, -20), "#40c0ff", 0.8).rotation.y = Math.PI / 2;
     L2.cliff(-100, -110, -88, 110, 20);
     L2.cliff(88, -110, 100, 110, 20);
@@ -49801,7 +49804,7 @@ void main() {
     L2.secret(V3(76, 14, -36), 2.5, () => {
       L2.pickups([["armor", 76, 15, -36], ["ki", 75, 15, -35]]);
     });
-    W2.addBox(-88, 8, 0, 4, 0.5, 8, L2.rock());
+    W3.addBox(-88, 8, 0, 4, 0.5, 8, L2.rock());
     L2.secret(V3(-87, 8.5, 0), 3, () => {
       L2.pickups([["senzu", -87, 9.5, -1], ["ammo", -87, 9.5, 1]]);
     });
@@ -49811,37 +49814,37 @@ void main() {
     return { lift };
   }
   function crane(x, z) {
-    const W2 = G.world, m = L2.mat(13672480, { metalness: 0.4, roughness: 0.5 }), H = 18;
-    for (const dx of [-4, 4]) for (const dz of [-3, 3]) W2.addBox(x + dx, 0, z + dz, 1, H, 1, m);
-    W2.addBox(x, H, z, 10, 0.6, 8, m);
-    W2.addBox(x, H, z - 18, 3, 0.5, 28, m);
-    for (const s of [-1, 1]) W2.addBox(x + s * 1.4, H + 0.5, z - 18, 0.15, 1, 28, m, { collide: false });
-    W2.addBox(x, H + 0.6, z + 3, 4, 3, 3, L2.mat(3166320));
+    const W3 = G.world, m = L2.mat(13672480, { metalness: 0.4, roughness: 0.5 }), H = 18;
+    for (const dx of [-4, 4]) for (const dz of [-3, 3]) W3.addBox(x + dx, 0, z + dz, 1, H, 1, m);
+    W3.addBox(x, H, z, 10, 0.6, 8, m);
+    W3.addBox(x, H, z - 18, 3, 0.5, 28, m);
+    for (const s of [-1, 1]) W3.addBox(x + s * 1.4, H + 0.5, z - 18, 0.15, 1, 28, m, { collide: false });
+    W3.addBox(x, H + 0.6, z + 3, 4, 3, 3, L2.mat(3166320));
     const lift = L2.lift(x + 6.6, z, 3, 3, 0, H + 0.6, { color: 4259712 });
-    W2.addBox(x + 6.6, 0, z + 2, 3.4, H, 0.5, m, { collide: false });
+    W3.addBox(x + 6.6, 0, z + 2, 3.4, H, 0.5, m, { collide: false });
     L2.pickups([["ammo", x - 3, H + 1.5, z - 2], ["health", x + 3, H + 1.5, z - 2], ["weapon", x, H + 1.5, z - 3, "smg"]]);
     return lift;
   }
   function layoutM8() {
-    const W2 = G.world, wood = L2.mat(6965802, { roughness: 1 });
-    W2.addBox(0, -0.4, -40.5, 220, 0.6, 1, L2.mat(9079432), { collide: false });
+    const W3 = G.world, wood = L2.mat(6965802, { roughness: 1 });
+    W3.addBox(0, -0.4, -40.5, 220, 0.6, 1, L2.mat(9079432), { collide: false });
     const safe = [];
     for (const x of [-50, 0, 50]) {
-      W2.addBox(x, 0, -66, 8, 0.4, 52, wood, { tile: 3 });
+      W3.addBox(x, 0, -66, 8, 0.4, 52, wood, { tile: 3 });
       safe.push([x - 4.2, -92.2, x + 4.2, -39]);
-      for (let z = -45; z > -92; z -= 8) for (const s of [-1, 1]) W2.addBox(x + s * 3.6, -2, z, 0.5, 3, 0.5, wood, { collide: false });
+      for (let z = -45; z > -92; z -= 8) for (const s of [-1, 1]) W3.addBox(x + s * 3.6, -2, z, 0.5, 3, 0.5, wood, { collide: false });
     }
     L2.water(-40, safe);
-    W2.addBox(57, 0, -80, 4, 1.2, 10, L2.mat(15263976));
-    W2.addBox(57, 1.2, -78, 3, 2, 4, L2.mat(3166320));
+    W3.addBox(57, 0, -80, 4, 1.2, 10, L2.mat(15263976));
+    W3.addBox(57, 1.2, -78, 3, 2, 4, L2.mat(3166320));
     safe.push([54.8, -85, 59.2, -75]);
     L2.secret(V3(57, 3.2, -78), 2, () => {
       L2.pickups([["ki", 57, 4.2, -78], ["armor", 57, 4.2, -77]]);
     });
-    const cm = W2.containerMats;
+    const cm = W3.containerMats;
     const C = (x, z, rot, stack = 1, hp = 0) => {
       const w = rot ? 6 : 2.6, d = rot ? 2.6 : 6;
-      for (let s = 0; s < stack; s++) W2.addBox(x, s * 2.6, z, w, 2.6, d, pick(cm), { tile: 3, hp: hp && s === stack - 1 ? hp : 0, debrisColor: 8930355 });
+      for (let s = 0; s < stack; s++) W3.addBox(x, s * 2.6, z, w, 2.6, d, pick(cm), { tile: 3, hp: hp && s === stack - 1 ? hp : 0, debrisColor: 8930355 });
     };
     const rows = [[-30, 1], [-18, 0], [-6, 1], [6, 0]];
     for (const [z, off] of rows) for (let x = -80 + off * 6; x <= 80; x += 12) {
@@ -49849,17 +49852,17 @@ void main() {
       C(x, z, true, 1 + (x / 12 + z & 1) + (Math.random() < 0.25 ? 1 : 0), Math.random() < 0.2 ? 250 : 0);
     }
     for (const [x, z] of [[-40, -12], [24, -24], [44, 0], [-12, -24]]) C(x, z, false, 2);
-    W2.addBox(-60, 0, 30, 6, 2.6, 0.3, cm[0]);
-    W2.addBox(-60, 0, 32.6, 6, 2.6, 0.3, cm[0]);
-    W2.addBox(-63, 0, 31.3, 0.3, 2.6, 2.9, cm[0]);
-    W2.addBox(-60, 2.6, 31.3, 6.2, 0.3, 2.9, cm[0]);
+    W3.addBox(-60, 0, 30, 6, 2.6, 0.3, cm[0]);
+    W3.addBox(-60, 0, 32.6, 6, 2.6, 0.3, cm[0]);
+    W3.addBox(-63, 0, 31.3, 0.3, 2.6, 2.9, cm[0]);
+    W3.addBox(-60, 2.6, 31.3, 6.2, 0.3, 2.9, cm[0]);
     L2.breakWall(-57, 0, 31.3, 0.4, 2.6, 2.5);
     L2.secret(V3(-60, 0, 31.3), 1.6, () => {
       L2.pickups([["armor", -61, 1, 31.3], ["senzu", -59, 1, 31.3]]);
     });
     const lifts = [crane(-28, -36), crane(28, -36)];
     L2.room(0, 70, 30, 14, 7, [{ side: "n", at: 0, w: 8, h: 5 }], { color: 8028296, lightI: 7 });
-    W2.addBox(0, 7.6, 70, 6, 0.4, 4, L2.mat(5592405), { collide: false });
+    W3.addBox(0, 7.6, 70, 6, 0.4, 4, L2.mat(5592405), { collide: false });
     L2.secret(V3(10, 7.6, 70), 3, () => {
       L2.pickups([["bigArmor", 10, 8.6, 70], ["cells", 12, 8.6, 71], ["luckybag", 11, 8.6, 69]]);
     });
@@ -49867,18 +49870,18 @@ void main() {
       const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(6, 32), L2.mat(4475472));
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(x, 0.05, z);
-      W2.root.add(pad);
+      W3.root.add(pad);
     }
-    dressHarbor(W2);
+    dressHarbor(W3);
     return { lifts };
   }
-  function dressHarbor(W2) {
+  function dressHarbor(W3) {
     const flat2 = (geo, mat2, x, y, z, rz = 0) => {
       const m = new three_module_exports.Mesh(geo, mat2);
       m.rotation.set(-Math.PI / 2, 0, rz);
       m.position.set(x, y, z);
       m.receiveShadow = true;
-      W2.root.add(m);
+      W3.root.add(m);
       return m;
     };
     const ct = pxConcrete("#8a8880").clone();
@@ -49904,15 +49907,15 @@ void main() {
       if ([-50, 0, 50].some((px2) => Math.abs(px2 - x) < 5)) continue;
       const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.22, 0.28, 0.7, 8), iron);
       b.position.set(x, 0.35, -39.6);
-      W2.root.add(b);
+      W3.root.add(b);
       const cap = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.34, 0.3, 0.12, 8), iron);
       cap.position.set(x, 0.74, -39.6);
-      W2.root.add(cap);
+      W3.root.add(cap);
     }
     for (const z of [-37.2, -34.6]) {
       const r = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(216, 0.08, 0.18), iron);
       r.position.set(0, 0.04, z);
-      W2.root.add(r);
+      W3.root.add(r);
     }
     for (const [x, z, r] of [[-20, 46, 0.2], [-24, 36, -0.1], [-46, 44, 0.4], [20, 48, -0.3], [44, 40, 0.1], [48, 50, -0.4], [-50, 10, 0.3], [52, 12, -0.2]]) tent(x, z, r);
     const cloth = [9056304, 3170442, 8026688, 5913194, 10123856].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 1 }));
@@ -49922,9 +49925,9 @@ void main() {
         const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(s * 1.4, s, s), pick(cloth));
         m.position.set(x + rand(-1, 1), s / 2 + (k > 3 ? 0.5 : 0), z + rand(-1, 1));
         m.rotation.y = rand(0, 3);
-        W2.root.add(m);
+        W3.root.add(m);
       }
-      W2.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
+      W3.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
     }
     jersey(-10, 28, 0, 5);
     jersey(10, 28, 0, 5);
@@ -50038,7 +50041,7 @@ void main() {
           yield () => down >= 3;
           yield 2;
           yield* c.cine(function* (c2) {
-            yield* c2.radioWait("dot", "Comms are up and \u2014 oh no. Kenji, I'm reading their traffic. They're clearing the detention camp south of the curfew gate. At dawn.");
+            yield* c2.radioWait("dot", "Comms are up and \u2014 oh no. Kenji, I'm reading their traffic. They're clearing the detention camp north of the curfew gate. At dawn.");
             yield* c2.radioWait("quarro", '"Clearing." Forty prisoners. Resistance fighters, mostly. We are not leaving them.');
             yield* c2.radioWait("dot", "I can crack the gate panel, but I need you standing on it while I work. It's going to be loud.");
           });
@@ -50054,8 +50057,8 @@ void main() {
           yield* c.interact(V3(6, 0, 8), "DOT HACKING", 8, 3.2);
           lay.southGate.openNow();
           SFX.play("clang", V3(0, 2, 4));
-          c.radio("dot", "Gate's open! Camp is two blocks south, west side.");
-          c.objective("Free the prisoners", "Detention camp \u2014 south-west block");
+          c.radio("dot", "Gate's open! Camp is two blocks north, west side.");
+          c.objective("Free the prisoners", "Detention camp \u2014 north-west block");
           L2.group(["ffSoldier", "ffSoldier", "ffElite", "ffHeavy", "ffSoldier"], pts2([-14, -18], [-20, -22], [-12, -26], [-22, -12], [-6, -20]));
           L2.group(["ffSoldier", "saibaman", "ffSoldier"], pts2([-2, -10], [3, -16], [-3, -22]));
           yield* c.reach(V3(-8, 0, -20), 7, "CAMP");
@@ -50075,7 +50078,7 @@ void main() {
             if (i === 0) c.pods(V3(-20, 0, -18), ["saibaman", "ffSoldier"], 4);
           }
           L2.pickups([["ammo", -18, 1, -20], ["ammo", -20, 1, -18], ["health", -22, 1, -20]]);
-          c.objective("Get the prisoners out", "Back north through the gate");
+          c.objective("Get the prisoners out", "Back south through the gate");
           yield 3;
           c.radio("dot", "Big ship inbound \u2014 that's a troop carrier!");
           yield 2.5;
@@ -50298,15 +50301,15 @@ void main() {
           });
           const valves = [V3(-30, 0, 27.5), V3(30, 0, 27.5), V3(0, 0, 47.5)];
           for (const v of valves) {
-            const W2 = G.world;
-            W2.addBox(v.x, 0, v.z + 0.8, 1.2, 1.3, 0.8, L2.metal([200, 170, 40]));
+            const W3 = G.world;
+            W3.addBox(v.x, 0, v.z + 0.8, 1.2, 1.3, 0.8, L2.metal([200, 170, 40]));
             const pipe = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.16, 0.16, 6, 8), L2.metal([200, 170, 40]));
             pipe.rotation.z = Math.PI / 2;
             pipe.position.set(v.x - 3, 0.2, v.z + 0.8);
-            W2.root.add(pipe);
+            W3.root.add(pipe);
             const wheel = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.35, 0.06, 6, 14), new three_module_exports.MeshStandardMaterial({ color: 12591136 }));
             wheel.position.set(v.x, 1.5, v.z + 0.8);
-            W2.root.add(wheel);
+            W3.root.add(wheel);
           }
           const early = Tasks.run((function* () {
             yield 8;
@@ -50439,7 +50442,7 @@ void main() {
     return new three_module_exports.ShaderMaterial({ uniforms: { uTime: { value: 0 } }, vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`, fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; void main(){ float f=abs(dot(vN,vV)); vec3 c=mix(vec3(1.0,0.35,0.05), vec3(1.0,0.95,0.7), pow(f,2.0)); c*=1.5+0.3*sin(uTime*8.0); gl_FragColor=vec4(c,1.0);} `, blending: three_module_exports.AdditiveBlending, transparent: true, depthWrite: false });
   }
   function layoutM9() {
-    const W2 = G.world, H = 5, m = L3.metal([150, 145, 135]), red = L3.mat(10493976);
+    const W3 = G.world, H = 5, m = L3.metal([150, 145, 135]), red = L3.mat(10493976);
     L3.room(0, 30, 120, 100, H, [{ side: "n", at: 0, w: 6, h: 4.6 }], { wallMat: m, dark: true, roofMat: L3.metal([60, 58, 60]) });
     L3.room(0, -39, 60, 38, 12, [{ side: "s", at: 0, w: 6, h: 4.6 }], { wallMat: m, light: 16748672, lightI: 12 });
     wallX(64, -10, 10, [[-2, 2]], H, m);
@@ -50464,7 +50467,7 @@ void main() {
     wallZ(40, 23, 44, [[29, 31, 1.3]], H, m);
     wallX(44, 40, 58, [], H, m);
     wallZ(58, 23, 44, [], H, m);
-    for (let i = 0; i < 5; i++) W2.addBox(18 + i * 4.5, 0, 33, 2, 0.9, 3.6, L3.mat(5267520));
+    for (let i = 0; i < 5; i++) W3.addBox(18 + i * 4.5, 0, 33, 2, 0.9, 3.6, L3.mat(5267520));
     wallX(4, 3, 22, [], H, m);
     wallZ(22, -20, 4, [], H, m);
     wallX(4, -22, -3, [], H, m);
@@ -50476,10 +50479,10 @@ void main() {
     L3.breakWall(-20, 0, -16, 3.6, 3, 0.6);
     L3.box(-21.8, -16.3, -18.2, -15.7, 2, m, { y: 3 });
     const labDoor = L3.door(0, -20, 6, 4.6, "x", { key: "red", locked: true });
-    W2.addBox(-22, 0, 52, 5, 1, 2, L3.mat(7360576));
-    W2.addBox(0, 0, 72, 8, 1.1, 2, L3.mat(7360576));
-    for (const [x, z] of [[-40, 40], [30, 20], [0, 10], [0, 30], [-50, 28], [52, 34]]) W2.addBox(x, 0, z, 1.4, 1.4, 1.4, L3.mat(9072704), { hp: 30 });
-    for (const [x, z] of [[-15, -40], [15, -40], [-15, -30], [15, -30], [0, -50]]) W2.addBox(x, 0, z, 3, 3.5, 3, L3.metal([120, 60, 60]));
+    W3.addBox(-22, 0, 52, 5, 1, 2, L3.mat(7360576));
+    W3.addBox(0, 0, 72, 8, 1.1, 2, L3.mat(7360576));
+    for (const [x, z] of [[-40, 40], [30, 20], [0, 10], [0, 30], [-50, 28], [52, 34]]) W3.addBox(x, 0, z, 1.4, 1.4, 1.4, L3.mat(9072704), { hp: 30 });
+    for (const [x, z] of [[-15, -40], [15, -40], [-15, -30], [15, -30], [0, -50]]) W3.addBox(x, 0, z, 3, 3.5, 3, L3.metal([120, 60, 60]));
     for (const [x, z] of [[0, 72], [0, 50], [0, 25], [0, 0], [-25, 40], [-45, 40], [25, 20], [-22, 52], [-51, 28], [27, 30], [49, 33], [12, -8], [-12, -8]]) light(x, 4.3, z, 13162751, 5, 14);
     const alarm = L3.alarm([V3(0, 4.6, 40), V3(-30, 4.6, 40), V3(30, 4.6, 20), V3(0, 4.6, 0), V3(0, 4.6, 70)]);
     L3.secret(V3(-8, 0, 53), 3, () => {
@@ -50488,14 +50491,14 @@ void main() {
     L3.secret(V3(-20, 0, -18), 1.6, () => {
       L3.pickups([["senzu", -21, 1, -18.5]]);
     });
-    W2.addBox(24, 8, -54, 8, 0.4, 3, L3.metal([100, 100, 110]));
+    W3.addBox(24, 8, -54, 8, 0.4, 3, L3.metal([100, 100, 110]));
     L3.secret(V3(24, 8.4, -54), 2.4, () => {
       L3.pickups([["bigArmor", 23, 9.4, -54], ["cells", 25, 9.4, -54]]);
     });
     return { labDoor, alarm };
   }
   function layoutM10() {
-    const W2 = G.world;
+    const W3 = G.world;
     const mats2 = [15261904, 14214382, 15653584, 14739672].map((c) => L3.mat(c, { roughness: 0.7 }));
     const T = [
       [20, -20, V3(0, 0, 1)],
@@ -50513,18 +50516,18 @@ void main() {
     return { towers: T };
   }
   function layoutM11() {
-    const W2 = G.world, m = W2.shipWall || L3.metal([90, 80, 120]), glow = W2.glowStrip || new three_module_exports.MeshBasicMaterial({ color: 11559167 });
+    const W3 = G.world, m = W3.shipWall || L3.metal([90, 80, 120]), glow = W3.glowStrip || new three_module_exports.MeshBasicMaterial({ color: 11559167 });
     const strip = (x0, z0, x1, z1, y) => {
       const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(Math.max(0.2, Math.abs(x1 - x0)), 0.25, Math.max(0.2, Math.abs(z1 - z0))), glow);
       s.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-      W2.root.add(s);
+      W3.root.add(s);
     };
     wallX(62, -40, 40, [[-4, 4]], 14, m);
     wallZ(-40, 62, 108, [], 14, m);
     wallZ(40, 62, 108, [], 14, m);
     for (const [x, z] of [[-24, 80], [24, 80], [-24, 96], [24, 96]]) {
-      W2.addBox(x, 0, z, 8, 2.4, 10, L3.metal([70, 60, 90]));
-      W2.addBox(x, 2.4, z + 2, 14, 0.4, 4, L3.metal([70, 60, 90]));
+      W3.addBox(x, 0, z, 8, 2.4, 10, L3.metal([70, 60, 90]));
+      W3.addBox(x, 2.4, z + 2, 14, 0.4, 4, L3.metal([70, 60, 90]));
     }
     L3.box(-40, 62, -6, 108, 0.8, m, { y: 14 });
     L3.box(6, 62, 40, 108, 0.8, m, { y: 14 });
@@ -50549,11 +50552,11 @@ void main() {
     L3.box(-4, -18.3, 4, -17.7, 6, m, { y: 14 });
     L3.lowGrav(-35, -18, 35, 22, 0.32);
     const plat = L3.metal([110, 100, 140]);
-    for (const [x, z, y, w, d] of [[-18, 12, 3, 6, 4], [-8, 4, 5.5, 5, 4], [10, 8, 4, 6, 4], [20, -2, 7, 5, 5], [6, -8, 8.5, 6, 4], [0, -14.5, 9.6, 8, 6]]) W2.addBox(x, y - 0.4, z, w, 0.4, d, plat);
+    for (const [x, z, y, w, d] of [[-18, 12, 3, 6, 4], [-8, 4, 5.5, 5, 4], [10, 8, 4, 6, 4], [20, -2, 7, 5, 5], [6, -8, 8.5, 6, 4], [0, -14.5, 9.6, 8, 6]]) W3.addBox(x, y - 0.4, z, w, 0.4, d, plat);
     for (let i = 0; i < 18; i++) {
       const deb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(rand(0.4, 1.4), rand(0.2, 0.8), rand(0.4, 1.4)), L3.metal([80, 70, 100]));
       deb.position.set(rand(-30, 30), rand(2, 16), rand(-14, 18));
-      W2.root.add(deb);
+      W3.root.add(deb);
       const sp = rand(0.2, 0.6), ph = rand(0, 6);
       L3.items.push({ done: false, update() {
         deb.position.y += Math.sin(G.time * sp + ph) * 0.01;
@@ -50564,18 +50567,18 @@ void main() {
     const hole = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(5, 12), new three_module_exports.MeshBasicMaterial({ color: 327696 }));
     hole.position.set(34.6, 9, 4);
     hole.rotation.y = -Math.PI / 2;
-    W2.root.add(hole);
+    W3.root.add(hole);
     light(0, 12, 2, 8425727, 10, 40);
     light(30, 9, 4, 6308095, 8, 20);
     L3.box(-4, -26, 4, -18, 10, m);
     L3.box(-4.3, -26, 4.3, -18, 0.4, m, { y: 14 });
-    for (const s of [-1, 1]) W2.addBox(s * 4.3, 10, -22, 0.2, 4, 8, m);
+    for (const s of [-1, 1]) W3.addBox(s * 4.3, 10, -22, 0.2, 4, 8, m);
     const lift = L3.lift(0, -28.4, 4, 4, 10, 0, { color: 11559167 });
     L3.box(-50, -26.3, -4, -25.7, 24, m);
     L3.box(4, -26.3, 50, -25.7, 24, m);
     L3.box(-4, -26.3, 4, -25.7, 10, m, { y: 14 });
     for (const [x, z] of [[-22, -66], [22, -66], [0, -44], [0, -88]]) {
-      W2.addBox(x, 0, z, 6, 4, 6, plat);
+      W3.addBox(x, 0, z, 6, 4, 6, plat);
       light(x, 7, z, 10510591, 6, 16);
     }
     L3.stairs(-22, -56.6, 0, -1, 4, 2.4);
@@ -50588,7 +50591,7 @@ void main() {
     L3.secret(V3(24, 2.8, 98), 2.5, () => {
       L3.pickups([["armor", 24, 3.8, 98]]);
     });
-    W2.addBox(-30, 13.6, 14, 6, 0.4, 6, plat);
+    W3.addBox(-30, 13.6, 14, 6, 0.4, 6, plat);
     L3.secret(V3(-30, 14, 14), 3, () => {
       L3.pickups([["senzu", -30, 15, 14], ["ki", -29, 15, 15]]);
     });
@@ -50598,37 +50601,37 @@ void main() {
     L3.secret(V3(46, 0, -34), 1.8, () => {
       L3.pickups([["armor", 46, 1, -33.6], ["ammo", 45, 1, -33.6]]);
     });
-    shipDressing.call(W2, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72);
-    shipDressing.call(W2, m, [-46, -104, 46, -30], 34, (x, z) => Math.abs(x) < 8 && z > -40 || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || Math.abs(x) < 3 && Math.abs(z + 32) < 3 || Math.abs(x) < 3 && z < -96);
+    shipDressing.call(W3, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72);
+    shipDressing.call(W3, m, [-46, -104, 46, -30], 34, (x, z) => Math.abs(x) < 8 && z > -40 || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || Math.abs(x) < 3 && Math.abs(z + 32) < 3 || Math.abs(x) < 3 && z < -96);
     return { d1, d2, lift };
   }
   function layoutM12() {
-    const W2 = G.world, hull = L3.metal([80, 70, 100], { metalness: 0.7 }), burnt = L3.mat(2761776, { flatShading: true });
-    for (const [x, z, w, d, h] of [[-14, 80, 8, 4, 3], [12, 72, 6, 6, 2.5], [-6, 62, 10, 3, 4], [16, 56, 4, 10, 3], [-20, 52, 6, 6, 2]]) W2.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
+    const W3 = G.world, hull = L3.metal([80, 70, 100], { metalness: 0.7 }), burnt = L3.mat(2761776, { flatShading: true });
+    for (const [x, z, w, d, h] of [[-14, 80, 8, 4, 3], [12, 72, 6, 6, 2.5], [-6, 62, 10, 3, 4], [16, 56, 4, 10, 3], [-20, 52, 6, 6, 2]]) W3.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
     L3.cliff(-60, 45, -30, 140, 18);
     L3.cliff(30, 45, 60, 140, 18);
     const furrow = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(14, 90), new three_module_exports.MeshBasicMaterial({ color: 1709074, transparent: true, opacity: 0.55, depthWrite: false }));
     furrow.rotation.x = -Math.PI / 2;
     furrow.position.set(2, 0.04, 92);
-    W2.root.add(furrow);
+    W3.root.add(furrow);
     for (const [x, z, w, d, h, r] of [[-18, 124, 7, 4, 3, 0.3], [20, 118, 5, 8, 4, -0.2], [-22, 104, 6, 6, 2.5, 0], [14, 98, 9, 3, 3, 0.5], [-4, 112, 4, 4, 1.6, 0]]) {
-      const m = W2.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
+      const m = W3.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
       m.rotation.y = r;
-      W2.fires.push({ p: V3(x, h + 0.5, z), s: 1, t: 0, smokeOnly: Math.random() < 0.4 });
+      W3.fires.push({ p: V3(x, h + 0.5, z), s: 1, t: 0, smokeOnly: Math.random() < 0.4 });
     }
     L3.blockade(-16, 86, 18, "x", 2, "sandbag");
     L3.blockade(16, 86, 18, "x", 2, "sandbag");
     for (const x of [-24, 24]) {
-      W2.addBox(x, 0, 84, 4, 6, 4, hull);
-      W2.addBox(x, 6, 84, 5, 0.4, 5, L3.mat(4202592));
+      W3.addBox(x, 0, 84, 4, 6, 4, hull);
+      W3.addBox(x, 6, 84, 5, 0.4, 5, L3.mat(4202592));
     }
-    W2.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25;
-    W2.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
+    W3.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25;
+    W3.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
     const wreck = (x, z, sx, sz) => {
-      W2.addBox(x, 0, z, 12, 8, 12, hull);
-      W2.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt);
+      W3.addBox(x, 0, z, 12, 8, 12, hull);
+      W3.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt);
       L3.stairs(x - sx * 19.6, z + sz * 3, sx, 0, 8.4, 2.4);
-      W2.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 });
+      W3.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 });
     };
     wreck(40, 40, 1, 1);
     wreck(-40, 40, -1, 1);
@@ -50638,14 +50641,14 @@ void main() {
     const pod = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(6, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), hull);
     pod.position.set(0, -1, -8);
     pod.rotation.x = 0.5;
-    W2.root.add(pod);
-    W2.addCollider(-4, 0, -12, 4, 4, -4);
-    W2.fires.push({ p: V3(0, 4, -8), s: 3, t: 0 });
+    W3.root.add(pod);
+    W3.addCollider(-4, 0, -12, 4, 4, -4);
+    W3.fires.push({ p: V3(0, 4, -8), s: 3, t: 0 });
     L3.pickups([["ammo", -4, 1, 48], ["health", 4, 1, 48], ["weapon", 0, 1, 50, "flamer"], ["ammo", -40, 9, 40], ["ammo", 40, 9, -40], ["bigHealth", 0, 1, 44]]);
     L3.secret(V3(-6, 4, 62), 2.5, () => {
       L3.pickups([["armor", -6, 5, 62]]);
     });
-    W2.addBox(30, 10, 70, 4, 0.5, 6, L3.rock());
+    W3.addBox(30, 10, 70, 4, 0.5, 6, L3.rock());
     L3.secret(V3(30, 10.5, 70), 2.5, () => {
       L3.pickups([["senzu", 30, 11.5, 70]]);
     });
@@ -50830,7 +50833,7 @@ void main() {
           Tasks.run((function* () {
             yield 14;
             L3.group(["rrTrooper", "rrBazooka", "rrTrooper"], pts3([0, 46], [2, 50], [-2, 48])).forEach((a) => a.alertNow());
-            c.radio("dot", "Security's still loyal to a dead man \u2014 they're between you and the dock!");
+            c.radio("dot", "Security's still loyal to Hollis \u2014 they're between you and the dock!");
             yield 16;
             L3.group(["rrTrooper", "rrDrone", "rrTrooper"], pts3([0, 62], [-3, 66], [3, 66])).forEach((a) => a.alertNow());
           })());
@@ -50849,7 +50852,7 @@ void main() {
             yield* c2.say("ninja", "Shuttle's lifting. Everyone aboard \u2014 that includes the Voss family. Go!");
             yield 1;
             yield* c2.say("quarro", "Kenji \u2014 Hollis was never in the base. He's at Scarlet Field, end of the canyon, loading LAST LINE onto his flying battleship. He's taking it to Zorvath.");
-            yield* c2.say("kenji", "Then we stop him before it leaves the ground. Shade \u2014 there's a gunship on the base pad. Put me down next to it.");
+            yield* c2.say("kenji", "Then we stop him before it leaves the ground. Shade \u2014 there's a gunship on the airfield pad, outside the blast zone. Put me down next to it.");
           });
         }
       };
@@ -50981,7 +50984,7 @@ void main() {
             yield* c2.say("zorvath", "Enough. I tire of insects.");
             FX.chargeUp(() => b.muzzle(), 2, [0.8, 0.2, 1], 6);
             SFX.play("charge");
-            yield* c2.say("voss", "Kenji \u2014 the last shuttle's still loading. He's going to hit it. ...Tell Toma I said thanks for the stupid good-luck charm.");
+            yield* c2.say("voss", "Kenji \u2014 the last shuttle's still loading. He's going to hit it. Good thing Shade welded the Jacket back together. ...Tell Toma I said thanks for the stupid good-luck charm.");
             yield* c2.say("kenji", "Mara, NO\u2014");
             const from = V3(0, 3, 30);
             const mech = spawnBoss("voss", from, { dormant: true });
@@ -51013,7 +51016,7 @@ void main() {
         act: 3,
         title: "The Mothership",
         loc: "Frieza Force Flagship \u2014 Orbit",
-        brief: "Board Zorvath's flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor before the bombardment begins.",
+        brief: "Board Zorvath's flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor that powers the whole splinter fleet.",
         world: { theme: "ship", sky: "space", seed: 1111, size: 110, war: 0.2, fog: 4e-3, bare: true },
         start: { pos: V3(0, 0, 100), yaw: 0 },
         music: "war",
@@ -51035,6 +51038,8 @@ void main() {
           c.music("war", 1);
           c.objective("Secure the hangar", "Clear the landing bay");
           yield* c.waves([{ at: V3(0, 0, 76), types: ["ffSoldier", "ffSoldier", "saibaman"], n: 9, pods: true }, { at: V3(-20, 0, 70), types: ["ffHeavy", "ffElite", "ffSoldier"], n: 7, pods: true }]);
+          c.radio("okran", "Hangar's yours, little sister. Their fighters are busy with me out here \u2014 go!");
+          c.radio("tarra", "Show-off. ...Thanks, brother.");
           c.radio("quarro", "Blast door's sealed from the bridge. There are override consoles at both ends of the bay \u2014 hit them both.");
           const cons = [V3(-35, 0, 70), V3(35, 0, 100)];
           for (const p of cons) {
@@ -51149,7 +51154,7 @@ void main() {
               G.world.artillery(p, 4, 1.4, 45);
             }
           })());
-          c.radio("kesh", "The flagship is still breaking up in orbit \u2014 watch the sky! Burning hull is coming down everywhere!");
+          c.radio("kesh", "Debris from the flagship is still coming down \u2014 watch the sky! Burning hull is falling everywhere!");
           Tasks.run((function* () {
             yield 4;
             G.world.shipCrash(V3(22, 0, 104), "ff", { from: V3(160, 140, 40), dur: 2.4 });
@@ -51160,7 +51165,7 @@ void main() {
           L3.group(["saibaman", "saibaman", "saibaman", "ffSoldier"], pts3([-24, 98], [-8, 100], [-20, 94], [-12, 96])).forEach((a) => a.alertNow());
           yield* c.interact(V3(-12, 0, 110), "LIFT PLATE", 4, 2.6);
           c.squad("gpOfficer", 3, V3(-15, 0, 108), { team: "ally", follow: c.P });
-          c.radio("civ", "(Officer Brenn) Thought that was it for us. Point us at him, Akagi.");
+          c.radio("brenn", "Thought that was it for us. Point us at him, Akagi.");
           c.objective("Break the Frieza Force line", "Their last defensive line across the furrow");
           L3.group(["ffSoldier", "ffHeavy", "ffSoldier", "ffElite", "ffSoldier", "ffHeavy"], pts3([-16, 82], [-8, 82], [8, 82], [16, 82], [-24, 84, 6.4], [24, 84, 6.4]));
           yield* c.reach(V3(0, 0, 92), 8, "THE LINE");
@@ -51312,7 +51317,7 @@ void main() {
     }, t * 1e3);
   }
   function layoutM9B() {
-    const W2 = G.world, rock = L4.rock(), road2 = new three_module_exports.MeshStandardMaterial({ color: 3814446, roughness: 1 });
+    const W3 = G.world, rock = L4.rock(), road2 = new three_module_exports.MeshStandardMaterial({ color: 3814446, roughness: 1 });
     const segs = [[200, 160, 50, 44], [160, 120, 44, 52], [120, 80, 54, 40], [80, 40, 46, 48], [40, 0, 40, 56], [0, -40, 50, 42]];
     for (const [z0, z1, h, w] of segs) {
       L4.cliff(-w - 14, z1, -w, z0, h + rand(-4, 6));
@@ -51321,41 +51326,41 @@ void main() {
     for (const [x, z, s, h] of [[20, 140, 8, 22], [-16, 96, 7, 34], [24, 60, 9, 28], [-28, 20, 8, 40], [12, -12, 6, 30]]) L4.cliff(x - s / 2, z - s / 2, x + s / 2, z + s / 2, h, { noBase: true });
     L4.cliff(-24, 116, -18, 122, 30, { noBase: true });
     L4.cliff(18, 116, 24, 122, 30, { noBase: true });
-    W2.addBox(0, 30, 119, 48, 6, 8, rock);
+    W3.addBox(0, 30, 119, 48, 6, 8, rock);
     const r = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(12, 250), road2);
     r.rotation.x = -Math.PI / 2;
     r.position.set(0, 0.03, 80);
-    W2.root.add(r);
+    W3.root.add(r);
     for (const [x, z, a] of [[-6, 170, 0.4], [8, 132, -0.8], [-4, 86, 1.6], [10, 44, 0.2], [-8, 6, -0.4]]) {
-      const m = W2.addBox(x, 0, z, 3, 2.2, 6, L4.metal([90, 40, 34]));
+      const m = W3.addBox(x, 0, z, 3, 2.2, 6, L4.metal([90, 40, 34]));
       m.rotation.y = a;
-      W2.fires.push({ p: V3(x, 2.6, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.4 });
+      W3.fires.push({ p: V3(x, 2.6, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.4 });
     }
     L4.blockade(-24, 176, 20, "x", 1.8, "sandbag");
     L4.blockade(24, 176, 20, "x", 1.8, "sandbag");
     for (const x of [-14, 14]) {
-      W2.addBox(x, 0, 180, 2, 1.2, 3, L4.metal([70, 80, 60]));
+      W3.addBox(x, 0, 180, 2, 1.2, 3, L4.metal([70, 80, 60]));
     }
     const hang = L4.metal([120, 116, 108]);
     for (const [x, z] of [[-70, -90], [-70, -130], [70, -100], [70, -140]]) {
-      W2.addBox(x, 0, z, 24, 12, 30, hang);
-      W2.addBox(x, 12, z, 26, 1, 32, L4.metal([150, 40, 30]));
+      W3.addBox(x, 0, z, 24, 12, 30, hang);
+      W3.addBox(x, 12, z, 26, 1, 32, L4.metal([150, 40, 30]));
     }
     const rw = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(26, 150), new three_module_exports.MeshStandardMaterial({ color: 2894896, roughness: 0.9 }));
     rw.rotation.x = -Math.PI / 2;
     rw.position.set(0, 0.04, -120);
-    W2.root.add(rw);
+    W3.root.add(rw);
     for (let z = -50; z > -190; z -= 12) {
       const s = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1, 6), new three_module_exports.MeshBasicMaterial({ color: 15261888 }));
       s.rotation.x = -Math.PI / 2;
       s.position.set(0, 0.05, z);
-      W2.root.add(s);
+      W3.root.add(s);
     }
     for (const [x, z] of [[-34, -60], [34, -60], [-40, -160], [40, -160]]) L4.blockade(x, z, 14, "x", 2.4, "sandbag");
     L4.sign("SCARLET FIELD \u2014 RED RIBBON ARMY", V3(0, 14, -46), "#ff4030", 2);
   }
   function layoutM10B() {
-    const W2 = G.world, hull = L4.metal([86, 76, 112], { metalness: 0.7 }), dark = L4.metal([46, 40, 62], { metalness: 0.7 }), glow = new three_module_exports.MeshBasicMaterial({ color: 12611839 });
+    const W3 = G.world, hull = L4.metal([86, 76, 112], { metalness: 0.7 }), dark = L4.metal([46, 40, 62], { metalness: 0.7 }), glow = new three_module_exports.MeshBasicMaterial({ color: 12611839 });
     const Y = 100;
     const rock = L4.rock();
     const rocks = [];
@@ -51366,8 +51371,8 @@ void main() {
       m.position.copy(p);
       m.scale.set(1, rand(0.6, 1), rand(0.7, 1.2));
       m.rotation.set(rand(0, 3), rand(0, 3), 0);
-      W2.root.add(m);
-      if (s > 4) W2.addCollider(p.x - s * 0.6, p.y - s * 0.5, p.z - s * 0.6, p.x + s * 0.6, p.y + s * 0.5, p.z + s * 0.6);
+      W3.root.add(m);
+      if (s > 4) W3.addCollider(p.x - s * 0.6, p.y - s * 0.5, p.z - s * 0.6, p.x + s * 0.6, p.y + s * 0.5, p.z + s * 0.6);
       rocks.push({ m, sp: V3(rand(-0.3, 0.3), rand(-0.3, 0.3), 0) });
     }
     L4.items.push({ done: false, update(dt) {
@@ -51376,17 +51381,17 @@ void main() {
         r.m.rotation.y += r.sp.y * dt;
       }
     } });
-    const hub = W2.addBox(0, Y - 8, -40, 26, 16, 26, hull);
-    W2.addBox(0, Y + 8, -40, 14, 6, 14, dark);
+    const hub = W3.addBox(0, Y - 8, -40, 26, 16, 26, hull);
+    W3.addBox(0, Y + 8, -40, 14, 6, 14, dark);
     const ring = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(22, 1.2, 8, 48), dark);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(0, Y, -40);
-    W2.root.add(ring);
+    W3.root.add(ring);
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2;
       const l = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.6, 1.2), glow);
       l.position.set(Math.cos(a) * 22, Y + 1.2, -40 + Math.sin(a) * 22);
-      W2.root.add(l);
+      W3.root.add(l);
     }
     const arms = [[-60, -20], [60, -20], [0, -105]];
     for (const [x, z] of arms) {
@@ -51394,16 +51399,16 @@ void main() {
       const arm = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(4, 3, len), hull);
       arm.position.copy(mid);
       arm.lookAt(V3(x, Y, z));
-      W2.root.add(arm);
+      W3.root.add(arm);
       const emitter = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(3, 6, 26, 10), dark);
       emitter.position.set(x, Y - 16, z);
-      W2.root.add(emitter);
+      W3.root.add(emitter);
       const tip = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(3.4, 14, 10), glowMat(12603647));
       tip.position.set(x, Y - 30, z);
-      W2.root.add(tip);
-      W2.addCollider(x - 4, Y - 30, z - 4, x + 4, Y - 3, z + 4);
+      W3.root.add(tip);
+      W3.addCollider(x - 4, Y - 30, z - 4, x + 4, Y - 3, z + 4);
     }
-    W2.addCollider(-13, Y - 16, -53, 13, Y + 11, -27);
+    W3.addCollider(-13, Y - 16, -53, 13, Y + 11, -27);
     const cruiser = new three_module_exports.Group();
     const body = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(30, 24, 12), hull);
     body.scale.set(1.6, 0.45, 1.6);
@@ -51412,9 +51417,9 @@ void main() {
     dome.position.y = 10;
     cruiser.add(dome);
     cruiser.position.set(140, Y + 60, -160);
-    W2.root.add(cruiser);
+    W3.root.add(cruiser);
     for (let i = 0; i < 10; i++) {
-      const d = W2.addBox(rand(-150, 150), Y + rand(-50, 50), rand(-150, 150), rand(2, 6), rand(1, 3), rand(3, 9), L4.metal([60, 60, 70]), { collide: false });
+      const d = W3.addBox(rand(-150, 150), Y + rand(-50, 50), rand(-150, 150), rand(2, 6), rand(1, 3), rand(3, 9), L4.metal([60, 60, 70]), { collide: false });
       d.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
     }
     const pods = [V3(-90, 92, 40), V3(80, 120, 10), V3(-40, 70, -110)];
@@ -51623,6 +51628,7 @@ void main() {
               leaked++;
               t.remove();
               t.dead = true;
+              UI.objectiveSub(`${6 - tanks - leaked} tanks remaining`);
               UI.toast("A TANK REACHED THE LINE!", "#ff4040", 2);
               c.radio("voss", "They're hitting our trench! Stop the rest!");
             }
@@ -51669,7 +51675,6 @@ void main() {
           L4.group(["rrTrooper", "rrRobot", "rrBazooka", "rrTrooper", "rrTank"], [V3(-20, 0, -64), V3(10, 0, -70), V3(30, 0, -90), V3(-40, 0, -100), V3(0, 0, -110)]);
           heliWave(3, V3(30, 36, -100));
           yield () => fuel <= 0 && !radarUp;
-          wantGround = true;
           c.music("boss", 1);
           yield* c.cine(function* (c2) {
             const P2 = c2.P.pos.clone();
@@ -51743,7 +51748,7 @@ void main() {
         title: "Okran",
         loc: "Low Orbit \u2014 Bombardment Array",
         player: "saiyan",
-        brief: "Zorvath has ordered the orbital array to burn North City. One Saiyan who walked out on the Frieza Force is already up there. Play as Okran: break the picket, save the Patrol lifepods, gut the carrier, destroy the three lance capacitors, and face the Frost Demon who owns the guns.",
+        brief: "Zorvath has ordered the orbital array to burn North City's evacuation camps. One Saiyan who walked out on the Frieza Force is already up there. Play as Okran: break the picket, save the Patrol lifepods, gut the carrier, destroy the three lance capacitors, and face the Frost Demon who owns the guns.",
         world: { theme: "orbit", sky: "orbit", seed: 1050, size: 200, war: 0.35, bare: true, terrain: false, noGround: true, noPerimeter: true, fog: 12e-4, amb: 1.1 },
         start: { pos: V3(0, 100, 170), yaw: 0 },
         music: "war",
@@ -51852,11 +51857,11 @@ void main() {
           };
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(30, 108, 196), V3(10, 104, 182), V3(0, 101, 170), V3(0, 95, -40), 4);
-            yield* c2.say("okran", "Tarra. If you can hear this, little sister \u2014 the guns are charging. Three lances, all pointed at North City.");
+            yield* c2.say("okran", "Tarra. If you can hear this, little sister \u2014 the guns are charging. Three lances, all pointed at the evacuation camps.");
             yield* c2.say("tarra", "Okran?! You were supposed to be dead! Or worse \u2014 still wearing their armour!");
             yield* c2.say("okran", "I still am. It fits. ...The picket is Kryost's. If I break his array, he comes himself. That's the plan.");
             yield* c2.say("tarra", "That's not a plan, that's a Saiyan. ...Give them hell, brother.");
-            yield* c2.say("pilot", "Saiyan! This is what's left of Patrol Squadron Nine. We're still fighting out here \u2014 we'll fly with you.");
+            yield* c2.say("gpPilot", "Saiyan! This is what's left of Patrol Squadron Nine. We're still fighting out here \u2014 we'll fly with you.");
           });
           UI.banner("OKRAN", "Free flight: WASD + SPACE/CTRL \xB7 LMB ki blasts \xB7 hold RMB Kamehameha \xB7 hold G ki bomb \xB7 F punch \xB7 Q flash-step \xB7 V rage");
           c.music("war", 1);
@@ -51871,7 +51876,7 @@ void main() {
             yield 2.5;
             yield* c.waitClear(90, 1);
           }
-          c.radio("pilot", "Mayday, mayday \u2014 our cruiser's crew got to the lifepods, but they're being picked off! Three pods, Saiyan \u2014 please!");
+          c.radio("gpPilot", "Mayday, mayday \u2014 our cruiser's crew got to the lifepods, but they're being picked off! Three pods, Saiyan \u2014 please!");
           c.objective("Save the Patrol lifepods", "Kill the squads shooting at each pod before it breaks up");
           let saved = 0, lost = 0;
           const pods = lay.pods.map((at, i) => {
@@ -51921,7 +51926,7 @@ void main() {
                   p.mk.remove();
                   FX.explosion(p.at, 6);
                   G.world.root.remove(p.g);
-                  c.radio("pilot", "We lost a pod... Keep going, Saiyan \u2014 save the others!");
+                  c.radio("gpPilot", "We lost a pod... Keep going, Saiyan \u2014 save the others!");
                   left.forEach((f) => f.target = c.P);
                 } else if (!left.length) {
                   p.done = true;
@@ -51929,7 +51934,7 @@ void main() {
                   p.mk.remove();
                   SFX.play("objective");
                   UI.toast("LIFEPOD SAVED", "#80e0ff", 1.4);
-                  c.radio("pilot", pick(["Got them! Tractor beam locked!", "Pod secure \u2014 thank you, Saiyan!", "That's a crew coming home. Thank you!"]));
+                  c.radio("gpPilot", pick(["Got them! Tractor beam locked!", "Pod secure \u2014 thank you, Saiyan!", "That's a crew coming home. Thank you!"]));
                   const top = p.at.clone().add(V3(0, 140, -40));
                   const beam = FX.beam(top, p.at, 2.2, 8446207, 3.2);
                   Tasks.run((function* () {
@@ -51951,13 +51956,13 @@ void main() {
           yield () => pods.every((p) => p.done);
           podTask.kill();
           yield* c.waitClear(25, 1);
-          if (saved === 0) c.radio("pilot", "...None of them. Damn it. Make them pay for it, Saiyan.");
+          if (saved === 0) c.radio("gpPilot", "...None of them. Damn it. Make them pay for it, Saiyan.");
           yield* c.cine(function* (c2) {
             const cp = lay.cruiser.position.clone();
             yield* c2.cam(c2.P.pos.clone().add(V3(-10, 6, 12)), c2.P.pos.clone().add(V3(-4, 4, 6)), cp.clone().add(V3(0, 10, 0)), cp, 3);
             for (const b of lay.bays) FX.chargeUp(() => b.clone(), 2.2, [0.9, 0.3, 1], 4);
             yield* c2.say("okran", "That carrier keeps spitting soldiers into the fight. Two launch bays on the rim. Close them.");
-            yield* c2.say("pilot", "We'll draw its guns. Go!");
+            yield* c2.say("gpPilot", "We'll draw its guns. Go!");
           });
           let bays = 2;
           const bayS = lay.bays.map((b) => {
@@ -52001,7 +52006,7 @@ void main() {
             const cr = lay.cruiser;
             const p0 = cr.position.clone();
             yield* c2.cam(c2.P.pos.clone().add(V3(-14, 8, 18)), c2.P.pos.clone().add(V3(-8, 6, 12)), p0.clone(), p0.clone().add(V3(0, -60, 0)), 4.5);
-            c2.say("pilot", "She's breaking up! Look at her go!");
+            c2.radio("gpPilot", "She's breaking up! Look at her go!");
             let t = 0;
             while (t < 4.5) {
               t += G.dt;
@@ -52034,7 +52039,7 @@ void main() {
             s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 5, 0)), "CAPACITOR", "#c060ff");
             sq(["ffSoldier", "ffElite"], V3(x, 82, z), 3);
           }
-          c.objective("Destroy the 3 lance capacitors", "Before the array fires on North City");
+          c.objective("Destroy the 3 lance capacitors", "Before the array fires on the evacuation camps");
           const reinf = Tasks.run((function* () {
             while (true) {
               yield 18;
@@ -52049,7 +52054,7 @@ void main() {
             UI.objectiveSub(`CAPACITORS: ${caps} \u2014 FIRING IN <b>${Math.ceil(left)}s</b>`);
             if (left <= 0) {
               reinf.kill();
-              c.fail("The array fired. North City is gone.");
+              c.fail("The array fired. The evacuation camps are gone.");
               done();
               return;
             }
@@ -52070,7 +52075,7 @@ void main() {
                 FX.sphereBlast(hit, 90, 14717183, 1.6);
                 SFX.play("distantBoom", null, 1);
                 yield 1;
-                c.radio("tarra", "Okran \u2014 something just hit the sea off North City! The whole coast saw it!");
+                c.radio("tarra", "Okran \u2014 something just hit the sea off the southern coast! The camps saw it!");
                 c.radio("okran", "Test shot. The next one won't miss. Moving!");
               })());
             }
@@ -52102,7 +52107,7 @@ void main() {
                 a.extra = true;
                 extras.push(a);
               }
-              c.radio("pilot", "Squadron Nine, on the Saiyan \u2014 we've got the guards!");
+              c.radio("gpPilot", "Squadron Nine, on the Saiyan \u2014 we've got the guards!");
             }, 2500);
           } });
           c.objective("Defeat Lord Kryost", "Kamehameha (hold RMB) when he stops to charge \u2014 flash-step (Q) through his death balls");
@@ -52114,7 +52119,7 @@ void main() {
             const P2 = c2.P.pos.clone();
             yield* c2.cam(P2.clone().add(V3(0, 3, 12)), P2.clone().add(V3(0, 2, 7)), P2.clone().add(V3(0, 0, -20)), V3(0, -400, -300), 4);
             yield* c2.say("okran", "Array's dead. Kryost is dust. Tarra \u2014 the flagship's shields drew power from those lances. They're down to nothing.");
-            if (saved) yield* c2.say("pilot", `Squadron Nine has ${saved} crew${saved > 1 ? "s" : ""} aboard who'd be dead without you. Whatever you were, Saiyan \u2014 you're one of us now.`);
+            if (saved) yield* c2.say("gpPilot", `Squadron Nine has ${saved} crew${saved > 1 ? "s" : ""} aboard who'd be dead without you. Whatever you were, Saiyan \u2014 you're one of us now.`);
             yield* c2.say("tarra", "Then we board it. Tonight. ...Stay alive until I get there, big brother.");
             yield* c2.say("okran", "I'll keep the door open.");
           });
@@ -52124,9 +52129,25 @@ void main() {
     }
   });
 
-  // src/missions.js
+  // src/sideops.js
+  function huntersLayout() {
+    const rock = L5.rock();
+    for (const [x0, z0, x1, z1, h] of [[-90, 40, -60, 70, 10], [-40, 70, -20, 100, 8], [20, 50, 46, 80, 12], [60, 10, 90, 40, 9], [-90, -30, -64, 0, 11], [30, -40, 60, -10, 10], [-50, -90, -20, -64, 12], [40, -100, 70, -70, 9]]) L5.cliff(x0, z0, x1, z1, h);
+    for (const [x, z, s] of [[-30, 40, 4], [10, 20, 3], [-12, -20, 5], [24, -54, 4], [-60, 30, 3], [50, 60, 3]]) G.world.addBox(x, 0, z, s, s * 0.8, s, rock);
+    const tent2 = new three_module_exports.MeshStandardMaterial({ color: 4864614, roughness: 0.8 });
+    for (const [x, z] of [[-14, -72], [14, -76], [0, -90]]) {
+      const t = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(4, 4, 4), tent2);
+      t.position.set(x, 2, z);
+      t.rotation.y = 0.78;
+      G.world.root.add(t);
+      G.world.addCollider(x - 2.4, 0, z - 2.4, x + 2.4, 3, z + 2.4);
+    }
+    L5.blockade(-20, -60, 10, "x", 1.6, "sandbag");
+    L5.blockade(20, -60, 10, "x", 1.6, "sandbag");
+    G.world.gridDirty = true;
+  }
   function depotYard() {
-    const L5 = Level, cols = [[150, 60, 50], [60, 90, 140], [170, 140, 60], [90, 110, 80]];
+    const cols = [[150, 60, 50], [60, 90, 140], [170, 140, 60], [90, 110, 80]];
     const cont = (x, z, axis, y = 0, tint = cols[(Math.abs(x * 3 + z) | 0) % 4]) => axis === "x" ? L5.box(x - 6, z - 1.3, x + 6, z + 1.3, 2.6, L5.metal(tint), { y }) : L5.box(x - 1.3, z - 6, x + 1.3, z + 6, 2.6, L5.metal(tint), { y });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const x = sx * 60, z = sz * 60;
@@ -52141,9 +52162,374 @@ void main() {
       cont(x, z, a);
       if ((x + z) % 4 === 0) cont(x, z, a, 2.6);
     }
+    const pad = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(9, 9, 0.3, 24), new three_module_exports.MeshStandardMaterial({ color: 3814982, roughness: 0.8 }));
+    pad.position.set(0, 0.15, 0);
+    G.world.root.add(pad);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const l = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.6, 0.2, 0.6), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
+      l.position.set(Math.cos(a) * 8.4, 0.35, Math.sin(a) * 8.4);
+      G.world.root.add(l);
+    }
     G.world.gridDirty = true;
   }
-  var Ctx, START, NORTH, W, MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX;
+  var L5, START, W, alive2, S1, S2, S3, S4, SIDE_OPS;
+  var init_sideops = __esm({
+    "src/sideops.js"() {
+      init_core();
+      init_fx();
+      init_audio();
+      init_ui();
+      init_actors();
+      init_level();
+      L5 = Level;
+      START = V3(0, 0, 92);
+      W = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
+      alive2 = (list) => list.filter((a) => !a.dead && !a.removed);
+      S1 = {
+        id: "s1",
+        title: "Bounty: The Elite Hunters",
+        loc: "Diablo Wastes",
+        brief: "A squad of Frieza Force elites is hunting resistance scouts across the Wastes. Find the survivors, follow the hunters back to their camp, cut their comms and collect the bounty on their leader.",
+        world: W("wasteland", "dusk", 2001, { war: 0.6 }),
+        start: { pos: START, yaw: 0 },
+        music: "war",
+        rrHostile: true,
+        xp: 500,
+        *script(c) {
+          huntersLayout();
+          c.allies("resistance", 2);
+          c.radio("kesh", "Scout team Ember stopped answering an hour ago. Their beacon is still pinging \u2014 west, by the dry river.");
+          c.objective("Find scout team Ember", "Follow the beacon west along the riverbed");
+          yield* c.reach(V3(-62, 0, 40), 12, "BEACON");
+          const scouts = [spawn("resistance", V3(-64, 0, 36), { team: "ally", follow: c.P, name: "Scout Ember-2" }), spawn("resistance", V3(-60, 0, 34), { team: "ally", follow: c.P, name: "Scout Ember-4" })];
+          c.radio("kesh", "Two of them are alive! Hunters are closing \u2014 keep them breathing!");
+          c.objective("Protect the scouts", "The hunters drop in on the beacon");
+          yield* c.waves([{ at: V3(-50, 0, 20), types: ["ffElite", "ffSoldier"], n: 6, pods: true }, { at: V3(-40, 0, 50), types: ["ffSoldier", "saibaman", "ffElite"], n: 7, pods: true, say: ["kesh", "Second drop \u2014 they want those scouts badly."] }]);
+          const left = alive2(scouts).length;
+          c.radio("kesh", left ? "Ember says the hunters came out of the north. They left a trail \u2014 scouter debris, boot prints. Follow it." : "...We lost them both. Then make it count \u2014 the hunters came from the north.");
+          c.objective("Follow the hunters' trail", "Pick up the scouter fragments \u2014 0 / 3");
+          const trail = [V3(-30, 0, 4), V3(18, 0, -26), V3(-6, 0, -48)];
+          for (let i = 0; i < trail.length; i++) {
+            yield* c.interact(trail[i], "SCOUTER FRAGMENT", 1.6);
+            UI.objectiveSub(`Pick up the scouter fragments \u2014 ${i + 1} / 3`);
+            if (i === 0) {
+              c.radio("dot", "That fragment is still logging! Saibamen seeds planted on this trail \u2014 under your feet!");
+              for (let k = 0; k < 5; k++) {
+                const p = G.world.randomOpenPoint(trail[i].x, trail[i].z, 5, 12);
+                Tasks.run((function* () {
+                  yield k * 0.3;
+                  FX.puff(p, 8, [0.4, 0.35, 0.25], 2);
+                  spawn("saibaman", p);
+                })());
+              }
+              yield 2;
+              yield* c.waitClear(40, 1);
+            }
+            if (i === 1) {
+              c.radio("kesh", "Sniper on the shelf \u2014 east! Get behind the rocks!");
+              c.squad(["ffElite", "ffSoldier"], 4, V3(46, 0, -24));
+              yield 2;
+              yield* c.waitClear(50, 1);
+            }
+            if (i === 2) {
+              c.radio("dot", "Decoded it \u2014 their camp is just north, and they've got a comm mast up. Every time it pings, more pods fall.");
+            }
+          }
+          c.objective("Destroy the hunters' comm mast", "It calls in a pod drop every 20 seconds");
+          let mastDown = false;
+          const mast = c.structure("relay", V3(0, 0, -80), { team: "ff", hp: 1400, label: "COMM MAST", onDestroy: () => {
+            mastDown = true;
+            SFX.play("bigExplosion", V3(0, 0, -80));
+          } });
+          const mk = UI.marker(() => mast.dead ? null : mast.center().add(V3(0, 10, 0)), "COMM MAST", "#ff60ff");
+          c.squad(["ffElite", "ffElite", "ffHeavy"], 6, V3(0, 0, -70));
+          const calls = Tasks.run((function* () {
+            while (!mastDown) {
+              yield 20;
+              if (!mastDown) {
+                c.radio("dot", "Mast pinged \u2014 pods inbound!");
+                c.pods(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 12, 22), ["ffElite", "ffSoldier"], 3);
+              }
+            }
+          })());
+          yield () => mastDown;
+          calls.kill();
+          mk.remove();
+          yield* c.waitClear(40, 1);
+          c.radio("kesh", "Mast is down. Someone big just stepped out of the command tent...");
+          c.objective("Bounty target: Kragg's brother, Grukk");
+          let d = false;
+          c.boss("kragg", V3(0, 0, -78), { onDefeat: () => d = true, name: "GRUKK THE LESSER", sub: "Kragg's little brother \u2014 Bounty Target", hpMult: 0.75 });
+          yield () => d;
+          yield 2;
+          c.radio("kesh", "Bounty confirmed. Ember's people will sleep tonight. Good hunting.");
+        }
+      };
+      S2 = {
+        id: "s2",
+        title: "Supply Raid",
+        loc: "Frieza Force Depot",
+        brief: "Slip into a Frieza Force depot, kill its alarm, destroy four supply caches and stop the cargo lander from lifting the rest out. Dragon Radar shows a signal nearby...",
+        world: W("base", "day", 2002, { war: 0.4, clear: [{ x: 0, z: 0, r: 20 }, { x: 0, z: 92, r: 12 }, { x: 60, z: 60, r: 7 }, { x: -60, z: 60, r: 7 }, { x: 60, z: -60, r: 7 }, { x: -60, z: -60, r: 7 }] }),
+        start: { pos: START, yaw: 0 },
+        music: "war",
+        rrHostile: true,
+        xp: 450,
+        *script(c) {
+          depotYard();
+          c.dragonBall(7, V3(0, 0, -95));
+          c.radio("dot", "Their alarm panel is by the east fence. Cut it before you start blowing things up and they'll be slow to call for help.");
+          c.objective("Sabotage the depot alarm (optional \u2014 45 s)", "Get to the panel quietly");
+          const panel = V3(40, 0, 70);
+          c.structure("device", panel, { team: "ff", hp: 500, invuln: true, label: "ALARM" });
+          c.squad(["ffSoldier", "ffSoldier"], 3, V3(40, 0, 60));
+          let sabotaged = false;
+          const T0 = G.time;
+          const intr = Tasks.run((function* () {
+            yield* c.interact(panel.clone().add(V3(0, 0, 1.8)), "CUT THE ALARM", 3);
+            sabotaged = true;
+          })());
+          yield () => sabotaged || G.time - T0 > 45;
+          intr.kill();
+          UI.objectiveSub("");
+          c.radio("dot", sabotaged ? "Alarm is dead! They'll have to call in by hand now \u2014 slow." : "Too late, they're wired in. Expect company \u2014 a lot of it.");
+          const every = sabotaged ? 45 : 22;
+          let n = 4;
+          c.objective("Destroy the supply caches", `${n} remaining`);
+          [V3(60, 0, 60), V3(-60, 0, 60), V3(60, 0, -60), V3(-60, 0, -60)].forEach((p) => {
+            const s = c.structure("device", p, { team: "ff", hp: 500, label: "CACHE", onDestroy: () => {
+              n--;
+              UI.objectiveSub(`${n} remaining`);
+              FX.explosion(p.clone().setY(1), 5);
+            } });
+            UI.marker(() => s.dead ? null : s.center(), "CACHE", "#ff60ff");
+            c.squad(["ffSoldier", "ffHeavy", "saibaman"], 5, p);
+          });
+          const t = Tasks.run((function* () {
+            while (true) {
+              yield every;
+              c.drop(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 15, 30), ["ffSoldier", "ffElite"], 5);
+            }
+          })());
+          yield () => n <= 0;
+          yield* c.cine(function* (c2) {
+            const ship = G.world.flyover({ faction: "ff", from: V3(160, 60, -160), to: V3(0, 8, 0), speed: 60 });
+            yield* c2.cam(c2.P.pos.clone().add(V3(6, 5, 10)), c2.P.pos.clone().add(V3(3, 4, 6)), V3(80, 40, -80), V3(0, 6, 0), 3.5);
+            yield* c2.say("dot", "Cargo lander on the pad! If it lifts with that load, the whole raid was for nothing \u2014 hit its fuel cells!");
+          });
+          let cells = 2;
+          const lander = new three_module_exports.Group();
+          const hullM = new three_module_exports.MeshStandardMaterial({ color: 6969990, metalness: 0.7, roughness: 0.3 });
+          const body = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(7, 20, 10), hullM);
+          body.scale.set(1.3, 0.5, 1);
+          body.position.y = 4;
+          lander.add(body);
+          G.world.root.add(lander);
+          G.world.addCollider(-7, 0, -5, 7, 6, 5);
+          const cellS = [V3(-9, 0, 0), V3(9, 0, 0)].map((p) => c.structure("generator", p, { team: "ff", hp: 900, label: "FUEL CELL", onDestroy: (s) => {
+            cells--;
+            FX.explosion(s.center(), 7);
+            SFX.play("bigExplosion", s.pos);
+          } }));
+          cellS.forEach((s) => UI.marker(() => s.dead ? null : s.center().add(V3(0, 3, 0)), "FUEL CELL", "#ff9040"));
+          c.squad(["ffHeavy", "ffElite"], 4, V3(0, 0, 14));
+          const LT = G.time;
+          c.objective("Destroy the lander's fuel cells", "Before it lifts off");
+          while (cells > 0) {
+            const left = 60 - (G.time - LT);
+            UI.objectiveSub(`Fuel cells: <b>${cells}</b> \u2014 LIFT-OFF IN <b>${Math.ceil(left)}s</b>`);
+            if (left <= 0) {
+              t.kill();
+              c.fail("The lander got away with the supplies.");
+              return;
+            }
+            yield null;
+          }
+          t.kill();
+          FX.explosion(V3(0, 4, 0), 14);
+          FX.sphereBlast(V3(0, 4, 0), 24, 16752704, 0.8);
+          SFX.play("bigExplosion");
+          G.shake = 1.2;
+          G.world.root.remove(lander);
+          G.world.fires.push({ p: V3(0, 2, 0), s: 3, t: 0 });
+          c.radio("dot", "That's the whole depot! Get to the pickup \u2014 they're coming out of every hole!");
+          c.objective("Get to the extraction point");
+          c.drop(V3(0, 0, 50), ["ffSoldier", "ffElite", "ffHeavy"], 6);
+          yield* c.reach(V3(0, 0, 92), 9, "EXTRACT");
+        }
+      };
+      S3 = {
+        id: "s3",
+        title: "Rescue Run",
+        loc: "East City \u2014 Outskirts",
+        brief: "A shelter on the city edge is under attack. Break through, get the civilians out across a collapsing district and hold the shuttle pad until everyone is aboard.",
+        world: W("city", "dusk", 2003, { war: 0.6 }),
+        start: { pos: START, yaw: 0 },
+        music: "tense",
+        rrHostile: true,
+        xp: 450,
+        *script(c) {
+          c.allies("resistance", 2);
+          c.radio("kesh", "The shelter is north of here, but the Red Ribbon has the road blocked. Two charges on the barricade \u2014 set them and stand clear.");
+          const W3 = G.world, m0 = W3.root.children.length, c0 = W3.colliders.length;
+          L5.blockade(0, 30, 26, "x", 3.2, "rubble");
+          const rbMesh = W3.root.children.slice(m0), rbCol = W3.colliders.slice(c0);
+          c.squad(["rrTrooper", "rrTrooper", "rrBazooka"], 5, V3(0, 0, 18));
+          c.objective("Breach the roadblock", "Plant two charges");
+          for (const x of [-6, 6]) yield* c.interact(V3(x, 0, 33.5), "PLANT CHARGE", 2);
+          c.radio("kesh", "Charges set \u2014 back up!");
+          yield 2.5;
+          FX.explosion(V3(0, 1, 30), 9);
+          SFX.play("bigExplosion");
+          G.shake = 1;
+          rbCol.forEach((o) => {
+            const i = W3.colliders.indexOf(o);
+            if (i >= 0) W3.colliders.splice(i, 1);
+          });
+          rbMesh.forEach((m) => W3.root.remove(m));
+          W3.gridDirty = true;
+          for (let k = 0; k < 8; k++) {
+            const r = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(0.4, 0.9), 0), L5.rock());
+            r.position.set(rand(-12, 12), 0.3, 30 + rand(-3, 3));
+            W3.root.add(r);
+          }
+          yield* c.waitClear(40, 1);
+          c.objective("Reach the shelter");
+          c.squad(["ffSoldier", "saibaman"], 6, V3(0, 0, -50));
+          yield* c.reach(V3(0, 0, -60), 10, "SHELTER");
+          yield* c.waitClear(40, 1);
+          let saved = 0;
+          const civs = [];
+          for (let i = 0; i < 8; i++) civs.push(spawn("civilian", G.world.randomOpenPoint(0, -60, 1, 5), { follow: c.P }));
+          c.radio("kesh", "Eight of them. Stay close to Kenji, everyone!");
+          c.objective("Escort the civilians to the shuttle", "Head back south");
+          yield* c.reach(V3(0, 0, -20), 10, "SOUTH");
+          yield* c.cine(function* (c2) {
+            yield* c2.cam(c2.P.pos.clone().add(V3(8, 6, 6)), c2.P.pos.clone().add(V3(4, 5, 4)), V3(0, 20, 10), V3(0, 2, 10), 2.5);
+            G.world.shipCrash(V3(4, 0, 8), "ff", { from: V3(140, 90, -40), dur: 2.4 });
+            yield 2.6;
+            for (let k = 0; k < 10; k++) {
+              FX.explosion(V3(rand(-12, 12), rand(1, 8), rand(4, 14)), rand(3, 6), { silent: k > 2 });
+            }
+            L5.blockade(0, 10, 30, "x", 5, "rubble");
+            G.world.gridDirty = true;
+            G.shake = 1.4;
+            yield* c2.say("kesh", "The road's gone! West \u2014 cut through the burning block, it's the only way round!");
+          });
+          for (let i = 0; i < 6; i++) G.world.fires.push({ p: V3(-30 + rand(-8, 8), 1, rand(-10, 20)), s: rand(1, 2), t: 0 });
+          c.squad(["ffSoldier", "ffHeavy", "saibaman"], 7, V3(-34, 0, 4));
+          c.objective("Escort the civilians to the shuttle", "Detour west through the burning block");
+          yield* c.reach(V3(-34, 0, 4), 10, "DETOUR");
+          yield* c.reach(V3(-20, 0, 50), 10, "BACK TO THE ROAD");
+          yield* c.reach(V3(0, 0, 85), 10, "SHUTTLE");
+          c.radio("gpPilot", "Shuttle on the pad! Boarding takes time \u2014 keep them off us!");
+          const board = Tasks.run((function* () {
+            while (true) {
+              yield 0.5;
+              for (const cv of civs) if (!cv.dead && !cv.removed && cv.pos.distanceTo(V3(0, 0, 88)) < 18) {
+                saved++;
+                FX.puff(cv.pos.clone(), 4, [0.8, 0.8, 0.8], 1);
+                cv.remove();
+              }
+            }
+          })());
+          c.objective("Hold the shuttle pad while it boards");
+          c.drop(V3(-20, 0, 60), ["ffSoldier", "saibaman", "rrTrooper"], 6);
+          Tasks.run((function* () {
+            yield 14;
+            c.drop(V3(22, 0, 64), ["ffSoldier", "ffElite"], 5);
+          })());
+          yield* c.survive(35, "BOARDING");
+          board.kill();
+          civs.forEach((cv) => {
+            if (!cv.dead && !cv.removed && cv.pos.distanceTo(c.P.pos) < 25) {
+              saved++;
+              cv.remove();
+            }
+          });
+          UI.toast(`${saved} civilians saved`, "#60ff90", 3);
+          G.missionCtx.saved = saved;
+          c.radio("gpPilot", saved ? `${saved} aboard. Lifting!` : "Nobody made it... Lifting anyway.");
+        }
+      };
+      S4 = {
+        id: "s4",
+        title: "Hold the Line",
+        loc: "Port Ginger Docks",
+        brief: "Hold the docks through escalating attacks until a Galactic Patrol cruiser can reach the harbour. Keep the AA cranes alive \u2014 they are the only thing keeping the sky clear.",
+        world: W("harbor", "night", 2004, { war: 0.8, size: 95, clear: [{ x: 0, z: 0, r: 30 }, { x: 0, z: 80, r: 12 }] }),
+        start: { pos: V3(0, 0, 10), yaw: 0 },
+        music: "war",
+        rrHostile: true,
+        xp: 600,
+        *script(c) {
+          c.allies(["resistance", "gpOfficer"], 4);
+          c.radio("quarro", "A Patrol cruiser is twenty minutes out. Hold Port Ginger until it gets here. Everything they have is coming.");
+          c.objective("Hold the docks");
+          yield* c.waves([{ types: ["ffSoldier", "saibaman"], n: 8, drop: true }, { types: ["ffSoldier", "ffHeavy"], n: 9, drop: true }]);
+          c.radio("quarro", "Troop ship hit by the harbour guns \u2014 it's coming down on the pier!");
+          G.world.shipCrash(V3(-22, 0, -18), "ff", { from: V3(-160, 100, -160), dur: 3, onImpact: () => {
+            c.squad(["ffSoldier", "ffHeavy"], 6, V3(-22, 0, -10));
+          } });
+          yield 5;
+          yield* c.waitClear(60, 1);
+          c.radio("quarro", "Sappers on the AA cranes! Lose those and their gunships own the harbour!");
+          c.objective("Defend the AA cranes", "Kill the sappers on each crane");
+          const cranes = [V3(-30, 0, 30), V3(30, 0, 30)].map((at) => ({ at, hp: 100, foes: c.squad(["ffSoldier", "saibaman", "ffSoldier"], 4, at), mk: null }));
+          cranes.forEach((k) => {
+            k.mk = UI.marker(() => k.hp <= 0 || !alive2(k.foes).length ? null : k.at.clone().add(V3(0, 6, 0)), "AA CRANE", "#80e0ff");
+          });
+          let lostCranes = 0;
+          yield () => {
+            for (const k of cranes) {
+              const f = alive2(k.foes);
+              if (k.hp > 0 && f.length) {
+                k.hp -= G.dt * (1 + f.length * 0.6);
+                if (Math.random() < G.dt * 3) FX.sparks(k.at.clone().add(V3(rand(-2, 2), rand(1, 5), rand(-2, 2))), 4, [1, 0.7, 0.3], 5);
+                if (k.hp <= 0) {
+                  lostCranes++;
+                  FX.explosion(k.at.clone().setY(4), 8);
+                  SFX.play("bigExplosion", k.at);
+                  c.radio("quarro", "We lost a crane!");
+                }
+              }
+            }
+            UI.objectiveSub(cranes.map((k, i) => `Crane ${i + 1}: <b>${k.hp <= 0 ? "LOST" : alive2(k.foes).length ? Math.ceil(k.hp) + "%" : "SAFE"}</b>`).join(" \xB7 "));
+            return cranes.every((k) => k.hp <= 0 || !alive2(k.foes).length);
+          };
+          cranes.forEach((k) => k.mk.remove());
+          if (lostCranes) {
+            c.radio("quarro", "Gunship coming in low \u2014 no crane to stop it!");
+            G.world.flyover({ faction: "ff", y: 30, speed: 40 });
+            for (let i = 0; i < 6 * lostCranes; i++) G.world.artillery(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 4, 20), 5, 1.4 + i * 0.4, 40);
+          }
+          c.objective("Hold the docks");
+          yield* c.waves([{ types: ["rrTrooper", "rrRobot"], n: 8, drop: true }]);
+          c.radio("quarro", "Big power level dropping on the quay. Careful, Kenji.");
+          let d = false;
+          c.boss("kragg", V3(0, 0, -20), { onDefeat: () => d = true, name: "BRUTOK", sub: "Frieza Force Dockmaster", hpMult: 0.65 });
+          c.objective("Defeat the Dockmaster");
+          yield () => d;
+          c.music("war", 1);
+          c.supply(c.P.pos.clone().add(V3(3, 0, 0)));
+          c.objective("Hold the docks \u2014 the cruiser is almost here");
+          yield* c.waves([{ types: ["ffElite", "ffHeavy", "ffSoldier"], n: 11, pods: true }, { types: ["saibaman"], n: 18, pods: true, say: ["quarro", "Last push \u2014 they're throwing everything!"] }]);
+          yield* c.cine(function* (c2) {
+            const P2 = c2.P.pos.clone();
+            G.world.flyover({ faction: "gp", from: V3(0, 70, 400), to: V3(0, 50, -400), speed: 60 });
+            yield* c2.cam(P2.clone().add(V3(6, 4, 10)), P2.clone().add(V3(2, 6, 4)), V3(0, 40, 120), V3(0, 50, -40), 4);
+            G.world.beamClash(V3(-60, 50, -100), V3(60, 70, -140), 2.5, [0.4, 0.8, 1], [1, 0.3, 0.8]);
+            yield* c2.say("quarro", "Patrol cruiser over Port Ginger. You held it, Kenji. Every dock, every crane \u2014 you held it.");
+          });
+        }
+      };
+      SIDE_OPS = [S1, S2, S3, S4];
+    }
+  });
+
+  // src/missions.js
+  var Ctx, START2, NORTH, W2, MISSIONS, ENDLESS, BOSS_RUSH, INTEL, CODEX;
   var init_missions = __esm({
     "src/missions.js"() {
       init_core();
@@ -52160,6 +52546,7 @@ void main() {
       init_act2();
       init_act3();
       init_act3b();
+      init_sideops();
       Ctx = class {
         constructor(m) {
           this.m = m;
@@ -52361,9 +52748,9 @@ void main() {
           return this.P.pos.clone().addScaledVector(f, d);
         }
       };
-      START = V3(0, 0, 92);
+      START2 = V3(0, 0, 92);
       NORTH = V3(0, 0, -80);
-      W = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
+      W2 = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
       MISSIONS = [
         // ---------------------------------------------------------------- ACT I : LOYAL SOLDIER
         M1,
@@ -52384,117 +52771,12 @@ void main() {
         M12
       ];
       MISSIONS.forEach((m, i) => m.stageNo = i + 1);
-      SIDE_OPS = [
-        {
-          id: "s1",
-          title: "Bounty: The Elite Hunters",
-          loc: "Diablo Wastes",
-          brief: "A squad of Frieza Force elites is hunting resistance scouts. Hunt them first.",
-          world: W("wasteland", "dusk", 2001, { war: 0.6 }),
-          start: { pos: START, yaw: 0 },
-          music: "war",
-          rrHostile: true,
-          xp: 400,
-          *script(c) {
-            c.allies("resistance", 3);
-            c.objective("Eliminate the elite squads");
-            yield* c.waves([{ at: V3(0, 0, 20), types: ["ffElite", "ffSoldier"], n: 6, pods: true }, { at: V3(-30, 0, -20), types: ["ffElite", "ffElite", "ffHeavy"], n: 6, pods: true }, { at: V3(30, 0, -40), types: ["ffElite"], n: 6, pods: true }]);
-            c.objective("Bounty target: Kragg's brother, Grukk");
-            let d = false;
-            const b = c.boss("kragg", V3(0, 0, -20), { onDefeat: () => d = true, name: "GRUKK THE LESSER", sub: "Kragg's little brother \u2014 Bounty Target", hpMult: 0.7 });
-            yield () => d;
-          }
-        },
-        {
-          id: "s2",
-          title: "Supply Raid",
-          loc: "Frieza Force Depot",
-          brief: "Destroy four Frieza Force supply caches before they can be airlifted out. Dragon Radar shows a signal nearby...",
-          world: W("base", "day", 2002, { war: 0.4, clear: [{ x: 0, z: 0, r: 20 }, { x: 0, z: 92, r: 12 }, { x: 60, z: 60, r: 7 }, { x: -60, z: 60, r: 7 }, { x: 60, z: -60, r: 7 }, { x: -60, z: -60, r: 7 }] }),
-          start: { pos: START, yaw: 0 },
-          music: "war",
-          rrHostile: true,
-          xp: 350,
-          *script(c) {
-            depotYard();
-            c.dragonBall(7, V3(0, 0, -95));
-            let n = 4;
-            c.objective("Destroy the supply caches", `${n} remaining`);
-            [V3(60, 0, 60), V3(-60, 0, 60), V3(60, 0, -60), V3(-60, 0, -60)].forEach((p) => {
-              const s = c.structure("device", p, { team: "ff", hp: 500, label: "CACHE", onDestroy: () => {
-                n--;
-                UI.objectiveSub(`${n} remaining`);
-              } });
-              UI.marker(() => s.dead ? null : s.center(), "CACHE", "#ff60ff");
-              c.squad(["ffSoldier", "ffHeavy", "saibaman"], 5, p);
-            });
-            const t = Tasks.run((function* () {
-              while (true) {
-                yield 30;
-                c.drop(c.P.pos.clone().add(V3(20, 0, 0)), ["ffSoldier", "ffElite"], 5);
-              }
-            })());
-            yield () => n <= 0;
-            t.kill();
-            yield* c.waitClear(40, 1);
-          }
-        },
-        {
-          id: "s3",
-          title: "Rescue Run",
-          loc: "East City \u2014 Outskirts",
-          brief: "A shelter is under attack. Get the civilians to the shuttle.",
-          world: W("city", "dusk", 2003, { war: 0.6 }),
-          start: { pos: START, yaw: 0 },
-          music: "tense",
-          rrHostile: true,
-          xp: 350,
-          *script(c) {
-            c.allies("resistance", 2);
-            c.objective("Reach the shelter");
-            yield* c.reach(V3(0, 0, -60), 10, "SHELTER");
-            let saved = 0;
-            const civs = [];
-            for (let i = 0; i < 8; i++) {
-              const cv = spawn("civilian", G.world.randomOpenPoint(0, -60, 1, 5), { follow: c.P });
-              civs.push(cv);
-            }
-            c.squad(["ffSoldier", "saibaman", "rrTrooper"], 8, V3(0, 0, -30));
-            c.objective("Escort the civilians to the shuttle");
-            yield* c.reach(V3(0, 0, 85), 10, "SHUTTLE");
-            civs.forEach((cv) => {
-              if (!cv.dead && cv.pos.distanceTo(c.P.pos) < 25) {
-                saved++;
-                cv.remove();
-              }
-            });
-            UI.toast(`${saved} civilians saved`, "#60ff90", 3);
-            G.missionCtx.saved = saved;
-          }
-        },
-        {
-          id: "s4",
-          title: "Hold the Line",
-          loc: "Port Ginger Docks",
-          brief: "Survive escalating waves on the docks until reinforcements arrive.",
-          world: W("harbor", "night", 2004, { war: 0.8, size: 95, clear: [{ x: 0, z: 0, r: 30 }, { x: 0, z: 80, r: 12 }] }),
-          start: { pos: V3(0, 0, 10), yaw: 0 },
-          music: "war",
-          rrHostile: true,
-          xp: 450,
-          *script(c) {
-            c.allies(["resistance", "gpOfficer"], 4);
-            c.objective("Hold the docks");
-            yield* c.waves([{ types: ["ffSoldier", "saibaman"], n: 8, drop: true }, { types: ["ffSoldier", "ffHeavy"], n: 9, drop: true }, { types: ["rrTrooper", "rrRobot"], n: 8, drop: true }, { types: ["ffElite", "ffHeavy", "ffSoldier"], n: 11, pods: true }, { types: ["saibaman"], n: 18, pods: true }]);
-          }
-        }
-      ];
       ENDLESS = {
         id: "endless",
         title: "Endless War",
         loc: "The Last Line \u2014 Survival",
         brief: "Infinite escalating waves. Every 5th wave, a commander arrives. How long can Earth hold?",
-        world: W("wasteland", "war", 3001, { war: 1 }),
+        world: W2("wasteland", "war", 3001, { war: 1 }),
         start: { pos: V3(0, 0, 20), yaw: 0 },
         music: "war",
         rrHostile: true,
@@ -52532,7 +52814,7 @@ void main() {
         title: "Boss Rush",
         loc: "Memory of the War",
         brief: "Face the commanders of the hidden war back-to-back. One life.",
-        world: W("wasteland", "war", 3002, { war: 0.8, clear: [{ x: 0, z: 0, r: 50 }, { x: 0, z: 92, r: 12 }] }),
+        world: W2("wasteland", "war", 3002, { war: 0.8, clear: [{ x: 0, z: 0, r: 50 }, { x: 0, z: 92, r: 12 }] }),
         start: { pos: V3(0, 0, 30), yaw: 0 },
         music: "boss",
         rrHostile: true,
@@ -52847,8 +53129,8 @@ void main() {
         }, 1800);
       }
       function pickDeathLine() {
-        const L5 = [`"Get up, soldier. Earth's still counting on you." \u2014 Voss`, '"A Saiyan gets stronger every time she falls. Try it." \u2014 Tarra', `"Patrol regulation 12: don't die. Try again." \u2014 Quarro`, '"Breathe. Feel the line. Stand again." \u2014 Lin Shui'];
-        return L5[Math.floor(Math.random() * L5.length)];
+        const L6 = [`"Get up, soldier. Earth's still counting on you." \u2014 Voss`, '"A Saiyan gets stronger every time she falls. Try it." \u2014 Tarra', `"Patrol regulation 12: don't die. Try again." \u2014 Quarro`, '"Breathe. Feel the line. Stand again." \u2014 Lin Shui'];
+        return L6[Math.floor(Math.random() * L6.length)];
       }
       function missionComplete() {
         if (G.state === "debrief") return;
@@ -52918,7 +53200,7 @@ void main() {
       function mainMenu() {
         G.state = "menu";
         Music.play("menu", 0.45);
-        const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m5;
+        const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m8;
         const next = MISSIONS.find((m) => !G.save.completed[m.id]) || MISSIONS[0];
         UI.openMenu(
           `<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
@@ -53162,6 +53444,49 @@ void main() {
         $2("loadtxt").textContent = "Failed to start: " + e.message;
       });
       DBG.H = { log: [] };
+      DBG.probeDoors = () => {
+        const W3 = G.world, doors = Level.items.filter((i) => i.isDoor), res = [];
+        const added = doors.map((o) => o.col).filter((c) => !W3.colliders.includes(c));
+        for (const c of added) W3.colliders.push(c);
+        W3.gridDirty = true;
+        const p = V3(), s1 = (px2, pz2) => {
+          if (Math.abs(px2) > W3.S - 1.2 || Math.abs(pz2) > W3.S - 1.2) return true;
+          p.set(px2, 0.7, pz2);
+          if (W3.solidAt(p)) return true;
+          p.y = 1.6;
+          return !!W3.solidAt(p);
+        };
+        const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
+        for (const d of doors) {
+          if (d.open) continue;
+          const ax = d.axis === "x" ? 1 : 0, az = 1 - ax, A = [Math.round(d.x + az * 3), Math.round(d.z + ax * 3)], B = [Math.round(d.x - az * 3), Math.round(d.z - ax * 3)];
+          const seen = /* @__PURE__ */ new Map([[A[0] * 4096 + A[1], -1]]), q = [A];
+          let f = -1;
+          for (let qi = 0; qi < q.length && q.length < 9e4; qi++) {
+            const [cx, cz] = q[qi];
+            if (cx === B[0] && cz === B[1]) {
+              f = qi;
+              break;
+            }
+            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const k = (cx + dx) * 4096 + cz + dz;
+              if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5)) continue;
+              seen.set(k, qi);
+              q.push([cx + dx, cz + dz]);
+            }
+          }
+          let path = "";
+          if (f >= 0) {
+            const pts4 = [];
+            for (let i = f; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) pts4.push(q[i].join(","));
+            path = pts4.filter((_, i) => i % 5 === 0).join(" ");
+          }
+          res.push(`door@${d.x},${d.z}: ${f >= 0 ? "LEAK " + path : "ok"}`);
+        }
+        for (const c of added) W3.colliders.splice(W3.colliders.indexOf(c), 1);
+        W3.gridDirty = true;
+        return res;
+      };
       DBG.auto = (id, o = {}) => {
         const H = DBG.H;
         H.log = [];
@@ -53203,7 +53528,17 @@ void main() {
             }
             const m = o.tp !== false && (UI.markerList.find((m2) => m2.getPos() && /KEY/.test(m2.label)) || [...UI.markerList].reverse().find((m2) => m2.getPos()));
             if (m) {
-              const p = m.getPos();
+              let p = m.getPos();
+              const pp = G.player.pos, door = Level.items.find((d) => {
+                if (!d.isDoor || d.open || Math.hypot(d.x - p.x, d.z - p.z) > 16) return false;
+                const ax = d.axis === "x";
+                return Math.sign(ax ? pp.z - d.z : pp.x - d.x) !== Math.sign(ax ? p.z - d.z : p.x - d.x) && Math.abs(ax ? p.x - d.x : p.z - d.z) < d.width;
+              });
+              if (door) {
+                const ax = door.axis === "x";
+                const side = Math.sign(ax ? G.player.pos.z - door.z : G.player.pos.x - door.x) || 1;
+                p = V3(ax ? door.x : door.x + side * 2.5, 0, ax ? door.z + side * 2.5 : door.z);
+              }
               if (G.player.pos.distanceTo(G.mission && G.mission.player ? p.clone().setY(Math.max(4, p.y - 4)) : p.clone().setY(G.player.pos.y)) > 2.5) {
                 G.player.pos.set(p.x, G.mission && G.mission.player ? Math.max(4, p.y - 4) : G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z);
                 G.player.vel.set(0, 0, 0);

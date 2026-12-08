@@ -139,7 +139,7 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
     L.hazard(0, 30, 6, 4, 35, { type: 'fire', pulse: 2.4 }); L.hazard(-25, 40, 4, 6, 35, { type: 'fire', pulse: 3 });
     for (const [x, z] of [[0, 30], [-25, 40]]) G.world.fires.push({ p: V3(x, 1, z), s: 2, t: 0 });
     L.group(['rrTrooper', 'rrTrooper', 'rrRobot'], pts([0, 12], [2, 16], [-1, 20])).forEach(a => a.alertNow());
-    Tasks.run((function* () { yield 14; L.group(['rrTrooper', 'rrBazooka', 'rrTrooper'], pts([0, 46], [2, 50], [-2, 48])).forEach(a => a.alertNow()); c.radio('dot', 'Security\'s still loyal to a dead man — they\'re between you and the dock!'); yield 16; L.group(['rrTrooper', 'rrDrone', 'rrTrooper'], pts([0, 62], [-3, 66], [3, 66])).forEach(a => a.alertNow()); })());
+    Tasks.run((function* () { yield 14; L.group(['rrTrooper', 'rrBazooka', 'rrTrooper'], pts([0, 46], [2, 50], [-2, 48])).forEach(a => a.alertNow()); c.radio('dot', 'Security\'s still loyal to Hollis — they\'re between you and the dock!'); yield 16; L.group(['rrTrooper', 'rrDrone', 'rrTrooper'], pts([0, 62], [-3, 66], [3, 66])).forEach(a => a.alertNow()); })());
     yield* c.reach(V3(0, 0, 76), 5, 'LOADING DOCK');
     escaped = true; clock.kill(); UI.objectiveSub('');
     yield* c.cine(function* (c) {
@@ -149,7 +149,7 @@ export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon 
       yield* c.say('ninja', 'Shuttle\'s lifting. Everyone aboard — that includes the Voss family. Go!');
       yield 1;
       yield* c.say('quarro', 'Kenji — Hollis was never in the base. He\'s at Scarlet Field, end of the canyon, loading LAST LINE onto his flying battleship. He\'s taking it to Zorvath.');
-      yield* c.say('kenji', 'Then we stop him before it leaves the ground. Shade — there\'s a gunship on the base pad. Put me down next to it.');
+      yield* c.say('kenji', 'Then we stop him before it leaves the ground. Shade — there\'s a gunship on the airfield pad, outside the blast zone. Put me down next to it.');
     });
   } };
 
@@ -241,7 +241,7 @@ export const M10 = { id: 'm10', act: 3, title: 'Earth\'s Shield', loc: 'North Ci
       yield* c.cam(V3(10, 4, 20), V3(6, 3, 12), V3(0, 6, -15), V3(0, 7, -15), 3);
       yield* c.say('zorvath', 'Enough. I tire of insects.');
       FX.chargeUp(() => b.muzzle(), 2, [0.8, 0.2, 1], 6); SFX.play('charge');
-      yield* c.say('voss', 'Kenji — the last shuttle\'s still loading. He\'s going to hit it. ...Tell Toma I said thanks for the stupid good-luck charm.');
+      yield* c.say('voss', 'Kenji — the last shuttle\'s still loading. He\'s going to hit it. Good thing Shade welded the Jacket back together. ...Tell Toma I said thanks for the stupid good-luck charm.');
       yield* c.say('kenji', 'Mara, NO—');
       const from = V3(0, 3, 30); const mech = spawnBoss('voss', from, { dormant: true });
       let t = 0; while (t < 1.4) { t += G.dt; mech.pos.lerpVectors(from, b.pos.clone().setY(2), t / 1.4); FX.add.emit(mech.pos.x, mech.pos.y + 2, mech.pos.z, 0, 0, 0, 0.4, 3, 0.5, 1, 0.6, 0.2, 1); yield null; }
@@ -300,7 +300,7 @@ function layoutM11() {
   shipDressing.call(W, m, [-46, -104, 46, -30], 34, (x, z) => (Math.abs(x) < 8 && z > -40) || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || (Math.abs(x) < 3 && Math.abs(z + 32) < 3) || (Math.abs(x) < 3 && z < -96));
   return { d1, d2, lift };
 }
-export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Force Flagship — Orbit', brief: 'Board Zorvath\'s flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor before the bombardment begins.',
+export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Force Flagship — Orbit', brief: 'Board Zorvath\'s flagship in low orbit. Fight out of the hangar, cross a breached hull section in low gravity, and destroy the reactor that powers the whole splinter fleet.',
   world: { theme: 'ship', sky: 'space', seed: 1111, size: 110, war: 0.2, fog: 0.004, bare: true }, start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'war', rrHostile: false,
   *script(c) {
     G.rrHostile = false;
@@ -316,6 +316,7 @@ export const M11 = { id: 'm11', act: 3, title: 'The Mothership', loc: 'Frieza Fo
     c.music('war', 1);
     c.objective('Secure the hangar', 'Clear the landing bay');
     yield* c.waves([{ at: V3(0, 0, 76), types: ['ffSoldier', 'ffSoldier', 'saibaman'], n: 9, pods: true }, { at: V3(-20, 0, 70), types: ['ffHeavy', 'ffElite', 'ffSoldier'], n: 7, pods: true }]);
+    c.radio('okran', 'Hangar\'s yours, little sister. Their fighters are busy with me out here — go!'); c.radio('tarra', 'Show-off. ...Thanks, brother.');
     // ---------------- door override: two consoles at the far ends of the hangar ----------------
     c.radio('quarro', 'Blast door\'s sealed from the bridge. There are override consoles at both ends of the bay — hit them both.');
     const cons = [V3(-35, 0, 70), V3(35, 0, 100)];
@@ -403,14 +404,14 @@ export const M12 = { id: 'm12', act: 3, title: 'Last Line of Earth', loc: 'Diabl
     // ---------------- the approach: burning flagship debris, a pinned squad, the FF line ----------------
     c.objective('Follow the crash furrow', 'Zorvath\'s pod came down past the ridge');
     const debrisRain = Tasks.run((function* () { while (true) { yield rand(4, 7); const p = c.P.pos.clone().add(V3(rand(-24, 24), 0, rand(-30, -8))); p.x = Math.max(-26, Math.min(26, p.x)); G.world.artillery(p, 4, 1.4, 45); } })());
-    c.radio('kesh', 'The flagship is still breaking up in orbit — watch the sky! Burning hull is coming down everywhere!');
+    c.radio('kesh', 'Debris from the flagship is still coming down — watch the sky! Burning hull is falling everywhere!');
     Tasks.run((function* () { yield 4; G.world.shipCrash(V3(22, 0, 104), 'ff', { from: V3(160, 140, 40), dur: 2.4 }); })());
     yield* c.reach(V3(-10, 0, 112), 7, 'DISTRESS');
     c.radio('quarro', 'Patrol beacon under that hull plate — Officer Brenn\'s squad! They\'re alive!');
     c.objective('Free the pinned Patrol squad', 'Lift the hull plate — saibamen are closing in');
     L.group(['saibaman', 'saibaman', 'saibaman', 'ffSoldier'], pts([-24, 98], [-8, 100], [-20, 94], [-12, 96])).forEach(a => a.alertNow());
     yield* c.interact(V3(-12, 0, 110), 'LIFT PLATE', 4, 2.6);
-    c.squad('gpOfficer', 3, V3(-15, 0, 108), { team: 'ally', follow: c.P }); c.radio('civ', '(Officer Brenn) Thought that was it for us. Point us at him, Akagi.');
+    c.squad('gpOfficer', 3, V3(-15, 0, 108), { team: 'ally', follow: c.P }); c.radio('brenn', 'Thought that was it for us. Point us at him, Akagi.');
     c.objective('Break the Frieza Force line', 'Their last defensive line across the furrow');
     L.group(['ffSoldier', 'ffHeavy', 'ffSoldier', 'ffElite', 'ffSoldier', 'ffHeavy'], pts([-16, 82], [-8, 82], [8, 82], [16, 82], [-24, 84, 6.4], [24, 84, 6.4]));
     yield* c.reach(V3(0, 0, 92), 8, 'THE LINE');

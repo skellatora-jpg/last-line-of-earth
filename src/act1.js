@@ -109,7 +109,7 @@ export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9
     yield* c.reach(V3(0, 0, -40), 10, 'LINE A');
     c.radio('sato', 'Line A\'s empty. Kilo came through here an hour ago.');
     const scouts = L.group(['ffSoldier', 'saibaman', 'ffSoldier', 'saibaman', 'ffSoldier'], pts([-9, -74], [10, -70], [-4, -80], [6, -82], [11, -64]), {});
-    yield* c.reach(V3(0, 0, -60), 9, 'NARROWS');
+    yield* c.reach(V3(0, 0, -60), 9, 'SCOUTS');
     scouts.forEach(a => a.alertNow && a.alertNow());
     c.radio('voss', 'Contact! Scouts behind the bags — clear them!');
     yield* c.waitClear(40, 1);
@@ -313,7 +313,7 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
     yield () => groupsOut >= 3 && civs.every(cv => cv.dead || cv.removed);
     // ---------------- the fourth beacon: metro station past the fence ----------------
     yield* c.cine(function* (c) {
-      yield* c.radioWait('sato', 'Akagi — a fourth beacon just lit up. Weak. South of the quarantine fence... the old Metro station.');
+      yield* c.radioWait('sato', 'Akagi — a fourth beacon just lit up. Weak. North of the quarantine fence... the old Metro station.');
       yield* c.radioWait('civ', '(static) ...school trip... six children with me... they\'re scratching at the shutters... please...');
       yield* c.radioWait('voss', 'Kids. Right. The bus wreck is blocking the north road — I\'ll blow it. Akagi, take point.');
     });
@@ -325,7 +325,7 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
       MT.openBus(); yield 1.2;
     });
     const metroMk = UI.marker(() => MT.inside.clone().setY(2), 'METRO', '#60ff90');
-    c.objective('Find the school group', 'Old Quarter Metro — the south-west block'); c.music('tense', 0.6);
+    c.objective('Find the school group', 'Old Quarter Metro — the north-west block'); c.music('tense', 0.6);
     L.group(['ffSoldier', 'saibaman', 'ffSoldier', 'ffHeavy'], pts([-3, -20], [3, -24], [-2, -30], [2, -36])).forEach(a => a.alertNow && a.alertNow());
     L.group(['saibaman', 'ffSoldier', 'saibaman'], MT.guards);
     let metroIn = false; Level.trigger(MT.inside, 4, () => metroIn = true, { flat: false });
@@ -335,7 +335,7 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
     const kids = []; let kidsLost = 0;
     for (let k = 0; k < 6; k++) { const cv = spawn('civilian', MT.inside.clone().add(V3(rand(-2, 2), 0, rand(-1.5, 1.5)))); kids.push(cv); cv.onDeath = () => { kidsLost++; lost++; }; Tasks.run((function* () { yield 1 + k * 0.7; L.walk(cv, MT.path, a => { saved++; a.remove(); }); })()); }
     c.objective('Escort the school group to the plaza', 'Stay ahead of them — keep the road clear');
-    c.hint('The children follow the road north. Clear anything in their way.');
+    c.hint('The children follow the road south. Clear anything in their way.');
     Tasks.run((function* () { yield 9; L.group(['ffSoldier', 'saibaman', 'saibaman'], pts([-30, -40], [-32, -36], [-28, -44])).forEach(a => a.alertNow && a.alertNow()); yield 12; c.pods(V3(0, 0, -14), 'saibaman', 4); c.radio('voss', 'Pods on the road ahead of the kids!'); yield 14; L.group(['ffSoldier', 'ffElite'], pts([8, 20], [10, 24])).forEach(a => a.alertNow && a.alertNow()); })());
     yield () => kids.every(cv => cv.dead || cv.removed);
     c.radio('sato', kidsLost ? `Got them — ${6 - kidsLost} of them. Kami...` : 'All of them! Every single kid made it. Nice work, Akagi.');
@@ -487,11 +487,11 @@ export const M4 = { id: 'm4', act: 1, title: 'Signal Fire', loc: 'Red Ribbon Bas
     L.group(['rrTrooper', 'rrTrooper', 'rrTrooper'], pts([-6, 26], [0, 26], [6, 26])).forEach(a => a.alertNow());
     L.group(['rrTrooper', 'rrRobot', 'rrTrooper', 'rrDrone'], pts([-50, 4], [-56, 0], [-50, -4], [-46, 0]));
     yield* c.reach(V3(-34, 0, 0), 5, 'WEST GATE');
-    c.objective('Reach the storm drain', 'Outside the walls, south-west'); c.radio('voss', 'Storm drain past the motor pool. It runs under the lower yards. Don\'t look back, Kenji.');
+    c.objective('Reach the storm drain', 'Outside the walls, north-west'); c.radio('voss', 'Storm drain past the motor pool. It runs under the lower yards. Don\'t look back, Kenji.');
     L.group(['rrTrooper', 'rrBazooka', 'rrTank', 'rrTrooper', 'rrHeli'], pts([-66, -40], [-74, -44], [-70, -52], [-62, -50], [-68, -46]));
     yield* c.reach(V3(-80, 0, -70), 4, 'STORM DRAIN');
     c.radio('kenji', 'The grate\'s welded shut! Of course it is...');
-    c.objective('Cut through the grate', 'Your ki can burn through it — hold position while it cuts');
+    c.objective('Cut through the grate', 'The rifle\'s charge cell can burn through it — hold position while it cuts');
     const hunters = Tasks.run((function* () { yield 3; c.drop(V3(-60, 0, -56), ['rrTrooper', 'rrTrooper', 'rrBazooka', 'rrRobot'], 6, 'rr'); c.radio('command', 'Deserter located at the storm drain. All units converge.'); yield 10; L.group(['rrTrooper', 'rrDrone', 'rrTrooper'], pts([-56, -80], [-58, -84], [-60, -78])).forEach(a => a.alertNow && a.alertNow()); yield 10; L.group(['rrTank', 'rrTrooper'], pts([-50, -66], [-52, -70])).forEach(a => a.alertNow && a.alertNow()); })());
     yield* c.interact(V3(-80, 0, -70), 'CUTTING GRATE', 14, 3.2);
     hunters.kill(); FX.sparks(V3(-80, 0.3, -70), 30, [1, 0.8, 0.4], 8); SFX.play('clang', V3(-80, 0, -70));
@@ -544,7 +544,7 @@ export const M5 = { id: 'm5', act: 1, title: 'Burn Notice', loc: 'Base Crimson �
     G.rrHostile = true; c.music('tense', 0.6);
     yield* c.cine(function* (c) {
       yield* c.cam(V3(96, 3, 98), V3(94, 2.2, 96), V3(80, 2, 95), V3(76, 2, 95), 2);
-      yield* c.say('quarro', '— anyone on this frequency, this is Inspector Quarro, Galactic Patrol. Private Akagi, your broadcast reached us. You want off this base? Get to the north landing pad.');
+      yield* c.say('quarro', '— anyone on this frequency, this is Inspector Quarro, Galactic Patrol. Private Akagi, your relay uplink carried that intercept to every frequency. You want off this base? Get to the north landing pad.');
       yield* c.say('kenji', 'Galactic... Patrol? Sure. Why not. Aliens are the good guys today.');
       SFX.play('alarm'); yield 1;
       yield* c.say('hollis', 'Akagi. You\'re a good soldier. Good soldiers don\'t make me send the Hunter. ...Release the Mk.IX.');

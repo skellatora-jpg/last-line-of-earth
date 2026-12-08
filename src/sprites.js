@@ -44,7 +44,7 @@ export const CAST = {
   nyx: { p: 'nyx_g', name: 'Captain Nyx' }, kragg: { p: 'kragg_g', name: 'Kragg the Breaker' }, command: { p: 'command_g', name: 'RR Command' },
   radio: { p: 'radio_g', name: 'Radio' }, okafor: { p: 'okafor_g', name: 'Cpl. Okafor' }, sato: { p: 'sato_g', name: 'Pvt. Sato' }, grell: { p: 'grell_g', name: 'Pvt. Grell' },
   mom: { p: 'mom', name: 'Mom (phone)' }, brandt: { p: 'brandt_g', name: 'Capt. Brandt, RR Security' }, ff: { p: 'ffsoldier_g', name: 'Frieza Force' }, civ: { p: 'civilian_g', name: 'Civilian' }, narrator: { p: null, name: '' }, scientist: { p: 'scientist_g', name: 'Dr. Ume, Capsule Corp.' }, ninja: { p: 'ninja_g', name: 'Shade, RR Infiltration' },
-  okran: { p: 'okran', name: 'Okran' }, frostDemon: { p: 'frostDemon', name: 'Lord Kryost' }, pilot: { p: 'gpOfficer', name: 'Wing Lead Ferra, GP' },
+  okran: { p: 'okran', name: 'Okran' }, frostDemon: { p: 'frostDemon', name: 'Lord Kryost' }, pilot: { p: 'gpOfficer', name: 'Wing Lead Ferra, GP' }, gpPilot: { p: 'gpOfficer', name: 'Patrol Pilot' }, brenn: { p: 'gpOfficer', name: 'Officer Brenn, GP' },
 };
 export function portrait(id) { const c = CAST[id]; return c && c.p ? PORTRAIT_URLS[c.p] || null : null; }
 export function castName(id) { return CAST[id] ? CAST[id].name : id; }

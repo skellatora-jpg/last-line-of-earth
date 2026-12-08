@@ -185,7 +185,7 @@ function titleScreen() {
 }
 function mainMenu() {
   G.state = 'menu'; Music.play('menu', 0.45); // one menu theme for every menu screen
-  const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m5;
+  const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m8;
   const next = MISSIONS.find(m => !G.save.completed[m.id]) || MISSIONS[0];
   UI.openMenu(`<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
     <div class="col">
@@ -330,6 +330,21 @@ window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOS
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
 DBG.H = { log: [] };
+// dev: can a closed door be walked around? flood-fills the walkable grid from one side of every shut door to the other
+DBG.probeDoors = () => {
+  const W = G.world, doors = Level.items.filter(i => i.isDoor), res = [];
+  const added = doors.map(o => o.col).filter(c => !W.colliders.includes(c)); for (const c of added) W.colliders.push(c); W.gridDirty = true;
+  const p = V3(), s1 = (px, pz) => { if (Math.abs(px) > W.S - 1.2 || Math.abs(pz) > W.S - 1.2) return true; p.set(px, 0.7, pz); if (W.solidAt(p)) return true; p.y = 1.6; return !!W.solidAt(p); };
+  const sol = (px, pz) => s1(px, pz) || s1(px + 0.33, pz) || s1(px - 0.33, pz) || s1(px, pz + 0.33) || s1(px, pz - 0.33);
+  for (const d of doors) {
+    if (d.open) continue; const ax = d.axis === 'x' ? 1 : 0, az = 1 - ax, A = [Math.round(d.x + az * 3), Math.round(d.z + ax * 3)], B = [Math.round(d.x - az * 3), Math.round(d.z - ax * 3)];
+    const seen = new Map([[A[0] * 4096 + A[1], -1]]), q = [A]; let f = -1;
+    for (let qi = 0; qi < q.length && q.length < 90000; qi++) { const [cx, cz] = q[qi]; if (cx === B[0] && cz === B[1]) { f = qi; break; } for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (cx + dx) * 4096 + cz + dz; if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5)) continue; seen.set(k, qi); q.push([cx + dx, cz + dz]); } }
+    let path = ''; if (f >= 0) { const pts = []; for (let i = f; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) pts.push(q[i].join(',')); path = pts.filter((_, i) => i % 5 === 0).join(' '); }
+    res.push(`door@${d.x},${d.z}: ${f >= 0 ? 'LEAK ' + path : 'ok'}`);
+  }
+  for (const c of added) W.colliders.splice(W.colliders.indexOf(c), 1); W.gridDirty = true; return res;
+};
 DBG.auto = (id, o = {}) => {
   const H = DBG.H; H.log = []; H.last = ''; H.t0 = performance.now(); H.done = false; H.o = o;
   startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id));
@@ -349,7 +364,11 @@ DBG.auto = (id, o = {}) => {
       for (const s of (G.structures || [])) if (!s.dead && s.team !== 'ally' && !s.invuln && s.team !== 'none' && s.pos.distanceTo(G.player.pos) < 16) s.damage(99999, s.center());
       if (o.boss !== false) for (const b of G.bosses) if (!b.dead && !b.def.invulnerable && !b.invulnerable) { b._t0 = b._t0 || G.time; if (G.time - b._t0 > 3) b.die(); }
       const m = o.tp !== false && (UI.markerList.find(m => m.getPos() && /KEY/.test(m.label)) || [...UI.markerList].reverse().find(m => m.getPos()));
-      if (m) { const p = m.getPos(); if (G.player.pos.distanceTo(G.mission && G.mission.player ? p.clone().setY(Math.max(4, p.y - 4)) : p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.mission && G.mission.player ? Math.max(4, p.y - 4) : G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
+      if (m) { let p = m.getPos();
+        // a shut door between us and the marker: stand at its near face (it opens on approach) instead of warping through
+        const pp = G.player.pos, door = Level.items.find(d => { if (!d.isDoor || d.open || Math.hypot(d.x - p.x, d.z - p.z) > 16) return false; const ax = d.axis === 'x'; return Math.sign(ax ? pp.z - d.z : pp.x - d.x) !== Math.sign(ax ? p.z - d.z : p.x - d.x) && Math.abs(ax ? p.x - d.x : p.z - d.z) < d.width; });
+        if (door) { const ax = door.axis === 'x'; const side = Math.sign(ax ? G.player.pos.z - door.z : G.player.pos.x - door.x) || 1; p = V3(ax ? door.x : door.x + side * 2.5, 0, ax ? door.z + side * 2.5 : door.z); }
+        if (G.player.pos.distanceTo(G.mission && G.mission.player ? p.clone().setY(Math.max(4, p.y - 4)) : p.clone().setY(G.player.pos.y)) > 2.5) { G.player.pos.set(p.x, G.mission && G.mission.player ? Math.max(4, p.y - 4) : G.world.groundHeightAt(p.x, p.z, p.y - 1), p.z); G.player.vel.set(0, 0, 0); }
         for (const dd of G.world.destructibles) if (dd.explosive && dd.hp > 0 && dd.pos.distanceTo(p) < 5) G.world.destroyProp(dd); }
     } catch (e) { H.log.push('ERR ' + e.message); }
   }, 250);

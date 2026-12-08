@@ -130,7 +130,7 @@ export const M9B = { id: 'm9b', act: 3, title: 'Crimson Skies', loc: 'Scarlet Ca
     const heliWave = (n, at) => { for (let i = 0; i < n; i++) { const h = spawn(i % 3 === 2 ? 'rrDrone' : 'rrHeli', at.clone().add(V3(rand(-14, 14), rand(-4, 6), rand(-10, 10)))); h.aware = true; h.target = c.P; helis.push(h); } };
     heliWave(4, V3(0, 34, 20));
     let leaked = 0;
-    yield () => { for (const t of col) if (!t.dead && !t.leaked && t.pos.z > 160) { t.leaked = true; leaked++; t.remove(); t.dead = true; UI.toast('A TANK REACHED THE LINE!', '#ff4040', 2); c.radio('voss', 'They\'re hitting our trench! Stop the rest!'); } if (leaked >= 3) { c.fail('The column broke through the resistance line.'); return true; } return tanks + leaked >= 6; };
+    yield () => { for (const t of col) if (!t.dead && !t.leaked && t.pos.z > 160) { t.leaked = true; leaked++; t.remove(); t.dead = true; UI.objectiveSub(`${6 - tanks - leaked} tanks remaining`); UI.toast('A TANK REACHED THE LINE!', '#ff4040', 2); c.radio('voss', 'They\'re hitting our trench! Stop the rest!'); } if (leaked >= 3) { c.fail('The column broke through the resistance line.'); return true; } return tanks + leaked >= 6; };
     if (c.failed) { done(); return; }
     tmk.forEach(m => m.remove());
     heliWave(3, V3(-20, 40, -10));
@@ -150,7 +150,6 @@ export const M9B = { id: 'm9b', act: 3, title: 'Crimson Skies', loc: 'Scarlet Ca
     heliWave(3, V3(30, 36, -100));
     yield () => fuel <= 0 && !radarUp;
     // ---------------- 4. the Crimson Sovereign ----------------
-    wantGround = true;
     c.music('boss', 1);
     yield* c.cine(function* (c) {
       const P = c.P.pos.clone();
@@ -218,7 +217,7 @@ function layoutM10B() {
   for (const b of bays) { const pad = new THREE.Mesh(new THREE.BoxGeometry(12, 1.5, 12), dark); pad.position.copy(b).add(V3(0, -1.6, 0)); cruiser.add(pad); pad.position.sub(cruiser.position); }
   return { arms, pods, bays, cruiser };
 }
-export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bombardment Array', player: 'saiyan', brief: 'Zorvath has ordered the orbital array to burn North City. One Saiyan who walked out on the Frieza Force is already up there. Play as Okran: break the picket, save the Patrol lifepods, gut the carrier, destroy the three lance capacitors, and face the Frost Demon who owns the guns.',
+export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bombardment Array', player: 'saiyan', brief: 'Zorvath has ordered the orbital array to burn North City\'s evacuation camps. One Saiyan who walked out on the Frieza Force is already up there. Play as Okran: break the picket, save the Patrol lifepods, gut the carrier, destroy the three lance capacitors, and face the Frost Demon who owns the guns.',
   world: { theme: 'orbit', sky: 'orbit', seed: 1050, size: 200, war: 0.35, bare: true, terrain: false, noGround: true, noPerimeter: true, fog: 0.0012, amb: 1.1 }, start: { pos: V3(0, 100, 170), yaw: 0 }, music: 'war', rrHostile: false,
   *script(c) {
     G.rrHostile = false;
@@ -260,11 +259,11 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
     const done = () => { zeroG.kill(); ext.kill(); war.kill(); extras.forEach(a => a.removed || a.remove()); };
     yield* c.cine(function* (c) {
       yield* c.cam(V3(30, 108, 196), V3(10, 104, 182), V3(0, 101, 170), V3(0, 95, -40), 4);
-      yield* c.say('okran', 'Tarra. If you can hear this, little sister — the guns are charging. Three lances, all pointed at North City.');
+      yield* c.say('okran', 'Tarra. If you can hear this, little sister — the guns are charging. Three lances, all pointed at the evacuation camps.');
       yield* c.say('tarra', 'Okran?! You were supposed to be dead! Or worse — still wearing their armour!');
       yield* c.say('okran', 'I still am. It fits. ...The picket is Kryost\'s. If I break his array, he comes himself. That\'s the plan.');
       yield* c.say('tarra', 'That\'s not a plan, that\'s a Saiyan. ...Give them hell, brother.');
-      yield* c.say('pilot', 'Saiyan! This is what\'s left of Patrol Squadron Nine. We\'re still fighting out here — we\'ll fly with you.');
+      yield* c.say('gpPilot', 'Saiyan! This is what\'s left of Patrol Squadron Nine. We\'re still fighting out here — we\'ll fly with you.');
     });
     UI.banner('OKRAN', 'Free flight: WASD + SPACE/CTRL · LMB ki blasts · hold RMB Kamehameha · hold G ki bomb · F punch · Q flash-step · V rage');
     c.music('war', 1);
@@ -276,7 +275,7 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
       UI.objectiveSub(`They fly as well as you do — keep moving — Wave ${i + 1} / ${picket.length}`); yield 2.5; yield* c.waitClear(90, 1);
     }
     // ---------------- 2. the lifepods: Patrol crews drifting in the debris, Frieza Force squads hunting them ----------------
-    c.radio('pilot', 'Mayday, mayday — our cruiser\'s crew got to the lifepods, but they\'re being picked off! Three pods, Saiyan — please!');
+    c.radio('gpPilot', 'Mayday, mayday — our cruiser\'s crew got to the lifepods, but they\'re being picked off! Three pods, Saiyan — please!');
     c.objective('Save the Patrol lifepods', 'Kill the squads shooting at each pod before it breaks up');
     let saved = 0, lost = 0;
     const pods = lay.pods.map((at, i) => {
@@ -299,9 +298,9 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
           const hit = G.time > p.t0; // the squads reach the pods one after another
           for (const f of left) { if (!f.target && f.pos.distanceTo(c.P.pos) < 34) f.target = c.P; if (hit && !f.target && Math.random() < dt * 1.6) { FX.tracer(f.center(), p.at.clone().add(V3(rand(-1, 1), rand(-1, 1), rand(-1, 1))), 0xd070ff, 0.08, 0.1); FX.sparks(p.at, 3, [1, 0.6, 1], 5); } }
           if (left.length && hit) { p.hp -= dt * (0.45 + left.length * 0.22); p.mk.label = `LIFEPOD ${Math.max(0, Math.ceil(p.hp))}% — UNDER FIRE`; } else if (left.length) p.mk.label = `LIFEPOD ${Math.ceil(p.hp)}%`;
-          if (p.hp <= 0) { p.done = true; lost++; p.mk.remove(); FX.explosion(p.at, 6); G.world.root.remove(p.g); c.radio('pilot', 'We lost a pod... Keep going, Saiyan — save the others!'); left.forEach(f => f.target = c.P); }
+          if (p.hp <= 0) { p.done = true; lost++; p.mk.remove(); FX.explosion(p.at, 6); G.world.root.remove(p.g); c.radio('gpPilot', 'We lost a pod... Keep going, Saiyan — save the others!'); left.forEach(f => f.target = c.P); }
           else if (!left.length) { // saved: a Patrol cruiser's tractor beam reels the pod up and away
-            p.done = true; saved++; p.mk.remove(); SFX.play('objective'); UI.toast('LIFEPOD SAVED', '#80e0ff', 1.4); c.radio('pilot', pick(['Got them! Tractor beam locked!', 'Pod secure — thank you, Saiyan!', 'That\'s a crew coming home. Thank you!']));
+            p.done = true; saved++; p.mk.remove(); SFX.play('objective'); UI.toast('LIFEPOD SAVED', '#80e0ff', 1.4); c.radio('gpPilot', pick(['Got them! Tractor beam locked!', 'Pod secure — thank you, Saiyan!', 'That\'s a crew coming home. Thank you!']));
             const top = p.at.clone().add(V3(0, 140, -40)); const beam = FX.beam(top, p.at, 2.2, 0x80e0ff, 3.2);
             Tasks.run((function* () { let t = 0; const a = p.at.clone(); while (t < 3) { t += G.dt; p.g.position.lerpVectors(a, top, Math.pow(t / 3, 2)); beam.to && beam.to.copy(p.g.position); yield null; } G.world.root.remove(p.g); })());
           }
@@ -312,14 +311,14 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
     yield () => pods.every(p => p.done);
     podTask.kill();
     yield* c.waitClear(25, 1);
-    if (saved === 0) c.radio('pilot', '...None of them. Damn it. Make them pay for it, Saiyan.');
+    if (saved === 0) c.radio('gpPilot', '...None of them. Damn it. Make them pay for it, Saiyan.');
     // ---------------- 3. the carrier: two launch bays feed the fight — gut them and it breaks up ----------------
     yield* c.cine(function* (c) {
       const cp = lay.cruiser.position.clone();
       yield* c.cam(c.P.pos.clone().add(V3(-10, 6, 12)), c.P.pos.clone().add(V3(-4, 4, 6)), cp.clone().add(V3(0, 10, 0)), cp, 3);
       for (const b of lay.bays) FX.chargeUp(() => b.clone(), 2.2, [0.9, 0.3, 1], 4);
       yield* c.say('okran', 'That carrier keeps spitting soldiers into the fight. Two launch bays on the rim. Close them.');
-      yield* c.say('pilot', 'We\'ll draw its guns. Go!');
+      yield* c.say('gpPilot', 'We\'ll draw its guns. Go!');
     });
     let bays = 2;
     const bayS = lay.bays.map(b => { const s = c.structure('generator', b, { team: 'ff', hp: 2200, label: 'LAUNCH BAY', collide: false, onDestroy: s => { bays--; FX.explosion(s.center(), 9); FX.sphereBlast(s.center(), 18, 0xffa040, 0.6); SFX.play('bigExplosion', s.pos); UI.toast('LAUNCH BAY DESTROYED', '#ffa040', 1.4); } }); s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 4, 0)), 'LAUNCH BAY', '#ff9040'); return s; });
@@ -333,7 +332,7 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
     yield* c.cine(function* (c) {
       const cr = lay.cruiser; const p0 = cr.position.clone();
       yield* c.cam(c.P.pos.clone().add(V3(-14, 8, 18)), c.P.pos.clone().add(V3(-8, 6, 12)), p0.clone(), p0.clone().add(V3(0, -60, 0)), 4.5);
-      c.say('pilot', 'She\'s breaking up! Look at her go!');
+      c.radio('gpPilot', 'She\'s breaking up! Look at her go!');
       let t = 0; while (t < 4.5) { t += G.dt; cr.position.y = p0.y - t * t * 4; cr.rotation.z = t * 0.12; cr.rotation.x = t * 0.05; if (Math.random() < 0.35) FX.explosion(cr.position.clone().add(V3(rand(-40, 40), rand(-6, 8), rand(-40, 40))), rand(4, 8), { silent: Math.random() < 0.6, noDebris: true }); yield null; }
     });
     G.world.root.remove(lay.cruiser);
@@ -346,17 +345,17 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
     });
     let caps = 3, testFired = false; const T0 = G.time, LIMIT = 170; const capS = [];
     for (const [x, z] of lay.arms) { const s = c.structure('lance', V3(x, 76, z), { team: 'ff', hp: 2600, label: 'CAPACITOR', collide: false, onDestroy: s => { caps--; FX.explosion(s.center(), 10); FX.sphereBlast(s.center(), 22, 0xd070ff, 0.8); SFX.play('bigExplosion', s.pos); } }); s.arm = [x, z]; capS.push(s); s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 5, 0)), 'CAPACITOR', '#c060ff'); sq(['ffSoldier', 'ffElite'], V3(x, 82, z), 3); }
-    c.objective('Destroy the 3 lance capacitors', 'Before the array fires on North City');
+    c.objective('Destroy the 3 lance capacitors', 'Before the array fires on the evacuation camps');
     const reinf = Tasks.run((function* () { while (true) { yield 18; const p = c.P.pos.clone().add(V3(rand(-40, 40), rand(-10, 10), rand(-40, -20))); FX.kiBurst(p, [0.8, 0.4, 1], 20, 8, 0.4); sq(['ffSoldier', 'ffElite', 'ffHeavy'], p, 4); } })());
     G.world.flyover({ faction: 'ff', y: 160, speed: 50 });
     while (caps > 0) {
       const left = LIMIT - (G.time - T0); UI.objectiveSub(`CAPACITORS: ${caps} — FIRING IN <b>${Math.ceil(left)}s</b>`);
-      if (left <= 0) { reinf.kill(); c.fail('The array fired. North City is gone.'); done(); return; }
+      if (left <= 0) { reinf.kill(); c.fail('The array fired. The evacuation camps are gone.'); done(); return; }
       // scripted: once the first cage goes, a surviving lance test-fires into the ocean below — a warning shot
       if (caps === 2 && !testFired) {
         testFired = true; const s = capS.find(s => !s.dead); const [x, z] = s.arm; const tip = V3(x, 70, z), hit = V3(x * 3, -28, z * 3 - 200);
         FX.chargeUp(() => tip.clone(), 1.4, [0.9, 0.3, 1], 6); c.radio('okran', 'It\'s venting — get clear of the emitter!');
-        Tasks.run((function* () { yield 1.4; FX.beam(tip, hit, 5, 0xd060ff, 2.2); SFX.play('beam', tip, 1); G.shake = 0.8; FX.impactFrame && FX.impactFrame(true); yield 0.6; FX.sphereBlast(hit, 90, 0xe090ff, 1.6); SFX.play('distantBoom', null, 1); yield 1; c.radio('tarra', 'Okran — something just hit the sea off North City! The whole coast saw it!'); c.radio('okran', 'Test shot. The next one won\'t miss. Moving!'); })());
+        Tasks.run((function* () { yield 1.4; FX.beam(tip, hit, 5, 0xd060ff, 2.2); SFX.play('beam', tip, 1); G.shake = 0.8; FX.impactFrame && FX.impactFrame(true); yield 0.6; FX.sphereBlast(hit, 90, 0xe090ff, 1.6); SFX.play('distantBoom', null, 1); yield 1; c.radio('tarra', 'Okran — something just hit the sea off the southern coast! The camps saw it!'); c.radio('okran', 'Test shot. The next one won\'t miss. Moving!'); })());
       }
       yield null;
     }
@@ -377,7 +376,7 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
       // each new phase Kryost calls in his honour guard, and the Patrol answers
       const p = b.pos.clone().add(V3(rand(-30, 30), rand(-8, 8), rand(-30, 30))); FX.kiBurst(p, [0.8, 0.4, 1], 24, 8, 0.4); sq(['ffElite', 'ffElite', 'ffHeavy'], p, 3, 8);
       c.radio('frostDemon', pick(['Guards! Hold the monkey still!', 'Honour guard — to me!']));
-      setTimeout(() => { if (!G.world || !c.P) return; const q = c.P.pos.clone().add(V3(rand(-20, 20), 6, 20)); for (const a of sq('gpOfficer', q, 2, 5, { team: 'ally', leash: null })) { a.extra = true; extras.push(a); } c.radio('pilot', 'Squadron Nine, on the Saiyan — we\'ve got the guards!'); }, 2500);
+      setTimeout(() => { if (!G.world || !c.P) return; const q = c.P.pos.clone().add(V3(rand(-20, 20), 6, 20)); for (const a of sq('gpOfficer', q, 2, 5, { team: 'ally', leash: null })) { a.extra = true; extras.push(a); } c.radio('gpPilot', 'Squadron Nine, on the Saiyan — we\'ve got the guards!'); }, 2500);
     } });
     c.objective('Defeat Lord Kryost', 'Kamehameha (hold RMB) when he stops to charge — flash-step (Q) through his death balls');
     yield () => dead;
@@ -388,7 +387,7 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
       const P = c.P.pos.clone();
       yield* c.cam(P.clone().add(V3(0, 3, 12)), P.clone().add(V3(0, 2, 7)), P.clone().add(V3(0, 0, -20)), V3(0, -400, -300), 4);
       yield* c.say('okran', 'Array\'s dead. Kryost is dust. Tarra — the flagship\'s shields drew power from those lances. They\'re down to nothing.');
-      if (saved) yield* c.say('pilot', `Squadron Nine has ${saved} crew${saved > 1 ? 's' : ''} aboard who'd be dead without you. Whatever you were, Saiyan — you're one of us now.`);
+      if (saved) yield* c.say('gpPilot', `Squadron Nine has ${saved} crew${saved > 1 ? 's' : ''} aboard who'd be dead without you. Whatever you were, Saiyan — you're one of us now.`);
       yield* c.say('tarra', 'Then we board it. Tonight. ...Stay alive until I get there, big brother.');
       yield* c.say('okran', 'I\'ll keep the door open.');
     });

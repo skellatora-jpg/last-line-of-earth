@@ -121,7 +121,7 @@ export const M6 = { id: 'm6', act: 2, title: 'Occupied', loc: 'East City — Occ
     // ---------------- the detention camp (south of the curfew gate) ----------------
     yield 2;
     yield* c.cine(function* (c) {
-      yield* c.radioWait('dot', 'Comms are up and — oh no. Kenji, I\'m reading their traffic. They\'re clearing the detention camp south of the curfew gate. At dawn.');
+      yield* c.radioWait('dot', 'Comms are up and — oh no. Kenji, I\'m reading their traffic. They\'re clearing the detention camp north of the curfew gate. At dawn.');
       yield* c.radioWait('quarro', '"Clearing." Forty prisoners. Resistance fighters, mostly. We are not leaving them.');
       yield* c.radioWait('dot', 'I can crack the gate panel, but I need you standing on it while I work. It\'s going to be loud.');
     });
@@ -129,8 +129,8 @@ export const M6 = { id: 'm6', act: 2, title: 'Occupied', loc: 'East City — Occ
     yield* c.reach(V3(4, 0, 9), 6, 'CURFEW GATE');
     Tasks.run((function* () { yield 2; L.group(['ffSoldier', 'ffSoldier', 'saibaman'], pts([-28, 36], [-30, 40], [-26, 42])).forEach(a => a.alertNow()); yield 6; c.drop(V3(0, 0, 22), ['ffSoldier', 'ffHeavy', 'saibaman'], 5); c.radio('quarro', 'Dropship on the crossing — they know what we\'re doing!'); })());
     yield* c.interact(V3(6, 0, 8), 'DOT HACKING', 8, 3.2);
-    lay.southGate.openNow(); SFX.play('clang', V3(0, 2, 4)); c.radio('dot', 'Gate\'s open! Camp is two blocks south, west side.');
-    c.objective('Free the prisoners', 'Detention camp — south-west block');
+    lay.southGate.openNow(); SFX.play('clang', V3(0, 2, 4)); c.radio('dot', 'Gate\'s open! Camp is two blocks north, west side.');
+    c.objective('Free the prisoners', 'Detention camp — north-west block');
     L.group(['ffSoldier', 'ffSoldier', 'ffElite', 'ffHeavy', 'ffSoldier'], pts([-14, -18], [-20, -22], [-12, -26], [-22, -12], [-6, -20]));
     L.group(['ffSoldier', 'saibaman', 'ffSoldier'], pts([-2, -10], [3, -16], [-3, -22]));
     yield* c.reach(V3(-8, 0, -20), 7, 'CAMP');
@@ -146,7 +146,7 @@ export const M6 = { id: 'm6', act: 2, title: 'Occupied', loc: 'East City — Occ
       if (i === 0) c.pods(V3(-20, 0, -18), ['saibaman', 'ffSoldier'], 4);
     }
     L.pickups([['ammo', -18, 1, -20], ['ammo', -20, 1, -18], ['health', -22, 1, -20]]);
-    c.objective('Get the prisoners out', 'Back north through the gate');
+    c.objective('Get the prisoners out', 'Back south through the gate');
     yield 3;
     // a reinforcing dropship comes in over the camp; one of the freed rocketeers brings it down onto the street
     c.radio('dot', 'Big ship inbound — that\'s a troop carrier!');

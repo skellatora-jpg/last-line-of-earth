@@ -155,7 +155,7 @@ export const Level = {
         const path = bypass(); if (!path) return;
         // where does the way round cross the door's own line? plug that gap from solid to solid
         let best = null, bd = 1e9; for (const [cx, cz] of path) { const along = ax ? cx : cz, across = ax ? cz : cx; if (Math.abs(along - mid) < width / 2 + 1) continue; const dd = Math.abs(across - line); if (dd < bd) { bd = dd; best = along; } }
-        if (best === null || bd > 1 || Math.abs(best - mid) > 70) { console.warn('door still bypassable', x, z); return; }
+        if (best === null || bd > 1.5 || Math.abs(best - mid) > W.S * 2) { console.warn('door still bypassable', x, z); return; }
         const o = V3(ax ? best : line, 1.2, ax ? line : best); let lo = best, hi = best;
         for (const sd of [-1, 1]) { const hit = W.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4; if (sd < 0) lo = best - t; else hi = best + t; }
         if (lo < mid && hi > mid) { if (best > mid) lo = mid + width / 2 + 0.98; else hi = mid - width / 2 - 0.98; } // never wall across the doorway itself

@@ -37,12 +37,12 @@ export const PRELUDES = {
     'Three shuttles. One harbour. Hold the docks until every one of them is in the air.',
   ] },
   m9: { arts: ['story/m9a.jpg', 'story/m9b.jpg'], lines: [
-    'Among the wreckage at the harbour, the resistance recovered General Hollis\'s private files.',
+    'The Tyrant Barge\'s data core survived the crash at the harbour. Inside: General Hollis\'s private files.',
     'They point to Base Scarlet, the Red Ribbon\'s most secret facility — and to something called Project LAST LINE.',
     'Whatever Hollis is building down there, he means to use it on his own planet. Kenji goes in quietly. No alarms. No witnesses.',
   ] },
   m9b: { arts: ['story/m9xa.jpg', 'story/m9xb.jpg'], lines: [
-    'Base Scarlet is rubble — but its vault was already empty. General Hollis got out first, and took Project LAST LINE with him.',
+    'Base Scarlet is rubble — but its vault was already empty. General Hollis was never there: he had already moved Project LAST LINE out.',
     'At Scarlet Field, the far end of the canyon, the Red Ribbon flying battleship Crimson Sovereign is fuelling to carry him and the drives to Zorvath.',
     'The resistance is fighting its way up the canyon on foot. Kenji has a stolen gunship, one simulator lesson, and maybe half an hour.',
   ] },
@@ -52,17 +52,18 @@ export const PRELUDES = {
     'Nobody on Earth can beat him. But a few soldiers might keep him busy long enough for the evacuation columns to get out.',
   ] },
   m10b: { arts: ['story/m10xa.jpg', 'story/m10xb.jpg'], lines: [
-    'North City\'s columns got out. Zorvath didn\'t chase them. He went back up, and gave a simpler order: burn the city from orbit.',
+    'North City\'s columns got out — two million people now in open camps on the southern plain. Zorvath didn\'t chase them. He went back up, and gave a simpler order: burn the camps from orbit.',
     'High above Earth, the Frost Demon Lord Kryost is charging three bombardment lances. Nothing on the ground can reach them. Nobody on Earth can fly that high.',
     'Except one. Okran — Tarra\'s brother, a Saiyan who wore Frieza\'s armour for twenty years — has just walked out on the empire. He is already up there.',
   ] },
   m11: { arts: ['story/m11a.jpg', 'story/m11b.jpg'], lines: [
     'North City\'s people escaped. Sergeant Mara Voss did not.',
     'The lances are dust, and Zorvath\'s flagship lost its shields with them. The Galactic Patrol can put one boarding party aboard — once.',
-    'Kenji, Tarra and Quarro are going up. If the flagship\'s reactor goes, the whole splinter fleet loses its heart.',
+    'Kenji, Tarra and Quarro are going up. Master Lin Shui — the old martial artist who has hidden the resistance since the first night — came to the launch pad to see them off.',
+    'Okran is already up there, keeping the hangar door open. If the flagship\'s reactor goes, the whole splinter fleet loses its heart.',
   ] },
   m12: { arts: ['story/m12a.jpg', 'story/m12b.jpg'], lines: [
-    'The flagship fell out of the sky in flames. Zorvath\'s escape pod came down in the Diablo Wastes, where this war began.',
+    'The flagship fell out of the sky in flames. Zorvath\'s escape pod came down in the Diablo Wastes, where Earth first held the line.',
     'Wounded and furious, the Admiral is pulling every scrap of power he has left out of the wreckage.',
     'There is no one else coming. This is the last line of Earth.',
   ] },
