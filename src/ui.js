@@ -19,7 +19,7 @@ export const UI = {
     const P = G.player; if (!P) return;
     $('hpbar').style.width = (P.hp / P.maxHp * 100) + '%'; $('hptext').textContent = Math.ceil(P.hp);
     $('shbar').style.width = Math.min(100, P.shield / P.maxShield * 100) + '%'; $('shbar').classList.toggle('over', P.shield > P.maxShield);
-    $('kibar').style.width = (P.ki / P.maxKi * 100) + '%'; $('fuelbar').style.width = (P.fuel / P.maxFuel * 100) + '%';
+    $('kibar').style.width = (P.ki / P.maxKi * 100) + '%';
     $('ultbar').style.width = P.ult + '%'; $('ultwrap').style.display = G.save.flags.ultimate ? '' : 'none'; $('ultwrap').classList.toggle('ready', P.ult >= 100);
     let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; $('dashes').innerHTML = pips;
     const W = this.weaponDefs[P.cur]; $('wname').textContent = W.name;

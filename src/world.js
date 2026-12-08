@@ -78,6 +78,7 @@ export class World {
     this.buildGround();
     const b = BUILDERS[this.theme] || BUILDERS.city; b.call(this);
     this.buildBounds();
+    if (!def.noPerimeter) this.buildPerimeter();
     if (def.extra) def.extra(this);
     this.ambientTask = Tasks.run(this.ambientWar());
   }
@@ -135,6 +136,43 @@ export class World {
   }
   addVisual(obj) { this.root.add(obj); return obj; }
   addCollider(x0, y0, z0, x1, y1, z1) { const c = { min: V3(x0, y0, z0), max: V3(x1, y1, z1) }; this.colliders.push(c); this.gridDirty = true; return c; }
+  // Visible edge of the playable area, so the invisible bounds are never what stops the player:
+  // city = a ring of shattered high-rise facades with rubble at their feet, wasteland = canyon walls,
+  // harbor = stacked container walls (open water side stays open: falling in is handled by Level.water).
+  buildPerimeter() {
+    const S = this.S, th = this.theme, rng = this.rng, R = (a, b) => a + rng() * (b - a);
+    if (th === 'base' || th === 'ship') return; // these already build their own perimeter walls
+    const night = this.def.sky === 'night';
+    const rubbleM = [new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95, flatShading: true }), new THREE.MeshStandardMaterial({ color: 0x3a3430, roughness: 1, flatShading: true })];
+    const mats = th === 'city' || th === 'ruins' ? [0, 1, 2, 3].map(() => cityMat(night, rng)) : null;
+    const rockM = th === 'wasteland' ? new THREE.MeshStandardMaterial({ map: rockTex(), roughness: 1, flatShading: true }) : null;
+    const cm = this.containerMats;
+    const D = 3.5; // depth of the edge band (S-D .. S)
+    const sides = [[1, 0, -1], [1, 0, 1], [0, 1, -1], [0, 1, 1]]; // [alongX, alongZ, which side]
+    for (const [ax, az, sg] of sides) {
+      let t = -S;
+      while (t < S) {
+        const w = th === 'harbor' ? 6 : R(8, 15), c = t + w / 2; t += w;
+        const x = ax ? c : sg * (S - D / 2), z = az ? c : sg * (S - D / 2);
+        if (th === 'harbor' && this.def.shoreZ !== undefined && z < this.def.shoreZ + 2) continue;
+        const bw = ax ? w : D, bd = ax ? D : w;
+        if (mats) {
+          const h = R(14, 34); this.addBox(x, 0, z, bw + 0.2, h, bd, mats[(rng() * 4) | 0], { tile: 4 });
+          if (rng() < 0.55) { const h2 = R(3, 8); this.addBox(x + (ax ? R(-2, 2) : 0), h, z + (az ? R(-2, 2) : 0), ax ? w * R(0.3, 0.6) : D, h2, az ? w * R(0.3, 0.6) : D, mats[(rng() * 4) | 0], { tile: 4 }); }
+          for (let k = 0; k < 3; k++) { const r = R(0.8, 2); const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rubbleM[k % 2]); m.position.set(x + (ax ? R(-w / 2, w / 2) : -sg * (D / 2 + R(0, 1.2))), r * 0.45, z + (az ? R(-w / 2, w / 2) : -sg * (D / 2 + R(0, 1.2)))); m.rotation.set(R(0, 3), R(0, 3), R(0, 3)); m.castShadow = m.receiveShadow = true; this.root.add(m); }
+        } else if (rockM) {
+          const h = R(12, 26); const m = new THREE.Mesh(new THREE.BoxGeometry(bw + 1, h, bd + R(0, 2), 2, 3, 2), rockM);
+          const pos = m.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { if (pos.getY(i) > -h / 2 + 0.1) { pos.setX(i, pos.getX(i) + R(-1.2, 1.2)); pos.setZ(i, pos.getZ(i) + R(-1.2, 1.2)); } }
+          m.geometry.computeVertexNormals(); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; this.root.add(m);
+          this.addCollider(x - bw / 2, 0, z - bd / 2, x + bw / 2, h, z + bd / 2);
+          for (let k = 0; k < 2; k++) { const r = R(1, 2.5); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockM); b.position.set(x + (ax ? R(-w / 2, w / 2) : -sg * (D / 2 + R(0, 1))), r * 0.4, z + (az ? R(-w / 2, w / 2) : -sg * (D / 2 + R(0, 1)))); this.root.add(b); }
+        } else if (cm) {
+          const n = 3 + (rng() < 0.4 ? 1 : 0); for (let k = 0; k < n; k++) this.addBox(x, k * 2.6, z, ax ? 6 : 2.6, 2.6, ax ? 2.6 : 6, cm[(rng() * cm.length) | 0], { tile: 3 });
+        }
+      }
+    }
+    this.gridDirty = true;
+  }
   buildBounds() {
     const S = this.S, H = 200;
     this.addCollider(-S - 5, -10, -S - 5, S + 5, H, -S); this.addCollider(-S - 5, -10, S, S + 5, H, S + 5);

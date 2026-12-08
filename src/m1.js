@@ -134,7 +134,7 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
     kenjiNpc.remove(); UI.card('FIRST CONTACT', 'ACT I — East City', 3.5);
     c.music('war', 0.45);
     c.objective('Advance up Hoi-Poi Avenue', 'Follow Sgt. Voss north');
-    c.hint('WASD move · SHIFT sprint · SPACE jump (hold in air = JET) · CTRL slide · Q dash · RMB grapple');
+    c.hint('WASD move · SHIFT sprint · SPACE jump · CTRL slide · Q dash · RMB grapple');
     Tasks.run((function* () { yield 9; c.hint('Explore! Cracked walls can be shot open. Rooftops hide secrets.'); })());
 
     // ================= HOI-POI AVENUE =================

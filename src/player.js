@@ -1,4 +1,4 @@
-// Player: fast FPS movement (sprint, slide, dash, grapple, jetpack, wall-jump, ground-pound), shields, ki abilities, weapons.
+// Player: fast FPS movement (sprint, slide, dash, grapple, wall-jump, ground-pound), shields, ki abilities, weapons.
 import { THREE, G, Input, rand, clamp, lerp, damp, V3, Tasks } from './core.js';
 import { FX, glowMat } from './fx.js';
 import { SFX, loopSound, creature } from './audio.js';
@@ -200,9 +200,9 @@ export class Player {
     if (!this.grounded && this.lastWall && this.jumpBuf > 0 && G.time - this.lastWall.t < 0.2 && this.coyote <= 0) {
       this.vel.x = this.lastWall.n.x * 9 + wish.x * 5; this.vel.z = this.lastWall.n.z * 9 + wish.z * 5; this.vel.y = 10; this.jumpBuf = 0; this.lastWall = null; SFX.play('jump'); this.tilt = 0.1;
     }
-    // jetpack: hold Space while airborne
+    // (jetpack removed: movement is ground, dash, grapple and wall-jump)
     this.jetting = false;
-    if (!this.grounded && K('Space') && this.fuel > 0 && this.airT > 0.18 && !this.pounding) {
+    if (false) {
       this.jetting = true; this.fuel -= 38 * dt; const thrust = this.vel.y < 6 ? 46 : 26; this.vel.y += thrust * dt;
       this.vel.addScaledVector(wish, 10 * dt);
       const c = this.pos.clone(); FX.add.emit(c.x + rand(-0.3, 0.3), c.y + 0.2, c.z + rand(-0.3, 0.3), rand(-1, 1), -8, rand(-1, 1), 0.25, 0.4, 0.05, 0.5, 0.75, 1, 1);

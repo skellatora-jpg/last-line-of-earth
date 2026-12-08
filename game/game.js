@@ -35394,6 +35394,7 @@ void main() {
           const b = BUILDERS[this.theme] || BUILDERS.city;
           b.call(this);
           this.buildBounds();
+          if (!def.noPerimeter) this.buildPerimeter();
           if (def.extra) def.extra(this);
           this.ambientTask = Tasks.run(this.ambientWar());
         }
@@ -35512,6 +35513,71 @@ void main() {
           this.colliders.push(c);
           this.gridDirty = true;
           return c;
+        }
+        // Visible edge of the playable area, so the invisible bounds are never what stops the player:
+        // city = a ring of shattered high-rise facades with rubble at their feet, wasteland = canyon walls,
+        // harbor = stacked container walls (open water side stays open: falling in is handled by Level.water).
+        buildPerimeter() {
+          const S = this.S, th = this.theme, rng2 = this.rng, R = (a, b) => a + rng2() * (b - a);
+          if (th === "base" || th === "ship") return;
+          const night = this.def.sky === "night";
+          const rubbleM = [new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95, flatShading: true }), new three_module_exports.MeshStandardMaterial({ color: 3814448, roughness: 1, flatShading: true })];
+          const mats = th === "city" || th === "ruins" ? [0, 1, 2, 3].map(() => cityMat(night, rng2)) : null;
+          const rockM = th === "wasteland" ? new three_module_exports.MeshStandardMaterial({ map: rockTex(), roughness: 1, flatShading: true }) : null;
+          const cm = this.containerMats;
+          const D2 = 3.5;
+          const sides = [[1, 0, -1], [1, 0, 1], [0, 1, -1], [0, 1, 1]];
+          for (const [ax, az, sg] of sides) {
+            let t = -S;
+            while (t < S) {
+              const w = th === "harbor" ? 6 : R(8, 15), c = t + w / 2;
+              t += w;
+              const x = ax ? c : sg * (S - D2 / 2), z = az ? c : sg * (S - D2 / 2);
+              if (th === "harbor" && this.def.shoreZ !== void 0 && z < this.def.shoreZ + 2) continue;
+              const bw = ax ? w : D2, bd = ax ? D2 : w;
+              if (mats) {
+                const h = R(14, 34);
+                this.addBox(x, 0, z, bw + 0.2, h, bd, mats[rng2() * 4 | 0], { tile: 4 });
+                if (rng2() < 0.55) {
+                  const h2 = R(3, 8);
+                  this.addBox(x + (ax ? R(-2, 2) : 0), h, z + (az ? R(-2, 2) : 0), ax ? w * R(0.3, 0.6) : D2, h2, az ? w * R(0.3, 0.6) : D2, mats[rng2() * 4 | 0], { tile: 4 });
+                }
+                for (let k = 0; k < 3; k++) {
+                  const r = R(0.8, 2);
+                  const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(r, 0), rubbleM[k % 2]);
+                  m.position.set(x + (ax ? R(-w / 2, w / 2) : -sg * (D2 / 2 + R(0, 1.2))), r * 0.45, z + (az ? R(-w / 2, w / 2) : -sg * (D2 / 2 + R(0, 1.2))));
+                  m.rotation.set(R(0, 3), R(0, 3), R(0, 3));
+                  m.castShadow = m.receiveShadow = true;
+                  this.root.add(m);
+                }
+              } else if (rockM) {
+                const h = R(12, 26);
+                const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(bw + 1, h, bd + R(0, 2), 2, 3, 2), rockM);
+                const pos = m.geometry.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                  if (pos.getY(i) > -h / 2 + 0.1) {
+                    pos.setX(i, pos.getX(i) + R(-1.2, 1.2));
+                    pos.setZ(i, pos.getZ(i) + R(-1.2, 1.2));
+                  }
+                }
+                m.geometry.computeVertexNormals();
+                m.position.set(x, h / 2, z);
+                m.castShadow = m.receiveShadow = true;
+                this.root.add(m);
+                this.addCollider(x - bw / 2, 0, z - bd / 2, x + bw / 2, h, z + bd / 2);
+                for (let k = 0; k < 2; k++) {
+                  const r = R(1, 2.5);
+                  const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(r, 0), rockM);
+                  b.position.set(x + (ax ? R(-w / 2, w / 2) : -sg * (D2 / 2 + R(0, 1))), r * 0.4, z + (az ? R(-w / 2, w / 2) : -sg * (D2 / 2 + R(0, 1))));
+                  this.root.add(b);
+                }
+              } else if (cm) {
+                const n = 3 + (rng2() < 0.4 ? 1 : 0);
+                for (let k = 0; k < n; k++) this.addBox(x, k * 2.6, z, ax ? 6 : 2.6, 2.6, ax ? 2.6 : 6, cm[rng2() * cm.length | 0], { tile: 3 });
+              }
+            }
+          }
+          this.gridDirty = true;
         }
         buildBounds() {
           const S = this.S, H = 200;
@@ -38317,7 +38383,6 @@ void main() {
           $("shbar").style.width = Math.min(100, P2.shield / P2.maxShield * 100) + "%";
           $("shbar").classList.toggle("over", P2.shield > P2.maxShield);
           $("kibar").style.width = P2.ki / P2.maxKi * 100 + "%";
-          $("fuelbar").style.width = P2.fuel / P2.maxFuel * 100 + "%";
           $("ultbar").style.width = P2.ult + "%";
           $("ultwrap").style.display = G.save.flags.ultimate ? "" : "none";
           $("ultwrap").classList.toggle("ready", P2.ult >= 100);
@@ -38793,7 +38858,6 @@ void main() {
       SKILLS = [
         { id: "vitality", name: "Saiyan Conditioning", max: 3, cost: 1, desc: "+20 max health per rank." },
         { id: "shield", name: "GP Shield Capacitor", max: 3, cost: 1, desc: "+25 shield, faster recharge per rank." },
-        { id: "jet", name: "Capsule Jet Booster", max: 3, cost: 1, desc: "+35 jet fuel per rank." },
         { id: "dash", name: "Dash Thrusters", max: 2, cost: 2, desc: "+1 dash charge per rank." },
         { id: "afterimage", name: "Afterimage Technique", max: 2, cost: 1, req: "dash", desc: "Dashes grant longer invulnerability and leave a ki afterimage." },
         { id: "ki", name: "Ki Control", max: 3, cost: 1, desc: "+25 max ki and faster ki regeneration." },
@@ -40237,7 +40301,7 @@ void main() {
             this.tilt = 0.1;
           }
           this.jetting = false;
-          if (!this.grounded && K("Space") && this.fuel > 0 && this.airT > 0.18 && !this.pounding) {
+          if (false) {
             this.jetting = true;
             this.fuel -= 38 * dt;
             const thrust = this.vel.y < 6 ? 46 : 26;
@@ -41988,7 +42052,7 @@ void main() {
           UI.card("FIRST CONTACT", "ACT I \u2014 East City", 3.5);
           c.music("war", 0.45);
           c.objective("Advance up Hoi-Poi Avenue", "Follow Sgt. Voss north");
-          c.hint("WASD move \xB7 SHIFT sprint \xB7 SPACE jump (hold in air = JET) \xB7 CTRL slide \xB7 Q dash \xB7 RMB grapple");
+          c.hint("WASD move \xB7 SHIFT sprint \xB7 SPACE jump \xB7 CTRL slide \xB7 Q dash \xB7 RMB grapple");
           Tasks.run((function* () {
             yield 9;
             c.hint("Explore! Cracked walls can be shot open. Rooftops hide secrets.");
@@ -44096,6 +44160,24 @@ void main() {
   });
 
   // src/missions.js
+  function depotYard() {
+    const L4 = Level, cols = [[150, 60, 50], [60, 90, 140], [170, 140, 60], [90, 110, 80]];
+    const cont = (x, z, axis, y = 0, tint = cols[(Math.abs(x * 3 + z) | 0) % 4]) => axis === "x" ? L4.box(x - 6, z - 1.3, x + 6, z + 1.3, 2.6, L4.metal(tint), { y }) : L4.box(x - 1.3, z - 6, x + 1.3, z + 6, 2.6, L4.metal(tint), { y });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * 60, z = sz * 60;
+      cont(x, z + sz * 9, "x");
+      cont(x + sx * 9, z, "z");
+      cont(x + sx * 2, z + sz * 9, "x", 2.6);
+      L4.stairs(x - sx * 7.5, z + sz * 9, sx, 0, 2.6, 2.4);
+      L4.blockade(x - sx * 7, z - sz * 3, 5, "z", 1.8, "sandbag", true);
+      L4.blockade(x - sx * 3, z - sz * 7, 5, "x", 1.8, "sandbag", true);
+    }
+    for (const [x, z, a] of [[0, 34, "x"], [0, -34, "x"], [34, 0, "z"], [-34, 0, "z"], [22, 58, "z"], [-22, -58, "z"], [58, -22, "x"], [-58, 22, "x"]]) {
+      cont(x, z, a);
+      if ((x + z) % 4 === 0) cont(x, z, a, 2.6);
+    }
+    G.world.gridDirty = true;
+  }
   var Ctx, START, NORTH, W, MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX;
   var init_missions = __esm({
     "src/missions.js"() {
@@ -44338,6 +44420,7 @@ void main() {
           rrHostile: true,
           xp: 350,
           *script(c) {
+            depotYard();
             c.dragonBall(7, V3(0, 0, -95));
             let n = 4;
             c.objective("Destroy the supply caches", `${n} remaining`);
@@ -44858,7 +44941,7 @@ void main() {
         UI.openMenu(
           `<div class="panel brief"><div class="tag">${m.act ? `ACT ${["I", "II", "III"][m.act - 1]}` : "OPERATION"}</div><h1>${esc(m.title)}</h1><h3>${esc(m.loc)}</h3><p>${esc(m.brief)}</p>
     <div class="diff">Difficulty: <b>${DIFFICULTIES[G.settings.difficulty].name}</b></div>
-    <div class="controls">WASD move \xB7 SHIFT sprint \xB7 SPACE jump / hold mid-air to JET \xB7 CTRL slide \xB7 Q dash \xB7 RMB grapple \xB7 LMB fire \xB7 F melee \xB7 G grenade \xB7 X kiai \xB7 V Last Line \xB7 1-6 weapons \xB7 TAB objective \xB7 ESC pause</div>
+    <div class="controls">WASD move \xB7 SHIFT sprint \xB7 SPACE jump (again off a wall = wall-jump) \xB7 CTRL slide \xB7 Q dash \xB7 RMB grapple \xB7 LMB fire \xB7 F melee \xB7 G grenade \xB7 X kiai \xB7 V Last Line \xB7 1-6 weapons \xB7 TAB objective \xB7 ESC pause</div>
     <div class="row"><button id="b_go" class="primary">DEPLOY \u25B6</button><button id="b_back">BACK</button></div></div>`,
           () => UI.bindClicks({ b_go: () => startMission(m), b_back: mainMenu })
         );

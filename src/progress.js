@@ -9,7 +9,6 @@ export const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7,
 export const SKILLS = [
   { id: 'vitality', name: 'Saiyan Conditioning', max: 3, cost: 1, desc: '+20 max health per rank.' },
   { id: 'shield', name: 'GP Shield Capacitor', max: 3, cost: 1, desc: '+25 shield, faster recharge per rank.' },
-  { id: 'jet', name: 'Capsule Jet Booster', max: 3, cost: 1, desc: '+35 jet fuel per rank.' },
   { id: 'dash', name: 'Dash Thrusters', max: 2, cost: 2, desc: '+1 dash charge per rank.' },
   { id: 'afterimage', name: 'Afterimage Technique', max: 2, cost: 1, req: 'dash', desc: 'Dashes grant longer invulnerability and leave a ki afterimage.' },
   { id: 'ki', name: 'Ki Control', max: 3, cost: 1, desc: '+25 max ki and faster ki regeneration.' },
