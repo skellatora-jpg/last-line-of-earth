@@ -1,7 +1,7 @@
 // Player: fast FPS movement (sprint, slide, dash, grapple, wall-jump, ground-pound), shields, ki abilities, weapons.
 import { THREE, G, Input, rand, clamp, lerp, damp, V3, Tasks } from './core.js';
 import { FX, glowMat } from './fx.js';
-import { SFX, loopSound, creature } from './audio.js';
+import { SFX, loopSound, creature, shout } from './audio.js';
 import { Proj, Combat, Pickups, hostile } from './combat.js';
 import { UI } from './ui.js';
 import { Progress } from './progress.js';
@@ -131,7 +131,7 @@ export class Player {
     dmg *= G.difficultyDmgTaken || 1;
     this.shieldDelay = 3.2 - this.skill('shield') * 0.4; this.lastDamageT = G.time;
     if (this.shield > 0) { const a = Math.min(this.shield, dmg); this.shield -= a; dmg -= a; if (this.shield <= 0) SFX.play('shieldBreak'); }
-    if (dmg > 0) { this.hp -= dmg; G.damageFlash = Math.min(1, G.damageFlash + dmg / 30); SFX.play('hurt'); }
+    if (dmg > 0) { this.hp -= dmg; G.damageFlash = Math.min(1, G.damageFlash + dmg / 30); SFX.play('hurt'); if (dmg >= 30) { G.freeze(0.05); shout('kenji', 'hurt'); } }
     else G.damageFlash = Math.min(0.5, G.damageFlash + 0.1);
     G.shake = Math.max(G.shake, 0.15);
     if (point) UI.damageDir(point);
@@ -382,13 +382,13 @@ export class Player {
   muzzleFlash() { const fl = this.vms[this.cur].userData.flash; fl.rotation.z = (Math.random() * 4 | 0) * Math.PI / 2; fl.scale.setScalar([0.85, 1, 1.2][Math.random() * 3 | 0]); this.flashT = 0.04; this.vmLight.color.set(this.vms[this.cur].userData.glow); this.vmLight.intensity = 6; }
   melee() {
     if (this.meleeT > G.time) return; this.meleeT = G.time + 0.45;
-    const o = this.eyePos(), f = this.forward(); SFX.play('melee'); this.kick = -0.25;
+    const o = this.eyePos(), f = this.forward(); SFX.play('melee'); this.kick = -0.25; if (Math.random() < 0.45) shout('kenji', 'kiai');
     // finisher on staggered enemies within reach
     let best = null, bd = 3.2 + (this.dashT > 0 ? 1.5 : 0);
     for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const to = a.center().sub(o); const d = to.length(); if (d < bd && to.normalize().dot(f) > 0.5) { bd = d; best = a; } }
     if (best) {
       if (best.stagger) { // brutal ki finisher
-        best.damage(9999, best.center(), f, this, 'melee'); this.iframes = 0.6; FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5); G.shake = 0.4; FX.star(best.center(), 0xfff0b0, 4, 0.25); FX.impactFrame(); SFX.play('explosion', best.pos, 0.5); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++;
+        best.damage(9999, best.center(), f, this, 'melee'); this.iframes = 0.6; FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5); G.shake = 0.4; FX.star(best.center(), 0xfff0b0, 4, 0.25); FX.impactFrame(); shout('kenji', 'ha'); UI.shout('HAAA!'); SFX.play('explosion', best.pos, 0.5); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++;
       } else { best.damage(45 + 15 * this.skill('kiai'), best.center(), f, this, 'melee'); best.knock(f.clone().setY(0.4).multiplyScalar(10)); FX.kiBurst(best.center(), [0.6, 0.8, 1], 12, 5, 0.3); G.shake = 0.15; FX.star(best.center(), 0xd0e8ff, 2.2, 0.16); }
     }
     for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) if (h.world().distanceTo(o) < h.r + 3) { b.damage(60 * h.mult, h.world(), h); break; } }
@@ -396,7 +396,7 @@ export class Player {
   }
   kiGrenade() {
     if (this.ki < 30) { UI.toast('NOT ENOUGH KI', '#40b0ff', 0.6); return; } this.ki -= 30;
-    const o = this.eyePos(), f = this.forward(); SFX.play('kiShot');
+    const o = this.eyePos(), f = this.forward(); SFX.play('kiShot'); shout('kenji', 'kiai');
     Proj.spawn({ pos: o.clone().addScaledVector(f, 0.8), vel: f.clone().multiplyScalar(28).add(V3(0, 5, 0)).add(this.vel.clone().multiplyScalar(0.5)), team: 'player', dmg: 110, radius: 0.35, size: 0.35, color: 0x60c0ff, explode: 6, gravity: 18, owner: this, kind: 'explosive', life: 2.5 });
   }
   kiai() {
@@ -412,8 +412,8 @@ export class Player {
     this.ult = 0; const self = this; this.invuln = true; G.stats.ults++;
     UI.toast('— LAST LINE —', '#ffe060', 1.5);
     Tasks.run((function* () {
-      FX.chargeUp(() => self.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5); yield 0.6;
-      const from = self.muzzleWorld(); const h = FX.beam(from, from.clone().addScaledVector(self.forward(), 120), 1.6, 0x60b0ff, 2.6); SFX.play('beam'); FX.impactFrame(true); FX.speedLines(1.2);
+      FX.chargeUp(() => self.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5); shout('kenji', 'charge'); yield 0.6;
+      const from = self.muzzleWorld(); const h = FX.beam(from, from.clone().addScaledVector(self.forward(), 120), 1.6, 0x60b0ff, 2.6); SFX.play('beam'); FX.impactFrame(true); FX.speedLines(1.2); shout('kenji', 'beam'); UI.shout('LAST LINE!!', '#9fd8ff');
       let t = 0; while (t < 2.5) {
         t += G.dt; const o = self.eyePos(), f = self.forward(); h.from.copy(self.muzzleWorld()); const wh = G.world.raycast(o, f, 150); const end = wh ? wh.point : o.clone().addScaledVector(f, 150); h.to.copy(end);
         G.shake = Math.max(G.shake, 0.25); self.pitch += 0.002 * Math.sin(t * 30);

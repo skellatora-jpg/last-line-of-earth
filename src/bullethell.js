@@ -3,7 +3,7 @@
 // (ground markers, laser lines, beam previews, charge-up VFX, warning sounds).
 import { THREE, G, rand, randi, pick, clamp, V3, Tasks } from './core.js';
 import { FX } from './fx.js';
-import { SFX, creature } from './audio.js';
+import { SFX, creature, shout } from './audio.js';
 import { Proj, Combat } from './combat.js';
 import { spawn } from './actors.js';
 
@@ -104,11 +104,11 @@ export const Patterns = {
     if (o.aimOffset) aim.applyAxisAngle(UP, o.aimOffset);
     const m0 = boss.muzzle(); const ll = FX.laserLine(m0, m0.clone().addScaledVector(aim, len), charge, 0xff2020);
     const pv = FX.beamPreview(m0, m0.clone().addScaledVector(aim, len), radius, charge, 0xff3030);
-    FX.chargeUp(() => boss.muzzle(), charge, [1, 0.4, 1], 3); SFX.play('beamWarn', m0, 1);
+    FX.chargeUp(() => boss.muzzle(), charge, [1, 0.4, 1], 3); SFX.play('beamWarn', m0, 1); shout((boss.def && boss.def.sprite) || 'boss', 'charge', boss.pos, 1.3);
     let t = 0;
     while (t < charge) { t += G.dt; const m = boss.muzzle(); const want = toPlayer(m); if (o.flat) { want.y = 0; want.normalize(); } aim.lerp(want, clamp(track * 0.6 * G.dt, 0, 1)).normalize(); const end = m.clone().addScaledVector(aim, len); ll.a.copy(m); ll.b.copy(end); pv.from.copy(m); pv.to.copy(end); yield null; }
     boss.setAnim && boss.setAnim('beam');
-    const h = FX.beam(boss.muzzle(), boss.muzzle().addScaledVector(aim, len), radius, color, dur + 0.2); SFX.play('beam', boss.pos, 1.2);
+    const h = FX.beam(boss.muzzle(), boss.muzzle().addScaledVector(aim, len), radius, color, dur + 0.2); SFX.play('beam', boss.pos, 1.2); shout((boss.def && boss.def.sprite) || 'boss', 'beam', boss.pos, 1.3);
     t = 0;
     while (t < dur) {
       t += G.dt; const m = boss.muzzle(); const want = toPlayer(m); if (o.flat) { want.y = 0; want.normalize(); }

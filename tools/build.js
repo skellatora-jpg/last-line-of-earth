@@ -38,13 +38,18 @@ if (fs.existsSync(udir)) fs.readdirSync(udir).filter(f => f.endsWith('.png')).fo
 `; UU.push(`'${f.slice(0, -4)}': u${i}`); });
 src += `export const UI_URLS = { ${UU.join(', ')} };
 `;
+const vdir = path.join(root, 'assets/voice'), VV = [];
+if (fs.existsSync(vdir)) fs.readdirSync(vdir).filter(f => /\.(ogg|mp3|wav)$/.test(f)).forEach((f, i) => { src += `import v${i} from '${rel(path.join(vdir, f))}';
+`; VV.push(`'${f.replace(/\.[a-z0-9]+$/, '')}': v${i}`); });
+src += `export const VOICE_URLS = { ${VV.join(', ')} };
+`;
 src += `export const ATLAS_URLS = { ${A.join(', ')} };\nexport const PORTRAIT_URLS = { ${P.join(', ')} };\n`;
 fs.writeFileSync(path.join(root, 'src/spriteAssets.js'), src);
 console.log('atlases:', Object.entries(atlases).map(([k, p]) => k + (p.includes('sprites_ai') ? '*' : '')).join(' '));
 
 fs.mkdirSync(path.join(root, 'game'), { recursive: true });
 esbuild.buildSync({ entryPoints: [path.join(root, 'src/main.js')], bundle: true, format: 'iife', minify: process.argv.includes('--min'), sourcemap: false,
-  outfile: path.join(root, 'game/game.js'), loader: { '.png': 'dataurl' }, target: 'es2020', logLevel: 'warning' });
+  outfile: path.join(root, 'game/game.js'), loader: { '.png': 'dataurl', '.ogg': 'dataurl', '.mp3': 'dataurl', '.wav': 'dataurl' }, target: 'es2020', logLevel: 'warning' });
 fs.copyFileSync(path.join(root, 'index.html'), path.join(root, 'game/index.html'));
 const mus = path.join(root, 'assets/music/final'); fs.mkdirSync(path.join(root, 'game/music'), { recursive: true });
 for (const f of fs.readdirSync(mus)) if (f.endsWith('.mp3')) fs.copyFileSync(path.join(mus, f), path.join(root, 'game/music', f));

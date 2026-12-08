@@ -10,6 +10,7 @@ import { podMesh, crater } from './city.js';
 import { brickTex, metalTex, rockTex } from './world.js';
 import { pxConcrete, pxTileFloor } from './pixeltex.js';
 import { Tasks } from './core.js';
+import { queueCliff } from './terrainkit.js';
 import { Pickups } from './combat.js';
 
 const KEYC = { red: 0xff3030, blue: 0x3a90ff, yellow: 0xffd030 };
@@ -95,7 +96,7 @@ export const Level = {
       for (const f of [-1, 1]) { const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), lampMat); lamp.position.set(px + (axis === 'x' ? 0 : f * 0.62), Math.min(height - 0.4, 2.6), pz + (axis === 'x' ? f * 0.62 : 0)); W.root.add(lamp); }
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? width + 2 : 1.2, 1, axis === 'x' ? 1.2 : width + 2), fm); lintel.position.set(x, height + 1, z); W.root.add(lintel);
-    const c = W.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
+    const c = W.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2); c.noDecor = true;
     let openK = 0, warnT = 0;
     if (opts.startOpen) { W.colliders.splice(W.colliders.indexOf(c), 1); openK = 1; mesh.position.y = height * 1.5 - 0.3; }
     // A door only means something if it is the only way through. Once the level around it exists, flood-fill the walkable
@@ -230,7 +231,7 @@ export const Level = {
     const W = G.world; const pw = opts.w || 4, ph = opts.h || 3.5;
     const m = new THREE.MeshStandardMaterial({ color: opts.color || 0xd8d0c0, roughness: 0.8 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? pw : 0.5, ph, axis === 'x' ? 0.5 : pw), m); mesh.position.set(x, ph / 2, z); W.root.add(mesh);
-    const c = W.addCollider(x - (axis === 'x' ? pw / 2 : 0.25), 0, z - (axis === 'x' ? 0.25 : pw / 2), x + (axis === 'x' ? pw / 2 : 0.25), ph, z + (axis === 'x' ? 0.25 : pw / 2));
+    const c = W.addCollider(x - (axis === 'x' ? pw / 2 : 0.25), 0, z - (axis === 'x' ? 0.25 : pw / 2), x + (axis === 'x' ? pw / 2 : 0.25), ph, z + (axis === 'x' ? 0.25 : pw / 2)); c.noDecor = true;
     const behind = V3(x + (axis === 'x' ? 0 : (opts.dir || 1) * 2), 0, z + (axis === 'x' ? (opts.dir || 1) * 2 : 0));
     const it = { done: false, opened: false,
       open() { if (this.opened) return; this.opened = true; this.done = true; const i = W.colliders.indexOf(c); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true;
@@ -286,7 +287,7 @@ export const Level = {
   box(x0, z0, x1, z1, h, mat, o = {}) { return G.world.addBox((x0 + x1) / 2, o.y || 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), mat, Object.assign({ tile: 4 }, o)); },
   // canyon / cliff wall: rock box + boulder silhouette on top
   cliff(x0, z0, x1, z1, h, opts = {}) {
-    const W = G.world, m = this.rock(); this.box(x0, z0, x1, z1, h, m, { tile: 6 });
+    const W = G.world, m = this.rock(); this.box(x0, z0, x1, z1, h, m, { tile: 6 }); if (!opts.plain) queueCliff(x0, z0, x1, z1, h, m);
     const bm = W.boulderMat || m; const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0)); const n = Math.ceil(len / 5);
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; const s = rand(2, 4.5); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), i % 3 ? m : bm); b.position.set(x + rand(-1, 1), h + rand(-1, s * 0.6), z + rand(-1, 1)); b.rotation.set(rand(0, 3), rand(0, 3), 0); b.castShadow = true; W.root.add(b); }
     if (!opts.noBase) for (let i = 0; i < n; i++) { const t = rand(0, 1); const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; const s = rand(1, 2.2); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), bm); b.position.set(x, s * 0.4, z); b.rotation.set(rand(0, 3), rand(0, 3), 0); W.root.add(b); }
@@ -307,7 +308,7 @@ export const Level = {
     const W = G.world; const m = opts.mat || this.metal([120, 118, 130]);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, d), m); mesh.castShadow = mesh.receiveShadow = true; W.root.add(mesh);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.12, d + 0.05), new THREE.MeshBasicMaterial({ color: opts.color || 0xffc020 })); mesh.add(stripe); stripe.position.y = 0.2;
-    const c = W.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
+    const c = W.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2); c.noDecor = true;
     let y = y0, target = y0, waitT = 0;
     const it = { done: false, y: () => y, mesh,
       go(to) { target = to; }, up() { target = y1; }, down() { target = y0; },
@@ -345,7 +346,7 @@ export const Level = {
   collapse(x, z, w, d, h, opts = {}) {
     const W = G.world; const m = opts.mat || new THREE.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.8 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.position.set(x, h / 2, z); mesh.castShadow = mesh.receiveShadow = true; W.root.add(mesh);
-    const c = W.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+    const c = W.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2); c.noDecor = true;
     return { mesh, *fall(dir = V3(0, 0, 1)) {
       SFX.play('distantBoom', mesh.position, 1); FX.teleCircle && FX.teleCircle(V3(x + dir.x * h * 0.5, 0, z + dir.z * h * 0.5), Math.max(w, d) * 0.6, 2.0, 0xff4020);
       let t = 0; while (t < 2) { t += G.dt; mesh.position.x = x + Math.sin(t * 40) * 0.15; if (Math.random() < 0.3) FX.smoke.emit(x + rand(-w, w) / 2, rand(0, h), z + rand(-d, d) / 2, 0, -1, 0, 3, 1.5, 4, 0.5, 0.48, 0.44, 0.6); yield null; }

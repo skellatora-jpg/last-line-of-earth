@@ -1,5 +1,6 @@
 // Fully procedural audio: synthesized SFX, creature vocals, dialogue voice-blips and adaptive music.
 import { G, rand, clamp } from './core.js';
+import { VOICE_URLS } from './spriteAssets.js';
 
 let ctx = null, master, sfxBus, musicBus, voiceBus, noiseBuf, comp;
 const now = () => ctx.currentTime;
@@ -169,6 +170,53 @@ export function creature(pos, type = 'ffSoldier', vol = 1, kind = 'grunt') {
   mix.connect(g); out(g, pos, vol * (kind === 'roar' ? 1.4 : 1) * 1.6);
   o.start(t); o.stop(t + dur + 0.1);
   if (v.n > 0) noise(dur * 0.9, v.n * vol, pos, 'bandpass', v.form[0] * 1.5, v.form[0], 1.5, 0.02);
+}
+
+// ---------- voice shouts: anime kiai synthesised from vowel formants. A recording at assets/voice/<who>_<line>[_n].ogg|mp3|wav replaces the synth. ----------
+const VPROF = { kenji: { f: 150 }, saiyan: { f: 250, bright: 1.12 }, dot: { f: 290, bright: 1.15 }, zorvath: { f: 100, g: 28 }, zorvath2: { f: 86, g: 34 }, kragg: { f: 70, g: 22 }, nyx: { f: 230, bright: 1.14, g: 0 }, ffElite: { f: 158 }, boss: { f: 104, g: 25 } };
+const VOWEL = { a: [800, 1200, 2700], e: [500, 1800, 2600], i: [320, 2300, 3000], o: [520, 860, 2500], u: [350, 650, 2400], n: [280, 1700, 2600] };
+// segments: [vowel, seconds, pitch at start, pitch at end (x base), breathy "h" onset, gap after]
+const LINES = {
+  kiai: [['i', 0.06, 1.3, 1.45, 1, 0], ['a', 0.24, 1.5, 1.0, 0, 0]],
+  ha: [['a', 0.5, 1.25, 0.95, 1, 0]],
+  beam: [['a', 0.3, 1.0, 1.3, 1, 0], ['a', 1.5, 1.3, 1.45, 0, 0]],
+  charge: [['n', 0.45, 0.9, 1.1, 0, 0], ['u', 0.35, 1.1, 1.35, 0, 0], ['a', 0.6, 1.35, 1.55, 0, 0]],
+  hurt: [['u', 0.17, 1.3, 0.85, 1, 0]],
+  laugh: [['a', 0.13, 1.35, 1.2, 1, 0.07], ['a', 0.13, 1.3, 1.15, 1, 0.07], ['a', 0.18, 1.25, 0.95, 1, 0]],
+  death: [['a', 0.3, 1.3, 1.6, 1, 0], ['o', 1.1, 1.6, 0.55, 0, 0]],
+};
+const voiceBufs = {};
+function playRecorded(keys, pos, vol) {
+  const k = keys[Math.floor(Math.random() * keys.length)], url = VOICE_URLS[k];
+  const go = b => { const s = ctx.createBufferSource(); s.buffer = b; out(s, pos, vol * 1.2, voiceBus); s.start(); };
+  if (voiceBufs[k]) return go(voiceBufs[k]);
+  fetch(url).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { voiceBufs[k] = b; go(b); }).catch(() => {});
+}
+export function shout(who, line, pos = null, vol = 1) {
+  if (!ctx || !LINES[line] || throttle('sh' + who, 320)) return;
+  const rec = Object.keys(VOICE_URLS).filter(k => k === who + '_' + line || k.startsWith(who + '_' + line + '_'));
+  if (rec.length) return playRecorded(rec, pos, vol);
+  const P = VPROF[who] || VPROF.boss, segs = LINES[line], br = P.bright || 1, base = P.f * rand(0.95, 1.06);
+  const t0 = now() + 0.01; let tc = t0;
+  const o = ctx.createOscillator(); o.type = 'sawtooth';
+  const vb = ctx.createOscillator(); vb.frequency.value = 5.5; const vg = ctx.createGain(); vg.gain.value = base * 0.025; vb.connect(vg); vg.connect(o.frequency);
+  const shape = ctx.createWaveShaper(); shape.curve = (() => { const c = new Float32Array(512); for (let i = 0; i < 512; i++) { const x = i / 256 - 1; c[i] = Math.tanh(x * 2.2); } return c; })();
+  let src = o;
+  if (P.g) { const am = ctx.createGain(); am.gain.value = 0.55; const l = ctx.createOscillator(); l.frequency.value = P.g; const lg = ctx.createGain(); lg.gain.value = 0.45; l.connect(lg); lg.connect(am.gain); o.connect(am); src = am; l.start(t0); l.stop(t0 + 4); }
+  src.connect(shape);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0);
+  const bps = [1, 0.55, 0.28].map((amp, i) => { const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = [7, 10, 12][i]; const ga = ctx.createGain(); ga.gain.value = amp * 3; shape.connect(bp); bp.connect(ga); ga.connect(g); return bp; });
+  segs.forEach(([v, d, p0, p1, h, gap], i) => {
+    const F = VOWEL[v];
+    o.frequency.setValueAtTime(base * p0, tc); o.frequency.exponentialRampToValueAtTime(base * p1, tc + d);
+    bps.forEach((bp, k) => bp.frequency.setTargetAtTime(F[k] * br, tc, 0.025));
+    g.gain.linearRampToValueAtTime(1, tc + 0.025); g.gain.setValueAtTime(1, tc + Math.max(0.03, d - 0.05));
+    if (gap || i === segs.length - 1) g.gain.linearRampToValueAtTime(0.0001, tc + d);
+    if (h) { const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = F[1] * br; f.Q.value = 1.2; const ng = ctx.createGain(); ng.gain.setValueAtTime(0.0001, tc); ng.gain.linearRampToValueAtTime(0.5, tc + 0.02); ng.gain.exponentialRampToValueAtTime(0.0001, tc + 0.09); s.connect(f); f.connect(ng); out(ng, pos, vol * 0.9, voiceBus); s.start(tc, Math.random()); s.stop(tc + 0.12); }
+    tc += d + (gap || 0);
+  });
+  out(g, pos, vol * 0.55, voiceBus);
+  o.start(t0); vb.start(t0); o.stop(tc + 0.1); vb.stop(tc + 0.1);
 }
 
 // ---------- Dialogue voice-blips (one blip per syllable-ish while text types) ----------

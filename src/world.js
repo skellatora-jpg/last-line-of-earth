@@ -5,6 +5,8 @@ import { SFX } from './audio.js';
 import { buildCity, updateFires } from './city.js';
 import { pxGround, pxBrick, pxMetal, pxRock, pxConcrete, pxFacade, pxCrate, pxBarrel, pxSandbag, pxGrate, pxDebris, pxHull } from './pixeltex.js';
 import { buildCar, buildTank } from './vehicles.js';
+import { dressProps } from './props.js';
+import { flickerLights } from './terrainkit.js';
 
 // ---------- Texture factory (cached) ----------
 const TEX = {};
@@ -81,6 +83,7 @@ export class World {
     this.buildBounds();
     if (!def.noPerimeter) this.buildPerimeter();
     if (def.extra) def.extra(this);
+    Tasks.run((function* (W) { yield 0.15; if (G.world === W) dressProps(W); })(this)); // after the mission script has built its layout
     this.ambientTask = Tasks.run(this.ambientWar());
   }
   dispose() {
@@ -102,6 +105,7 @@ export class World {
     G.scene.add(sun); G.scene.add(sun.target); this.sun = sun; this.sunOffset = V3(...s.sunDir).normalize().multiplyScalar(150);
   }
   updateEnv() {
+    flickerLights(this, G.time);
     this.sky.position.copy(G.camera.position); this.sky.material.uniforms.uTime.value = G.time;
     const p = G.player ? G.player.pos : G.camera.position;
     this.sun.position.copy(p).add(this.sunOffset); this.sun.target.position.copy(p);

@@ -11,6 +11,7 @@ import { spawn, alive, hostilesAlive } from './actors.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
 import { buildCar, buildTank } from './vehicles.js';
+import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebris, brush, deadTree } from './terrainkit.js';
 
 const L = Level;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
@@ -52,6 +53,16 @@ function layoutM2() {
   L.secret(V3(-28, 0, -20), 3, () => { L.pickups([['senzu', -30, 1, -22], ['ammo', -30, 1, -18], ['radar', -28, 1, -20]]); });
   L.secret(V3(-34, 10, 75), 4, () => { L.pickups([['armor', -34, 11, 74], ['ki', -32, 11, 76]]); });
   L.secret(V3(14, 8.4, -42), 2.2, () => { L.pickups([['bigArmor', 14, 9.4, -42], ['ammo', 15, 9.4, -41]]); });
+  // set dressing: a lived-in defensive highway rather than a bare corridor
+  for (const [z, lit] of [[100, 1], [78, 0], [40, 1], [18, 0], [-14, 1], [-48, 0], [-80, 1]]) { lampPost(-8.2, z, Math.PI / 2, !!lit); lampPost(8.2, z + 11, -Math.PI / 2, !lit && z > -60); }
+  telephoneLine(18.5, -100, 100);
+  [[-10, -33], [10, -37], [-10, 8], [11, 3], [-9, 63], [10, 58], [-15, 90], [16, -60]].forEach(([x, z], i) => fireBarrel(x, z, i % 2 === 0));
+  jersey(-8.6, 86, 0, 3); jersey(8.6, 70, 0, 2); jersey(-8.6, -8, 0, 2); jersey(8.6, -54, 0, 3); jersey(-4, -90, Math.PI / 2 + 0.3, 2);
+  tent(-16, 18, Math.PI / 2); tent(-16, 30, Math.PI / 2 + 0.2); tent(17, 74, -Math.PI / 2); tent(-16, 76, Math.PI / 2);
+  for (const [x, z] of [[-16, 10], [15, 14], [-17, 66], [16, 82], [-15, -40], [16, -26]]) crateStack(x, z);
+  roadDebris(-6.5, -108, 6.5, 108, 70);
+  for (let i = 0; i < 40; i++) { const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-105, 105); if (W.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3)); }
+  for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
   return { tanks, sealed: () => sealed };
 }
 

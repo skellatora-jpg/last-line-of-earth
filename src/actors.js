@@ -2,7 +2,7 @@
 import { THREE, G, rand, randi, pick, clamp, V3, angleWrap } from './core.js';
 import { SpriteBody, FRAMES, pickSprite, lookOf } from './sprites.js';
 import { FX } from './fx.js';
-import { SFX, creature } from './audio.js';
+import { SFX, creature, shout } from './audio.js';
 import { Proj, Combat, Pickups, hostile, isFriendly } from './combat.js';
 
 // ---------- Archetypes ----------
@@ -62,7 +62,8 @@ export class Actor {
     const look = lookOf(this.sprite); if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
     if (src === G.player) { G.player.onHitConfirm(head, this); this.aware = true; if (!this.target || Math.random() < 0.5) this.target = G.player; if (!this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); } }
     else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
-    if (this.hp <= 0) { this.die(dmg, dir, src, kind); return; }
+    if (this.hp <= 0) { if (src === G.player) G.freeze(kind === 'melee' ? 0.09 : head || dmg >= 60 ? 0.05 : 0); this.die(dmg, dir, src, kind); return; }
+    if (src === G.player && kind === 'melee') G.freeze(0.05);
     // stagger state: Doom-style finisher window
     if (!this.hero && !isFriendly(this.team) && this.hp < this.maxHp * 0.22 && !this.stagger && this.T.ai !== 'civilian') { this.stagger = true; this.staggerT = 4; }
     if (Math.random() < 0.45 || dmg > 20) { this.painT = 0.18; creature(this.pos, this.T.vox, 0.7, 'pain'); }
@@ -265,7 +266,7 @@ export class Actor {
     if (w.kind === 'bullet') FX.flash(muzzle, 0xffcc66, 4, 0.05, 5);
   }
   melee(t) {
-    SFX.play('melee', this.pos, 0.7); creature(this.pos, this.T.vox, 0.8, 'grunt');
+    SFX.play('melee', this.pos, 0.7); if (this.canBlink && Math.random() < 0.6) shout(this.type === 'saiyan' ? 'saiyan' : 'ffElite', 'kiai', this.pos, 0.9); else creature(this.pos, this.T.vox, 0.8, 'grunt');
     if (t === G.player) G.player.damage(this.T.weapon.dmg * (G.difficultyDmg || 1), this.center(), V3(), this);
     else if (t.damage) t.damage(this.T.weapon.dmg, t.center ? t.center() : t.pos, null, this, 'melee');
     this.fireFlash = 0.15;

@@ -46,6 +46,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
   if (G.state === 'paused') dt = 0;
+  if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.05; }
   dt *= G.timeScale; G.dt = dt; G.time += dt;
   const inGame = G.state === 'play' || G.state === 'cutscene' || G.state === 'dead';
   UI.hud.style.display = inGame || G.state === 'paused' ? '' : 'none';

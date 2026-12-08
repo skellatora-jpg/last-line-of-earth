@@ -2,7 +2,7 @@
 // Also: Structure — generic damageable/defendable objective object (pylons, shuttles, shield generators...).
 import { THREE, G, rand, randi, pick, clamp, damp, V3, Tasks, angleWrap } from './core.js';
 import { FX, glowMat } from './fx.js';
-import { SFX, creature, Music } from './audio.js';
+import { SFX, creature, Music, shout } from './audio.js';
 import { Patterns, pickAttack } from './bullethell.js';
 import { SpriteBody, FRAMES, getAtlas } from './sprites.js';
 import { makeDropship } from './world.js';
@@ -138,7 +138,7 @@ export class Boss {
   }
   enterPhase(i) {
     if (i === this.phase) return; this.phase = i; const ph = this.def.phases[i];
-    if (i > 0) { FX.sphereBlast(this.center(), 8, 0xffffff, 0.6); SFX.play('bigExplosion', this.pos, 0.6); creature(this.pos, this.vox, 1.2, 'roar'); UI.toast(ph.title || `PHASE ${i + 1}`, '#ff60ff', 1.5); G.shake = 0.6; Progress && G.stats && (G.stats.bossPhases++); }
+    if (i > 0) { FX.sphereBlast(this.center(), 8, 0xffffff, 0.6); SFX.play('bigExplosion', this.pos, 0.6); creature(this.pos, this.vox, 1.2, 'roar'); shout(this.def.sprite || 'boss', 'laugh', this.pos, 1.3); UI.toast(ph.title || `PHASE ${i + 1}`, '#ff60ff', 1.5); G.shake = 0.6; Progress && G.stats && (G.stats.bossPhases++); }
     if (ph.enter) ph.enter(this);
     if (this.onPhase) this.onPhase(this, i);
   }
@@ -164,10 +164,10 @@ export class Boss {
     if (this.hp <= 0) this.die();
   }
   die() {
-    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill(); this.clearPartMarks(); FX.impactFrame(true);
+    if (this.dead) return; this.dead = true; this.hp = 0; this.loop && this.loop.kill(); this.clearPartMarks(); FX.impactFrame(true); G.freeze(0.3, true);
     const self = this;
     Tasks.run((function* () {
-      self.setAnim('death'); creature(self.pos, self.vox, 1.4, 'death');
+      self.setAnim('death'); creature(self.pos, self.vox, 0.7, 'death'); shout(self.def.sprite || 'boss', 'death', self.pos, 1.4);
       for (let i = 0; i < 8; i++) { const c = self.center().add(V3(rand(-3, 3), rand(-2, 3), rand(-3, 3))); FX.explosion(c, rand(3, 6), { silent: i % 2 === 1 }); yield 0.18; }
       FX.sphereBlast(self.center(), 18, 0xffffee, 1.2); SFX.play('bigExplosion', self.pos, 1.2); G.shake = 1.2;
       if (!self.sprite || self.def.removeOnDeath) G.scene.remove(self.group);

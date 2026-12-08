@@ -4626,8 +4626,8 @@
       state.ambient[0] = r;
       state.ambient[1] = g;
       state.ambient[2] = b;
-      const hash2 = state.hash;
-      if (hash2.directionalLength !== directionalLength || hash2.pointLength !== pointLength || hash2.spotLength !== spotLength || hash2.rectAreaLength !== rectAreaLength || hash2.hemiLength !== hemiLength || hash2.numDirectionalShadows !== numDirectionalShadows || hash2.numPointShadows !== numPointShadows || hash2.numSpotShadows !== numSpotShadows || hash2.numSpotMaps !== numSpotMaps || hash2.numLightProbes !== numLightProbes) {
+      const hash3 = state.hash;
+      if (hash3.directionalLength !== directionalLength || hash3.pointLength !== pointLength || hash3.spotLength !== spotLength || hash3.rectAreaLength !== rectAreaLength || hash3.hemiLength !== hemiLength || hash3.numDirectionalShadows !== numDirectionalShadows || hash3.numPointShadows !== numPointShadows || hash3.numSpotShadows !== numSpotShadows || hash3.numSpotMaps !== numSpotMaps || hash3.numLightProbes !== numLightProbes) {
         state.directional.length = directionalLength;
         state.spot.length = spotLength;
         state.rectArea.length = rectAreaLength;
@@ -4645,16 +4645,16 @@
         state.spotLightMap.length = numSpotMaps;
         state.numSpotLightShadowsWithMaps = numSpotShadowsWithMaps;
         state.numLightProbes = numLightProbes;
-        hash2.directionalLength = directionalLength;
-        hash2.pointLength = pointLength;
-        hash2.spotLength = spotLength;
-        hash2.rectAreaLength = rectAreaLength;
-        hash2.hemiLength = hemiLength;
-        hash2.numDirectionalShadows = numDirectionalShadows;
-        hash2.numPointShadows = numPointShadows;
-        hash2.numSpotShadows = numSpotShadows;
-        hash2.numSpotMaps = numSpotMaps;
-        hash2.numLightProbes = numLightProbes;
+        hash3.directionalLength = directionalLength;
+        hash3.pointLength = pointLength;
+        hash3.spotLength = spotLength;
+        hash3.rectAreaLength = rectAreaLength;
+        hash3.hemiLength = hemiLength;
+        hash3.numDirectionalShadows = numDirectionalShadows;
+        hash3.numPointShadows = numPointShadows;
+        hash3.numSpotShadows = numSpotShadows;
+        hash3.numSpotMaps = numSpotMaps;
+        hash3.numLightProbes = numLightProbes;
         state.version = nextVersion++;
       }
     }
@@ -8221,12 +8221,12 @@
   }
   function isUniqueEdge(start, end, edges) {
     const hash1 = `${start.x},${start.y},${start.z}-${end.x},${end.y},${end.z}`;
-    const hash2 = `${end.x},${end.y},${end.z}-${start.x},${start.y},${start.z}`;
-    if (edges.has(hash1) === true || edges.has(hash2) === true) {
+    const hash22 = `${end.x},${end.y},${end.z}-${start.x},${start.y},${start.z}`;
+    if (edges.has(hash1) === true || edges.has(hash22) === true) {
       return false;
     } else {
       edges.add(hash1);
-      edges.add(hash2);
+      edges.add(hash22);
       return true;
     }
   }
@@ -22125,7 +22125,7 @@ void main() {
           const normals = [];
           const binormals = [];
           const vec = new Vector3();
-          const mat = new Matrix4();
+          const mat2 = new Matrix4();
           for (let i = 0; i <= segments; i++) {
             const u = i / segments;
             tangents[i] = this.getTangentAt(u, new Vector3());
@@ -22157,7 +22157,7 @@ void main() {
             if (vec.length() > Number.EPSILON) {
               vec.normalize();
               const theta = Math.acos(clamp(tangents[i - 1].dot(tangents[i]), -1, 1));
-              normals[i].applyMatrix4(mat.makeRotationAxis(vec, theta));
+              normals[i].applyMatrix4(mat2.makeRotationAxis(vec, theta));
             }
             binormals[i].crossVectors(tangents[i], normals[i]);
           }
@@ -22168,7 +22168,7 @@ void main() {
               theta = -theta;
             }
             for (let i = 1; i <= segments; i++) {
-              normals[i].applyMatrix4(mat.makeRotationAxis(tangents[i], theta * i));
+              normals[i].applyMatrix4(mat2.makeRotationAxis(tangents[i], theta * i));
               binormals[i].crossVectors(tangents[i], normals[i]);
             }
           }
@@ -23672,7 +23672,7 @@ void main() {
                 const vecHash1 = hashes[jNext];
                 const v0 = _triangle[vertKeys[j]];
                 const v1 = _triangle[vertKeys[jNext]];
-                const hash2 = `${vecHash0}_${vecHash1}`;
+                const hash3 = `${vecHash0}_${vecHash1}`;
                 const reverseHash = `${vecHash1}_${vecHash0}`;
                 if (reverseHash in edgeData && edgeData[reverseHash]) {
                   if (_normal.dot(edgeData[reverseHash].normal) <= thresholdDot) {
@@ -23680,8 +23680,8 @@ void main() {
                     vertices.push(v1.x, v1.y, v1.z);
                   }
                   edgeData[reverseHash] = null;
-                } else if (!(hash2 in edgeData)) {
-                  edgeData[hash2] = {
+                } else if (!(hash3 in edgeData)) {
+                  edgeData[hash3] = {
                     index0: indexArr[j],
                     index1: indexArr[jNext],
                     normal: _normal.clone()
@@ -32605,6 +32605,15 @@ void main() {
       damp2 = (a, b, k, dt) => lerp2(a, b, 1 - Math.exp(-k * dt));
       V3 = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
       tmpV = [V3(), V3(), V3(), V3(), V3(), V3()];
+      G.hitStop = 0;
+      G.lastStop = -9;
+      G.freeze = (s, force = false) => {
+        if (!(s > 0)) return;
+        const t = performance.now() / 1e3;
+        if (!force && t - G.lastStop < 0.3) return;
+        G.lastStop = t;
+        G.hitStop = Math.max(G.hitStop, s);
+      };
       Task = class _Task {
         constructor(gen, owner) {
           this.gen = gen;
@@ -32786,716 +32795,6 @@ void main() {
         },
         hit(code) {
           return !!this.pressed[code];
-        }
-      };
-    }
-  });
-
-  // assets/music/final/loops.json
-  var loops_default;
-  var init_loops = __esm({
-    "assets/music/final/loops.json"() {
-      loops_default = {
-        boss: {
-          start: 0,
-          end: 142.5,
-          dur: 150
-        },
-        final: {
-          start: 0,
-          end: 155.6,
-          dur: 160
-        },
-        hope: {
-          start: 0.7,
-          end: 115.8,
-          dur: 120
-        },
-        menu: {
-          start: 0.6,
-          end: 113.4,
-          dur: 120
-        },
-        sad: {
-          start: 0.4,
-          end: 106.4,
-          dur: 110
-        },
-        tense: {
-          start: 0,
-          end: 133.6,
-          dur: 140
-        },
-        title: {
-          start: 0,
-          end: 121.2,
-          dur: 130
-        },
-        war: {
-          start: 0.5,
-          end: 142.3,
-          dur: 150
-        }
-      };
-    }
-  });
-
-  // src/audio.js
-  function env(g, t, a, peak, d, sustain = 0) {
-    g.gain.cancelScheduledValues(t);
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.linearRampToValueAtTime(peak, t + a);
-    g.gain.exponentialRampToValueAtTime(Math.max(1e-4, sustain), t + a + d);
-  }
-  function panner(pos) {
-    if (!pos || !G.camera) return null;
-    const p = ctx.createStereoPanner();
-    const cam = G.camera;
-    const dx = pos.x - cam.position.x, dz = pos.z - cam.position.z;
-    const yaw = cam.rotation.y;
-    const right = Math.cos(yaw) * dx - Math.sin(yaw) * dz;
-    const dist = Math.hypot(dx, dz);
-    p.pan.value = clamp2(right / Math.max(6, dist), -0.9, 0.9);
-    return p;
-  }
-  function distGain(pos, ref = 18) {
-    if (!pos || !G.camera) return 1;
-    const d = G.camera.position.distanceTo(pos);
-    return clamp2(ref / Math.max(ref, d), 0.03, 1);
-  }
-  function out(node, pos, vol = 1, bus = sfxBus) {
-    const g = ctx.createGain();
-    g.gain.value = vol * distGain(pos);
-    const p = panner(pos);
-    if (p) {
-      node.connect(p);
-      p.connect(g);
-    } else node.connect(g);
-    g.connect(bus);
-    return g;
-  }
-  function osc(type, f0, f1, dur, vol, pos, a = 5e-3, bus) {
-    const t = now2();
-    const o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, t);
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    const g = ctx.createGain();
-    env(g, t, a, 1, dur);
-    o.connect(g);
-    out(g, pos, vol, bus);
-    o.start(t);
-    o.stop(t + a + dur + 0.05);
-    return o;
-  }
-  function noise(dur, vol, pos, filt = "lowpass", f0 = 3e3, f1 = 300, q = 0.8, a = 3e-3, bus) {
-    const t = now2();
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf;
-    s.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = filt;
-    f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t);
-    f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
-    const g = ctx.createGain();
-    env(g, t, a, 1, dur);
-    s.connect(f);
-    f.connect(g);
-    out(g, pos, vol, bus);
-    s.start(t, Math.random());
-    s.stop(t + a + dur + 0.05);
-    return s;
-  }
-  function vib(o, rate, depth) {
-    const t = now2();
-    const l = ctx.createOscillator();
-    l.frequency.value = rate;
-    const g = ctx.createGain();
-    g.gain.value = depth;
-    l.connect(g);
-    g.connect(o.frequency);
-    l.start(t);
-    l.stop(t + 4);
-    return o;
-  }
-  function rumble(dur, vol, pos, f0, f1, rate = 18, depth = 0.6, a = 4e-3) {
-    const t = now2();
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf;
-    s.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass";
-    f.Q.value = 0.7;
-    f.frequency.setValueAtTime(f0, t);
-    f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
-    const tg = ctx.createGain();
-    tg.gain.value = 1 - depth / 2;
-    const l = ctx.createOscillator();
-    l.type = "square";
-    l.frequency.setValueAtTime(rate, t);
-    l.frequency.linearRampToValueAtTime(rate * 0.4, t + dur);
-    const lg = ctx.createGain();
-    lg.gain.value = depth / 2;
-    l.connect(lg);
-    lg.connect(tg.gain);
-    const g = ctx.createGain();
-    env(g, t, a, 1, dur);
-    s.connect(f);
-    f.connect(tg);
-    tg.connect(g);
-    out(g, pos, vol);
-    s.start(t, Math.random());
-    s.stop(t + a + dur + 0.05);
-    l.start(t);
-    l.stop(t + a + dur + 0.05);
-  }
-  function throttle(key, ms) {
-    const t = performance.now();
-    if (lastPlay[key] && t - lastPlay[key] < ms) return true;
-    lastPlay[key] = t;
-    return false;
-  }
-  function creature(pos, type = "ffSoldier", vol = 1, kind = "grunt") {
-    if (!ctx) return;
-    const key = "v" + type + kind;
-    if (throttle(key, kind === "death" ? 70 : 220)) return;
-    const v = VOX[type] || VOX.ffSoldier;
-    const t = now2();
-    let dur = v.d * (kind === "death" ? 1.6 : kind === "roar" ? 2.2 : kind === "pain" ? 0.7 : 1) * rand(0.85, 1.15);
-    let f0 = v.f * rand(1 - v.r * 0.3, 1 + v.r * 0.3);
-    if (kind === "pain") f0 *= 1.35;
-    const o = ctx.createOscillator();
-    o.type = v.robot ? "square" : "sawtooth";
-    o.frequency.setValueAtTime(f0, t);
-    if (kind === "death") {
-      o.frequency.linearRampToValueAtTime(f0 * 1.3, t + dur * 0.2);
-      o.frequency.exponentialRampToValueAtTime(f0 * 0.45, t + dur);
-    } else if (kind === "roar") {
-      o.frequency.linearRampToValueAtTime(f0 * 1.25, t + dur * 0.35);
-      o.frequency.exponentialRampToValueAtTime(f0 * 0.7, t + dur);
-    } else if (kind === "alert") {
-      o.frequency.exponentialRampToValueAtTime(f0 * 1.5, t + dur);
-    } else o.frequency.exponentialRampToValueAtTime(f0 * 0.8, t + dur);
-    const g = ctx.createGain();
-    env(g, t, 0.02, 1, dur);
-    let src = o;
-    if (v.am) {
-      const am = ctx.createGain();
-      am.gain.value = 0.5;
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = v.am * rand(0.8, 1.2);
-      const lg = ctx.createGain();
-      lg.gain.value = 0.5;
-      lfo.connect(lg);
-      lg.connect(am.gain);
-      o.connect(am);
-      src = am;
-      lfo.start(t);
-      lfo.stop(t + dur + 0.1);
-    }
-    const mix = ctx.createGain();
-    v.form.forEach((ff, i) => {
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = ff * rand(0.9, 1.1);
-      bp.Q.value = 5;
-      src.connect(bp);
-      bp.connect(mix);
-    });
-    mix.connect(g);
-    out(g, pos, vol * (kind === "roar" ? 1.4 : 1) * 1.6);
-    o.start(t);
-    o.stop(t + dur + 0.1);
-    if (v.n > 0) noise(dur * 0.9, v.n * vol, pos, "bandpass", v.form[0] * 1.5, v.form[0], 1.5, 0.02);
-  }
-  function blip(speaker, ch) {
-    if (!ctx || G.settings && G.settings.blips === false) return;
-    const v = VOICES[speaker] || VOICES.radio;
-    const t = now2();
-    const vowel = "aeiouAEIOU".includes(ch) ? 1.12 : 1;
-    const punct = "!?".includes(ch) ? 1.25 : 1;
-    const f = v.f * vowel * punct * (1 + (Math.random() - 0.5) * v.spread * 2);
-    const o = ctx.createOscillator();
-    o.type = v.wave;
-    o.frequency.setValueAtTime(f, t);
-    o.frequency.exponentialRampToValueAtTime(f * 0.92, t + 0.06);
-    const g = ctx.createGain();
-    env(g, t, 4e-3, 0.22, 0.06);
-    let node = o;
-    if (v.radio) {
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = 1800;
-      bp.Q.value = 1.2;
-      o.connect(bp);
-      node = bp;
-    }
-    if (v.growl) {
-      const ws = ctx.createWaveShaper();
-      const c = new Float32Array(256);
-      for (let i = 0; i < 256; i++) {
-        const x = i / 128 - 1;
-        c[i] = Math.tanh(x * 4);
-      }
-      ws.curve = c;
-      node.connect(ws);
-      node = ws;
-    }
-    node.connect(g);
-    g.connect(voiceBus);
-    o.start(t);
-    o.stop(t + 0.09);
-  }
-  function loopSound(type = "jet") {
-    if (!ctx) return { set() {
-    }, stop() {
-    } };
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf;
-    s.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = type === "jet" ? "bandpass" : "lowpass";
-    f.frequency.value = type === "jet" ? 900 : 400;
-    f.Q.value = 1;
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    s.connect(f);
-    f.connect(g);
-    g.connect(sfxBus);
-    s.start();
-    return {
-      set(vol, freq) {
-        g.gain.setTargetAtTime(vol, now2(), 0.05);
-        if (freq) f.frequency.setTargetAtTime(freq, now2(), 0.05);
-      },
-      stop() {
-        g.gain.setTargetAtTime(0, now2(), 0.05);
-        setTimeout(() => {
-          try {
-            s.stop();
-          } catch (e) {
-          }
-        }, 300);
-      }
-    };
-  }
-  function deck() {
-    if (!decks.length) for (let i = 0; i < 2; i++) {
-      const a = new window.Audio();
-      a.preload = "auto";
-      a._vol = 0;
-      a._target = 0;
-      decks.push(a);
-    }
-    return decks;
-  }
-  function musicVol() {
-    if (MUTE || hiddenMute) return 0;
-    const s = G.settings || {};
-    return (s.master ?? 0.8) * (s.music ?? 0.6);
-  }
-  function tickFade() {
-    const mv = musicVol();
-    for (const a of decks) {
-      a._vol += (a._target - a._vol) * 0.12;
-      if (Math.abs(a._target - a._vol) < 5e-3) a._vol = a._target;
-      a.volume = Math.max(0, Math.min(1, a._vol * mv));
-      if (a !== decks[deckI] || !Music.current) a._target = 0;
-      if (a._target === 0 && a._vol === 0 && !a.paused) a.pause();
-      const L4 = a._loop;
-      if (L4 && !a.paused && a.currentTime >= L4.end) a.currentTime = L4.start + (L4.loopFrom || 0);
-    }
-  }
-  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, SFX, VOX, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
-  var init_audio = __esm({
-    "src/audio.js"() {
-      init_core();
-      init_loops();
-      ctx = null;
-      now2 = () => ctx.currentTime;
-      Audio2 = {
-        ready: false,
-        init() {
-          if (ctx) {
-            if (ctx.state === "suspended") ctx.resume();
-            return;
-          }
-          ctx = new (window.AudioContext || window.webkitAudioContext)();
-          comp = ctx.createDynamicsCompressor();
-          comp.threshold.value = -14;
-          comp.ratio.value = 4;
-          comp.connect(ctx.destination);
-          master = ctx.createGain();
-          master.connect(comp);
-          sfxBus = ctx.createGain();
-          sfxBus.connect(master);
-          musicBus = ctx.createGain();
-          musicBus.connect(master);
-          voiceBus = ctx.createGain();
-          voiceBus.connect(master);
-          noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-          const d = noiseBuf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-          this.ready = true;
-          this.applyVolumes();
-        },
-        applyVolumes() {
-          if (!ctx) return;
-          const s = G.settings || {};
-          master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8;
-          sfxBus.gain.value = s.sfx ?? 0.8;
-          musicBus.gain.value = (s.music ?? 0.5) * 0.55;
-          voiceBus.gain.value = s.voice ?? 0.7;
-        }
-      };
-      later = (ms, fn) => setTimeout(() => {
-        try {
-          if (ctx) fn();
-        } catch (e) {
-        }
-      }, ms);
-      lastPlay = {};
-      SFX = {
-        play(name, pos, vol = 1) {
-          if (!ctx || !this[name]) return;
-          try {
-            this[name](pos, vol);
-          } catch (e) {
-          }
-        },
-        rifle(p, v = 1) {
-          if (throttle("rf", 45)) return;
-          noise(0.07, 0.6 * v, p, "bandpass", 3e3, 700, 1);
-          osc("square", 180, 60, 0.06, 0.3 * v, p);
-          noise(0.2, 0.16 * v, p, "highpass", 5200, 2e3, 0.7);
-        },
-        scatter(p, v = 1) {
-          noise(0.42, 1 * v, p, "lowpass", 5200, 150, 0.7);
-          osc("sine", 110, 32, 0.32, 0.75 * v, p);
-          rumble(0.6, 0.25 * v, p, 1800, 120, 26, 0.5);
-          later(420, () => {
-            noise(0.04, 0.3 * v, null, "highpass", 2500, 1800, 2);
-            later(110, () => noise(0.05, 0.35 * v, null, "bandpass", 1400, 900, 2));
-          });
-        },
-        rail(p, v = 1) {
-          vib(osc("square", 2600, 1700, 0.5, 0.13 * v, p), 60, 220);
-          osc("sawtooth", 1800, 90, 0.45, 0.3 * v, p);
-          noise(0.35, 0.4 * v, p, "highpass", 7e3, 1500, 2);
-          osc("sine", 60, 30, 0.5, 0.6 * v, p);
-        },
-        railCharge(p, v = 1) {
-          osc("sine", 200, 1400, 0.6, 0.18 * v, p, 0.05);
-        },
-        plasma(p, v = 1) {
-          vib(osc("sawtooth", 900, 140, 0.36, 0.2 * v, p), 22, 90);
-          osc("sine", 500, 110, 0.3, 0.35 * v, p);
-          noise(0.25, 0.3 * v, p, "bandpass", 1500, 400, 2.5);
-        },
-        kiShot(p, v = 1) {
-          if (throttle("ki", 25)) return;
-          vib(osc("square", 1600, 300, 0.16, 0.12 * v, p), 45, 120);
-          osc("sine", 2400, 500, 0.12, 0.12 * v, p);
-          noise(0.16, 0.25 * v, p, "bandpass", 4200, 800, 1.5);
-        },
-        enemyShot(p, v = 1) {
-          if (throttle("es", 35)) return;
-          vib(osc("square", 1100, 340, 0.11, 0.09 * v, p), 50, 80);
-          noise(0.08, 0.12 * v, p, "bandpass", 3e3, 900, 1.5);
-        },
-        bossShot(p, v = 1) {
-          if (throttle("bs", 50)) return;
-          vib(osc("sawtooth", 620, 170, 0.24, 0.15 * v, p), 30, 60);
-          noise(0.2, 0.2 * v, p, "bandpass", 2e3, 500, 1.5);
-        },
-        explosion(p, v = 1) {
-          noise(0.15, 0.8 * v, p, "highpass", 3200, 800, 0.7);
-          rumble(1.9, 1.15 * v, p, 2600, 70, 22, 0.7);
-          osc("sine", 85, 22, 1.2, 0.9 * v, p);
-          later(90, () => rumble(1.1, 0.35 * v, p, 6e3, 900, 38, 0.8));
-        },
-        bigExplosion(p, v = 1) {
-          noise(0.25, 1 * v, p, "highpass", 2600, 600, 0.6);
-          rumble(3.6, 1.5 * v, p, 2200, 45, 16, 0.8, 0.01);
-          osc("sine", 55, 16, 2.8, 1.3 * v, p);
-          later(150, () => rumble(2.6, 0.6 * v, p, 6500, 400, 34, 0.7));
-          later(700, () => rumble(2.2, 0.5 * v, p, 900, 40, 9, 0.6, 0.2));
-        },
-        distantBoom(p, v = 1) {
-          rumble(2.4, 0.38 * v, null, 520, 40, 12, 0.6, 0.05);
-        },
-        smg(p, v = 1) {
-          if (throttle("smg", 40)) return;
-          noise(0.05, 0.45 * v, p, "bandpass", 3600, 1e3, 1);
-          osc("square", 240, 90, 0.04, 0.2 * v, p);
-        },
-        minigun(p, v = 1) {
-          if (throttle("mg", 38)) return;
-          noise(0.05, 0.5 * v, p, "bandpass", 2600, 800, 1);
-          osc("square", 150, 60, 0.04, 0.22 * v, p);
-        },
-        cannon(p, v = 1) {
-          vib(osc("sawtooth", 320, 80, 0.6, 0.32 * v, p), 12, 40);
-          rumble(0.55, 0.5 * v, p, 2600, 200, 30, 0.5);
-          osc("sine", 1600, 300, 0.25, 0.1 * v, p);
-        },
-        rocket(p, v = 1) {
-          noise(0.65, 0.7 * v, p, "bandpass", 800, 2600, 1.2);
-          osc("sawtooth", 90, 50, 0.3, 0.4 * v, p);
-          noise(0.1, 0.5 * v, p, "lowpass", 3e3, 300, 0.8);
-        },
-        flamer(p, v = 1) {
-          if (throttle("fl", 90)) return;
-          rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02);
-        },
-        teleport(p, v = 1) {
-          osc("sine", 3200, 900, 0.06, 0.16 * v, p);
-          noise(0.1, 0.4 * v, p, "highpass", 8e3, 3e3, 2);
-          noise(0.14, 0.35 * v, p, "lowpass", 900, 200, 1);
-          later(80, () => osc("sine", 1100, 3400, 0.07, 0.12 * v, p));
-        },
-        reload(p, v = 1) {
-          noise(0.03, 0.3 * v, null, "highpass", 3e3, 2e3, 2);
-          osc("square", 420, 380, 0.03, 0.08 * v);
-          later(200, () => {
-            noise(0.04, 0.3 * v, null, "bandpass", 1800, 1200, 2);
-            osc("square", 600, 520, 0.03, 0.1 * v);
-          });
-        },
-        reloadDone(p, v = 1) {
-          noise(0.04, 0.35 * v, null, "bandpass", 2400, 1600, 2);
-          osc("square", 900, 800, 0.03, 0.12 * v);
-        },
-        hit(p, v = 1) {
-          if (throttle("hit", 30)) return;
-          noise(0.05, 0.3 * v, null, "bandpass", 2600, 1200, 1.5);
-          osc("square", 1400, 700, 0.04, 0.08 * v);
-        },
-        headshot(p, v = 1) {
-          osc("square", 2e3, 1200, 0.06, 0.15 * v);
-          osc("sine", 3e3, 3e3, 0.05, 0.08 * v);
-        },
-        kill(p, v = 1) {
-          osc("triangle", 600, 1200, 0.1, 0.15 * v);
-        },
-        hurt(p, v = 1) {
-          if (throttle("hurt", 120)) return;
-          noise(0.15, 0.5 * v, null, "lowpass", 900, 200, 1);
-          osc("sawtooth", 160, 90, 0.15, 0.25 * v);
-        },
-        shieldBreak(p, v = 1) {
-          osc("sawtooth", 1200, 100, 0.4, 0.3 * v);
-          noise(0.4, 0.4 * v, null, "highpass", 4e3, 1e3, 2);
-        },
-        shieldUp(p, v = 1) {
-          vib(osc("sine", 300, 1200, 0.35, 0.18 * v, null, 0.05), 20, 40);
-          noise(0.35, 0.12 * v, null, "bandpass", 2e3, 5e3, 3, 0.05);
-        },
-        dash(p, v = 1) {
-          noise(0.24, 0.6 * v, p, "bandpass", 500, 4200, 2, 0.01);
-          vib(osc("sine", 300, 1400, 0.16, 0.08 * v, p), 30, 40);
-        },
-        jump(p, v = 1) {
-          noise(0.12, 0.25 * v, null, "bandpass", 500, 1200, 1);
-        },
-        land(p, v = 1) {
-          noise(0.12, 0.35 * v, null, "lowpass", 600, 100, 1);
-        },
-        slide(p, v = 1) {
-          noise(0.5, 0.3 * v, null, "bandpass", 1500, 500, 0.8, 0.02);
-        },
-        grapple(p, v = 1) {
-          osc("square", 300, 1500, 0.15, 0.2 * v);
-          noise(0.2, 0.25 * v, null, "highpass", 3e3, 6e3, 1);
-        },
-        melee(p, v = 1) {
-          noise(0.08, 0.35 * v, p, "bandpass", 1200, 3500, 1.2);
-          later(55, () => {
-            noise(0.11, 0.9 * v, p, "lowpass", 4500, 200, 1);
-            osc("sine", 160, 45, 0.18, 0.9 * v, p);
-            osc("square", 240, 90, 0.06, 0.3 * v, p);
-          });
-        },
-        pickup(p, v = 1) {
-          osc("sine", 880, 1760, 0.12, 0.2 * v);
-        },
-        pickupBig(p, v = 1) {
-          osc("sine", 523, 523, 0.1, 0.2 * v);
-          setTimeout(() => osc("sine", 784, 784, 0.1, 0.2 * v), 90);
-          setTimeout(() => osc("sine", 1046, 1046, 0.2, 0.2 * v), 180);
-        },
-        levelUp(p, v = 1) {
-          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => osc("triangle", f, f, 0.25, 0.25 * v), i * 110));
-        },
-        objective(p, v = 1) {
-          [660, 880].forEach((f, i) => setTimeout(() => osc("triangle", f, f, 0.2, 0.22 * v), i * 140));
-        },
-        warn(p, v = 1) {
-          if (throttle("warn", 140)) return;
-          osc("square", 980, 980, 0.09, 0.14 * v, p);
-          setTimeout(() => osc("square", 740, 740, 0.09, 0.14 * v, p), 110);
-        },
-        beamWarn(p, v = 1) {
-          vib(osc("sawtooth", 120, 700, 1.1, 0.18 * v, p, 0.3), 7, 20);
-          rumble(1.1, 0.25 * v, p, 400, 2200, 20, 0.6, 0.3);
-        },
-        charge(p, v = 1) {
-          vib(osc("sawtooth", 90, 420, 1.3, 0.16 * v, p, 0.25), 8, 15);
-          rumble(1.3, 0.35 * v, p, 600, 2600, 25, 0.6, 0.3);
-          vib(osc("sine", 800, 2400, 1.2, 0.05 * v, p, 0.3), 14, 120);
-        },
-        beam(p, v = 1) {
-          noise(0.3, 0.6 * v, p, "highpass", 1500, 6e3, 1, 0.02);
-          rumble(1.9, 0.85 * v, p, 1300, 500, 28, 0.5, 0.03);
-          vib(osc("sawtooth", 110, 70, 1.7, 0.38 * v, p, 0.02), 9, 8);
-          osc("square", 220, 160, 1.6, 0.13 * v, p);
-        },
-        thud(p, v = 1) {
-          osc("sine", 70, 30, 0.4, 0.9 * v, p);
-          noise(0.3, 0.5 * v, p, "lowpass", 400, 60, 1);
-        },
-        clang(p, v = 1) {
-          osc("square", 900, 850, 0.25, 0.15 * v, p);
-          osc("square", 1430, 1400, 0.2, 0.1 * v, p);
-        },
-        debris(p, v = 1) {
-          if (throttle("deb", 60)) return;
-          noise(0.4, 0.4 * v, p, "bandpass", 900, 200, 2);
-        },
-        alarm(p, v = 1) {
-          osc("sawtooth", 500, 900, 0.5, 0.15 * v);
-          setTimeout(() => osc("sawtooth", 900, 500, 0.5, 0.15 * v), 500);
-        },
-        radio(p, v = 1) {
-          noise(0.12, 0.15 * v, null, "bandpass", 2500, 1800, 3, 2e-3, voiceBus);
-        },
-        empty(p, v = 1) {
-          osc("square", 300, 280, 0.03, 0.1 * v);
-        },
-        swap(p, v = 1) {
-          noise(0.08, 0.2 * v, null, "bandpass", 3e3, 1500, 2);
-          osc("square", 400, 600, 0.05, 0.08 * v);
-        },
-        uiMove(p, v = 1) {
-          osc("triangle", 700, 700, 0.04, 0.08 * v);
-        },
-        uiOk(p, v = 1) {
-          osc("triangle", 880, 1320, 0.09, 0.12 * v);
-        },
-        dragonBall(p, v = 1) {
-          [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => osc("sine", f, f * 1.01, 0.5, 0.18 * v), i * 120));
-        },
-        saiyanArrive(p, v = 1) {
-          noise(2.5, 0.9 * v, null, "lowpass", 300, 3e3, 1, 1.5);
-          setTimeout(() => SFX.bigExplosion(null, 0.9), 2400);
-        },
-        roarGiant(p, v = 1) {
-          creature(p, "giant", v);
-        }
-      };
-      VOX = {
-        // base pitch, pitch range, formants, duration, growl (AM) rate, noise mix
-        ffSoldier: { f: 140, r: 0.4, form: [600, 1100], d: 0.28, am: 30, n: 0.2 },
-        ffHeavy: { f: 75, r: 0.35, form: [350, 800], d: 0.5, am: 22, n: 0.35 },
-        ffElite: { f: 160, r: 0.3, form: [700, 1300], d: 0.3, am: 0, n: 0.1 },
-        saibaman: { f: 420, r: 0.8, form: [1400, 2600], d: 0.25, am: 55, n: 0.4 },
-        rrTrooper: { f: 120, r: 0.3, form: [550, 1e3], d: 0.25, am: 0, n: 0.15 },
-        rrRobot: { f: 90, r: 0.1, form: [800, 1600], d: 0.3, am: 70, n: 0.05, robot: true },
-        brute: { f: 60, r: 0.5, form: [300, 650], d: 0.7, am: 18, n: 0.45 },
-        giant: { f: 45, r: 0.6, form: [250, 520], d: 2.2, am: 14, n: 0.6 },
-        ally: { f: 135, r: 0.3, form: [580, 1050], d: 0.22, am: 0, n: 0.1 }
-      };
-      VOICES = {
-        kenji: { f: 190, wave: "square", spread: 0.15 },
-        voss: { f: 260, wave: "triangle", spread: 0.12 },
-        hollis: { f: 105, wave: "sawtooth", spread: 0.08 },
-        quarro: { f: 230, wave: "square", spread: 0.25 },
-        tarra: { f: 300, wave: "triangle", spread: 0.2 },
-        kesh: { f: 140, wave: "triangle", spread: 0.1 },
-        linshui: { f: 170, wave: "sine", spread: 0.18 },
-        dot: { f: 380, wave: "square", spread: 0.3 },
-        zorvath: { f: 80, wave: "sawtooth", spread: 0.05, growl: true },
-        nyx: { f: 340, wave: "sawtooth", spread: 0.2 },
-        kragg: { f: 70, wave: "sawtooth", spread: 0.15, growl: true },
-        radio: { f: 210, wave: "square", spread: 0.2, radio: true },
-        command: { f: 150, wave: "square", spread: 0.1, radio: true },
-        ff: { f: 120, wave: "sawtooth", spread: 0.2, radio: true },
-        okafor: { f: 95, wave: "triangle", spread: 0.1 },
-        sato: { f: 330, wave: "triangle", spread: 0.15 },
-        grell: { f: 210, wave: "square", spread: 0.35 },
-        mom: { f: 300, wave: "sine", spread: 0.1, radio: true },
-        brandt: { f: 130, wave: "square", spread: 0.08, radio: true },
-        civ: { f: 280, wave: "triangle", spread: 0.3 },
-        narrator: { f: 160, wave: "sine", spread: 0.05 }
-      };
-      decks = [];
-      deckI = 0;
-      MUTE = /[?&]mute=1/.test(location.search);
-      hiddenMute = false;
-      document.addEventListener("visibilitychange", () => {
-        hiddenMute = document.hidden;
-        for (const a of decks) {
-          if (hiddenMute) {
-            a._held = !a.paused;
-            a.pause();
-          } else if (a._held && a._target > 0 && !MUTE) {
-            const p = a.play();
-            if (p && p.catch) p.catch(() => {
-            });
-          }
-        }
-        if (ctx) {
-          if (hiddenMute) ctx.suspend();
-          else ctx.resume();
-        }
-      });
-      fadeTimer = null;
-      Music = {
-        current: null,
-        intensity: 0.6,
-        play(name, intensity) {
-          if (intensity !== void 0) this.setIntensity(intensity);
-          if (this.current === name) return;
-          const L4 = loops_default[name];
-          if (!L4) return;
-          deck();
-          if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
-          const old = decks[deckI];
-          old._target = 0;
-          deckI = 1 - deckI;
-          const a = decks[deckI];
-          if (old._vol < 0.02) {
-            old._vol = 0;
-            old.pause();
-          }
-          a.src = "music/" + name + ".mp3";
-          a._loop = L4;
-          a.currentTime = L4.start;
-          a._vol = 0;
-          a._target = this.level();
-          a.volume = 0;
-          a.muted = MUTE;
-          this.current = name;
-          if (MUTE) return;
-          const p = a.play();
-          if (p && p.catch) p.catch(() => {
-          });
-          this.current = name;
-        },
-        debug() {
-          return decks.map((d) => [d.src.split("/").pop(), d.paused, +d._vol.toFixed(2), d._target]);
-        },
-        level() {
-          return 0.35 + 0.65 * Math.min(1, Math.max(0, this.intensity));
-        },
-        stop() {
-          for (const a of decks) a._target = 0;
-          this.current = null;
-        },
-        setIntensity(i) {
-          this.intensity = i;
-          if (decks.length && this.current) decks[deckI]._target = this.level();
         }
       };
     }
@@ -34926,7 +34225,7 @@ void main() {
   });
 
   // src/spriteAssets.js
-  var WEAPON_URLS, WEAPON_META, UI_URLS, ATLAS_URLS, PORTRAIT_URLS;
+  var WEAPON_URLS, WEAPON_META, UI_URLS, VOICE_URLS, ATLAS_URLS, PORTRAIT_URLS;
   var init_spriteAssets = __esm({
     "src/spriteAssets.js"() {
       init_civilian();
@@ -35110,8 +34409,833 @@ void main() {
       WEAPON_URLS = { rifle: rifle_default, smg: smg_default, cannon: cannon_default, rocket: rocket_default, minigun: minigun_default, rail: rail_default, blaster: blaster_default, plasma: plasma_default, scatter: scatter_default, flamer: flamer_default };
       WEAPON_META = { "rifle": { "cw": 155, "ch": 77, "n": 8, "h0": 59, "w0": 54, "muzzle": [77.5, 20] }, "smg": { "cw": 154, "ch": 76, "n": 8, "h0": 60, "w0": 42, "muzzle": [77, 18] }, "cannon": { "cw": 135, "ch": 77, "n": 8, "h0": 63, "w0": 59, "muzzle": [67.5, 16] }, "rocket": { "cw": 147, "ch": 77, "n": 8, "h0": 58, "w0": 65, "muzzle": [73.5, 21] }, "minigun": { "cw": 147, "ch": 76, "n": 8, "h0": 61, "w0": 138, "muzzle": [73.5, 17] }, "rail": { "cw": 127, "ch": 76, "n": 8, "h0": 62, "w0": 51, "muzzle": [63.5, 16] }, "blaster": { "cw": 157, "ch": 71, "n": 8, "h0": 62, "w0": 49, "muzzle": [78.5, 11] }, "plasma": { "cw": 114, "ch": 76, "n": 8, "h0": 60, "w0": 69, "muzzle": [57, 18] }, "scatter": { "cw": 135, "ch": 76, "n": 8, "h0": 59, "w0": 55, "muzzle": [67.5, 19] }, "flamer": { "cw": 161, "ch": 75, "n": 8, "h0": 62, "w0": 94, "muzzle": [80.5, 15] } };
       UI_URLS = { "face_0": face_0_default, "face_1": face_1_default, "face_2": face_2_default, "face_3": face_3_default, "face_4": face_4_default, "face_5": face_5_default, "face_6": face_6_default, "face_7": face_7_default, "fx_boom1": fx_boom1_default, "fx_boom2": fx_boom2_default, "fx_boom3": fx_boom3_default, "fx_boom4": fx_boom4_default, "fx_burst": fx_burst_default, "fx_chip": fx_chip_default, "fx_dust": fx_dust_default, "fx_fireball": fx_fireball_default, "fx_kiBlue": fx_kiBlue_default, "fx_laser": fx_laser_default, "fx_orb": fx_orb_default, "fx_rocket": fx_rocket_default, "fx_smokeRing": fx_smokeRing_default, "fx_spark": fx_spark_default, "fx_sparkRed": fx_sparkRed_default, "hud_frame": hud_frame_default, "pickup_ammo": pickup_ammo_default, "pickup_armor": pickup_armor_default, "pickup_armor2": pickup_armor2_default, "pickup_armor3": pickup_armor3_default, "pickup_bigHealth": pickup_bigHealth_default, "pickup_bullets": pickup_bullets_default, "pickup_cell": pickup_cell_default, "pickup_crate": pickup_crate_default, "pickup_health": pickup_health_default, "pickup_ki": pickup_ki_default, "pickup_luckybag": pickup_luckybag_default, "pickup_radar": pickup_radar_default, "pickup_senzu": pickup_senzu_default, "pickup_shieldcc": pickup_shieldcc_default, "wpick_blaster": wpick_blaster_default, "wpick_cannon": wpick_cannon_default, "wpick_flamer": wpick_flamer_default, "wpick_minigun": wpick_minigun_default, "wpick_plasma": wpick_plasma_default, "wpick_rail": wpick_rail_default, "wpick_rifle": wpick_rifle_default, "wpick_rocket": wpick_rocket_default, "wpick_scatter": wpick_scatter_default, "wpick_smg": wpick_smg_default, "wside_blaster": wside_blaster_default, "wside_cannon": wside_cannon_default, "wside_flamer": wside_flamer_default, "wside_minigun": wside_minigun_default, "wside_plasma": wside_plasma_default, "wside_rail": wside_rail_default, "wside_rifle": wside_rifle_default, "wside_rocket": wside_rocket_default, "wside_scatter": wside_scatter_default, "wside_smg": wside_smg_default };
+      VOICE_URLS = {};
       ATLAS_URLS = { civilian: civilian_default, dot: dot_default, ffElite: ffElite_default, ffHeavy: ffHeavy_default, ffSoldier: ffSoldier_default, gpOfficer: gpOfficer_default, hollis: hollis_default, kenji: kenji_default, kragg: kragg_default, linshui: linshui_default, namekian: namekian_default, nyx: nyx_default, quarro: quarro_default, resistance: resistance_default, rrRobot: rrRobot_default, rrTrooper: rrTrooper_default, saibaman: saibaman_default, saiyan: saiyan_default, voss: voss_default, zorvath: zorvath_default, civilian_3: civilian_3_default, civilian_4: civilian_4_default, ffElite_10: ffElite_10_default, ffElite_11: ffElite_11_default, ffElite_2: ffElite_2_default, ffElite_3: ffElite_3_default, ffElite_4: ffElite_4_default, ffElite_5: ffElite_5_default, ffElite_6: ffElite_6_default, ffElite_7: ffElite_7_default, ffElite_8: ffElite_8_default, ffElite_9: ffElite_9_default, ffHeavy_2: ffHeavy_2_default, ffHeavy_3: ffHeavy_3_default, ffSoldier_2: ffSoldier_2_default, ffSoldier_3: ffSoldier_3_default, ffSoldier_4: ffSoldier_4_default, ffSoldier_5: ffSoldier_5_default, ffSoldier_6: ffSoldier_6_default, ffSoldier_7: ffSoldier_7_default, resistance_2: resistance_2_default, resistance_3: resistance_3_default, rrBazooka: rrBazooka_default, rrDrone: rrDrone_default, rrRobot_2: rrRobot_2_default, rrTank: rrTank_default, rrTrooper_2: rrTrooper_2_default, rrTrooper_3: rrTrooper_3_default, zorvath2: zorvath2_default };
       PORTRAIT_URLS = { civilian: portrait_civilian_default, dot: portrait_dot_default, ffSoldier: portrait_ffSoldier_default, gpOfficer: portrait_gpOfficer_default, hollis: portrait_hollis_default, kenji: portrait_kenji_default, kragg: portrait_kragg_default, linshui: portrait_linshui_default, namekian: portrait_namekian_default, nyx: portrait_nyx_default, quarro: portrait_quarro_default, rrTrooper: portrait_rrTrooper_default, saiyan: portrait_saiyan_default, voss: portrait_voss_default, zorvath: portrait_zorvath_default, brandt: portrait_brandt_default, civilian_3: portrait_civilian_3_default, civilian_4: portrait_civilian_4_default, command: portrait_command_default, ffElite: portrait_ffElite_default, ffElite_10: portrait_ffElite_10_default, ffElite_11: portrait_ffElite_11_default, ffElite_2: portrait_ffElite_2_default, ffElite_3: portrait_ffElite_3_default, ffElite_4: portrait_ffElite_4_default, ffElite_5: portrait_ffElite_5_default, ffElite_6: portrait_ffElite_6_default, ffElite_7: portrait_ffElite_7_default, ffElite_8: portrait_ffElite_8_default, ffElite_9: portrait_ffElite_9_default, ffHeavy: portrait_ffHeavy_default, ffHeavy_2: portrait_ffHeavy_2_default, ffHeavy_3: portrait_ffHeavy_3_default, ffSoldier_2: portrait_ffSoldier_2_default, ffSoldier_3: portrait_ffSoldier_3_default, ffSoldier_4: portrait_ffSoldier_4_default, ffSoldier_5: portrait_ffSoldier_5_default, ffSoldier_6: portrait_ffSoldier_6_default, ffSoldier_7: portrait_ffSoldier_7_default, grell: portrait_grell_default, hollis2: portrait_hollis2_default, ninja: portrait_ninja_default, ninja2: portrait_ninja2_default, ninja3: portrait_ninja3_default, okafor: portrait_okafor_default, radio: portrait_radio_default, radio3: portrait_radio3_default, resistance: portrait_resistance_default, resistance_2: portrait_resistance_2_default, resistance_3: portrait_resistance_3_default, rrBazooka: portrait_rrBazooka_default, rrRobot: portrait_rrRobot_default, rrRobot_2: portrait_rrRobot_2_default, rrTank: portrait_rrTank_default, rrTrooper_2: portrait_rrTrooper_2_default, rrTrooper_3: portrait_rrTrooper_3_default, sato: portrait_sato_default, scientist: portrait_scientist_default, scientist2: portrait_scientist2_default, scientist3: portrait_scientist3_default, zorvath2: portrait_zorvath2_default };
+    }
+  });
+
+  // assets/music/final/loops.json
+  var loops_default;
+  var init_loops = __esm({
+    "assets/music/final/loops.json"() {
+      loops_default = {
+        boss: {
+          start: 0,
+          end: 142.5,
+          dur: 150
+        },
+        final: {
+          start: 0,
+          end: 155.6,
+          dur: 160
+        },
+        hope: {
+          start: 0.7,
+          end: 115.8,
+          dur: 120
+        },
+        menu: {
+          start: 0.6,
+          end: 113.4,
+          dur: 120
+        },
+        sad: {
+          start: 0.4,
+          end: 106.4,
+          dur: 110
+        },
+        tense: {
+          start: 0,
+          end: 133.6,
+          dur: 140
+        },
+        title: {
+          start: 0,
+          end: 121.2,
+          dur: 130
+        },
+        war: {
+          start: 0.5,
+          end: 142.3,
+          dur: 150
+        }
+      };
+    }
+  });
+
+  // src/audio.js
+  function env(g, t, a, peak, d, sustain = 0) {
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(Math.max(1e-4, sustain), t + a + d);
+  }
+  function panner(pos) {
+    if (!pos || !G.camera) return null;
+    const p = ctx.createStereoPanner();
+    const cam = G.camera;
+    const dx = pos.x - cam.position.x, dz = pos.z - cam.position.z;
+    const yaw = cam.rotation.y;
+    const right = Math.cos(yaw) * dx - Math.sin(yaw) * dz;
+    const dist = Math.hypot(dx, dz);
+    p.pan.value = clamp2(right / Math.max(6, dist), -0.9, 0.9);
+    return p;
+  }
+  function distGain(pos, ref = 18) {
+    if (!pos || !G.camera) return 1;
+    const d = G.camera.position.distanceTo(pos);
+    return clamp2(ref / Math.max(ref, d), 0.03, 1);
+  }
+  function out(node, pos, vol = 1, bus = sfxBus) {
+    const g = ctx.createGain();
+    g.gain.value = vol * distGain(pos);
+    const p = panner(pos);
+    if (p) {
+      node.connect(p);
+      p.connect(g);
+    } else node.connect(g);
+    g.connect(bus);
+    return g;
+  }
+  function osc(type, f0, f1, dur, vol, pos, a = 5e-3, bus) {
+    const t = now2();
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = ctx.createGain();
+    env(g, t, a, 1, dur);
+    o.connect(g);
+    out(g, pos, vol, bus);
+    o.start(t);
+    o.stop(t + a + dur + 0.05);
+    return o;
+  }
+  function noise(dur, vol, pos, filt = "lowpass", f0 = 3e3, f1 = 300, q = 0.8, a = 3e-3, bus) {
+    const t = now2();
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = filt;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    const g = ctx.createGain();
+    env(g, t, a, 1, dur);
+    s.connect(f);
+    f.connect(g);
+    out(g, pos, vol, bus);
+    s.start(t, Math.random());
+    s.stop(t + a + dur + 0.05);
+    return s;
+  }
+  function vib(o, rate, depth) {
+    const t = now2();
+    const l = ctx.createOscillator();
+    l.frequency.value = rate;
+    const g = ctx.createGain();
+    g.gain.value = depth;
+    l.connect(g);
+    g.connect(o.frequency);
+    l.start(t);
+    l.stop(t + 4);
+    return o;
+  }
+  function rumble(dur, vol, pos, f0, f1, rate = 18, depth = 0.6, a = 4e-3) {
+    const t = now2();
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.Q.value = 0.7;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    const tg = ctx.createGain();
+    tg.gain.value = 1 - depth / 2;
+    const l = ctx.createOscillator();
+    l.type = "square";
+    l.frequency.setValueAtTime(rate, t);
+    l.frequency.linearRampToValueAtTime(rate * 0.4, t + dur);
+    const lg = ctx.createGain();
+    lg.gain.value = depth / 2;
+    l.connect(lg);
+    lg.connect(tg.gain);
+    const g = ctx.createGain();
+    env(g, t, a, 1, dur);
+    s.connect(f);
+    f.connect(tg);
+    tg.connect(g);
+    out(g, pos, vol);
+    s.start(t, Math.random());
+    s.stop(t + a + dur + 0.05);
+    l.start(t);
+    l.stop(t + a + dur + 0.05);
+  }
+  function throttle(key, ms) {
+    const t = performance.now();
+    if (lastPlay[key] && t - lastPlay[key] < ms) return true;
+    lastPlay[key] = t;
+    return false;
+  }
+  function creature(pos, type = "ffSoldier", vol = 1, kind = "grunt") {
+    if (!ctx) return;
+    const key = "v" + type + kind;
+    if (throttle(key, kind === "death" ? 70 : 220)) return;
+    const v = VOX[type] || VOX.ffSoldier;
+    const t = now2();
+    let dur = v.d * (kind === "death" ? 1.6 : kind === "roar" ? 2.2 : kind === "pain" ? 0.7 : 1) * rand(0.85, 1.15);
+    let f0 = v.f * rand(1 - v.r * 0.3, 1 + v.r * 0.3);
+    if (kind === "pain") f0 *= 1.35;
+    const o = ctx.createOscillator();
+    o.type = v.robot ? "square" : "sawtooth";
+    o.frequency.setValueAtTime(f0, t);
+    if (kind === "death") {
+      o.frequency.linearRampToValueAtTime(f0 * 1.3, t + dur * 0.2);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.45, t + dur);
+    } else if (kind === "roar") {
+      o.frequency.linearRampToValueAtTime(f0 * 1.25, t + dur * 0.35);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.7, t + dur);
+    } else if (kind === "alert") {
+      o.frequency.exponentialRampToValueAtTime(f0 * 1.5, t + dur);
+    } else o.frequency.exponentialRampToValueAtTime(f0 * 0.8, t + dur);
+    const g = ctx.createGain();
+    env(g, t, 0.02, 1, dur);
+    let src = o;
+    if (v.am) {
+      const am = ctx.createGain();
+      am.gain.value = 0.5;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = v.am * rand(0.8, 1.2);
+      const lg = ctx.createGain();
+      lg.gain.value = 0.5;
+      lfo.connect(lg);
+      lg.connect(am.gain);
+      o.connect(am);
+      src = am;
+      lfo.start(t);
+      lfo.stop(t + dur + 0.1);
+    }
+    const mix = ctx.createGain();
+    v.form.forEach((ff, i) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = ff * rand(0.9, 1.1);
+      bp.Q.value = 5;
+      src.connect(bp);
+      bp.connect(mix);
+    });
+    mix.connect(g);
+    out(g, pos, vol * (kind === "roar" ? 1.4 : 1) * 1.6);
+    o.start(t);
+    o.stop(t + dur + 0.1);
+    if (v.n > 0) noise(dur * 0.9, v.n * vol, pos, "bandpass", v.form[0] * 1.5, v.form[0], 1.5, 0.02);
+  }
+  function playRecorded(keys, pos, vol) {
+    const k = keys[Math.floor(Math.random() * keys.length)], url = VOICE_URLS[k];
+    const go = (b) => {
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      out(s, pos, vol * 1.2, voiceBus);
+      s.start();
+    };
+    if (voiceBufs[k]) return go(voiceBufs[k]);
+    fetch(url).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((b) => {
+      voiceBufs[k] = b;
+      go(b);
+    }).catch(() => {
+    });
+  }
+  function shout(who, line, pos = null, vol = 1) {
+    if (!ctx || !LINES[line] || throttle("sh" + who, 320)) return;
+    const rec = Object.keys(VOICE_URLS).filter((k) => k === who + "_" + line || k.startsWith(who + "_" + line + "_"));
+    if (rec.length) return playRecorded(rec, pos, vol);
+    const P2 = VPROF[who] || VPROF.boss, segs = LINES[line], br = P2.bright || 1, base = P2.f * rand(0.95, 1.06);
+    const t0 = now2() + 0.01;
+    let tc = t0;
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    const vb = ctx.createOscillator();
+    vb.frequency.value = 5.5;
+    const vg = ctx.createGain();
+    vg.gain.value = base * 0.025;
+    vb.connect(vg);
+    vg.connect(o.frequency);
+    const shape = ctx.createWaveShaper();
+    shape.curve = (() => {
+      const c = new Float32Array(512);
+      for (let i = 0; i < 512; i++) {
+        const x = i / 256 - 1;
+        c[i] = Math.tanh(x * 2.2);
+      }
+      return c;
+    })();
+    let src = o;
+    if (P2.g) {
+      const am = ctx.createGain();
+      am.gain.value = 0.55;
+      const l = ctx.createOscillator();
+      l.frequency.value = P2.g;
+      const lg = ctx.createGain();
+      lg.gain.value = 0.45;
+      l.connect(lg);
+      lg.connect(am.gain);
+      o.connect(am);
+      src = am;
+      l.start(t0);
+      l.stop(t0 + 4);
+    }
+    src.connect(shape);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(1e-4, t0);
+    const bps = [1, 0.55, 0.28].map((amp, i) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.value = [7, 10, 12][i];
+      const ga = ctx.createGain();
+      ga.gain.value = amp * 3;
+      shape.connect(bp);
+      bp.connect(ga);
+      ga.connect(g);
+      return bp;
+    });
+    segs.forEach(([v, d, p0, p1, h, gap], i) => {
+      const F = VOWEL[v];
+      o.frequency.setValueAtTime(base * p0, tc);
+      o.frequency.exponentialRampToValueAtTime(base * p1, tc + d);
+      bps.forEach((bp, k) => bp.frequency.setTargetAtTime(F[k] * br, tc, 0.025));
+      g.gain.linearRampToValueAtTime(1, tc + 0.025);
+      g.gain.setValueAtTime(1, tc + Math.max(0.03, d - 0.05));
+      if (gap || i === segs.length - 1) g.gain.linearRampToValueAtTime(1e-4, tc + d);
+      if (h) {
+        const s = ctx.createBufferSource();
+        s.buffer = noiseBuf;
+        const f = ctx.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.value = F[1] * br;
+        f.Q.value = 1.2;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(1e-4, tc);
+        ng.gain.linearRampToValueAtTime(0.5, tc + 0.02);
+        ng.gain.exponentialRampToValueAtTime(1e-4, tc + 0.09);
+        s.connect(f);
+        f.connect(ng);
+        out(ng, pos, vol * 0.9, voiceBus);
+        s.start(tc, Math.random());
+        s.stop(tc + 0.12);
+      }
+      tc += d + (gap || 0);
+    });
+    out(g, pos, vol * 0.55, voiceBus);
+    o.start(t0);
+    vb.start(t0);
+    o.stop(tc + 0.1);
+    vb.stop(tc + 0.1);
+  }
+  function blip(speaker, ch) {
+    if (!ctx || G.settings && G.settings.blips === false) return;
+    const v = VOICES[speaker] || VOICES.radio;
+    const t = now2();
+    const vowel = "aeiouAEIOU".includes(ch) ? 1.12 : 1;
+    const punct = "!?".includes(ch) ? 1.25 : 1;
+    const f = v.f * vowel * punct * (1 + (Math.random() - 0.5) * v.spread * 2);
+    const o = ctx.createOscillator();
+    o.type = v.wave;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 0.92, t + 0.06);
+    const g = ctx.createGain();
+    env(g, t, 4e-3, 0.22, 0.06);
+    let node = o;
+    if (v.radio) {
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1800;
+      bp.Q.value = 1.2;
+      o.connect(bp);
+      node = bp;
+    }
+    if (v.growl) {
+      const ws = ctx.createWaveShaper();
+      const c = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = i / 128 - 1;
+        c[i] = Math.tanh(x * 4);
+      }
+      ws.curve = c;
+      node.connect(ws);
+      node = ws;
+    }
+    node.connect(g);
+    g.connect(voiceBus);
+    o.start(t);
+    o.stop(t + 0.09);
+  }
+  function loopSound(type = "jet") {
+    if (!ctx) return { set() {
+    }, stop() {
+    } };
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    s.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = type === "jet" ? "bandpass" : "lowpass";
+    f.frequency.value = type === "jet" ? 900 : 400;
+    f.Q.value = 1;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    s.connect(f);
+    f.connect(g);
+    g.connect(sfxBus);
+    s.start();
+    return {
+      set(vol, freq) {
+        g.gain.setTargetAtTime(vol, now2(), 0.05);
+        if (freq) f.frequency.setTargetAtTime(freq, now2(), 0.05);
+      },
+      stop() {
+        g.gain.setTargetAtTime(0, now2(), 0.05);
+        setTimeout(() => {
+          try {
+            s.stop();
+          } catch (e) {
+          }
+        }, 300);
+      }
+    };
+  }
+  function deck() {
+    if (!decks.length) for (let i = 0; i < 2; i++) {
+      const a = new window.Audio();
+      a.preload = "auto";
+      a._vol = 0;
+      a._target = 0;
+      decks.push(a);
+    }
+    return decks;
+  }
+  function musicVol() {
+    if (MUTE || hiddenMute) return 0;
+    const s = G.settings || {};
+    return (s.master ?? 0.8) * (s.music ?? 0.6);
+  }
+  function tickFade() {
+    const mv = musicVol();
+    for (const a of decks) {
+      a._vol += (a._target - a._vol) * 0.12;
+      if (Math.abs(a._target - a._vol) < 5e-3) a._vol = a._target;
+      a.volume = Math.max(0, Math.min(1, a._vol * mv));
+      if (a !== decks[deckI] || !Music.current) a._target = 0;
+      if (a._target === 0 && a._vol === 0 && !a.paused) a.pause();
+      const L4 = a._loop;
+      if (L4 && !a.paused && a.currentTime >= L4.end) a.currentTime = L4.start + (L4.loopFrom || 0);
+    }
+  }
+  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, SFX, VOX, VPROF, VOWEL, LINES, voiceBufs, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
+  var init_audio = __esm({
+    "src/audio.js"() {
+      init_core();
+      init_spriteAssets();
+      init_loops();
+      ctx = null;
+      now2 = () => ctx.currentTime;
+      Audio2 = {
+        ready: false,
+        init() {
+          if (ctx) {
+            if (ctx.state === "suspended") ctx.resume();
+            return;
+          }
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.ratio.value = 4;
+          comp.connect(ctx.destination);
+          master = ctx.createGain();
+          master.connect(comp);
+          sfxBus = ctx.createGain();
+          sfxBus.connect(master);
+          musicBus = ctx.createGain();
+          musicBus.connect(master);
+          voiceBus = ctx.createGain();
+          voiceBus.connect(master);
+          noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          this.ready = true;
+          this.applyVolumes();
+        },
+        applyVolumes() {
+          if (!ctx) return;
+          const s = G.settings || {};
+          master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8;
+          sfxBus.gain.value = s.sfx ?? 0.8;
+          musicBus.gain.value = (s.music ?? 0.5) * 0.55;
+          voiceBus.gain.value = s.voice ?? 0.7;
+        }
+      };
+      later = (ms, fn) => setTimeout(() => {
+        try {
+          if (ctx) fn();
+        } catch (e) {
+        }
+      }, ms);
+      lastPlay = {};
+      SFX = {
+        play(name, pos, vol = 1) {
+          if (!ctx || !this[name]) return;
+          try {
+            this[name](pos, vol);
+          } catch (e) {
+          }
+        },
+        rifle(p, v = 1) {
+          if (throttle("rf", 45)) return;
+          noise(0.07, 0.6 * v, p, "bandpass", 3e3, 700, 1);
+          osc("square", 180, 60, 0.06, 0.3 * v, p);
+          noise(0.2, 0.16 * v, p, "highpass", 5200, 2e3, 0.7);
+        },
+        scatter(p, v = 1) {
+          noise(0.42, 1 * v, p, "lowpass", 5200, 150, 0.7);
+          osc("sine", 110, 32, 0.32, 0.75 * v, p);
+          rumble(0.6, 0.25 * v, p, 1800, 120, 26, 0.5);
+          later(420, () => {
+            noise(0.04, 0.3 * v, null, "highpass", 2500, 1800, 2);
+            later(110, () => noise(0.05, 0.35 * v, null, "bandpass", 1400, 900, 2));
+          });
+        },
+        rail(p, v = 1) {
+          vib(osc("square", 2600, 1700, 0.5, 0.13 * v, p), 60, 220);
+          osc("sawtooth", 1800, 90, 0.45, 0.3 * v, p);
+          noise(0.35, 0.4 * v, p, "highpass", 7e3, 1500, 2);
+          osc("sine", 60, 30, 0.5, 0.6 * v, p);
+        },
+        railCharge(p, v = 1) {
+          osc("sine", 200, 1400, 0.6, 0.18 * v, p, 0.05);
+        },
+        plasma(p, v = 1) {
+          vib(osc("sawtooth", 900, 140, 0.36, 0.2 * v, p), 22, 90);
+          osc("sine", 500, 110, 0.3, 0.35 * v, p);
+          noise(0.25, 0.3 * v, p, "bandpass", 1500, 400, 2.5);
+        },
+        kiShot(p, v = 1) {
+          if (throttle("ki", 25)) return;
+          vib(osc("square", 1600, 300, 0.16, 0.12 * v, p), 45, 120);
+          osc("sine", 2400, 500, 0.12, 0.12 * v, p);
+          noise(0.16, 0.25 * v, p, "bandpass", 4200, 800, 1.5);
+        },
+        enemyShot(p, v = 1) {
+          if (throttle("es", 35)) return;
+          vib(osc("square", 1100, 340, 0.11, 0.09 * v, p), 50, 80);
+          noise(0.08, 0.12 * v, p, "bandpass", 3e3, 900, 1.5);
+        },
+        bossShot(p, v = 1) {
+          if (throttle("bs", 50)) return;
+          vib(osc("sawtooth", 620, 170, 0.24, 0.15 * v, p), 30, 60);
+          noise(0.2, 0.2 * v, p, "bandpass", 2e3, 500, 1.5);
+        },
+        explosion(p, v = 1) {
+          noise(0.15, 0.8 * v, p, "highpass", 3200, 800, 0.7);
+          rumble(1.9, 1.15 * v, p, 2600, 70, 22, 0.7);
+          osc("sine", 85, 22, 1.2, 0.9 * v, p);
+          later(90, () => rumble(1.1, 0.35 * v, p, 6e3, 900, 38, 0.8));
+        },
+        bigExplosion(p, v = 1) {
+          noise(0.25, 1 * v, p, "highpass", 2600, 600, 0.6);
+          rumble(3.6, 1.5 * v, p, 2200, 45, 16, 0.8, 0.01);
+          osc("sine", 55, 16, 2.8, 1.3 * v, p);
+          later(150, () => rumble(2.6, 0.6 * v, p, 6500, 400, 34, 0.7));
+          later(700, () => rumble(2.2, 0.5 * v, p, 900, 40, 9, 0.6, 0.2));
+        },
+        distantBoom(p, v = 1) {
+          rumble(2.4, 0.38 * v, null, 520, 40, 12, 0.6, 0.05);
+        },
+        smg(p, v = 1) {
+          if (throttle("smg", 40)) return;
+          noise(0.05, 0.45 * v, p, "bandpass", 3600, 1e3, 1);
+          osc("square", 240, 90, 0.04, 0.2 * v, p);
+        },
+        minigun(p, v = 1) {
+          if (throttle("mg", 38)) return;
+          noise(0.05, 0.5 * v, p, "bandpass", 2600, 800, 1);
+          osc("square", 150, 60, 0.04, 0.22 * v, p);
+        },
+        cannon(p, v = 1) {
+          vib(osc("sawtooth", 320, 80, 0.6, 0.32 * v, p), 12, 40);
+          rumble(0.55, 0.5 * v, p, 2600, 200, 30, 0.5);
+          osc("sine", 1600, 300, 0.25, 0.1 * v, p);
+        },
+        rocket(p, v = 1) {
+          noise(0.65, 0.7 * v, p, "bandpass", 800, 2600, 1.2);
+          osc("sawtooth", 90, 50, 0.3, 0.4 * v, p);
+          noise(0.1, 0.5 * v, p, "lowpass", 3e3, 300, 0.8);
+        },
+        flamer(p, v = 1) {
+          if (throttle("fl", 90)) return;
+          rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02);
+        },
+        teleport(p, v = 1) {
+          osc("sine", 3200, 900, 0.06, 0.16 * v, p);
+          noise(0.1, 0.4 * v, p, "highpass", 8e3, 3e3, 2);
+          noise(0.14, 0.35 * v, p, "lowpass", 900, 200, 1);
+          later(80, () => osc("sine", 1100, 3400, 0.07, 0.12 * v, p));
+        },
+        reload(p, v = 1) {
+          noise(0.03, 0.3 * v, null, "highpass", 3e3, 2e3, 2);
+          osc("square", 420, 380, 0.03, 0.08 * v);
+          later(200, () => {
+            noise(0.04, 0.3 * v, null, "bandpass", 1800, 1200, 2);
+            osc("square", 600, 520, 0.03, 0.1 * v);
+          });
+        },
+        reloadDone(p, v = 1) {
+          noise(0.04, 0.35 * v, null, "bandpass", 2400, 1600, 2);
+          osc("square", 900, 800, 0.03, 0.12 * v);
+        },
+        hit(p, v = 1) {
+          if (throttle("hit", 30)) return;
+          noise(0.05, 0.3 * v, null, "bandpass", 2600, 1200, 1.5);
+          osc("square", 1400, 700, 0.04, 0.08 * v);
+        },
+        headshot(p, v = 1) {
+          osc("square", 2e3, 1200, 0.06, 0.15 * v);
+          osc("sine", 3e3, 3e3, 0.05, 0.08 * v);
+        },
+        kill(p, v = 1) {
+          osc("triangle", 600, 1200, 0.1, 0.15 * v);
+        },
+        hurt(p, v = 1) {
+          if (throttle("hurt", 120)) return;
+          noise(0.15, 0.5 * v, null, "lowpass", 900, 200, 1);
+          osc("sawtooth", 160, 90, 0.15, 0.25 * v);
+        },
+        shieldBreak(p, v = 1) {
+          osc("sawtooth", 1200, 100, 0.4, 0.3 * v);
+          noise(0.4, 0.4 * v, null, "highpass", 4e3, 1e3, 2);
+        },
+        shieldUp(p, v = 1) {
+          vib(osc("sine", 300, 1200, 0.35, 0.18 * v, null, 0.05), 20, 40);
+          noise(0.35, 0.12 * v, null, "bandpass", 2e3, 5e3, 3, 0.05);
+        },
+        dash(p, v = 1) {
+          noise(0.24, 0.6 * v, p, "bandpass", 500, 4200, 2, 0.01);
+          vib(osc("sine", 300, 1400, 0.16, 0.08 * v, p), 30, 40);
+        },
+        jump(p, v = 1) {
+          noise(0.12, 0.25 * v, null, "bandpass", 500, 1200, 1);
+        },
+        land(p, v = 1) {
+          noise(0.12, 0.35 * v, null, "lowpass", 600, 100, 1);
+        },
+        slide(p, v = 1) {
+          noise(0.5, 0.3 * v, null, "bandpass", 1500, 500, 0.8, 0.02);
+        },
+        grapple(p, v = 1) {
+          osc("square", 300, 1500, 0.15, 0.2 * v);
+          noise(0.2, 0.25 * v, null, "highpass", 3e3, 6e3, 1);
+        },
+        melee(p, v = 1) {
+          noise(0.08, 0.35 * v, p, "bandpass", 1200, 3500, 1.2);
+          later(55, () => {
+            noise(0.11, 0.9 * v, p, "lowpass", 4500, 200, 1);
+            osc("sine", 160, 45, 0.18, 0.9 * v, p);
+            osc("square", 240, 90, 0.06, 0.3 * v, p);
+          });
+        },
+        pickup(p, v = 1) {
+          osc("sine", 880, 1760, 0.12, 0.2 * v);
+        },
+        pickupBig(p, v = 1) {
+          osc("sine", 523, 523, 0.1, 0.2 * v);
+          setTimeout(() => osc("sine", 784, 784, 0.1, 0.2 * v), 90);
+          setTimeout(() => osc("sine", 1046, 1046, 0.2, 0.2 * v), 180);
+        },
+        levelUp(p, v = 1) {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => osc("triangle", f, f, 0.25, 0.25 * v), i * 110));
+        },
+        objective(p, v = 1) {
+          [660, 880].forEach((f, i) => setTimeout(() => osc("triangle", f, f, 0.2, 0.22 * v), i * 140));
+        },
+        warn(p, v = 1) {
+          if (throttle("warn", 140)) return;
+          osc("square", 980, 980, 0.09, 0.14 * v, p);
+          setTimeout(() => osc("square", 740, 740, 0.09, 0.14 * v, p), 110);
+        },
+        beamWarn(p, v = 1) {
+          vib(osc("sawtooth", 120, 700, 1.1, 0.18 * v, p, 0.3), 7, 20);
+          rumble(1.1, 0.25 * v, p, 400, 2200, 20, 0.6, 0.3);
+        },
+        charge(p, v = 1) {
+          vib(osc("sawtooth", 90, 420, 1.3, 0.16 * v, p, 0.25), 8, 15);
+          rumble(1.3, 0.35 * v, p, 600, 2600, 25, 0.6, 0.3);
+          vib(osc("sine", 800, 2400, 1.2, 0.05 * v, p, 0.3), 14, 120);
+        },
+        beam(p, v = 1) {
+          noise(0.3, 0.6 * v, p, "highpass", 1500, 6e3, 1, 0.02);
+          rumble(1.9, 0.85 * v, p, 1300, 500, 28, 0.5, 0.03);
+          vib(osc("sawtooth", 110, 70, 1.7, 0.38 * v, p, 0.02), 9, 8);
+          osc("square", 220, 160, 1.6, 0.13 * v, p);
+        },
+        thud(p, v = 1) {
+          osc("sine", 70, 30, 0.4, 0.9 * v, p);
+          noise(0.3, 0.5 * v, p, "lowpass", 400, 60, 1);
+        },
+        clang(p, v = 1) {
+          osc("square", 900, 850, 0.25, 0.15 * v, p);
+          osc("square", 1430, 1400, 0.2, 0.1 * v, p);
+        },
+        debris(p, v = 1) {
+          if (throttle("deb", 60)) return;
+          noise(0.4, 0.4 * v, p, "bandpass", 900, 200, 2);
+        },
+        alarm(p, v = 1) {
+          osc("sawtooth", 500, 900, 0.5, 0.15 * v);
+          setTimeout(() => osc("sawtooth", 900, 500, 0.5, 0.15 * v), 500);
+        },
+        radio(p, v = 1) {
+          noise(0.12, 0.15 * v, null, "bandpass", 2500, 1800, 3, 2e-3, voiceBus);
+        },
+        empty(p, v = 1) {
+          osc("square", 300, 280, 0.03, 0.1 * v);
+        },
+        swap(p, v = 1) {
+          noise(0.08, 0.2 * v, null, "bandpass", 3e3, 1500, 2);
+          osc("square", 400, 600, 0.05, 0.08 * v);
+        },
+        uiMove(p, v = 1) {
+          osc("triangle", 700, 700, 0.04, 0.08 * v);
+        },
+        uiOk(p, v = 1) {
+          osc("triangle", 880, 1320, 0.09, 0.12 * v);
+        },
+        dragonBall(p, v = 1) {
+          [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => osc("sine", f, f * 1.01, 0.5, 0.18 * v), i * 120));
+        },
+        saiyanArrive(p, v = 1) {
+          noise(2.5, 0.9 * v, null, "lowpass", 300, 3e3, 1, 1.5);
+          setTimeout(() => SFX.bigExplosion(null, 0.9), 2400);
+        },
+        roarGiant(p, v = 1) {
+          creature(p, "giant", v);
+        }
+      };
+      VOX = {
+        // base pitch, pitch range, formants, duration, growl (AM) rate, noise mix
+        ffSoldier: { f: 140, r: 0.4, form: [600, 1100], d: 0.28, am: 30, n: 0.2 },
+        ffHeavy: { f: 75, r: 0.35, form: [350, 800], d: 0.5, am: 22, n: 0.35 },
+        ffElite: { f: 160, r: 0.3, form: [700, 1300], d: 0.3, am: 0, n: 0.1 },
+        saibaman: { f: 420, r: 0.8, form: [1400, 2600], d: 0.25, am: 55, n: 0.4 },
+        rrTrooper: { f: 120, r: 0.3, form: [550, 1e3], d: 0.25, am: 0, n: 0.15 },
+        rrRobot: { f: 90, r: 0.1, form: [800, 1600], d: 0.3, am: 70, n: 0.05, robot: true },
+        brute: { f: 60, r: 0.5, form: [300, 650], d: 0.7, am: 18, n: 0.45 },
+        giant: { f: 45, r: 0.6, form: [250, 520], d: 2.2, am: 14, n: 0.6 },
+        ally: { f: 135, r: 0.3, form: [580, 1050], d: 0.22, am: 0, n: 0.1 }
+      };
+      VPROF = { kenji: { f: 150 }, saiyan: { f: 250, bright: 1.12 }, dot: { f: 290, bright: 1.15 }, zorvath: { f: 100, g: 28 }, zorvath2: { f: 86, g: 34 }, kragg: { f: 70, g: 22 }, nyx: { f: 230, bright: 1.14, g: 0 }, ffElite: { f: 158 }, boss: { f: 104, g: 25 } };
+      VOWEL = { a: [800, 1200, 2700], e: [500, 1800, 2600], i: [320, 2300, 3e3], o: [520, 860, 2500], u: [350, 650, 2400], n: [280, 1700, 2600] };
+      LINES = {
+        kiai: [["i", 0.06, 1.3, 1.45, 1, 0], ["a", 0.24, 1.5, 1, 0, 0]],
+        ha: [["a", 0.5, 1.25, 0.95, 1, 0]],
+        beam: [["a", 0.3, 1, 1.3, 1, 0], ["a", 1.5, 1.3, 1.45, 0, 0]],
+        charge: [["n", 0.45, 0.9, 1.1, 0, 0], ["u", 0.35, 1.1, 1.35, 0, 0], ["a", 0.6, 1.35, 1.55, 0, 0]],
+        hurt: [["u", 0.17, 1.3, 0.85, 1, 0]],
+        laugh: [["a", 0.13, 1.35, 1.2, 1, 0.07], ["a", 0.13, 1.3, 1.15, 1, 0.07], ["a", 0.18, 1.25, 0.95, 1, 0]],
+        death: [["a", 0.3, 1.3, 1.6, 1, 0], ["o", 1.1, 1.6, 0.55, 0, 0]]
+      };
+      voiceBufs = {};
+      VOICES = {
+        kenji: { f: 190, wave: "square", spread: 0.15 },
+        voss: { f: 260, wave: "triangle", spread: 0.12 },
+        hollis: { f: 105, wave: "sawtooth", spread: 0.08 },
+        quarro: { f: 230, wave: "square", spread: 0.25 },
+        tarra: { f: 300, wave: "triangle", spread: 0.2 },
+        kesh: { f: 140, wave: "triangle", spread: 0.1 },
+        linshui: { f: 170, wave: "sine", spread: 0.18 },
+        dot: { f: 380, wave: "square", spread: 0.3 },
+        zorvath: { f: 80, wave: "sawtooth", spread: 0.05, growl: true },
+        nyx: { f: 340, wave: "sawtooth", spread: 0.2 },
+        kragg: { f: 70, wave: "sawtooth", spread: 0.15, growl: true },
+        radio: { f: 210, wave: "square", spread: 0.2, radio: true },
+        command: { f: 150, wave: "square", spread: 0.1, radio: true },
+        ff: { f: 120, wave: "sawtooth", spread: 0.2, radio: true },
+        okafor: { f: 95, wave: "triangle", spread: 0.1 },
+        sato: { f: 330, wave: "triangle", spread: 0.15 },
+        grell: { f: 210, wave: "square", spread: 0.35 },
+        mom: { f: 300, wave: "sine", spread: 0.1, radio: true },
+        brandt: { f: 130, wave: "square", spread: 0.08, radio: true },
+        civ: { f: 280, wave: "triangle", spread: 0.3 },
+        narrator: { f: 160, wave: "sine", spread: 0.05 }
+      };
+      decks = [];
+      deckI = 0;
+      MUTE = /[?&]mute=1/.test(location.search);
+      hiddenMute = false;
+      document.addEventListener("visibilitychange", () => {
+        hiddenMute = document.hidden;
+        for (const a of decks) {
+          if (hiddenMute) {
+            a._held = !a.paused;
+            a.pause();
+          } else if (a._held && a._target > 0 && !MUTE) {
+            const p = a.play();
+            if (p && p.catch) p.catch(() => {
+            });
+          }
+        }
+        if (ctx) {
+          if (hiddenMute) ctx.suspend();
+          else ctx.resume();
+        }
+      });
+      fadeTimer = null;
+      Music = {
+        current: null,
+        intensity: 0.6,
+        play(name, intensity) {
+          if (intensity !== void 0) this.setIntensity(intensity);
+          if (this.current === name) return;
+          const L4 = loops_default[name];
+          if (!L4) return;
+          deck();
+          if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
+          const old = decks[deckI];
+          old._target = 0;
+          deckI = 1 - deckI;
+          const a = decks[deckI];
+          if (old._vol < 0.02) {
+            old._vol = 0;
+            old.pause();
+          }
+          a.src = "music/" + name + ".mp3";
+          a._loop = L4;
+          a.currentTime = L4.start;
+          a._vol = 0;
+          a._target = this.level();
+          a.volume = 0;
+          a.muted = MUTE;
+          this.current = name;
+          if (MUTE) return;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {
+          });
+          this.current = name;
+        },
+        debug() {
+          return decks.map((d) => [d.src.split("/").pop(), d.paused, +d._vol.toFixed(2), d._target]);
+        },
+        level() {
+          return 0.35 + 0.65 * Math.min(1, Math.max(0, this.intensity));
+        },
+        stop() {
+          for (const a of decks) a._target = 0;
+          this.current = null;
+        },
+        setIntensity(i) {
+          this.intensity = i;
+          if (decks.length && this.current) decks[deckI]._target = this.level();
+        }
+      };
     }
   });
 
@@ -35280,7 +35404,7 @@ void main() {
           geo.setAttribute("position", new three_module_exports.BufferAttribute(this.pos, 3).setUsage(three_module_exports.DynamicDrawUsage));
           geo.setAttribute("color", new three_module_exports.BufferAttribute(this.col, 4).setUsage(three_module_exports.DynamicDrawUsage));
           geo.setAttribute("size", new three_module_exports.BufferAttribute(this.size, 1).setUsage(three_module_exports.DynamicDrawUsage));
-          const mat = new three_module_exports.ShaderMaterial({
+          const mat2 = new three_module_exports.ShaderMaterial({
             uniforms: { uScale: { value: window.innerHeight * 0.5 } },
             vertexShader: `attribute float size; attribute vec4 color; varying vec4 vC; varying float vN; uniform float uScale;
         void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=size*uScale/max(0.1,-mv.z); vN=clamp(floor(gl_PointSize/(uScale/160.0)),3.0,48.0); vC.a*=clamp(1.7-gl_PointSize/(uScale*0.4),0.0,1.0); gl_Position=projectionMatrix*mv; }`,
@@ -35289,11 +35413,11 @@ void main() {
             depthWrite: false,
             blending: blending === "add" ? three_module_exports.AdditiveBlending : three_module_exports.NormalBlending
           });
-          this.points = new three_module_exports.Points(geo, mat);
+          this.points = new three_module_exports.Points(geo, mat2);
           this.points.frustumCulled = false;
           this.points.renderOrder = blending === "add" ? 10 : 9;
           this.geo = geo;
-          this.mat = mat;
+          this.mat = mat2;
         }
         emit(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, grav = 0, drag = 0) {
           const i = this.cursor;
@@ -35357,8 +35481,8 @@ void main() {
       DebrisPool = class {
         constructor() {
           const geo = new three_module_exports.BoxGeometry(1, 1, 1);
-          const mat = new three_module_exports.MeshStandardMaterial({ color: 16777215, roughness: 0.9 });
-          this.mesh = new three_module_exports.InstancedMesh(geo, mat, MAXD);
+          const mat2 = new three_module_exports.MeshStandardMaterial({ color: 16777215, roughness: 0.9 });
+          this.mesh = new three_module_exports.InstancedMesh(geo, mat2, MAXD);
           this.mesh.castShadow = true;
           this.mesh.frustumCulled = false;
           this.mesh.instanceMatrix.setUsage(three_module_exports.DynamicDrawUsage);
@@ -35624,9 +35748,9 @@ void main() {
         boomSprite(pos, radius, tint) {
           const frames = BOOM.map(fxTex);
           if (!frames[0]) return;
-          const mat = new three_module_exports.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false });
-          if (tint) mat.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45);
-          const s = new three_module_exports.Sprite(mat);
+          const mat2 = new three_module_exports.SpriteMaterial({ map: frames[0], transparent: true, alphaTest: 0.08, depthWrite: false, fog: true, toneMapped: false });
+          if (tint) mat2.color.setRGB(0.55 + tint[0] * 0.45, 0.55 + tint[1] * 0.45, 0.55 + tint[2] * 0.45);
+          const s = new three_module_exports.Sprite(mat2);
           s.position.copy(pos);
           s.position.y += radius * 0.25;
           const sz = radius * 2.3;
@@ -35635,15 +35759,15 @@ void main() {
           const life = 0.55 + radius * 0.06;
           this.addTransient(s, life, (t, k) => {
             const f = Math.min(frames.length - 1, Math.floor(k * frames.length));
-            if (mat.map !== frames[f]) {
-              mat.map = frames[f];
-              mat.needsUpdate = true;
+            if (mat2.map !== frames[f]) {
+              mat2.map = frames[f];
+              mat2.needsUpdate = true;
             }
             const g = sz * (0.8 + k * 0.6);
             s.scale.set(g, g, 1);
-            mat.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1;
+            mat2.opacity = k > 0.75 ? 1 - (k - 0.75) * 4 : 1;
             s.position.y += 0.6 * G.dt;
-          }, () => mat.dispose());
+          }, () => mat2.dispose());
           if (radius > 5.5 && fxTex("smokeRing")) {
             const rm = new three_module_exports.SpriteMaterial({ map: fxTex("smokeRing"), transparent: true, depthWrite: false, fog: true });
             const r = new three_module_exports.Sprite(rm);
@@ -35660,15 +35784,15 @@ void main() {
         hitSprite(pos, color, size = 0.7) {
           const tex2 = fxTex(color && color.r > 0.8 && color.g < 0.4 ? "sparkRed" : "burst");
           if (!tex2) return;
-          const mat = new three_module_exports.SpriteMaterial({ map: tex2, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: three_module_exports.AdditiveBlending });
-          const s = new three_module_exports.Sprite(mat);
+          const mat2 = new three_module_exports.SpriteMaterial({ map: tex2, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: three_module_exports.AdditiveBlending });
+          const s = new three_module_exports.Sprite(mat2);
           s.position.copy(pos);
           s.material.rotation = Math.random() * 6.28;
           s.scale.set(size, size, 1);
           this.addTransient(s, 0.12, (t, k) => {
             s.scale.setScalar(size * (1 + k));
-            mat.opacity = 1 - k;
-          }, () => mat.dispose());
+            mat2.opacity = 1 - k;
+          }, () => mat2.dispose());
         },
         explosion(pos, radius = 4, opts = {}) {
           const col = opts.color || [1, 0.55, 0.15];
@@ -36677,7 +36801,7 @@ void main() {
   function buildCity(W2) {
     const S = W2.S, night = W2.def.sky === "night", rng2 = W2.rng, R = () => rng2();
     const root = W2.root;
-    const mats = [];
+    const mats2 = [];
     for (let i = 0; i < 9; i++) {
       const style = i % 3;
       const m = new three_module_exports.MeshStandardMaterial({ map: facade(PAL[i % PAL.length], night, style), roughness: 0.7, metalness: 0.05 });
@@ -36686,7 +36810,7 @@ void main() {
         m.emissive = new three_module_exports.Color(16777215);
         m.emissiveIntensity = 0.8;
       }
-      mats.push(m);
+      mats2.push(m);
     }
     const whiteT = pxConcrete("#ecebe4").clone();
     whiteT.repeat.set(0.25, 0.25);
@@ -36738,7 +36862,7 @@ void main() {
     const onRoad = (x, z, m = 0) => ROADS.some((k) => Math.abs(x - k) < 8 + m || Math.abs(z - k) < 8 + m);
     const B = {
       tower(x, z, w, d, h, ruined) {
-        const m = pick(mats), r = Math.min(w, d) * rand(0.2, 0.45);
+        const m = pick(mats2), r = Math.min(w, d) * rand(0.2, 0.45);
         if (ruined) h *= rand(0.35, 0.6);
         const body = add(new three_module_exports.Mesh(roundedBox(w, d, h, r), m));
         body.position.set(x, 0, z);
@@ -36762,7 +36886,7 @@ void main() {
             const ball = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.5, 12, 8), new three_module_exports.MeshBasicMaterial({ color: 16724e3 })));
             ball.position.set(x, h + 7, z);
           } else if (cap < 0.8) {
-            const t2 = add(new three_module_exports.Mesh(roundedBox(w * 0.6, d * 0.6, h * 0.25, r * 0.6), pick(mats)));
+            const t2 = add(new three_module_exports.Mesh(roundedBox(w * 0.6, d * 0.6, h * 0.25, r * 0.6), pick(mats2)));
             t2.position.set(x, h, z);
             const dm = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(Math.min(w, d) * 0.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass));
             dm.position.set(x, h * 1.25, z);
@@ -36794,7 +36918,7 @@ void main() {
         }
       },
       dome(x, z, rad, ruined) {
-        const h = rand(4, 8), m = pick(mats);
+        const h = rand(4, 8), m = pick(mats2);
         const cyl = add(new three_module_exports.Mesh(scaleUV(new three_module_exports.CylinderGeometry(rad, rad, h, 32, 1, true), rad * 6.28 / 8, h / 8), m));
         cyl.position.set(x, h / 2, z);
         const band = add(new three_module_exports.Mesh(new three_module_exports.TorusGeometry(rad + 0.15, 0.25, 6, 32), pick(accents)));
@@ -36819,7 +36943,7 @@ void main() {
         W2.addCollider(x - i, 0, z - i, x + i, h + (ruined ? 0 : rad * 0.7), z + i);
       },
       pill(x, z, rad, h) {
-        const m = pick(mats);
+        const m = pick(mats2);
         const g = scaleUV(new three_module_exports.CapsuleGeometry(rad, h, 8, 24), rad * 6.28 / 8, (h + rad * 2) / 8);
         const c = add(new three_module_exports.Mesh(g, m));
         c.position.set(x, h / 2 + rad + 1.5, z);
@@ -36838,7 +36962,7 @@ void main() {
         const lv = randi(2, 4);
         for (let i = 0; i < lv; i++) {
           const hh = rand(5, 9);
-          const b = add(new three_module_exports.Mesh(roundedBox(ww, dd, hh, Math.min(ww, dd) * 0.35), pick(mats)));
+          const b = add(new three_module_exports.Mesh(roundedBox(ww, dd, hh, Math.min(ww, dd) * 0.35), pick(mats2)));
           b.position.set(x, y, z);
           const rim = add(new three_module_exports.Mesh(roundedBox(ww + 0.6, dd + 0.6, 0.5, Math.min(ww, dd) * 0.35 + 0.3), pick(accents)), false);
           rim.position.set(x, y + hh, z);
@@ -36889,7 +37013,7 @@ void main() {
           rb.rotation.set(rand(0, 3), rand(0, 3), 0);
           if (s > 1.8) W2.addCollider(rb.position.x - s * 0.6, 0, rb.position.z - s * 0.6, rb.position.x + s * 0.6, s, rb.position.z + s * 0.6);
         }
-        const wall = add(new three_module_exports.Mesh(roundedBox(w * 0.8, 1.2, rand(4, 9), 0.5), pick(mats)));
+        const wall = add(new three_module_exports.Mesh(roundedBox(w * 0.8, 1.2, rand(4, 9), 0.5), pick(mats2)));
         wall.position.set(cx, 0, cz - d * 0.3);
         W2.addCollider(cx - w * 0.4, 0, cz - d * 0.3 - 0.6, cx + w * 0.4, 9, cz - d * 0.3 + 0.6);
         W2.fires.push({ p: V3(cx, 1, cz), s: 2.5, t: 0 });
@@ -37048,7 +37172,7 @@ void main() {
       const x = rand(-S * 0.5, S * 0.5);
       if (W2.isClear(x, k, 6)) {
         const L4 = 26, wd = 7;
-        const t = add(new three_module_exports.Mesh(roundedBox(wd, wd, L4, 2), pick(mats)));
+        const t = add(new three_module_exports.Mesh(roundedBox(wd, wd, L4, 2), pick(mats2)));
         t.rotation.z = Math.PI / 2 - 0.12;
         t.position.set(x + L4 / 2, 0.5, k);
         W2.addCollider(x, 0, k - wd / 2, x + L4, wd * 0.9, k + wd / 2);
@@ -37086,7 +37210,7 @@ void main() {
       });
       const m = mergeGeometries(gs);
       m.computeVertexNormals();
-      const mesh = new three_module_exports.Mesh(m, mats[+k]);
+      const mesh = new three_module_exports.Mesh(m, mats2[+k]);
       root.add(mesh);
     }
   }
@@ -37249,9 +37373,715 @@ void main() {
     }
   });
 
+  // src/props.js
+  function sheet(key, w, h, draw) {
+    if (TEX[key]) return TEX[key];
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    draw(x, w, h);
+    const t = new three_module_exports.CanvasTexture(c);
+    t.magFilter = three_module_exports.NearestFilter;
+    t.minFilter = three_module_exports.NearestFilter;
+    t.colorSpace = three_module_exports.SRGBColorSpace;
+    t.generateMipmaps = false;
+    return TEX[key] = t;
+  }
+  function wear(x, w, h, n = 40) {
+    for (let i = 0; i < n; i++) {
+      x.fillStyle = `rgba(40,30,20,${Math.random() * 0.18})`;
+      x.fillRect(Math.random() * w | 0, Math.random() * h | 0, 1 + Math.random() * 3 | 0, 1 + Math.random() * 2 | 0);
+    }
+    x.fillStyle = "rgba(0,0,0,0.08)";
+    x.fillRect(0, h / 2 | 0, w, 1);
+    x.fillRect(w / 2 | 0, 0, 1, h);
+    x.clearRect(w - 3, 0, 3, 2);
+    x.clearRect(0, h - 2, 2, 2);
+  }
+  function ribbon(x, cx, cy, s, col) {
+    x.fillStyle = col;
+    x.beginPath();
+    x.moveTo(cx, cy);
+    x.lineTo(cx - s, cy - s * 0.7);
+    x.lineTo(cx - s, cy + s * 0.7);
+    x.fill();
+    x.beginPath();
+    x.moveTo(cx, cy);
+    x.lineTo(cx + s, cy - s * 0.7);
+    x.lineTo(cx + s, cy + s * 0.7);
+    x.fill();
+    x.fillRect(cx - s * 0.25, cy, s * 0.22, s * 1.3);
+    x.fillRect(cx + s * 0.05, cy, s * 0.22, s * 1.2);
+    x.beginPath();
+    x.arc(cx, cy, s * 0.28, 0, 7);
+    x.fill();
+  }
+  function visibleChain(o) {
+    for (; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  }
+  function onWall(W2, kind, w, h, yMin, yMax, minWallH) {
+    const C = W2.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
+    for (let tries = 0; tries < 12 && C.length; tries++) {
+      const c = pick(C), face = Math.random() * 4 | 0, nx = [1, -1, 0, 0][face], nz = [0, 0, 1, -1][face];
+      const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
+      if (len < w + 0.6) continue;
+      const along = rand(-len / 2 + w / 2 + 0.2, len / 2 - w / 2 - 0.2), cx = (c.min.x + c.max.x) / 2, cz = (c.min.z + c.max.z) / 2;
+      const x = nx ? nx > 0 ? c.max.x + 0.03 : c.min.x - 0.03 : cx + along, z = nz ? nz > 0 ? c.max.z + 0.03 : c.min.z - 0.03 : cz + along;
+      const y = rand(yMin, Math.min(yMax, c.max.y - h / 2 - 0.1));
+      if (y < h / 2) continue;
+      if (Math.abs(x) > W2.S - 2 || Math.abs(z) > W2.S - 2) continue;
+      if (W2.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
+      RC.set(V3(x + nx * 4, y, z + nz * 4), V3(-nx, 0, -nz));
+      RC.far = 8;
+      RC.camera = G.camera;
+      const hit = RC.intersectObjects(G.scene.children, true).find((h2) => !h2.object.userData.decor && h2.face && h2.object.isMesh && !h2.object.isSkinnedMesh && visibleChain(h2.object) && !h2.object.material?.transparent);
+      if (!hit) continue;
+      const fn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (fn.x * nx + fn.z * nz < 0.85) continue;
+      const sx = hit.point.x + nx * 0.03, sz = hit.point.z + nz * 0.03;
+      if (Math.abs(sx) > W2.S - 2 || Math.abs(sz) > W2.S - 2) continue;
+      if (typeof kind === "function") return kind(sx, y, sz, Math.atan2(nx, nz), c);
+      const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, h), mat(kind === "graffiti" ? "graffiti" + (Math.random() * 5 | 0) : kind, kind === "vending"));
+      m.position.set(sx, y, sz);
+      m.userData.decor = true;
+      m.rotation.y = Math.atan2(nx, nz);
+      m.rotation.z = kind === "graffiti" ? 0 : rand(-0.04, 0.04);
+      W2.root.add(m);
+      return m;
+    }
+    return null;
+  }
+  function vending(W2, x, z, ry) {
+    const g = new three_module_exports.Group();
+    const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, 2, 0.8), new three_module_exports.MeshStandardMaterial({ color: 11542560, roughness: 0.5, metalness: 0.3 }));
+    body.position.y = 1;
+    g.add(body);
+    const face = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1, 2), mat("vending", true));
+    face.position.set(0, 1, 0.41);
+    g.add(face);
+    const l = new three_module_exports.PointLight(13168895, 2.5, 6, 1.8);
+    l.position.set(0, 1.3, 1);
+    g.add(l);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    W2.root.add(g);
+    W2.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
+  }
+  function capsule(W2, x, z) {
+    const g = new three_module_exports.Group(), cm = pick(capM.slice(1));
+    const a = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.11, 0.14, 4, 8), capM[0]);
+    a.position.x = -0.08;
+    a.rotation.z = Math.PI / 2;
+    g.add(a);
+    const b = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.115, 0.1, 4, 8), cm);
+    b.position.x = 0.1;
+    b.rotation.z = Math.PI / 2;
+    g.add(b);
+    g.position.set(x, 0.12, z);
+    g.rotation.y = rand(0, 6.28);
+    W2.root.add(g);
+  }
+  function dressProps(W2) {
+    const T = THEMES[W2.theme];
+    if (!T || W2.def.noDecor) return;
+    G.scene.updateMatrixWorld(true);
+    for (const [k, n] of T.wall) for (let i = 0; i < n; i++) {
+      const [w, h] = SIZE[k];
+      onWall(W2, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
+    }
+    for (const [k, n] of T.banner) for (let i = 0; i < n; i++) onWall(W2, k, 1.2, 3.2, 4, 7, 6);
+    const F = FIXTURES[W2.theme];
+    if (F) {
+      for (let i = 0; i < F.pipe; i++) onWall(W2, FIX.pipe(W2), 0.7, 1, 1.2, 1.3, 3.5);
+      for (let i = 0; i < F.vent; i++) onWall(W2, FIX.vent(W2), 1.4, 0.8, 0.6, 2.6, 2.4);
+      const [lc, ln, lit] = F.lamp;
+      for (let i = 0; i < ln; i++) onWall(W2, FIX.lamp(W2, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
+    }
+    const S = W2.S;
+    for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {
+      const x = rand(-S + 8, S - 8), z = rand(-S + 8, S - 8);
+      if (!W2.isClear(x, z, 2.5, 3)) continue;
+      vending(W2, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
+      placed++;
+    }
+    for (let i = 0; i < T.capsules; i++) {
+      const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
+      if (W2.isClear(x, z, 0.5, 1)) capsule(W2, x, z);
+    }
+    W2.gridDirty = true;
+  }
+  var TEX, RC, txt, ART, mats, art, mat, capM, pipeM, ventM, deco, FIX, FIXTURES, THEMES, SIZE;
+  var init_props = __esm({
+    "src/props.js"() {
+      init_core();
+      TEX = {};
+      RC = new three_module_exports.Raycaster();
+      txt = (x, s, X, Y, size, col, align = "center") => {
+        x.font = `bold ${size}px monospace`;
+        x.textAlign = align;
+        x.textBaseline = "middle";
+        x.fillStyle = col;
+        x.fillText(s, X, Y);
+      };
+      ART = {
+        wanted: () => sheet("wanted", 48, 64, (x, w, h) => {
+          x.fillStyle = "#e8d8b0";
+          x.fillRect(0, 0, w, h);
+          txt(x, "WANTED", w / 2, 7, 9, "#5a1a10");
+          x.fillStyle = "#c8b890";
+          x.fillRect(10, 13, 28, 26);
+          x.fillStyle = "#e0b090";
+          x.fillRect(18, 21, 12, 13);
+          x.fillStyle = "#4a5a30";
+          x.fillRect(16, 17, 16, 6);
+          x.fillStyle = "#202020";
+          x.fillRect(20, 26, 2, 2);
+          x.fillRect(26, 26, 2, 2);
+          x.fillStyle = "#4a5a30";
+          x.fillRect(14, 34, 20, 5);
+          txt(x, "DESERTER", w / 2, 45, 7, "#3a2a1a");
+          txt(x, "K. AKAGI", w / 2, 53, 7, "#3a2a1a");
+          txt(x, "50,000 Z", w / 2, 60, 6, "#7a2010");
+          x.save();
+          x.translate(37, 40);
+          x.rotate(-0.4);
+          x.strokeStyle = "rgba(190,20,20,0.7)";
+          x.lineWidth = 1.5;
+          x.strokeRect(-8, -4, 16, 8);
+          txt(x, "RR", 0, 0, 7, "rgba(190,20,20,0.75)");
+          x.restore();
+          wear(x, w, h);
+        }),
+        rrJoin: () => sheet("rrJoin", 48, 64, (x, w, h) => {
+          x.fillStyle = "#b8201a";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#f0e6d0";
+          x.fillRect(3, 3, w - 6, 38);
+          ribbon(x, w / 2, 18, 10, "#b8201a");
+          txt(x, "RED RIBBON", w / 2, 35, 7, "#1a1a1a");
+          txt(x, "JOIN THE", w / 2, 47, 7, "#f0e6d0");
+          txt(x, "ARMY", w / 2, 56, 9, "#ffd040");
+          wear(x, w, h, 30);
+        }),
+        capsule: () => sheet("capsule", 48, 64, (x, w, h) => {
+          x.fillStyle = "#f4f6fa";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#2a6ad0";
+          x.fillRect(0, 0, w, 8);
+          x.fillRect(0, h - 8, w, 8);
+          x.fillStyle = "#d0d6e0";
+          x.beginPath();
+          x.arc(17, 26, 8, Math.PI / 2, Math.PI * 1.5);
+          x.fill();
+          x.fillRect(17, 18, 8, 16);
+          x.fillStyle = "#e04040";
+          x.fillRect(25, 18, 7, 16);
+          x.beginPath();
+          x.arc(32, 26, 8, -Math.PI / 2, Math.PI / 2);
+          x.fill();
+          txt(x, "CAPSULE", w / 2, 42, 8, "#1a3a80");
+          txt(x, "CORP.", w / 2, 50, 8, "#1a3a80");
+          txt(x, "LIFE IN A POCKET", w / 2, 60, 4, "#f4f6fa");
+          wear(x, w, h, 20);
+        }),
+        evac: () => sheet("evac", 64, 32, (x, w, h) => {
+          x.fillStyle = "#1a8a40";
+          x.fillRect(0, 0, w, h);
+          x.strokeStyle = "#f0f0f0";
+          x.lineWidth = 1;
+          x.strokeRect(1.5, 1.5, w - 3, h - 3);
+          txt(x, "SHELTER 3", 26, 11, 8, "#f8f8f8");
+          txt(x, "EVACUATION ROUTE", w / 2, 24, 5, "#f8f8f8");
+          x.fillStyle = "#f8f8f8";
+          x.fillRect(46, 9, 8, 4);
+          x.beginPath();
+          x.moveTo(54, 5);
+          x.lineTo(60, 11);
+          x.lineTo(54, 17);
+          x.fill();
+          wear(x, w, h, 15);
+        }),
+        danger: () => sheet("danger", 64, 32, (x, w, h) => {
+          x.fillStyle = "#f0c020";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#141414";
+          for (let i = -4; i < 18; i++) {
+            x.beginPath();
+            x.moveTo(i * 8, 0);
+            x.lineTo(i * 8 + 4, 0);
+            x.lineTo(i * 8 - 2, 6);
+            x.lineTo(i * 8 - 6, 6);
+            x.fill();
+            x.beginPath();
+            x.moveTo(i * 8, 26);
+            x.lineTo(i * 8 + 4, 26);
+            x.lineTo(i * 8 - 2, 32);
+            x.lineTo(i * 8 - 6, 32);
+            x.fill();
+          }
+          txt(x, "DANGER", w / 2, 12, 9, "#141414");
+          txt(x, "KI DISCHARGE ZONE", w / 2, 20, 5, "#141414");
+          wear(x, w, h, 20);
+        }),
+        graffiti: (k = "graffiti0") => sheet(k, 128, 40, (x, w, h) => {
+          const s = ["EARTH WON'T FALL", "LAST LINE", "RESIST!", "GO HOME ALIENS", "WE FIGHT ON"][+k.slice(8) || 0];
+          x.save();
+          x.translate(w / 2, h / 2);
+          x.rotate(rand(-0.12, 0.08));
+          x.font = `bold ${Math.min(16, Math.floor(118 / (s.length * 0.62)))}px monospace`;
+          x.textAlign = "center";
+          x.textBaseline = "middle";
+          x.lineWidth = 4;
+          x.strokeStyle = "rgba(15,15,20,0.85)";
+          x.strokeText(s, 0, 0);
+          x.fillStyle = pick(["#ff5060", "#50d0ff", "#ffd040", "#70ff80"]);
+          x.fillText(s, 0, 0);
+          x.fillStyle = x.fillStyle;
+          for (let i = 0; i < 6; i++) x.fillRect(rand(-50, 50) | 0, 6, 1, rand(3, 9) | 0);
+          x.restore();
+        }),
+        rrBanner: () => sheet("rrBanner", 24, 64, (x, w, h) => {
+          x.fillStyle = "#a81a14";
+          x.fillRect(0, 0, w, h - 6);
+          x.beginPath();
+          x.moveTo(0, h - 6);
+          x.lineTo(w / 2, h);
+          x.lineTo(w, h - 6);
+          x.fill();
+          x.fillStyle = "#f0e6d0";
+          x.fillRect(2, 8, w - 4, 20);
+          ribbon(x, w / 2, 16, 6, "#a81a14");
+          x.fillStyle = "#e0c040";
+          x.fillRect(0, 2, w, 2);
+          x.fillRect(0, h - 12, w, 1);
+          txt(x, "RR", w / 2, 40, 9, "#f0e6d0");
+        }),
+        ffBanner: () => sheet("ffBanner", 24, 64, (x, w, h) => {
+          x.fillStyle = "#3a1a5a";
+          x.fillRect(0, 0, w, h - 6);
+          x.beginPath();
+          x.moveTo(0, h - 6);
+          x.lineTo(w / 2, h);
+          x.lineTo(w, h - 6);
+          x.fill();
+          x.fillStyle = "#c8b0ff";
+          x.beginPath();
+          x.moveTo(w / 2, 10);
+          x.lineTo(w - 4, 22);
+          x.lineTo(w / 2, 34);
+          x.lineTo(4, 22);
+          x.fill();
+          x.fillStyle = "#3a1a5a";
+          x.beginPath();
+          x.moveTo(w / 2, 15);
+          x.lineTo(w - 8, 22);
+          x.lineTo(w / 2, 29);
+          x.lineTo(8, 22);
+          x.fill();
+          x.fillStyle = "#ff60c0";
+          x.fillRect(w / 2 - 2, 20, 4, 4);
+          x.fillStyle = "#c8b0ff";
+          x.fillRect(0, 2, w, 1);
+          x.fillRect(3, 40, w - 6, 1);
+          x.fillRect(3, 44, w - 6, 1);
+        }),
+        vending: () => sheet("vending", 32, 64, (x, w, h) => {
+          x.fillStyle = "#d02828";
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = "#ffffff";
+          x.fillRect(2, 2, w - 4, 6);
+          txt(x, "CC COLA", w / 2, 5, 5, "#d02828");
+          x.fillStyle = "#c8f0ff";
+          x.fillRect(3, 10, 18, 34);
+          const cols = ["#ff4040", "#40a0ff", "#ffd040", "#60e070", "#ff80d0"];
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+            x.fillStyle = pick(cols);
+            x.fillRect(4 + c * 4, 12 + r * 8, 3, 6);
+            x.fillStyle = "#88a0b0";
+            x.fillRect(4 + c * 4, 18 + r * 8, 3, 1);
+          }
+          x.fillStyle = "#202020";
+          x.fillRect(23, 12, 6, 10);
+          x.fillStyle = "#40ff60";
+          x.fillRect(24, 13, 4, 2);
+          x.fillStyle = "#909090";
+          for (let i = 0; i < 6; i++) x.fillRect(23 + i % 2 * 3, 25 + (i >> 1) * 3, 2, 2);
+          x.fillStyle = "#181818";
+          x.fillRect(4, 48, 24, 8);
+          x.fillStyle = "#a01818";
+          x.fillRect(0, h - 4, w, 4);
+          wear(x, w, h, 25);
+        })
+      };
+      mats = {};
+      art = (k) => k.startsWith("graffiti") ? ART.graffiti(k) : ART[k]();
+      mat = (k, glow) => mats[k] || (mats[k] = new three_module_exports.MeshStandardMaterial({ map: art(k), transparent: true, alphaTest: 0.4, roughness: 0.9, side: three_module_exports.DoubleSide, emissive: glow ? 16777215 : 0, emissiveMap: glow ? art(k) : null, emissiveIntensity: glow ? 0.35 : 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+      capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
+      pipeM = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
+      ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
+      deco = (W2, o) => {
+        o.userData.decor = true;
+        o.traverse((k) => {
+          k.userData.decor = true;
+        });
+        W2.root.add(o);
+        return o;
+      };
+      FIX = {
+        pipe: (W2) => (x, y, z, ry, c) => {
+          const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
+          const m = col === 6972512 ? pipeM : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
+          for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
+            const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r, r, top, 8), m);
+            p.position.set(dx, top / 2 - y, 0.2);
+            g.add(p);
+          }
+          for (let yy = 1.2; yy < top; yy += 2.6) {
+            const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.6, 0.08, 0.3), ventM);
+            b.position.set(0, yy - y, 0.12);
+            g.add(b);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        },
+        vent: (W2) => (x, y, z, ry) => {
+          const g = new three_module_exports.Group();
+          const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
+          g.add(f);
+          for (let i = 0; i < 5; i++) {
+            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, 0.05, 0.08), pipeM);
+            s.position.set(0, -0.25 + i * 0.125, 0.06);
+            s.rotation.x = -0.5;
+            g.add(s);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        },
+        lamp: (W2, color, lit) => (x, y, z, ry) => {
+          const g = new three_module_exports.Group();
+          const cage = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.45, 0.3, 0.3), ventM);
+          cage.position.z = 0.15;
+          g.add(cage);
+          const bulb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.34, 0.18, 0.06), new three_module_exports.MeshBasicMaterial({ color }));
+          bulb.position.set(0, -0.02, 0.31);
+          g.add(bulb);
+          if (lit) {
+            const l = new three_module_exports.PointLight(color, 6, 13, 1.7);
+            l.position.set(0, -0.4, 1);
+            g.add(l);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          deco(W2, g);
+        }
+      };
+      FIXTURES = { base: { pipe: 14, vent: 10, lamp: [16760944, 10, 6] }, harbor: { pipe: 10, vent: 6, lamp: [16756832, 8, 5] }, ship: { pipe: 10, vent: 12, lamp: [12615935, 10, 4] }, city: { pipe: 6, vent: 8, lamp: [16765072, 6, 3] } };
+      THEMES = {
+        city: { wall: [["capsule", 14], ["evac", 8], ["graffiti", 14], ["rrJoin", 6], ["wanted", 3], ["danger", 3]], banner: [["rrBanner", 3]], vending: 7, capsules: 18 },
+        base: { wall: [["rrJoin", 10], ["wanted", 8], ["danger", 8], ["graffiti", 3], ["evac", 2]], banner: [["rrBanner", 8]], vending: 3, capsules: 6 },
+        wasteland: { wall: [["danger", 6], ["graffiti", 5], ["wanted", 2]], banner: [["ffBanner", 4]], vending: 0, capsules: 12 },
+        harbor: { wall: [["capsule", 6], ["danger", 8], ["graffiti", 6], ["rrJoin", 4], ["evac", 4]], banner: [["rrBanner", 3]], vending: 3, capsules: 8 },
+        ship: { wall: [], banner: [["ffBanner", 14]], vending: 0, capsules: 0 }
+      };
+      SIZE = { wanted: [0.75, 1], rrJoin: [0.75, 1], capsule: [0.75, 1], evac: [1.6, 0.8], danger: [1.6, 0.8], graffiti: [3.6, 1.12] };
+    }
+  });
+
+  // src/terrainkit.js
+  function rockGeo(w, h, d, amt = 0.3, seed = 0) {
+    const g = new three_module_exports.BoxGeometry(w, h, d, 2, Math.max(2, Math.round(h / 2.5)), 2), p = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (a) => (hash2(+x.toFixed(2) + a + seed, +y.toFixed(2), +z.toFixed(2)) - 0.5) * 2;
+      const top = y > h / 2 - 1e-3;
+      p.setXYZ(i, x + k(1) * amt * Math.min(w, 2), y + k(2) * amt * (top ? 1.6 : 0.5), z + k(3) * amt * Math.min(d, 2));
+      const ax = Math.abs(n.getX(i)), az = Math.abs(n.getZ(i));
+      uv.setXY(i, (ax > az ? z : x) / 6, y / 6);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+  function rockMaterials(base) {
+    if (rockMats && rockMats.base === base) return rockMats.list;
+    const map = base.map;
+    if (map) {
+      map.wrapS = map.wrapT = three_module_exports.RepeatWrapping;
+    }
+    const list = [16777215, 14731448, 13152416, 15785160].map((c) => new three_module_exports.MeshStandardMaterial({ map, color: c, roughness: 0.95, flatShading: true }));
+    rockMats = { base, list };
+    return list;
+  }
+  function queueCliff(...args) {
+    const W2 = G.world;
+    (W2._cliffQ || (W2._cliffQ = [])).push(args);
+    if (W2._cliffQ.length === 1) Tasks.run((function* () {
+      yield 0.05;
+      if (G.world !== W2) return;
+      for (const a of W2._cliffQ) dressCliff(...a);
+      W2._cliffQ = [];
+    })());
+  }
+  function dressCliff(x0, z0, x1, z1, h, baseMat) {
+    const W2 = G.world, mats2 = rockMaterials(baseMat);
+    const minX = Math.min(x0, x1), maxX = Math.max(x0, x1), minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
+    const faces = [
+      { n: [1, 0], at: maxX, a: minZ, b: maxZ },
+      { n: [-1, 0], at: minX, a: minZ, b: maxZ },
+      { n: [0, 1], at: maxZ, a: minX, b: maxX },
+      { n: [0, -1], at: minZ, a: minX, b: maxX }
+    ];
+    for (const f of faces) {
+      const [nx, nz] = f.n, len = f.b - f.a;
+      if (len < 4) continue;
+      const pt = (t, off) => nx ? [f.at + nx * off, t] : [t, f.at + nz * off];
+      const mid = pt((f.a + f.b) / 2, 2.5);
+      if (Math.abs(mid[0]) > W2.S - 1 || Math.abs(mid[1]) > W2.S - 1) continue;
+      if (W2.solidAt(V3(mid[0], 1, mid[1]))) continue;
+      const far = pt((f.a + f.b) / 2, 9);
+      if (W2.solidAt(V3(far[0], 1, far[1]))) continue;
+      for (let t = f.a + rand(1.5, 3); t < f.b - 2; t += rand(4, 7.5)) {
+        const w = Math.min(rand(3, 6.5), (f.b - t) * 2 - 1), dep = rand(1, 2.4), hh = h * rand(0.45, 1.08);
+        if (w < 2) continue;
+        const [cx, cz] = pt(t, dep / 2 - 0.5), [px2, pz2] = pt(t, dep + 0.3);
+        if (W2.solidAt(V3(px2, 1, pz2))) continue;
+        const m = new three_module_exports.Mesh(rockGeo(nx ? dep : w, hh, nx ? w : dep, 0.32, t), pick(mats2));
+        m.position.set(cx, hh / 2, cz);
+        m.rotation.y = rand(-0.08, 0.08);
+        m.castShadow = m.receiveShadow = true;
+        W2.root.add(m);
+        const e = f.at + (nx || nz) * (dep - 0.4), hw = w / 2 - 0.4;
+        if (nx) W2.addCollider(Math.min(f.at, e), 0, t - hw, Math.max(f.at, e), hh * 0.9, t + hw);
+        else W2.addCollider(t - hw, 0, Math.min(f.at, e), t + hw, hh * 0.9, Math.max(f.at, e));
+      }
+      for (const yk of [0.32, 0.58, 0.82]) {
+        for (let t = f.a + rand(0, 4); t < f.b - 3; t += rand(7, 14)) {
+          const w = Math.min(rand(4, 10), f.b - t - 1);
+          if (w < 2) continue;
+          const [cx, cz] = pt(t + w / 2, 0.25);
+          const m = new three_module_exports.Mesh(rockGeo(nx ? 0.9 : w, rand(0.5, 1.1), nx ? w : 0.9, 0.22, t * 3 + yk), pick(mats2));
+          m.position.set(cx, h * yk + rand(-0.6, 0.6), cz);
+          W2.root.add(m);
+        }
+      }
+      for (let t = f.a + 1; t < f.b - 1; t += rand(2.5, 5)) {
+        const off = rand(0.4, 3.2), [x, z] = pt(t, off);
+        if (W2.solidAt(V3(x, 0.5, z))) continue;
+        const r = Math.random();
+        if (r < 0.5) {
+          const s = rand(0.25, 0.7);
+          const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), pick(mats2));
+          m.position.set(x, s * 0.35, z);
+          m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+          W2.root.add(m);
+        } else if (r < 0.85) brush(x, z, rand(0.6, 1.2));
+        else if (r < 0.93) deadTree(x, z, rand(2.2, 4));
+      }
+    }
+  }
+  function brushMat() {
+    if (brushTex) return brushTex;
+    const c = document.createElement("canvas");
+    c.width = 32;
+    c.height = 24;
+    const x = c.getContext("2d");
+    for (let i = 0; i < 26; i++) {
+      const bx = 16 + rand(-12, 12);
+      x.strokeStyle = pick(["#8a7040", "#6a5530", "#a08850", "#5a6a30"]);
+      x.lineWidth = 1;
+      x.beginPath();
+      x.moveTo(16 + rand(-3, 3), 24);
+      x.quadraticCurveTo(bx, rand(8, 18), bx + rand(-4, 4), rand(1, 12));
+      x.stroke();
+    }
+    const t = new three_module_exports.CanvasTexture(c);
+    t.magFilter = three_module_exports.NearestFilter;
+    t.colorSpace = three_module_exports.SRGBColorSpace;
+    return brushTex = new three_module_exports.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, side: three_module_exports.DoubleSide, roughness: 1 });
+  }
+  function brush(x, z, s = 1) {
+    const W2 = G.world, m = brushMat();
+    for (let k = 0; k < 2; k++) {
+      const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1.4 * s, 1.05 * s), m);
+      p.position.set(x, 0.5 * s, z);
+      p.rotation.y = k * Math.PI / 2 + rand(0, 1);
+      W2.root.add(p);
+    }
+  }
+  function deadTree(x, z, h = 3) {
+    const W2 = G.world, g = new three_module_exports.Group();
+    const trunk = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.1, 0.2, h, 5), barkM);
+    trunk.position.y = h / 2;
+    trunk.rotation.z = rand(-0.12, 0.12);
+    g.add(trunk);
+    for (let i = 0; i < 4; i++) {
+      const bl = rand(0.7, 1.5);
+      const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.03, 0.08, bl, 4), barkM);
+      const a = rand(0, 6.28);
+      b.position.set(Math.cos(a) * bl * 0.35, h * rand(0.55, 0.95), Math.sin(a) * bl * 0.35);
+      b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
+      g.add(b);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = rand(0, 6);
+    W2.root.add(g);
+    W2.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2);
+  }
+  function lampPost(x, z, facing = 0, lit = true) {
+    const W2 = G.world, g = new three_module_exports.Group();
+    const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.09, 0.13, 6, 6), metalM);
+    p.position.y = 3;
+    g.add(p);
+    const arm = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.1, 0.1, 1.6), metalM);
+    arm.position.set(0, 5.95, 0.75);
+    g.add(arm);
+    const head = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.35, 0.16, 0.6), metalM);
+    head.position.set(0, 5.85, 1.45);
+    g.add(head);
+    const bulb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.28, 0.05, 0.5), new three_module_exports.MeshBasicMaterial({ color: lit ? 16760944 : 4208684 }));
+    bulb.position.set(0, 5.76, 1.45);
+    g.add(bulb);
+    if (lit) {
+      const l = new three_module_exports.PointLight(16756832, 9, 18, 1.6);
+      l.position.set(0, 5.4, 1.45);
+      g.add(l);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = facing;
+    W2.root.add(g);
+    W2.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
+  }
+  function fireBarrel(x, z, light2 = true) {
+    const W2 = G.world;
+    const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.42, 0.42, 1, 10, 1, true), new three_module_exports.MeshStandardMaterial({ color: 5913130, roughness: 0.7, metalness: 0.4, side: three_module_exports.DoubleSide }));
+    b.position.set(x, 0.5, z);
+    W2.root.add(b);
+    const glow = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(0.38, 10), new three_module_exports.MeshBasicMaterial({ color: 16747056 }));
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(x, 0.92, z);
+    W2.root.add(glow);
+    W2.addCollider(x - 0.45, 0, z - 0.45, x + 0.45, 1, z + 0.45);
+    W2.fires.push({ p: V3(x, 1.1, z), s: 0.5, t: 0 });
+    if (!light2) return;
+    const l = new three_module_exports.PointLight(16744496, 7, 12, 1.8);
+    l.position.set(x, 1.8, z);
+    W2.root.add(l);
+    (W2.flicker || (W2.flicker = [])).push(l);
+  }
+  function jersey(x, z, rotY = 0, n = 1) {
+    const W2 = G.world;
+    for (let i = 0; i < n; i++) {
+      const ox = Math.cos(rotY) * i * 2.1, oz = -Math.sin(rotY) * i * 2.1;
+      const s = new three_module_exports.Shape();
+      s.moveTo(-0.3, 0);
+      s.lineTo(0.3, 0);
+      s.lineTo(0.12, 0.3);
+      s.lineTo(0.09, 0.85);
+      s.lineTo(-0.09, 0.85);
+      s.lineTo(-0.12, 0.3);
+      s.closePath();
+      const g = new three_module_exports.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false });
+      g.translate(0, 0, -1);
+      const m = new three_module_exports.Mesh(g, jerseyM);
+      m.position.set(x + ox, 0, z + oz);
+      m.rotation.y = rotY + Math.PI / 2 + rand(-0.06, 0.06);
+      m.castShadow = true;
+      W2.root.add(m);
+      const stripe = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(2, 0.12), new three_module_exports.MeshBasicMaterial({ color: 13647920, side: three_module_exports.DoubleSide }));
+      stripe.position.copy(m.position).setY(0.7);
+      stripe.rotation.y = m.rotation.y + Math.PI / 2;
+      stripe.scale.x = 0.98;
+      W2.root.add(stripe);
+      W2.addCollider(x + ox - 1.05, 0, z + oz - 1.05, x + ox + 1.05, 0.85, z + oz + 1.05);
+    }
+  }
+  function telephoneLine(x, z0, z1, step = 22) {
+    const W2 = G.world, tops = [];
+    for (let z = z0; z <= z1; z += step) {
+      const lean = rand(-0.05, 0.05), p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.12, 0.16, 8, 6), poleM);
+      p.position.set(x, 4, z);
+      p.rotation.z = lean;
+      W2.root.add(p);
+      const bar = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 0.12, 0.12), poleM);
+      bar.position.set(x - lean * 7.5, 7.4, z);
+      W2.root.add(bar);
+      W2.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, 8, z + 0.2);
+      tops.push([x - lean * 7.5, z]);
+    }
+    for (let i = 0; i < tops.length - 1; i++) for (const dx of [-0.9, 0, 0.9]) {
+      const [ax, az] = tops[i], [bx, bz] = tops[i + 1], pts4 = [];
+      for (let k = 0; k <= 10; k++) {
+        const t = k / 10;
+        pts4.push(new three_module_exports.Vector3(ax + (bx - ax) * t + dx, 7.5 - Math.sin(t * Math.PI) * 1.1, az + (bz - az) * t));
+      }
+      W2.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), wireM));
+    }
+  }
+  function tent(x, z, rotY = 0) {
+    const W2 = G.world, g = new three_module_exports.Group();
+    const s = new three_module_exports.Shape();
+    s.moveTo(-2, 0);
+    s.lineTo(2, 0);
+    s.lineTo(0, 2.4);
+    s.closePath();
+    const body = new three_module_exports.Mesh(new three_module_exports.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }), tentM);
+    body.position.z = -2;
+    g.add(body);
+    const flap = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1.2, 1.6), new three_module_exports.MeshBasicMaterial({ color: 1710610 }));
+    flap.position.set(0, 0.8, 2.01);
+    g.add(flap);
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    W2.root.add(g);
+    const c = Math.abs(Math.cos(rotY)) > 0.5;
+    W2.addCollider(x - (c ? 2 : 2), 0, z - (c ? 2 : 2), x + 2, 2.2, z + 2);
+  }
+  function crateStack(x, z) {
+    const W2 = G.world, m = new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 });
+    W2.addBox(x, 0, z, 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    W2.addBox(x + 1.25, 0, z + rand(-0.2, 0.2), 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    if (Math.random() < 0.6) W2.addBox(x + 0.6, 1.2, z, 1.1, 1.1, 1.1, m, { hp: 25, debrisColor: 9071162 });
+  }
+  function roadDebris(x0, z0, x1, z1, n = 30) {
+    const W2 = G.world, dark = new three_module_exports.MeshBasicMaterial({ color: 1579034, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+    for (let i = 0; i < n; i++) {
+      const x = rand(x0, x1), z = rand(z0, z1), r = Math.random();
+      const g = r < 0.5 ? new three_module_exports.PlaneGeometry(0.25, rand(3, 9)) : new three_module_exports.CircleGeometry(rand(0.4, 1.1), 7);
+      const m = new three_module_exports.Mesh(g, dark);
+      m.rotation.set(-Math.PI / 2, 0, r < 0.5 ? rand(-0.3, 0.3) : rand(0, 6));
+      m.position.set(x, 0.04, z);
+      W2.root.add(m);
+    }
+  }
+  function flickerLights(W2, t) {
+    if (W2.flicker) for (const [i, l] of W2.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
+  }
+  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM;
+  var init_terrainkit = __esm({
+    "src/terrainkit.js"() {
+      init_core();
+      init_pixeltex();
+      hash2 = (x, y, z) => {
+        const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      rockMats = null;
+      brushTex = null;
+      barkM = new three_module_exports.MeshStandardMaterial({ color: 4864554, roughness: 1, flatShading: true });
+      poleM = new three_module_exports.MeshStandardMaterial({ color: 5918792, roughness: 0.8 });
+      metalM = new three_module_exports.MeshStandardMaterial({ color: 6974064, roughness: 0.5, metalness: 0.5 });
+      jerseyM = new three_module_exports.MeshStandardMaterial({ color: 12104358, roughness: 0.9 });
+      wireM = new three_module_exports.LineBasicMaterial({ color: 1709586 });
+      tentM = new three_module_exports.MeshStandardMaterial({ color: 5923384, roughness: 1, side: three_module_exports.DoubleSide, flatShading: true });
+    }
+  });
+
   // src/world.js
   function tex(name, fn) {
-    return TEX[name] || (TEX[name] = fn());
+    return TEX2[name] || (TEX2[name] = fn());
   }
   function windowsTex(base, win, lit, night) {
     return pxFacade(Array.isArray(base) ? "#" + base.map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("") : base, night, 0);
@@ -37288,7 +38118,7 @@ void main() {
   }
   function makeSky(k) {
     const s = SKIES[k];
-    const mat = new three_module_exports.ShaderMaterial({
+    const mat2 = new three_module_exports.ShaderMaterial({
       side: three_module_exports.BackSide,
       depthWrite: false,
       fog: false,
@@ -37304,7 +38134,7 @@ void main() {
         if(stars>0.5 && y>0.0){ vec3 q=floor(vD*300.0); float st=step(0.997,h(q)); c+=vec3(st)*0.9*smoothstep(0.0,0.3,y); }
         gl_FragColor=vec4(c,1.0); }`
     });
-    const m = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(1500, 32, 16), mat);
+    const m = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(1500, 32, 16), mat2);
     m.renderOrder = -10;
     m.frustumCulled = false;
     return m;
@@ -37573,7 +38403,7 @@ void main() {
       }
     }
   }
-  var TEX, groundTex, brickTex, metalTex, rockTex, concTex, SKIES, World, PASTELS, BUILDERS;
+  var TEX2, groundTex, brickTex, metalTex, rockTex, concTex, SKIES, World, PASTELS, BUILDERS;
   var init_world = __esm({
     "src/world.js"() {
       init_core();
@@ -37582,7 +38412,9 @@ void main() {
       init_city();
       init_pixeltex();
       init_vehicles();
-      TEX = {};
+      init_props();
+      init_terrainkit();
+      TEX2 = {};
       groundTex = (theme) => pxGround(theme);
       brickTex = () => pxBrick();
       metalTex = (tint = [70, 64, 90]) => pxMetal(tint);
@@ -37617,6 +38449,10 @@ void main() {
           this.buildBounds();
           if (!def.noPerimeter) this.buildPerimeter();
           if (def.extra) def.extra(this);
+          Tasks.run((function* (W2) {
+            yield 0.15;
+            if (G.world === W2) dressProps(W2);
+          })(this));
           this.ambientTask = Tasks.run(this.ambientWar());
         }
         dispose() {
@@ -37662,6 +38498,7 @@ void main() {
           this.sunOffset = V3(...s.sunDir).normalize().multiplyScalar(150);
         }
         updateEnv() {
+          flickerLights(this, G.time);
           this.sky.position.copy(G.camera.position);
           this.sky.material.uniforms.uTime.value = G.time;
           const p = G.player ? G.player.pos : G.camera.position;
@@ -37706,8 +38543,8 @@ void main() {
           return true;
         }
         // ----- primitive placement -----
-        addBox(x, y, z, w, h, d, mat, opts = {}) {
-          const m = new three_module_exports.Mesh(opts.geo || boxGeo(w, h, d, opts.tile || 8), mat);
+        addBox(x, y, z, w, h, d, mat2, opts = {}) {
+          const m = new three_module_exports.Mesh(opts.geo || boxGeo(w, h, d, opts.tile || 8), mat2);
           m.position.set(x, y + h / 2, z);
           m.castShadow = opts.shadow !== false;
           m.receiveShadow = true;
@@ -37743,7 +38580,7 @@ void main() {
           if (th === "base" || th === "ship") return;
           const night = this.def.sky === "night";
           const rubbleM = [new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95, flatShading: true }), new three_module_exports.MeshStandardMaterial({ color: 3814448, roughness: 1, flatShading: true })];
-          const mats = th === "city" || th === "ruins" ? [0, 1, 2, 3].map(() => cityMat(night, rng2)) : null;
+          const mats2 = th === "city" || th === "ruins" ? [0, 1, 2, 3].map(() => cityMat(night, rng2)) : null;
           const rockM = th === "wasteland" ? new three_module_exports.MeshStandardMaterial({ map: rockTex(), roughness: 1, flatShading: true }) : null;
           const cm = this.containerMats;
           const D2 = 3.5;
@@ -37756,12 +38593,12 @@ void main() {
               const x = ax ? c : sg * (S - D2 / 2), z = az ? c : sg * (S - D2 / 2);
               if (th === "harbor" && this.def.shoreZ !== void 0 && z < this.def.shoreZ + 2) continue;
               const bw = ax ? w : D2, bd = ax ? D2 : w;
-              if (mats) {
+              if (mats2) {
                 const h = R(14, 34);
-                this.addBox(x, 0, z, bw + 0.2, h, bd, mats[rng2() * 4 | 0], { tile: 4 });
+                this.addBox(x, 0, z, bw + 0.2, h, bd, mats2[rng2() * 4 | 0], { tile: 4 });
                 if (rng2() < 0.55) {
                   const h2 = R(3, 8);
-                  this.addBox(x + (ax ? R(-2, 2) : 0), h, z + (az ? R(-2, 2) : 0), ax ? w * R(0.3, 0.6) : D2, h2, az ? w * R(0.3, 0.6) : D2, mats[rng2() * 4 | 0], { tile: 4 });
+                  this.addBox(x + (ax ? R(-2, 2) : 0), h, z + (az ? R(-2, 2) : 0), ax ? w * R(0.3, 0.6) : D2, h2, az ? w * R(0.3, 0.6) : D2, mats2[rng2() * 4 | 0], { tile: 4 });
                 }
                 for (let k = 0; k < 3; k++) {
                   const r = R(0.8, 2);
@@ -38298,8 +39135,8 @@ void main() {
         },
         cityOld() {
           const S = this.S, night = this.def.sky === "night", rng2 = this.rng;
-          const mats = [];
-          for (let i = 0; i < 6; i++) mats.push(cityMat(night, rng2));
+          const mats2 = [];
+          for (let i = 0; i < 6; i++) mats2.push(cityMat(night, rng2));
           const roadMat = new three_module_exports.MeshStandardMaterial({ color: 2763824, roughness: 0.9 });
           const lineMat = new three_module_exports.MeshBasicMaterial({ color: 14207072 });
           for (let k = -S + 30; k < S; k += 40) {
@@ -38330,7 +39167,7 @@ void main() {
             const r = rng2();
             if (r < 0.22 && !edge) {
               const rad = Math.min(w, d) / 2, h = rand(6, 12);
-              const cyl = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(rad, rad, h, 24), pick(mats));
+              const cyl = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(rad, rad, h, 24), pick(mats2));
               cyl.position.set(x, h / 2, z);
               cyl.castShadow = cyl.receiveShadow = true;
               this.root.add(cyl);
@@ -38342,11 +39179,11 @@ void main() {
               this.addCollider(x - i, 0, z - i, x + i, h + rad * 0.6, z + i);
             } else if (r < 0.32) {
               const h = rand(2, 6);
-              this.addBox(x, 0, z, w, h, d, pick(mats), { tile: 8 });
+              this.addBox(x, 0, z, w, h, d, pick(mats2), { tile: 8 });
               for (let i = 0; i < 6; i++) this.addBox(x + rand(-w, w) * 0.6, 0, z + rand(-d, d) * 0.6, rand(1, 3), rand(0.6, 2), rand(1, 3), new three_module_exports.MeshStandardMaterial({ color: 7827562 }), { collide: false });
             } else {
               const h = edge ? rand(25, 50) : rand(10, 34);
-              this.addBox(x, 0, z, w, h, d, pick(mats), { tile: 8 });
+              this.addBox(x, 0, z, w, h, d, pick(mats2), { tile: 8 });
               if (rng2() < 0.5) {
                 const t = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.15, 0.15, 6), new three_module_exports.MeshStandardMaterial({ color: 8947848 }));
                 t.position.set(x, h + 3, z);
@@ -38615,7 +39452,7 @@ void main() {
     t.colorSpace = three_module_exports.SRGBColorSpace;
     return iconTexCache[type] = t;
   }
-  var isFriendly, MAXPROJ, projVS, projFS, Projectile, Proj, _o, _d, Combat, PICK, ART, artImg, ICON_PAL, ICONS, iconTexCache, Pickups;
+  var isFriendly, MAXPROJ, projVS, projFS, Projectile, Proj, _o, _d, Combat, PICK, ART2, artImg, ICON_PAL, ICONS, iconTexCache, Pickups;
   var init_combat = __esm({
     "src/combat.js"() {
       init_core();
@@ -38648,8 +39485,8 @@ void main() {
       Proj = {
         init() {
           const geo = new three_module_exports.SphereGeometry(1, 10, 8);
-          const mat = new three_module_exports.ShaderMaterial({ vertexShader: projVS, fragmentShader: projFS, transparent: true, depthWrite: false, blending: three_module_exports.AdditiveBlending });
-          this.mesh = new three_module_exports.InstancedMesh(geo, mat, MAXPROJ);
+          const mat2 = new three_module_exports.ShaderMaterial({ vertexShader: projVS, fragmentShader: projFS, transparent: true, depthWrite: false, blending: three_module_exports.AdditiveBlending });
+          this.mesh = new three_module_exports.InstancedMesh(geo, mat2, MAXPROJ);
           this.mesh.frustumCulled = false;
           this.mesh.instanceMatrix.setUsage(three_module_exports.DynamicDrawUsage);
           this.mesh.setColorAt(0, new three_module_exports.Color(1, 1, 1));
@@ -38764,15 +39601,15 @@ void main() {
             this.q.setFromUnitVectors(this.up, pr.v.clone().divideScalar(sp || 1));
             const st = 1 + Math.min(pr.stretch, sp * 0.03);
             this.s.set(pr.size, pr.size, pr.size * st);
-            const art = sn < this.spr.length && pr.size >= 0.1 ? projArt(pr) : null;
-            if (art) {
+            const art2 = sn < this.spr.length && pr.size >= 0.1 ? projArt(pr) : null;
+            if (art2) {
               const s = this.spr[sn++];
-              const tex2 = fxTex(art);
+              const tex2 = fxTex(art2);
               if (s.material.map !== tex2) {
                 s.material.map = tex2;
                 s.material.needsUpdate = true;
               }
-              const asp = tex2.userData.aspect || 1, h = pr.size * (art === "rocket" ? 2.2 : art === "orb" ? 3.2 : 3);
+              const asp = tex2.userData.aspect || 1, h = pr.size * (art2 === "rocket" ? 2.2 : art2 === "orb" ? 3.2 : 3);
               s.scale.set(h * asp, h, 1);
               s.position.copy(pr.p);
               s.visible = true;
@@ -38996,7 +39833,7 @@ void main() {
         luckybag: { color: 16765056, size: 0.45 },
         radar: { color: 6356864, size: 0.45 }
       };
-      ART = { health: "pickup_health", bigHealth: "pickup_bigHealth", ammo: "pickup_ammo", ki: "pickup_ki", armor: "pickup_armor", senzu: "pickup_senzu", bigArmor: "pickup_armor2", megaArmor: "pickup_armor3", cells: "pickup_cell", bullets: "pickup_bullets", luckybag: "pickup_luckybag", radar: "pickup_radar" };
+      ART2 = { health: "pickup_health", bigHealth: "pickup_bigHealth", ammo: "pickup_ammo", ki: "pickup_ki", armor: "pickup_armor", senzu: "pickup_senzu", bigArmor: "pickup_armor2", megaArmor: "pickup_armor3", cells: "pickup_cell", bullets: "pickup_bullets", luckybag: "pickup_luckybag", radar: "pickup_radar" };
       artImg = {};
       ICON_PAL = { k: "#120c1a", w: "#f4f0e8", g: "#b8b4b0", r: "#e03030", R: "#8a1420", G: "#3ad060", D: "#1c7a3a", y: "#ffd040", Y: "#b07818", o: "#ff9a20", O: "#c05a10", b: "#40b0ff", B: "#1860c0", c: "#a0f0ff", n: "#8a6a2a", N: "#5a4018", s: "#d04020", p: "#d8d0c0", P: "#9a9080" };
       ICONS = {
@@ -39016,9 +39853,9 @@ void main() {
           const d = PICK[type];
           const sz = d.size * 2.6;
           let mesh;
-          const artKey = type === "weapon" ? "wpick_" + opts.data : ART[type];
-          const art = artKey && artTexture(artKey, type === "weapon" ? 8 : 1, (a) => mesh.scale.set(sz * Math.max(1, a), sz * Math.min(1, 1 / a) * (type === "weapon" ? 1 : 1), 1));
-          mesh = new three_module_exports.Sprite(new three_module_exports.SpriteMaterial({ map: art || iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
+          const artKey = type === "weapon" ? "wpick_" + opts.data : ART2[type];
+          const art2 = artKey && artTexture(artKey, type === "weapon" ? 8 : 1, (a) => mesh.scale.set(sz * Math.max(1, a), sz * Math.min(1, 1 / a) * (type === "weapon" ? 1 : 1), 1));
+          mesh = new three_module_exports.Sprite(new three_module_exports.SpriteMaterial({ map: art2 || iconTex(type), alphaTest: 0.5, fog: true, toneMapped: false }));
           mesh.scale.setScalar(sz);
           mesh.position.copy(pos);
           mesh.position.y = Math.max(pos.y, 0.6);
@@ -39401,9 +40238,11 @@ void main() {
             }
           } else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
           if (this.hp <= 0) {
+            if (src === G.player) G.freeze(kind === "melee" ? 0.09 : head || dmg >= 60 ? 0.05 : 0);
             this.die(dmg, dir, src, kind);
             return;
           }
+          if (src === G.player && kind === "melee") G.freeze(0.05);
           if (!this.hero && !isFriendly(this.team) && this.hp < this.maxHp * 0.22 && !this.stagger && this.T.ai !== "civilian") {
             this.stagger = true;
             this.staggerT = 4;
@@ -39543,24 +40382,24 @@ void main() {
         afterimage() {
           const src = this.body.mesh;
           const geo = src.geometry.clone();
-          const mat = src.material.clone();
-          mat.transparent = true;
-          mat.opacity = 0.55;
-          mat.alphaTest = 0.05;
-          mat.depthWrite = false;
-          const m = new three_module_exports.Mesh(geo, mat);
+          const mat2 = src.material.clone();
+          mat2.transparent = true;
+          mat2.opacity = 0.55;
+          mat2.alphaTest = 0.05;
+          mat2.depthWrite = false;
+          const m = new three_module_exports.Mesh(geo, mat2);
           m.position.copy(this.body.group.position);
           m.rotation.copy(src.rotation);
           G.scene.add(m);
           let t = 0;
           const step = () => {
             t += G.dt || 0.016;
-            mat.opacity = 0.55 * (1 - t / 0.35);
+            mat2.opacity = 0.55 * (1 - t / 0.35);
             if (t < 0.35) requestAnimationFrame(step);
             else {
               G.scene.remove(m);
               geo.dispose();
-              mat.dispose();
+              mat2.dispose();
             }
           };
           requestAnimationFrame(step);
@@ -39838,7 +40677,8 @@ void main() {
         }
         melee(t) {
           SFX.play("melee", this.pos, 0.7);
-          creature(this.pos, this.T.vox, 0.8, "grunt");
+          if (this.canBlink && Math.random() < 0.6) shout(this.type === "saiyan" ? "saiyan" : "ffElite", "kiai", this.pos, 0.9);
+          else creature(this.pos, this.T.vox, 0.8, "grunt");
           if (t === G.player) G.player.damage(this.T.weapon.dmg * (G.difficultyDmg || 1), this.center(), V3(), this);
           else if (t.damage) t.damage(this.T.weapon.dmg, t.center ? t.center() : t.pos, null, this, "melee");
           this.fireFlash = 0.15;
@@ -40064,6 +40904,7 @@ void main() {
           const pv = FX.beamPreview(m0, m0.clone().addScaledVector(aim, len), radius, charge, 16724016);
           FX.chargeUp(() => boss.muzzle(), charge, [1, 0.4, 1], 3);
           SFX.play("beamWarn", m0, 1);
+          shout(boss.def && boss.def.sprite || "boss", "charge", boss.pos, 1.3);
           let t = 0;
           while (t < charge) {
             t += G.dt;
@@ -40084,6 +40925,7 @@ void main() {
           boss.setAnim && boss.setAnim("beam");
           const h = FX.beam(boss.muzzle(), boss.muzzle().addScaledVector(aim, len), radius, color, dur + 0.2);
           SFX.play("beam", boss.pos, 1.2);
+          shout(boss.def && boss.def.sprite || "boss", "beam", boss.pos, 1.3);
           t = 0;
           while (t < dur) {
             t += G.dt;
@@ -40744,6 +41586,12 @@ void main() {
           const e = el("div", "dmgdir");
           this.dmgDirs.appendChild(e);
           (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 });
+        },
+        shout(text, color = "#ffe040") {
+          const e = el("div", "shout", text);
+          e.style.color = color;
+          this.hud.appendChild(e);
+          setTimeout(() => e.remove(), 950);
         },
         toast(text, color = "#fff", dur = 1) {
           const e = el("div", "toast", text);
@@ -41453,6 +42301,7 @@ void main() {
             FX.sphereBlast(this.center(), 8, 16777215, 0.6);
             SFX.play("bigExplosion", this.pos, 0.6);
             creature(this.pos, this.vox, 1.2, "roar");
+            shout(this.def.sprite || "boss", "laugh", this.pos, 1.3);
             UI.toast(ph.title || `PHASE ${i + 1}`, "#ff60ff", 1.5);
             G.shake = 0.6;
             Progress && G.stats && G.stats.bossPhases++;
@@ -41519,10 +42368,12 @@ void main() {
           this.loop && this.loop.kill();
           this.clearPartMarks();
           FX.impactFrame(true);
+          G.freeze(0.3, true);
           const self2 = this;
           Tasks.run((function* () {
             self2.setAnim("death");
-            creature(self2.pos, self2.vox, 1.4, "death");
+            creature(self2.pos, self2.vox, 0.7, "death");
+            shout(self2.def.sprite || "boss", "death", self2.pos, 1.4);
             for (let i = 0; i < 8; i++) {
               const c = self2.center().add(V3(rand(-3, 3), rand(-2, 3), rand(-3, 3)));
               FX.explosion(c, rand(3, 6), { silent: i % 2 === 1 });
@@ -42050,11 +42901,11 @@ void main() {
     tex2.minFilter = three_module_exports.NearestFilter;
     tex2.generateMipmaps = false;
     tex2.colorSpace = three_module_exports.SRGBColorSpace;
-    const mat = new three_module_exports.MeshBasicMaterial({ map: tex2, transparent: true, alphaTest: 0.5, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
+    const mat2 = new three_module_exports.MeshBasicMaterial({ map: tex2, transparent: true, alphaTest: 0.5, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
     const aspect2 = meta.cw / meta.ch;
     const geo = new three_module_exports.PlaneGeometry(aspect2, 1);
     geo.translate(0, 0.5, 0);
-    const quad = new three_module_exports.Mesh(geo, mat);
+    const quad = new three_module_exports.Mesh(geo, mat2);
     quad.renderOrder = 998;
     g.add(quad);
     const glowC = VM_GLOW[id] || 16764006;
@@ -42075,7 +42926,7 @@ void main() {
       uv.needsUpdate = true;
     };
     setFrame(0);
-    g.userData = { flash, muzzle, glow: glowC, quad, mat, coil: null, ch: meta.ch, setFrame };
+    g.userData = { flash, muzzle, glow: glowC, quad, mat: mat2, coil: null, ch: meta.ch, setFrame };
     return g;
   }
   var WEAPONS, slotKey, AMMO_MAX, AMMO_PICK, VM_Z, VM_PX, VM_FLOOR, VM_GLOW, Player;
@@ -42351,6 +43202,10 @@ void main() {
             this.hp -= dmg;
             G.damageFlash = Math.min(1, G.damageFlash + dmg / 30);
             SFX.play("hurt");
+            if (dmg >= 30) {
+              G.freeze(0.05);
+              shout("kenji", "hurt");
+            }
           } else G.damageFlash = Math.min(0.5, G.damageFlash + 0.1);
           G.shake = Math.max(G.shake, 0.15);
           if (point) UI.damageDir(point);
@@ -42856,6 +43711,7 @@ void main() {
           const o = this.eyePos(), f = this.forward();
           SFX.play("melee");
           this.kick = -0.25;
+          if (Math.random() < 0.45) shout("kenji", "kiai");
           let best = null, bd = 3.2 + (this.dashT > 0 ? 1.5 : 0);
           for (const a of G.actors) {
             if (a.dead || !hostile("player", a.team)) continue;
@@ -42874,6 +43730,8 @@ void main() {
               G.shake = 0.4;
               FX.star(best.center(), 16773296, 4, 0.25);
               FX.impactFrame();
+              shout("kenji", "ha");
+              UI.shout("HAAA!");
               SFX.play("explosion", best.pos, 0.5);
               UI.toast("FINISHER", "#ffb040", 0.6);
               G.stats.finishers++;
@@ -42903,6 +43761,7 @@ void main() {
           this.ki -= 30;
           const o = this.eyePos(), f = this.forward();
           SFX.play("kiShot");
+          shout("kenji", "kiai");
           Proj.spawn({ pos: o.clone().addScaledVector(f, 0.8), vel: f.clone().multiplyScalar(28).add(V3(0, 5, 0)).add(this.vel.clone().multiplyScalar(0.5)), team: "player", dmg: 110, radius: 0.35, size: 0.35, color: 6340863, explode: 6, gravity: 18, owner: this, kind: "explosive", life: 2.5 });
         }
         kiai() {
@@ -42937,12 +43796,15 @@ void main() {
           UI.toast("\u2014 LAST LINE \u2014", "#ffe060", 1.5);
           Tasks.run((function* () {
             FX.chargeUp(() => self2.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5);
+            shout("kenji", "charge");
             yield 0.6;
             const from = self2.muzzleWorld();
             const h = FX.beam(from, from.clone().addScaledVector(self2.forward(), 120), 1.6, 6336767, 2.6);
             SFX.play("beam");
             FX.impactFrame(true);
             FX.speedLines(1.2);
+            shout("kenji", "beam");
+            UI.shout("LAST LINE!!", "#9fd8ff");
             let t = 0;
             while (t < 2.5) {
               t += G.dt;
@@ -43045,6 +43907,7 @@ void main() {
       init_world();
       init_pixeltex();
       init_core();
+      init_terrainkit();
       init_combat();
       KEYC = { red: 16724016, blue: 3838207, yellow: 16764976 };
       crackTex = () => canvasTex(128, 128, (x, w, h) => {
@@ -43207,7 +44070,7 @@ void main() {
           leafTex.magFilter = three_module_exports.NearestFilter;
           leafTex.minFilter = three_module_exports.NearestFilter;
           leafTex.generateMipmaps = false;
-          const mat = new three_module_exports.MeshStandardMaterial({ map: leafTex, metalness: 0.45, roughness: 0.55, emissive: 16777215, emissiveMap: leafTex, emissiveIntensity: 0.16 });
+          const mat2 = new three_module_exports.MeshStandardMaterial({ map: leafTex, metalness: 0.45, roughness: 0.55, emissive: 16777215, emissiveMap: leafTex, emissiveIntensity: 0.16 });
           const gw = axis === "x" ? width : thick, gd = axis === "x" ? thick : width;
           const mesh = new three_module_exports.Group();
           mesh.position.set(x, height / 2, z);
@@ -43215,7 +44078,7 @@ void main() {
           const leaves = Math.max(2, Math.round(width / Math.max(3, height * 0.7))), lw = width / leaves;
           for (let i = 0; i < leaves; i++) {
             const o = -width / 2 + lw * (i + 0.5);
-            const leaf = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? lw - 0.06 : thick, height, axis === "x" ? thick : lw - 0.06), mat);
+            const leaf = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? lw - 0.06 : thick, height, axis === "x" ? thick : lw - 0.06), mat2);
             leaf.position.set(axis === "x" ? o : 0, 0, axis === "x" ? 0 : o);
             leaf.castShadow = leaf.receiveShadow = true;
             mesh.add(leaf);
@@ -43259,6 +44122,7 @@ void main() {
           lintel.position.set(x, height + 1, z);
           W2.root.add(lintel);
           const c = W2.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
+          c.noDecor = true;
           let openK = 0, warnT = 0;
           if (opts.startOpen) {
             W2.colliders.splice(W2.colliders.indexOf(c), 1);
@@ -43624,6 +44488,7 @@ void main() {
           mesh.position.set(x, ph / 2, z);
           W2.root.add(mesh);
           const c = W2.addCollider(x - (axis === "x" ? pw / 2 : 0.25), 0, z - (axis === "x" ? 0.25 : pw / 2), x + (axis === "x" ? pw / 2 : 0.25), ph, z + (axis === "x" ? 0.25 : pw / 2));
+          c.noDecor = true;
           const behind = V3(x + (axis === "x" ? 0 : (opts.dir || 1) * 2), 0, z + (axis === "x" ? (opts.dir || 1) * 2 : 0));
           const it = {
             done: false,
@@ -43747,13 +44612,14 @@ void main() {
           return new three_module_exports.MeshStandardMaterial(Object.assign({ map: metalTex(tint), roughness: 0.6, metalness: 0.4 }, o));
         },
         // axis-aligned solid from corners
-        box(x0, z0, x1, z1, h, mat, o = {}) {
-          return G.world.addBox((x0 + x1) / 2, o.y || 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), mat, Object.assign({ tile: 4 }, o));
+        box(x0, z0, x1, z1, h, mat2, o = {}) {
+          return G.world.addBox((x0 + x1) / 2, o.y || 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), mat2, Object.assign({ tile: 4 }, o));
         },
         // canyon / cliff wall: rock box + boulder silhouette on top
         cliff(x0, z0, x1, z1, h, opts = {}) {
           const W2 = G.world, m = this.rock();
           this.box(x0, z0, x1, z1, h, m, { tile: 6 });
+          if (!opts.plain) queueCliff(x0, z0, x1, z1, h, m);
           const bm = W2.boulderMat || m;
           const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
           const n = Math.ceil(len / 5);
@@ -43842,6 +44708,7 @@ void main() {
           mesh.add(stripe);
           stripe.position.y = 0.2;
           const c = W2.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
+          c.noDecor = true;
           let y = y0, target = y0, waitT = 0;
           const it = {
             done: false,
@@ -43944,6 +44811,7 @@ void main() {
           mesh.castShadow = mesh.receiveShadow = true;
           W2.root.add(mesh);
           const c = W2.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+          c.noDecor = true;
           return { mesh, *fall(dir = V3(0, 0, 1)) {
             SFX.play("distantBoom", mesh.position, 1);
             FX.teleCircle && FX.teleCircle(V3(x + dir.x * h * 0.5, 0, z + dir.z * h * 0.5), Math.max(w, d) * 0.6, 2, 16728096);
@@ -44592,6 +45460,28 @@ void main() {
     L.secret(V3(14, 8.4, -42), 2.2, () => {
       L.pickups([["bigArmor", 14, 9.4, -42], ["ammo", 15, 9.4, -41]]);
     });
+    for (const [z, lit] of [[100, 1], [78, 0], [40, 1], [18, 0], [-14, 1], [-48, 0], [-80, 1]]) {
+      lampPost(-8.2, z, Math.PI / 2, !!lit);
+      lampPost(8.2, z + 11, -Math.PI / 2, !lit && z > -60);
+    }
+    telephoneLine(18.5, -100, 100);
+    [[-10, -33], [10, -37], [-10, 8], [11, 3], [-9, 63], [10, 58], [-15, 90], [16, -60]].forEach(([x, z], i) => fireBarrel(x, z, i % 2 === 0));
+    jersey(-8.6, 86, 0, 3);
+    jersey(8.6, 70, 0, 2);
+    jersey(-8.6, -8, 0, 2);
+    jersey(8.6, -54, 0, 3);
+    jersey(-4, -90, Math.PI / 2 + 0.3, 2);
+    tent(-16, 18, Math.PI / 2);
+    tent(-16, 30, Math.PI / 2 + 0.2);
+    tent(17, 74, -Math.PI / 2);
+    tent(-16, 76, Math.PI / 2);
+    for (const [x, z] of [[-16, 10], [15, 14], [-17, 66], [16, 82], [-15, -40], [16, -26]]) crateStack(x, z);
+    roadDebris(-6.5, -108, 6.5, 108, 70);
+    for (let i = 0; i < 40; i++) {
+      const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-105, 105);
+      if (W2.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
+    }
+    for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W2.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
     return { tanks, sealed: () => sealed };
   }
   function apartments() {
@@ -44822,6 +45712,7 @@ void main() {
       init_combat();
       init_level();
       init_vehicles();
+      init_terrainkit();
       L = Level;
       pts = (...a) => a.map(([x, z]) => V3(x, 0, z));
       M2 = {
@@ -44856,7 +45747,7 @@ void main() {
           c.objective("Hold Line A");
           c.music("war", 0.9);
           let artZone = () => V3(rand(-18, 18), 0, rand(-60, -40));
-          const art = Tasks.run((function* () {
+          const art2 = Tasks.run((function* () {
             yield 8;
             while (true) {
               yield rand(2.5, 5);
@@ -44925,7 +45816,7 @@ void main() {
           })());
           yield* c.reach(V3(0, 0, 58), 10, "LINE C");
           yield* c.waves([{ at: V3(0, 0, 22), types: ["ffSoldier", "ffHeavy", "ffElite"], n: 9, drop: true }]);
-          art.kill();
+          art2.kill();
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(0, 9, 62), V3(0, 9, 56), V3(0, 2, 20), V3(0, 3, 26), 2.5);
             yield* c2.say("kragg", "HAHAHA! Earth soldiers hiding on a bridge! I've flattened forty planets. You'll make a nice forty-first.");
@@ -45592,7 +46483,7 @@ void main() {
             yield* c2.say("kenji", "Over the top. Just like the old war films.");
             yield* c2.say("quarro", "Those films skip the part where most people don't make it back. Use the craters. GO!");
           });
-          let art = Tasks.run((function* () {
+          let art2 = Tasks.run((function* () {
             while (true) {
               yield rand(2.5, 5);
               G.world.artillery(c.P.pos.clone().add(V3(rand(-20, 20), 0, rand(-25, 10))), 5, 1.7, 45);
@@ -45643,7 +46534,7 @@ void main() {
           tarra.hero = true;
           c.music("hope", 1);
           yield* c.waitClear(60, 2);
-          art.kill();
+          art2.kill();
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(0, 4, 20), V3(0, 6, 14), V3(0, 30, -60), V3(0, 50, -60), 3);
             yield* c2.say("tarra", "That light... an artificial moon! Gorrath, you coward \u2014 the Frieza Force mercenary. He's going to\u2014");
@@ -45853,7 +46744,7 @@ void main() {
   }
   function layoutM10() {
     const W2 = G.world;
-    const mats = [15261904, 14214382, 15653584, 14739672].map((c) => L3.mat(c, { roughness: 0.7 }));
+    const mats2 = [15261904, 14214382, 15653584, 14739672].map((c) => L3.mat(c, { roughness: 0.7 }));
     const T = [
       [20, -20, V3(0, 0, 1)],
       [-20, -20, V3(0, 0, 1)],
@@ -45863,7 +46754,7 @@ void main() {
       [-20, -60, V3(-1, 0, 0)],
       [20, 60, V3(0, 0, -1)],
       [-20, 60, V3(0, 0, -1)]
-    ].map(([x, z, d], i) => ({ b: L3.collapse(x, z, 16, 16, 26 + i % 3 * 3, { mat: mats[i % 4] }), d }));
+    ].map(([x, z, d], i) => ({ b: L3.collapse(x, z, 16, 16, 26 + i % 3 * 3, { mat: mats2[i % 4] }), d }));
     for (const x of [-10, 10]) L3.blockade(x, 88, 8, "x", 2, "sandbag");
     L3.sign("EVACUATION \u2014 NORTH CITY SPACEPORT", V3(0, 5, 92), "#60ff90", 1.6);
     L3.pickups([["ammo", -4, 1, 30], ["ammo", 4, 1, 30], ["health", 0, 1, 34], ["weapon", 0, 1, 27, "minigun"], ["ammo", 0, 1, -30], ["health", -30, 1, 0], ["health", 30, 1, 0]]);
@@ -46944,6 +47835,10 @@ void main() {
         let dt = Math.min(0.05, (now3 - lastFrame) / 1e3);
         lastFrame = now3;
         if (G.state === "paused") dt = 0;
+        if (G.hitStop > 0) {
+          G.hitStop -= dt;
+          dt *= 0.05;
+        }
         dt *= G.timeScale;
         G.dt = dt;
         G.time += dt;
@@ -47418,10 +48313,10 @@ void main() {
               return;
             }
             if (!G.player) return;
-            const txt = $2("objective").innerText.replace(/\n/g, " | ");
-            if (txt.split(" | ")[0] !== H.last) {
-              H.last = txt.split(" | ")[0];
-              H.log.push(t + "s " + txt);
+            const txt2 = $2("objective").innerText.replace(/\n/g, " | ");
+            if (txt2.split(" | ")[0] !== H.last) {
+              H.last = txt2.split(" | ")[0];
+              H.log.push(t + "s " + txt2);
             }
             G.timeScale = G.state === "cutscene" ? 4 : o.speed || 2;
             G.player.maxHp = G.player.hp = 99999;

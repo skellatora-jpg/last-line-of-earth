@@ -136,6 +136,9 @@ export const UI = {
   weaponChanged(id) { const e = $('wname'); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); },
   hitMarker(head, kill) { this.hitT = kill ? 0.35 : 0.15; this.hitm.className = kill ? 'kill' : head ? 'head' : ''; },
   damageDir(p) { const e = el('div', 'dmgdir'); this.dmgDirs.appendChild(e); (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 }); },
+  shout(text, color = '#ffe040') { // anime shout lettering that slams in near the crosshair
+    const e = el('div', 'shout', text); e.style.color = color; this.hud.appendChild(e); setTimeout(() => e.remove(), 950);
+  },
   toast(text, color = '#fff', dur = 1) {
     const e = el('div', 'toast', text); e.style.color = color; this.toasts.appendChild(e); setTimeout(() => e.classList.add('out'), dur * 1000); setTimeout(() => e.remove(), dur * 1000 + 400);
     while (this.toasts.children.length > 5) this.toasts.firstChild.remove();

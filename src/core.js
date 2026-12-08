@@ -30,6 +30,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const tmpV = [V3(), V3(), V3(), V3(), V3(), V3()];
+// hit stop: a few frames of near-frozen time on heavy impacts (real seconds; rate-limited so automatic fire never stutters)
+G.hitStop = 0; G.lastStop = -9;
+G.freeze = (s, force = false) => { if (!(s > 0)) return; const t = performance.now() / 1000; if (!force && t - G.lastStop < 0.3) return; G.lastStop = t; G.hitStop = Math.max(G.hitStop, s); };
 export function seeded(seed) {
   let s = seed >>> 0 || 1;
   return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; };
