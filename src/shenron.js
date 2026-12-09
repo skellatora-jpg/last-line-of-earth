@@ -36,12 +36,14 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
 .shs.rise .dw { animation:sh-rise 3.2s cubic-bezier(.2,.7,.2,1) forwards; }
 .shs .dw img { width:100%; height:100%; filter:drop-shadow(0 0 22px rgba(90,255,140,.75)) drop-shadow(0 0 4px #dfffe0); animation:sh-float 5s ease-in-out infinite alternate; }
 .shs.grant .dw img { animation:sh-float 5s ease-in-out infinite alternate, sh-glow .35s linear infinite alternate; }
-.shs.gone .dw { transition:opacity 1.6s, transform 1.6s; opacity:0; transform:translateX(-50%) translateY(-30vh) scale(1.25); }
+.shs.gone .dw { transition:opacity 1.1s, transform 1.1s, filter 1.1s; opacity:0; filter:brightness(4) saturate(0); transform:translateX(-50%) scale(1.12); }
 .shs .bolt { position:absolute; inset:0; background:#eaffea; opacity:0; pointer-events:none; }
 .shs .bolt.go { animation:sh-bolt .9s ease-out; }
 .shs .balls { position:absolute; left:30%; bottom:9vh; width:0; height:0; }
 .shs .balls img { position:absolute; width:46px; height:46px; margin:-23px; image-rendering:pixelated; filter:drop-shadow(0 0 10px #ffb020); animation:db-beat .5s ease-in-out infinite alternate; will-change:transform; }
-.shs.up .beam { animation:sh-up 2.1s ease-out forwards; }
+.shs.up .beam { opacity:0; transition:opacity .5s; }
+.shs canvas.sky { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.shs .balls img { z-index:3; }
 .shs .say { position:absolute; left:50%; top:5%; transform:translateX(-50%); width:min(860px,92vw); text-align:center; font-size:22px; letter-spacing:3px; line-height:1.35; color:#c8ffd2; text-shadow:0 0 14px #2f8, 2px 2px 0 #021; min-height:2.7em; }
 .shs .wishes { position:absolute; right:3%; top:50%; transform:translateY(-46%); width:min(400px,44vw); display:flex; flex-direction:column; gap:9px; opacity:0; pointer-events:none; transition:opacity .8s; }
 .shs.ask .wishes { opacity:1; pointer-events:auto; }
@@ -51,7 +53,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
 @keyframes sh-in { from { opacity:0; } } @keyframes sh-fade { 0% { opacity:1; } 100% { opacity:0; } } @keyframes sh-cloud { to { transform:translate(6%, 3%) scale(1.12); } }
 @keyframes sh-up { 0% { transform:scaleY(0) scaleX(1.6); opacity:1; } 30% { transform:scaleY(1) scaleX(1.6); opacity:1; } 75% { transform:scaleY(1) scaleX(1.2); opacity:1; } 100% { transform:scaleY(1) scaleX(.1); opacity:0; } }
 @keyframes sh-beam { 0% { transform:scaleY(0); opacity:1; } 35% { transform:scaleY(1); opacity:1; } 100% { transform:scaleY(1) scaleX(.25); opacity:.35; } }
-@keyframes sh-rise { 0% { clip-path:inset(100% -20% -20% -20%); transform:translateX(-50%) translateY(18vh) scale(.82); } 100% { clip-path:inset(-20% -20% -20% -20%); transform:translateX(-50%) translateY(0) scale(1); } }
+@keyframes sh-rise { 0% { clip-path:inset(100% -20% -20% -20%); transform:translateX(-50%) translateY(26vh) scale(.6) rotate(-10deg); filter:brightness(4) saturate(0); } 55% { filter:brightness(2.2) saturate(.4); } 80% { transform:translateX(-50%) translateY(-2vh) scale(1.05) rotate(2deg); } 100% { clip-path:inset(-20% -20% -20% -20%); transform:translateX(-50%) translateY(0) scale(1) rotate(0); filter:none; } }
 @keyframes sh-float { from { transform:translateY(-1.2vh) rotate(-1.2deg); } to { transform:translateY(1.2vh) rotate(1.2deg); } }
 @keyframes sh-glow { to { filter:drop-shadow(0 0 46px #fff7b0) drop-shadow(0 0 10px #fff) brightness(1.35); } } @keyframes sh-bolt { 0% { opacity:.95; } 12% { opacity:.15; } 20% { opacity:.8; } 100% { opacity:0; } }
 @media (max-height:520px) { .shs .say { font-size:15px; top:3%; } .shs .wishes { gap:5px; width:46vw; } .shs .wishes button { padding:5px 12px; min-height:0 !important; } .shs .wishes button b { font-size:14px; } .shs .wishes button span { font-size:11px; } .shs .balls img { width:30px; height:30px; margin:-15px; } }
@@ -84,7 +86,7 @@ export function summon(done) {
   if (have() < 7) return; style(); Audio.init();
   Music.play('final', 0.3); document.body.classList.add('shenron');
   const cur = G.save.wish;
-  UI.openMenu(`<div class="shs"><div class="beam"></div><div class="dw"><img src="${DRAGON}" alt=""></div><canvas class="drg" width="640" height="360"></canvas><div class="bolt"></div>
+  UI.openMenu(`<div class="shs"><div class="beam"></div><div class="dw"><img src="${DRAGON}" alt=""></div><canvas class="sky"></canvas><canvas class="drg" width="640" height="360"></canvas><div class="bolt"></div>
     <div class="balls">${[1, 2, 3, 4, 5, 6, 7].map(i => `<img src="${ballURL(i)}">`).join('')}</div>
     <div class="say"></div>
     <div class="wishes">${WISHES.map(w => `<button class="wish${cur === w.id ? ' cur' : ''}" data-id="${w.id}"><b>${w.name}</b><i>${w.tag}${cur === w.id ? ' · IN FORCE NOW' : ''}</i><span>${w.desc}</span></button>`).join('')}
@@ -95,35 +97,56 @@ export function summon(done) {
       let t0 = performance.now(), last = t0, phase = 0, riseT = 0, typed = '', target = '', tt = 0, closed = false;
       const speak = s => { target = s; typed = ''; tt = 0; };
       const flash = () => { white.classList.remove('go'); void white.offsetWidth; white.classList.add('go'); };
-      const strike = () => { bolt(c, 640, 360); cv.classList.remove('go'); void cv.offsetWidth; cv.classList.add('go'); };
+      const sky = root.querySelector('canvas.sky'), k2 = sky.getContext('2d');
+      const strike = (loud) => { if (loud) SFX.play('thunder', null, loud); bolt(c, 640, 360); cv.classList.remove('go'); void cv.offsetWidth; cv.classList.add('go'); };
+      const later2 = (ms, fn) => setTimeout(() => root.isConnected && fn(), ms);
       const leave = wished => { if (closed) return; closed = true; document.body.classList.remove('shenron'); done(wished); };
-      SFX.play('dragonBall'); speak('The seven Dragon Balls answer one another…');
+      SFX.play('ballsSwirl'); speak('The seven Dragon Balls answer one another…');
       const frame = now => {
         if (!root.isConnected) return; requestAnimationFrame(frame);
         const t = (now - t0) / 1000, dt = Math.min(0.1, (now - last) / 1000); last = now;
-        if (phase === 0 && t > 2.2) { phase = 1; flash(); strike(); SFX.play('saiyanArrive'); speak(''); root.classList.add('rise'); }
-        if (phase === 1) { riseT += dt; if (Math.random() < dt * 1.6) strike(); if (riseT >= 3.3) { phase = 2; flash(); speak('I AM THE ETERNAL DRAGON. YOU HAVE GATHERED THE SEVEN DRAGON BALLS. SPEAK YOUR WISH — I SHALL GRANT ONE.'); setTimeout(() => root.isConnected && phase === 2 && root.classList.add('ask'), 2600); } }
-        if (phase >= 2 && phase < 4 && Math.random() < dt * 0.35) strike();
+        if (phase === 0 && t > 2.2) { phase = 1; flash(); strike(1); SFX.play('dragonRise'); speak(''); root.classList.add('rise'); }
+        if (phase === 1) { riseT += dt; if (Math.random() < dt * 1.6) strike(Math.random() < 0.4 ? 0.5 : 0); if (riseT >= 3.3) { phase = 2; flash(); strike(0.8); SFX.play('dragonVoice'); speak('I AM THE ETERNAL DRAGON. YOU HAVE GATHERED THE SEVEN DRAGON BALLS. SPEAK YOUR WISH — I SHALL GRANT ONE.'); setTimeout(() => root.isConnected && phase === 2 && root.classList.add('ask'), 2600); } }
+        if (phase >= 2 && phase < 4 && Math.random() < dt * 0.35) strike(Math.random() < 0.5 ? 0.35 : 0);
         // the seven balls: they swirl faster and tighter until the dragon comes, circle slowly while it speaks, then
         // gather, climb the sky in a beam of light and burst apart in seven directions at once
         const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), H = innerHeight;
         let rx = 96, ry = 24, cy = 0, out = 0;
         if (phase === 0) { const k = sm(t / 2.2); spin += dt * (1.5 + k * 13); rx = 150 - 110 * k; ry = 46 - 34 * k; }
         else if (phase < 4) { const k = sm(riseT / 1.2); spin += dt * (14.5 - 13.7 * k); rx = 40 + 56 * k; ry = 12 + 12 * k; }
-        else { endT += dt; const g = sm(endT / 0.7), up = sm((endT - 0.7) / 1.1); spin += dt * (0.8 + g * 12); rx = 96 - 78 * g; ry = 24 - 14 * g; cy = -up * H * 0.62;
-          if (endT > 0.5 && !root.classList.contains('up')) { root.classList.add('up'); SFX.play('saiyanArrive'); }
-          if (endT > 2.0) { if (!burst) { burst = true; flash(); strike(); SFX.play('dragonBall'); } out = (endT - 2.0) * Math.max(innerWidth, H) * 1.5; } }
+        // the ending, seen from the ground: the balls gather, then climb far into the sky inside a beam of light, shrinking
+        // with distance (the beam narrows to a point with them), and from that height burst apart in seven directions
+        let scale = 1, cx = 0;
+        const W = innerWidth, bx = W * 0.30, by = H * 0.91, vy = H * 0.07;   // where the balls rest, and the point far above
+        if (phase === 4) { endT += dt; const g = sm(endT / 0.7), k = Math.min(1, Math.max(0, (endT - 0.7) / 2.4)), dist = k * k * (3 - 2 * k) * 13; // distance flown
+          scale = 1 / (1 + dist); cy = (vy - by) * (1 - scale) / (1 - 1 / 14); spin += dt * (0.8 + g * 12); rx = (96 - 70 * g) * scale; ry = (24 - 12 * g) * scale;
+          if (endT > 0.6 && !root.classList.contains('up')) { root.classList.add('up'); SFX.play('ballsRise'); }
+          if (endT > 3.3) { if (!burst) { burst = true; flash(); strike(0.6); SFX.play('ballsScatter'); } out = (endT - 3.3) * Math.max(W, H) * 1.25; } }
+        // the sky canvas: the beam (behind the balls, never brighter than they are) and the streaks of the scattering balls
+        if (sky.width !== W || sky.height !== H) { sky.width = W; sky.height = H; }
+        k2.clearRect(0, 0, W, H);
+        if (phase === 4 && endT > 0.6) {
+          const topY = by + cy, grow = sm((endT - 0.6) / 0.5), fade = 1 - sm((endT - 3.3) / 0.7), w0 = Math.min(W, H) * 0.075 * grow * (0.6 + 0.4 * fade), w1 = Math.max(1, w0 * scale);
+          if (fade > 0) { const gr = k2.createLinearGradient(0, H, 0, topY); gr.addColorStop(0, `rgba(255,236,150,${0.42 * fade})`); gr.addColorStop(0.6, `rgba(170,255,180,${0.3 * fade})`); gr.addColorStop(1, `rgba(235,255,235,${0.55 * fade})`);
+            k2.fillStyle = gr; k2.beginPath(); k2.moveTo(bx - w0, H); k2.lineTo(bx + w0, H); k2.lineTo(bx + w1, topY); k2.lineTo(bx - w1, topY); k2.fill();
+            k2.fillStyle = `rgba(255,255,255,${0.35 * fade})`; k2.beginPath(); k2.moveTo(bx - w0 * 0.25, H); k2.lineTo(bx + w0 * 0.25, H); k2.lineTo(bx + w1 * 0.25, topY); k2.lineTo(bx - w1 * 0.25, topY); k2.fill(); }
+          if (out) { const al = Math.max(0, 1 - (endT - 3.3) / 0.9); k2.lineCap = 'round'; k2.lineWidth = 2.5; k2.shadowColor = '#ffc040'; k2.shadowBlur = 10;
+            for (let i = 0; i < 7; i++) { const d = -Math.PI / 2 + i * Math.PI * 2 / 7; const gs = k2.createLinearGradient(bx + Math.cos(d) * out * 0.45, topY + Math.sin(d) * out * 0.45, bx + Math.cos(d) * out, topY + Math.sin(d) * out); gs.addColorStop(0, 'rgba(255,200,80,0)'); gs.addColorStop(1, `rgba(255,225,130,${al})`);
+              k2.strokeStyle = gs; k2.beginPath(); k2.moveTo(bx + Math.cos(d) * out * 0.45, topY + Math.sin(d) * out * 0.45); k2.lineTo(bx + Math.cos(d) * out, topY + Math.sin(d) * out); k2.stroke(); }
+            k2.shadowBlur = 0; scale = Math.min(0.3, scale + (endT - 3.3) * 0.25); }
+        }
         ballEls.forEach((im, i) => { const a = spin + i * Math.PI * 2 / 7, d = -Math.PI / 2 + i * Math.PI * 2 / 7;
-          im.style.transform = out ? `translate(${(Math.cos(d) * out).toFixed(1)}px, ${(cy + Math.sin(d) * out).toFixed(1)}px)` : `translate(${(Math.cos(a) * rx).toFixed(1)}px, ${(cy + Math.sin(a) * ry).toFixed(1)}px)`; im.style.zIndex = Math.sin(a) > 0 ? 2 : 0; });
+          const x = out ? Math.cos(d) * out : Math.cos(a) * rx, y = cy + (out ? Math.sin(d) * out : Math.sin(a) * ry);
+          im.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`; im.style.zIndex = Math.sin(a) > 0 ? 4 : 3; });
         if (typed.length < target.length) { tt += dt; while (tt > 0.028 && typed.length < target.length) { tt -= 0.028; typed += target[typed.length]; } say.textContent = typed; } else if (say.textContent !== target) say.textContent = target;
       };
       requestAnimationFrame(frame);
       const grant = id => {
-        if (phase !== 2) return; phase = 3; root.classList.remove('ask'); root.classList.add('grant'); flash(); strike(); SFX.play('levelUp');
+        if (phase !== 2) return; phase = 3; root.classList.remove('ask'); root.classList.add('grant'); flash(); strike(0.7); SFX.play('wishGranted'); later2(700, () => SFX.play('dragonVoice'));
         const w = WISHES.find(x => x.id === id); Progress.makeWish(id);
         speak(w ? `${w.name}. IT IS DONE. YOUR WISH HAS BEEN GRANTED. FAREWELL.` : 'THEN IT IS UNDONE. FAREWELL.');
-        setTimeout(() => { phase = 4; root.classList.add('gone'); }, 3000); // the dragon fades, then the balls leave
-        setTimeout(() => leave(w || null), 6000);
+        setTimeout(() => { phase = 4; root.classList.add('gone'); speak(''); }, 3000); // the dragon fades, then the balls leave
+        setTimeout(() => leave(w || null), 7400);
       };
       el.querySelectorAll('.wish').forEach(b => b.onclick = () => grant(b.dataset.id));
       el.querySelector('#b_leave').onclick = () => leave(undefined);

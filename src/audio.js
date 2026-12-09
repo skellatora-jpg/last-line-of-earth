@@ -180,6 +180,14 @@ export const SFX = {
   podFall(p, v = 1) { if (throttle('podf', 180)) return; vib(osc('sine', 2400, 500, 1.0, 0.1 * v, p, 0.15), 14, 40); noise(1.0, 0.3 * v, p, 'bandpass', 3000, 600, 2, 0.3); },
   // flight burst: the whoosh of a fighter kicking off into the air
   takeoff(p, v = 1) { noise(0.5, 0.6 * v, p, 'bandpass', 300, 3600, 1.4, 0.02); osc('sine', 90, 45, 0.3, 0.5 * v, p); vib(osc('sine', 500, 1500, 0.4, 0.06 * v, p, 0.05), 30, 60); },
+  // the summoning scene (all synthesized here)
+  ballsSwirl(p, v = 1) { vib(osc('sine', 260, 1500, 2.2, 0.09 * v, null, 0.6), 9, 30); osc('triangle', 130, 750, 2.2, 0.06 * v, null, 0.8); noise(2.2, 0.25 * v, null, 'bandpass', 500, 5000, 2, 1.2); [0, 1, 2, 3, 4, 5, 6].forEach(i => later(300 + i * 250, () => osc('sine', 880 * Math.pow(1.122, i), 890 * Math.pow(1.122, i), 0.35, 0.08 * v))); },
+  thunder(p, v = 1) { noise(0.12, 0.9 * v, null, 'highpass', 1800, 900, 0.7, 0.002); noise(1.9, 0.85 * v, null, 'lowpass', 1400, 70, 0.8, 0.01); rumble(1.8, 0.5 * v, null, 90, 40, 11, 0.8, 0.02); },
+  dragonRise(p, v = 1) { rumble(3.4, 0.55 * v, null, 45, 110, 14, 0.7, 0.5); vib(osc('sawtooth', 48, 96, 3.3, 0.16 * v, null, 0.9), 6, 5); noise(3.3, 0.5 * v, null, 'lowpass', 200, 2600, 1, 1.6); osc('sine', 196, 392, 3.2, 0.07 * v, null, 1.2); },
+  dragonVoice(p, v = 1) { [0, 420, 900].forEach((ms, i) => later(ms, () => { vib(osc('sawtooth', 82 - i * 9, 58 - i * 6, 0.55, 0.2 * v, null, 0.05), 23, 9); noise(0.5, 0.22 * v, null, 'lowpass', 420, 160, 2, 0.04); })); },
+  wishGranted(p, v = 1) { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => later(i * 110, () => { osc('sine', f, f * 1.005, 1.4, 0.12 * v, null, 0.02); osc('triangle', f * 2, f * 2.01, 0.9, 0.04 * v, null, 0.02); })); noise(1.6, 0.2 * v, null, 'highpass', 3000, 9000, 0.7, 0.3); },
+  ballsRise(p, v = 1) { vib(osc('sine', 180, 3200, 2.6, 0.11 * v, null, 0.5), 12, 40); osc('sawtooth', 90, 900, 2.6, 0.05 * v, null, 0.9); noise(2.6, 0.45 * v, null, 'bandpass', 300, 7000, 1.5, 0.8); },
+  ballsScatter(p, v = 1) { noise(0.9, 0.7 * v, null, 'highpass', 600, 6000, 0.7, 0.004); osc('sine', 2400, 300, 0.9, 0.1 * v); [0, 1, 2, 3, 4, 5, 6].forEach(i => later(i * 28, () => osc('sine', 1568 * Math.pow(1.06, i), 3200 + i * 200, 0.7, 0.07 * v))); },
   saiyanArrive(p, v = 1) { noise(2.5, 0.9 * v, null, 'lowpass', 300, 3000, 1, 1.5); setTimeout(() => SFX.bigExplosion(null, 0.9), 2400); },
   roarGiant(p, v = 1) { creature(p, 'giant', v); },
 };
