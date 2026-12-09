@@ -1,3 +1,4 @@
+
 # Dragon Ball: Last Line of Earth — a fan fiction FPS
 
 Unofficial, non-commercial fan game. Original characters and story set alongside Dragon Ball events.
@@ -52,6 +53,9 @@ Mission 1 has been rebuilt as a hand-authored route, following what classic and 
   1. Blender (headless) renders a toon-shaded 3D base: 8 directions (5 rendered, the rest mirrored) × 20 animation frames (`tools/sprites/build_sprites.py`).
   2. A local AI repaint in ComfyUI turns each frame into Dragon Ball-style pixel art (`tools/sprites/ai_sprites.py`, `ai_batch.sh`). It uses Animagine XL 3.1, the pixel-art-xl LoRA and xinsir ControlNet Union (canny) guided by the Blender render. Each character gets a fixed seed and a shared palette so frames stay consistent.
 - `node tools/build.js` prefers finished AI atlases (`assets/sprites_ai/*.done`) over the Blender ones. Add `--partial-ai` to include atlases that are still in progress.
+<img width="1920" height="1080" alt="3_boss_warning" src="https://github.com/user-attachments/assets/357eba96-ee2f-473c-8237-85e0094fcf02" /><img width="1920" height="1080" alt="1_battle" src="https://github.com/user-attachments/assets/d6697e02-5749-4a46-acc4-db60eb0d4559" />
+<img width="1920" height="1080" alt="4_eternal_dragon" src="https://github.com/user-attachments/assets/b717a026-1faf-4c07-9388-d778d33e682c" />
+<img width="1277" height="748" alt="5_bonus_space_battle" src="https://github.com/user-attachments/assets/dec20e4a-24f7-4ddb-a269-f27c6ab9a71b" />
 
 ## Dev console
 - `DBG.start('m7')` jumps to a mission.
