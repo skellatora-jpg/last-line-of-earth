@@ -271,17 +271,22 @@ def hands2():
     json.dump(meta, open(os.path.join(wdir, 'weapons.json'), 'w'), indent=1)
     print('built hands2')
 
-def hands3():
+def hands4():
+    # fourth hands sheet (same grid as the third): its first row replaces the ki-blast frames
+    hands3('saiyan_hands4', {'kiHands': [84]})
+
+
+def hands3(sheet='saiyan_hands3', rows=None):
     # third hands sheet (8 framed cells per row, 152x154 inside the frames): the ki blasts (one hand throws at a time),
     # the Kamehameha charge and the Kamehameha itself. kameHands = charge (frames 0-7) then the beam (8-15).
     xs = [25 + i * 163 for i in range(8)]; W, H = 152, 154
-    rows = {'restHands': [84], 'kameHands': [330, 576]}  # row 1 is kept only for its open-hands and smoking-hands frames: the ki blasts themselves use sheet 2 (hands apart, the shots stay visible)
+    rows = rows or {'restHands': [84], 'kameHands': [330, 576]}  # row 1 is kept only for its open-hands and smoking-hands frames: the ki blasts themselves use sheet 2 (hands apart, the shots stay visible)
     wdir = os.path.join(ROOT, 'assets', 'weapons_user'); meta = json.load(open(os.path.join(wdir, 'weapons.json')))
     for key, tops in rows.items():
         frames = []
         for y in tops:
             for x in xs:
-                f = cut('saiyan_hands3', (x + 2, y + 2, x + W - 1, y + H), thr=30, open_edges='tlr', min_blob=40, const_bg=True).resize((W, H), Image.LANCZOS)
+                f = cut(sheet, (x + 2, y + 2, x + W - 1, y + H), thr=30, open_edges='tlr', min_blob=40, const_bg=True).resize((W, H), Image.LANCZOS)
                 px = np.asarray(f).copy(); lab, nl = ndimage.label(px[..., 3] > 90)  # the cells' grid leaves a faint haze: keep soft edges only near the drawing
                 big = np.isin(lab, [j + 1 for j, c in enumerate(ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1))) if c >= 60])
                 near = ndimage.binary_dilation(big, iterations=5)
@@ -290,7 +295,7 @@ def hands3():
         for i, f in enumerate(frames): strip.paste(f, (i * W, 0))
         strip.save(os.path.join(wdir, key + '.png'), optimize=True)
         meta[key] = {'cw': W, 'ch': H, 'n': n, 'muzzle': [W / 2, H * 0.3]}
-        if DEBUG: contact(frames, os.path.join(DEBUG, key + '3.png'))
+        if DEBUG: contact(frames, os.path.join(DEBUG, key + sheet[-1] + '.png'))
     json.dump(meta, open(os.path.join(wdir, 'weapons.json'), 'w'), indent=1)
     print('built hands3')
 
@@ -319,4 +324,5 @@ if __name__ == '__main__':
     if 'hands' in args: hands()
     if 'hands' in args or 'hands2' in args: hands2()
     if 'hands3' in args: hands3()
+    if 'hands4' in args: hands4()
     if 'face' in args: face()
