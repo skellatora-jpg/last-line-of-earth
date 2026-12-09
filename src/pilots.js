@@ -8,7 +8,7 @@ import { FX } from './fx.js';
 import { SFX, shout } from './audio.js';
 import { Proj, Combat, hostile } from './combat.js';
 import { UI } from './ui.js';
-import { Player, buildViewmodel, VM_Z } from './player.js';
+import { Player, buildViewmodel, VM_Z, VM_FLOOR } from './player.js';
 
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 // camera-space point → world
@@ -265,9 +265,9 @@ export class SaiyanPlayer extends Player {
     if (this.act === 'bombThrow') return ['bombHands', 7];
     if (this.act === 'punch') return ['punchHands', (this.punchN % 2) * 3 + Math.min(2, Math.floor((0.3 - this.actT) / 0.3 * 4))]; // right, then left
     const since = t - this.lastShot;
-    if (since < 0.09) return ['kiHands', (this.shotN % 4)];
-    if (since < 1.2) return ['kiHands', 4 + (this.shotN % 2) * 2 + Math.floor(t * 6) % 2]; // a fresh orb glowing in the hand
-    return ['bombHands', 0];
+    // ki blasts: every frame shows both hands apart with one of them firing (even frames = left hand, odd = right; shots alternate)
+    if (since < 0.17) return ['kiHands', (this.shotN % 2) + 2 * ((this.shotN >> 1) % 4)];
+    return ['kameHands', 7]; // open hands at rest, same art as the blasts
   }
   updateCamera(dt) {
     const cam = G.camera; const S = G.settings;
@@ -285,7 +285,9 @@ export class SaiyanPlayer extends Player {
     const swayX = clamp(-Input.mdx * 0.0006, -0.05, 0.05), swayY = clamp(Input.mdy * 0.0006, -0.05, 0.05);
     this.vmSway = this.vmSway || V3(); this.vmSway.x = damp(this.vmSway.x, swayX, 10, dt); this.vmSway.y = damp(this.vmSway.y, swayY, 10, dt);
     const bob = Math.sin(G.time * 2) * 0.006;
-    vm.position.set(this.vmSway.x * 1.2, -half + bob + this.vmSway.y * 1.2 - this.kick * 0.3 - (strip === 'punchHands' ? 0.02 : 0), VM_Z);
+    // the ki-blast frames (and the open hands at rest) end at the wrists: stand them on the HUD's bottom panel like the guns, not behind it
+    const lift = strip === 'kiHands' || (strip === 'kameHands' && fr === 7 && !this.act) ? VM_FLOOR * scr * 0.9 : 0;
+    vm.position.set(this.vmSway.x * 1.2, -half + lift + bob + this.vmSway.y * 1.2 - this.kick * 0.3 - (strip === 'punchHands' ? 0.02 : 0), VM_Z);
     vm.rotation.set(0, 0, -this.vmSway.x);
     vm.userData.mat.color.setRGB(this.rage > 0 ? 1.35 : 1, this.rage > 0 ? 1.2 : 1, this.rage > 0 ? 0.75 : 1);
     if (this.rage > 0 && Math.random() < 0.5) { const p = camPoint(rand(-0.9, 0.9), rand(-0.6, -0.2), -1.2); FX.add.emit(p.x, p.y, p.z, 0, 1.5, 0, 0.4, 0.12, 0, 1, 0.85, 0.3, 1); }

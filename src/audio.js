@@ -21,7 +21,7 @@ export const Audio = {
   },
   applyVolumes() {
     if (!ctx) return; const s = G.settings || {};
-    master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8; sfxBus.gain.value = s.sfx ?? 0.8; musicBus.gain.value = (s.music ?? 0.5) * 0.55; voiceBus.gain.value = s.voice ?? 0.7;
+    master.gain.value = /[?&]mute=1/.test(location.search) ? 0 : s.master ?? 0.8; sfxBus.gain.value = (s.sfx ?? 0.8) * (this.sfxScale ?? 1); musicBus.gain.value = (s.music ?? 0.5) * 0.55; voiceBus.gain.value = s.voice ?? 0.7;
   },
 };
 

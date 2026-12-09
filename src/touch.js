@@ -69,6 +69,10 @@ export const TouchUI = {
       @media (orientation:portrait) { body.touch #t_rotate { display:flex; } }
       body.touch #menu .panel { zoom:var(--mz, 1); max-height:calc(94vh / var(--mz, 1)); max-width:calc(94vw / var(--mz, 1)); } body.touch #menu .panel.wide { width:min(1000px, calc(94vw / var(--mz, 1))); }
       body.touch #menu button, body.touch #menu select { min-height:48px; } body.touch #menu .panel:not(.wide) { min-width:min(760px, calc(94vw / var(--mz, 1))); } body.touch #menu .col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      body.touch #radio { left:4.5%; top:31%; bottom:auto; width:min(280px, 30vw); padding:5px 9px 5px 5px; gap:7px; opacity:.9; }
+      body.touch #radio img { width:34px; height:34px; } body.touch #radio .sp { font-size:11px; } body.touch #radio .tx { font-size:12px; line-height:1.25; }
+      body.touch #banner .bt { font-size:40px; } body.touch #banner .bs { font-size:13px; letter-spacing:1px; white-space:normal; padding:0 9vw; text-shadow:0 1px 3px #000; }
+      body.touch #hud #toasts, body.touch #hud.boss #toasts { top:31%; right:auto; left:52%; transform:translateX(-50%); align-items:center; width:30vw; } body.touch .toast { font-size:13px; white-space:normal; text-align:center; border-right:0; padding:2px 10px; background:rgba(11,10,18,.6); }
       body.touch #skiphint { right:auto; left:50%; transform:translateX(-50%); bottom:6vh; font-size:3vh; }`;
     document.head.appendChild(st);
     const el = this.el = document.createElement('div'); el.id = 'touch';

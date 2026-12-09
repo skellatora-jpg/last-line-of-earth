@@ -17,6 +17,7 @@ import { LightPool } from './lights.js';
 import { Batch } from './batch.js';
 import { initApkBanner } from './apkbanner.js';
 import { TouchUI } from './touch.js';
+import { titleLogoHTML, startTitleLogo } from './titlelogo.js';
 import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -85,8 +86,8 @@ function loop(now) {
   } else if (G.state !== 'paused') {
     if (G.player && G.player.vmRoot) G.player.vmRoot.visible = false;
     // title / menus: orbiting camera over the war-torn backdrop
-    titleT += dt; Tasks.update(dt); FX.update(dt);
-    const c = G.camera; c.position.set(Math.sin(titleT * 0.05) * 60, 14 + Math.sin(titleT * 0.13) * 3, Math.cos(titleT * 0.05) * 60); c.lookAt(0, 8, 0); c.fov = 70; c.updateProjectionMatrix();
+    titleT += dt; Tasks.update(dt); if (titleWorld) { updateActors(dt); Proj.update(dt); } FX.update(dt);
+    const c = G.camera; c.position.set(Math.sin(titleT * 0.04) * 27, 5.5 + Math.sin(titleT * 0.13) * 1.2, Math.cos(titleT * 0.04) * 27); c.lookAt(0, 3, 0); c.fov = 60; // low and close: the battle on the flat fills the frame c.updateProjectionMatrix();
     if (G.world) G.world.updateEnv();
   }
   G.damageFlash = Math.max(0, G.damageFlash - dt * 1.5); G.healFlash = Math.max(0, G.healFlash - dt * 1.5);
@@ -107,13 +108,38 @@ function teardown() {
 }
 function buildTitleWorld() {
   teardown();
-  G.world = titleWorld = new World({ theme: 'wasteland', sky: 'war', seed: 77, size: 90, war: 1, clear: [{ x: 0, z: 0, r: 25 }] });
+  G.world = titleWorld = new World({ theme: 'wasteland', sky: 'war', seed: 77, size: 90, war: 1, clear: [{ x: 0, z: 0, r: 40 }] });
   Tasks.run((function* () { while (true) { yield rand(5, 9); G.world.beamClash(V3(rand(-200, -120), rand(40, 90), rand(-300, -200)), V3(rand(120, 200), rand(40, 90), rand(-300, -200)), rand(3, 5), [1, 0.85, 0.3], [0.7, 0.3, 1], false); } })());
+  titleBattle();
+}
+// The war itself, on the ground under the title: Red Ribbon armour, a gunship and infantry hold the west of the flat while the
+// Frieza Force keeps coming from the east. These are the game's own units fighting with their own AI; each side is topped
+// up from its own edge, so the fight never ends while a menu is open.
+const TITLE_ARMY = [
+  { side: -1, units: [['rrTank', 1], ['rrHeli', 1], ['rrRobot', 1], ['rrBazooka', 1], ['rrTrooper', 5]] },
+  { side: 1, units: [['ffHeavy', 2], ['ffElite', 2], ['saibaman', 2], ['ffSoldier', 7]] }];
+function titleBattle() {
+  Audio.sfxScale = 0.3; Audio.applyVolumes(); // gunfire under the menu music, not over it
+  const put = (type, side, far) => {
+    const p = G.world.randomOpenPoint(side * (far ? rand(21, 25) : rand(7, 19)), rand(-17, 17), 0.5, 3);
+    const a = spawnActor(type, p, { yaw: side < 0 ? -Math.PI / 2 : Math.PI / 2 }); a.titleSide = side; a.titleType = type; a.aware = true; return a;
+  };
+  for (const A of TITLE_ARMY) for (const [type, n] of A.units) for (let i = 0; i < n; i++) put(type, A.side, false);
+  Tasks.run((function* () {
+    while (true) {
+      yield 1.2;
+      for (const A of TITLE_ARMY) for (const [type, n] of A.units) {
+        if (G.actors.filter(a => !a.dead && a.titleType === type).length < n) { put(type, A.side, true); break; } // one reinforcement per side per beat
+      }
+      // nobody in sight: close on the middle of the field instead of standing about
+      for (const a of G.actors) if (!a.dead && !a.target && a.titleSide && Math.abs(a.pos.x) > 6) a.goal = V3(-a.titleSide * 4, 0, a.pos.z * 0.6);
+    }
+  })());
 }
 
 function startMission(m, opts = {}) {
   if (TEST.god) setTimeout(() => { if (G.player) G.player.maxHp = G.player.hp = 99999; }, 300);
-  Audio.init(); UI.closeMenu(); teardown();
+  Audio.init(); UI.closeMenu(); teardown(); Audio.sfxScale = 1; Audio.applyVolumes();
   G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1; G.pickupFloat = !!m.player;
   Progress.applyDifficulty();
   G.world = new World(m.world); Level.reset();
@@ -183,10 +209,10 @@ function missionComplete_reopen() { G.state = 'debrief'; const [m] = G._lastDebr
 function titleScreen() {
   G.state = 'title'; Music.stop();
   UI.openMenu(`<div class="title">
-    <div class="logo"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div><div class="star">★</div></div>
+    ${titleLogoHTML()}
     <div class="press">CLICK TO BEGIN</div>
     <div class="fanfic">An unofficial, non-commercial <b>fan fiction</b> game. Dragon Ball is created by Akira Toriyama; all related names and concepts belong to their respective owners.<br>This project is not affiliated with or endorsed by them. Original characters and story.</div></div>`,
-    el => { el.querySelector('.title').onclick = () => { Audio.init(); Audio.applyVolumes(); SFX.play('uiOk'); Music.play('menu', 0.5); mainMenu(); }; });
+    el => { startTitleLogo(el); el.querySelector('.title').onclick = () => { Audio.init(); Audio.applyVolumes(); SFX.play('uiOk'); Music.play('menu', 0.5); mainMenu(); }; });
 }
 function mainMenu() {
   G.state = 'menu'; Music.play('menu', 0.45); // one menu theme for every menu screen

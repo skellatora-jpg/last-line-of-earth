@@ -246,8 +246,9 @@ def hands2():
     # second hands sheet (168x155 cells, no margin): replaces the Kamehameha (arms reach the frame bottom)
     # and the punch (frames 1-3 right hand, 4-6 left hand: punches alternate).
     xs = [i * 168 for i in range(9)]
-    rows = {'kameHands': (222, 377), 'punchHands': (600, 755)}
-    counts = {'kameHands': 8, 'punchHands': 6}
+    # the ki-blast row too: every frame shows both hands apart, one of them firing (1,3,5,7 left hand; 2,4,6,8 right)
+    rows = {'kiHands': (33, 188), 'kameHands': (222, 377), 'punchHands': (600, 755)}
+    counts = {'kiHands': 8, 'kameHands': 8, 'punchHands': 6}
     wdir = os.path.join(ROOT, 'assets', 'weapons_user'); meta = json.load(open(os.path.join(wdir, 'weapons.json')))
     cw, ch = meta['kiHands']['cw'], meta['kiHands']['ch']
     for key, (ya, yb) in rows.items():
@@ -257,6 +258,11 @@ def hands2():
             saiyan2_clean(xs[i], ya)
             f = cut('saiyan_hands2', (x0, ya + 3, x1, yb), thr=30, open_edges='tlr', min_blob=40, const_bg=True).resize((cw, ch), Image.LANCZOS)
             frames.append(f)
+        if key == 'kiHands':  # this row's backdrop grid leaves a faint haze: keep soft edges only next to the solid drawing
+            for i, f in enumerate(frames):
+                px = np.asarray(f).copy(); lab, nl = ndimage.label(px[..., 3] > 90); big = np.isin(lab, [j + 1 for j, c in enumerate(ndimage.sum(np.ones_like(lab), lab, range(1, nl + 1))) if c >= 60])
+                near = ndimage.binary_dilation(big, iterations=4)
+                px[..., 3] = np.where(near, px[..., 3], 0); px[..., 3][px[..., 3] < 28] = 0; frames[i] = Image.fromarray(px)
         strip = Image.new('RGBA', (cw * n, ch))
         for i, f in enumerate(frames): strip.paste(f, (i * cw, 0))
         strip.save(os.path.join(wdir, key + '.png'), optimize=True)
