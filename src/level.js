@@ -10,7 +10,8 @@ import { podMesh, crater } from './city.js';
 import { brickTex, metalTex, rockTex } from './world.js';
 import { pxConcrete, pxTileFloor } from './pixeltex.js';
 import { Tasks } from './core.js';
-import { queueCliff, sandbagWall, rubbleWall } from './terrainkit.js';
+import { queueCliff, sandbagWall, rubbleWall, heapBase } from './terrainkit.js';
+import { wreckBlock, twallBlock } from './roadblocks.js';
 import { Pickups } from './combat.js';
 import { Dress } from './dress.js';
 
@@ -242,18 +243,21 @@ export const Level = {
     this.items.push(it); return it;
   },
   // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
-  blockade(x, z, len, axis, h = 4.5, style = 'rubble', fill = false) {
+  blockade(x, z, len, axis, h = 4.5, style = 'rubble', fill = false, tint = null) {
     const W = G.world; if (!fill) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
     const conc = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 }), burnt = new THREE.MeshStandardMaterial({ color: 0x2c2826, roughness: 1, flatShading: true });
     const sand = new THREE.MeshStandardMaterial({ color: 0xb09868, roughness: 1 });
     const n = Math.ceil(len / 2.2);
     if (style === 'sandbag') sandbagWall(x, z, len, axis, 6, 2);
-    else if (style === 'rubble' || style === 'rock') rubbleWall(x, z, len, axis, h, style === 'rock');
+    else if (style === 'rubble' || style === 'rock') rubbleWall(x, z, len, axis, h, style === 'rock', tint);
+    else if (style === 'wreck') wreckBlock(x, z, len, axis, h);   // bus and truck pile-up
+    else if (style === 'twall') twallBlock(x, z, len, axis, h);   // Red Ribbon blast wall
     else for (let i = 0; i < n; i++) {
       const t = -len / 2 + (i + 0.5) * len / n; const px = axis === 'x' ? x + t : x, pz = axis === 'x' ? z : z + t;
       for (let l = 0; l < Math.ceil(h / 1.6); l++) { const s = rand(0.9, 1.6); const rb = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), Math.random() < 0.4 ? burnt : conc); rb.position.set(px + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz + rand(-0.6, 0.6)); rb.rotation.set(rand(0, 3), rand(0, 3), 0); rb.castShadow = true; W.root.add(rb); }
     }
-    const hh = style === 'sandbag' ? 1.5 : h, hw = style === 'sandbag' ? 0.6 : 1.2;
+    // the collider reaches out to the toe of a heap, so you stop at its foot instead of wading into it
+    const hh = style === 'sandbag' ? 1.5 : h, hw = style === 'sandbag' || style === 'twall' ? 0.6 : style === 'wreck' ? 1.5 : style === 'rubble' || style === 'rock' ? Math.max(1.2, heapBase(h) * 0.75) : 1.2;
     if (axis === 'x') W.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw); else W.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
   },
   // a barricade that can be blown open later in the mission: everything it builds is recorded so open() takes away exactly

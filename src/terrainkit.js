@@ -2,7 +2,7 @@
 // roadside / camp set pieces (lamp posts with real lights, burning barrels, jersey barriers, telephone lines, tents,
 // dry brush, dead trees) so open levels read as places rather than corridors.
 import { THREE, G, rand, pick, V3, Tasks } from './core.js';
-import { pxCrate } from './pixeltex.js';
+import { pxCrate, pxConcrete, pxRock } from './pixeltex.js';
 
 const hash = (x, y, z) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return s - Math.floor(s); };
 // a box whose vertices are pushed around by a position hash (shared corners move together, so no cracks)
@@ -253,36 +253,72 @@ export function sandbagArc(x, z, r, a0, a1) { // half ring of sandbags on a crat
 
 // ---- rubble barricade: an uneven heap with slabs, spill-out debris on both sides, rebar and dust ----
 const rebarM = new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: 0.7, metalness: 0.5 });
-export function rubbleWall(x, z, len, axis, h, natural = false) {
+// half-width of a heap's footprint for a given height: a wide toe, so the sides slope instead of standing upright
+export const heapBase = h => Math.min(3.2, Math.max(1.5, h * 0.5));
+// cross-section of a heap as [distance from the ridge / base, height / crest]: gentle toe, steeper shoulder, rounded top
+const PROF = [[0.95, 0], [0.62, 0.42], [0.3, 0.78], [0, 0.95]];
+const _unit = new THREE.BoxGeometry(1, 1, 1), winM = new THREE.MeshStandardMaterial({ color: 0x1a222c, roughness: 0.3, metalness: 0.4 });
+// A collapsed-building heap: one solid mound of compacted debris, with the big pieces of the building lying on it
+// (broken floor slabs, lengths of facade with their window openings, snapped columns) and only a handful of loose
+// blocks at its foot. `natural` makes it a rock slide instead: the same mound with boulders on it.
+export function rubbleWall(x, z, len, axis, h, natural = false, tint = null) {
   const W = G.world, ax = axis === 'x', at = (t, o) => ax ? [x + t, z + o] : [x + o, z + t];
   // each heap gets a palette: grey office concrete, red brick, pale plaster, or fire-blackened
-  const [cc, dc] = natural ? [0x9a6a4a, 0x5a3a2a] : pick([[0x8e8a82, 0x3a3532], [0x8e8a82, 0x3a3532], [0xa0604a, 0x4a2a22], [0xc0b8a8, 0x6a6258], [0x625e58, 0x221e1c]]);
-  const concM = new THREE.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new THREE.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
-  const chunks = [], slabs = [];
-  // core: columns of uneven height (a heap, not a hedge)
-  const cols = Math.ceil(len / 1.1);
-  for (let i = 0; i < cols; i++) {
-    const t = -len / 2 + (i + 0.5) * len / cols, ch = h * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + x * 0.3))) * rand(0.85, 1.1);
-    for (let y = 0; y < ch; y += rand(0.7, 1.1)) { const s = rand(0.55, 1.15) * (1 - y / (ch + 2) * 0.4); chunks.push([t + rand(-0.5, 0.5), y + s * 0.35, rand(-0.6, 0.6), s]); }
-    if (Math.random() < 0.45) slabs.push([t + rand(-0.4, 0.4), rand(0.4, ch * 0.8), rand(-0.5, 0.5), rand(1.6, 2.6), rand(0.18, 0.3), rand(0.9, 1.5)]);
+  const [cc, dc] = tint ? tint : natural ? [0x9a6a4a, 0x5a3a2a] : pick([[0x8e8a82, 0x3a3532], [0x8e8a82, 0x3a3532], [0xa0604a, 0x4a2a22], [0xc0b8a8, 0x6a6258], [0x625e58, 0x221e1c]]);
+  const tex = natural ? pxRock() : pxConcrete('#b4b0a8');
+  const pieceM = new THREE.MeshStandardMaterial({ map: tex, color: cc, roughness: 0.95 }), darkM = new THREE.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
+  const B = heapBase(h), sc = Math.min(1, Math.max(0.4, h / 4.5)); // low heaps get proportionally smaller pieces
+  const glassM = tint && tint[2] ? new THREE.MeshStandardMaterial({ color: tint[2], metalness: 0.5, roughness: 0.2, emissive: 0x0a1424 }) : winM;
+  const halfW = (y, ch) => { const k = Math.min(0.95, Math.max(0, y / ch)); for (let i = 0; i < 3; i++) if (k <= PROF[i + 1][1]) { const f = (k - PROF[i][1]) / (PROF[i + 1][1] - PROF[i][1]); return B * (PROF[i][0] + (PROF[i + 1][0] - PROF[i][0]) * f); } return 0; };
+  // ridge line: an uneven crest that wanders a little off the centre line
+  const st = Math.max(2, Math.ceil(len / 1.5)), crest = [], mid = [];
+  for (let i = 0; i <= st; i++) { crest.push(Math.max(0.6, h * (0.62 + 0.38 * Math.abs(Math.sin(i * 1.7 + x * 0.3))) * rand(0.9, 1.05))); mid.push(Math.sin(i * 0.9 + z * 0.2) * B * 0.14); }
+  const crestAt = t => { const f = Math.min(st - 0.001, Math.max(0, (t + len / 2) / len * st)), i = f | 0, k = f - i; return [crest[i] * (1 - k) + crest[i + 1] * k, mid[i] * (1 - k) + mid[i + 1] * k]; };
+  // the mound itself: faceted, textured, solid
+  { const rings = [];
+    for (let i = 0; i <= st; i++) { const t = -len / 2 + i * len / st, c = crest[i], m = mid[i], r = [];
+      for (let k = -3; k <= 3; k++) { const [fo, fy] = PROF[3 - Math.abs(k)], edge = Math.abs(k) === 3, j = edge ? 1 : rand(0.88, 1.12); r.push([t + (edge || i === 0 || i === st ? 0 : rand(-0.3, 0.3)), c * fy * j, m * fy + Math.sign(k) * B * fo * (edge ? rand(0.9, 1.1) : j), t * 0.3, (k + 3) * 0.45]); }
+      rings.push(r); }
+    const pos = [], uv = [], V = v => { const [px, pz] = at(v[0], v[2]); pos.push(px, v[1], pz); uv.push(v[3], v[4]); };
+    for (let i = 0; i < st; i++) { const a = rings[i], b = rings[i + 1]; for (let k = 0; k < 6; k++) { V(a[k]); V(a[k + 1]); V(b[k]); V(b[k]); V(a[k + 1]); V(b[k + 1]); } }
+    for (const a of [rings[0], rings[st]]) for (let k = 1; k < 6; k++) { V(a[0]); V(a[k]); V(a[k + 1]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    const body = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, color: new THREE.Color(cc).lerp(new THREE.Color(dc), 0.45), roughness: 1, side: THREE.DoubleSide }));
+    body.castShadow = body.receiveShadow = true; W.root.add(body); }
+  // a spot on the slope: along the heap, which side, how far up
+  const spot = (lo, hi) => { const t = rand(-len / 2 + 0.6, len / 2 - 0.6), [ch, m] = crestAt(t), y = rand(lo, hi) * ch, side = Math.random() < 0.5 ? -1 : 1; return { t, y, side, off: m * (y / ch) + side * halfW(y, ch) }; };
+  const o = new THREE.Object3D(), col = new THREE.Color(); o.rotation.order = 'YXZ';
+  // lay a flat piece (w wide, hh tall, th thick) against the slope, leaning back on the heap by `lean` from upright
+  const leanAt = (sp, lean, yaw, roll, out = 0.2) => { const [px, pz] = at(sp.t, sp.off + sp.side * out); o.position.set(px, sp.y, pz); o.rotation.set(-sp.side * lean, (ax ? 0 : Math.PI / 2) + yaw, roll); };
+  const inst = (list, material, geo = _unit) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, material, list.length); list.forEach((f, k) => { f(); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const v = rand(0.8, 1.08); m.setColorAt(k, col.setRGB(v, v, v * rand(0.96, 1.02))); }); m.castShadow = m.receiveShadow = true; W.root.add(m); };
+  const flat = [], blocks = [];
+  if (!natural) {
+    // broken floor slabs leaning on the slopes, a few lying flat where they slid off
+    for (let k = 0; k < Math.round(len / 2.2); k++) flat.push(() => { const sp = spot(0.2, 0.62); leanAt(sp, rand(0.75, 1.15), rand(-0.4, 0.4), rand(-0.2, 0.2), 0.25); o.scale.set(rand(2.2, 4.2) * sc, rand(2, 3.4) * sc, rand(0.24, 0.36)); });
+    for (let k = 0; k < Math.round(len / 4.5); k++) flat.push(() => { const side = Math.random() < 0.5 ? -1 : 1, [px, pz] = at(rand(-len / 2, len / 2), side * rand(B + 0.3, B + 2.2)); o.position.set(px, 0.14, pz); o.rotation.set(Math.PI / 2 + rand(-0.08, 0.08), rand(0, 3), rand(-0.08, 0.08)); o.scale.set(rand(1.4, 2.6), rand(1.2, 2.2), rand(0.2, 0.3)); });
+    // snapped columns
+    for (let k = 0; k < Math.round(len / 5); k++) flat.push(() => { const sp = spot(0.3, 0.7); leanAt(sp, rand(0.5, 1.25), rand(-0.9, 0.9), rand(-0.3, 0.3), 0.3); o.scale.set(0.5, rand(2.6, 4.6) * sc, 0.5); });
+    inst(flat, pieceM);
+    // lengths of facade, window openings and all
+    for (let k = 0; k < (h < 3 ? 0 : Math.max(len > 6 ? 1 : 0, Math.round(len / 7))); k++) {
+      const g = new THREE.Group(), w = rand(2.8, 3.9), hh = rand(2.1, 2.8), n = w > 3.3 ? 2 : 1; const pn = new THREE.Mesh(_unit, pieceM); pn.scale.set(w, hh, 0.28); g.add(pn);
+      for (let i = 0; i < n; i++) { const win = new THREE.Mesh(_unit, glassM); win.scale.set(0.95, 1.15, 0.31); win.position.set((i - (n - 1) / 2) * 1.6, 0.1, 0); g.add(win); }
+      const sp = spot(0.15, 0.45); leanAt(sp, rand(0.55, 0.95), rand(-0.3, 0.3), rand(-0.3, 0.3), 0.35); g.position.copy(o.position); g.rotation.order = 'YXZ'; g.rotation.copy(o.rotation);
+      g.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); W.root.add(g);
+    }
   }
-  // spill-out: smaller pieces fanning out on both sides, thinning with distance
-  const spill = Math.round(len * 3.2);
-  for (let k = 0; k < spill; k++) { const side = Math.random() < 0.5 ? -1 : 1, d = 1.0 + Math.pow(Math.random(), 1.6) * 4.2, s = rand(0.12, 0.6) * (1.2 - d / 6); chunks.push([rand(-len / 2 - 1, len / 2 + 1), s * 0.3, side * d, Math.max(0.1, s)]); }
-  for (let k = 0; k < Math.round(len / 3); k++) { const side = Math.random() < 0.5 ? -1 : 1; slabs.push([rand(-len / 2, len / 2), 0.08, side * rand(1.3, 3.2), rand(1, 2), rand(0.12, 0.22), rand(0.7, 1.3), true]); }
-  const geo = new THREE.DodecahedronGeometry(1, 0), o = new THREE.Object3D(), col = new THREE.Color();
-  const lightC = chunks.filter(() => true);
-  const mk = (list, material) => { const m = new THREE.InstancedMesh(geo, material, list.length); list.forEach(([t, y, off, s], k) => { const [px, pz] = at(t, off); o.position.set(px, y, pz); o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); o.scale.set(s * rand(0.8, 1.25), s * rand(0.55, 0.9), s * rand(0.8, 1.25)); o.updateMatrix(); m.setMatrixAt(k, o.matrix); const v = rand(0.8, 1.1); m.setColorAt(k, col.setRGB(v, v, v * rand(0.95, 1.02))); }); m.castShadow = true; m.receiveShadow = true; W.root.add(m); };
-  mk(lightC.filter((_, k) => k % 3 !== 0), concM); mk(lightC.filter((_, k) => k % 3 === 0), darkM);
-  const slabGeo = new THREE.BoxGeometry(1, 1, 1), sm = new THREE.InstancedMesh(slabGeo, concM, slabs.length);
-  slabs.forEach(([t, y, off, w, th, d, flat], k) => { const [px, pz] = at(t, off); o.position.set(px, y, pz); o.rotation.set(flat ? rand(-0.15, 0.15) : rand(-0.6, 0.6), rand(0, 3), flat ? rand(-0.15, 0.15) : rand(-0.9, 0.9)); o.scale.set(w, th, d); o.updateMatrix(); sm.setMatrixAt(k, o.matrix); });
-  sm.castShadow = true; W.root.add(sm);
+  // loose blocks: a few on the slopes, a thin scatter past the toe (a rock slide gets more, and bigger)
+  const geo = new THREE.DodecahedronGeometry(1, 0); o.rotation.order = 'XYZ';
+  const onSlope = Math.round(len * (natural ? 2.2 : 0.8)), spill = Math.round(len * (natural ? 1.4 : 1.0));
+  for (let k = 0; k < onSlope; k++) blocks.push(() => { const sp = spot(0, 0.9), sz = natural ? rand(0.8, 1.9) * (1 - sp.y / (h * 1.6)) : rand(0.45, 1.0); const [px, pz] = at(sp.t, sp.off); o.position.set(px, sp.y + sz * 0.2, pz); o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); o.scale.set(sz * rand(0.8, 1.25), sz * rand(0.55, 0.9), sz * rand(0.8, 1.25)); });
+  for (let k = 0; k < spill; k++) blocks.push(() => { const side = Math.random() < 0.5 ? -1 : 1, d = B * 0.95 + Math.pow(Math.random(), 1.6) * 3.4, sz = Math.max(0.12, rand(0.15, 0.6) * (1.2 - (d - B) / 5)), [px, pz] = at(rand(-len / 2 - 0.5, len / 2 + 0.5), side * d); o.position.set(px, sz * 0.3, pz); o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); o.scale.set(sz * rand(0.8, 1.25), sz * rand(0.55, 0.9), sz * rand(0.8, 1.25)); });
+  inst(blocks.filter((_, k) => k % 3 !== 0), natural ? pieceM : new THREE.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), geo); inst(blocks.filter((_, k) => k % 3 === 0), darkM, geo);
   // twisted rebar poking out of the heap
-  for (let k = 0; k < Math.round(len / 2.5); k++) { const [px, pz] = at(rand(-len / 2, len / 2), rand(-0.6, 0.6)); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM); r.position.set(px, rand(h * 0.4, h * 0.8), pz); r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1)); W.root.add(r); }
+  if (!natural) for (let k = 0; k < Math.round(len / 3); k++) { const sp = spot(0.3, 0.8), [px, pz] = at(sp.t, sp.off * 0.8); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM); r.position.set(px, sp.y + 0.4, pz); r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1)); W.root.add(r); }
   // dust stain under the spill
-  const dust = new THREE.Mesh(new THREE.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new THREE.MeshBasicMaterial({ color: 0x6a645c, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const dw = B * 2 + 7, dust = new THREE.Mesh(new THREE.PlaneGeometry(ax ? len + 4 : dw, ax ? dw : len + 4), new THREE.MeshBasicMaterial({ color: 0x6a645c, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   dust.rotation.x = -Math.PI / 2; dust.position.set(x, 0.03, z); W.root.add(dust);
-  if (!natural) rubbleJunk(x, z, len, axis, h, at);
+  if (!natural && h >= 2.5) rubbleJunk(x, z, len, axis, h * 0.85, at);
 }
 // Man-made wreckage mixed into a rubble heap so it reads as a fallen building rather than a rock pile:
 // steel I-beams jutting out at angles, bent pipes, broken window frames with glass, AC units, tyres, a toppled sign.

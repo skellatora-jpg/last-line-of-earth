@@ -1,6 +1,6 @@
 // Textured vehicles: civilian cars (box body + cab, wheels), tank wrecks and armour, built from pixeltex art.
 import { THREE, rand } from './core.js';
-import { pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxTire, pxRim, pxArmor, pxTracks } from './pixeltex.js';
+import { pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxTire, pxRim, pxArmor, pxTracks, pxBusSide, pxBusEnd, pxBusTop, pxCargoSide, pxCabSide } from './pixeltex.js';
 
 const MATS = {};
 function carMats(hex, wreck) {
@@ -22,6 +22,35 @@ export function buildCar(color, wreck = false) {
     const w = new THREE.Mesh(wg, [m.tire, m.rim, m.rim]); w.position.set(x, 0.38, z); if (wreck && Math.random() < 0.3) { w.position.y = 0.2; w.rotation.x = rand(-0.4, 0.4); } g.add(w);
   }
   if (wreck) { g.rotation.z = rand(-0.08, 0.08); body.rotation.x = rand(-0.05, 0.05); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+const under = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 1 });
+function wheels(g, m, list, r, wreck) {
+  const wg = new THREE.CylinderGeometry(r, r, 0.34, 14); wg.rotateZ(Math.PI / 2);
+  for (const [x, z] of list) { if (wreck && Math.random() < 0.15) continue; const w = new THREE.Mesh(wg, [m.tire, m.rim, m.rim]); w.position.set(x, r, z); if (wreck && Math.random() < 0.3) { w.position.y = r * 0.6; w.rotation.x = rand(-0.3, 0.3); } g.add(w); }
+}
+// city bus about 2.6 x 3.2 x 10.4 m, origin on the ground, nose toward +z. wreck: smashed glass, soot, sagging on its axles
+export function buildBus(color = 0xe8b020, wreck = false) {
+  const g = new THREE.Group(), hex = hexStr(color), k = 'bus' + hex + wreck;
+  const m = MATS[k] || (MATS[k] = (() => { const M = t => new THREE.MeshStandardMaterial({ map: t, roughness: wreck ? 0.9 : 0.5, metalness: 0.2 }); const side = M(pxBusSide(hex, wreck)); return { body: [side, side, M(pxBusTop(hex, wreck)), under, M(pxBusEnd(hex, wreck, true)), M(pxBusEnd(hex, wreck, false))], tire: new THREE.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new THREE.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) }; })());
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.75, 10.4), m.body); body.position.y = 0.42 + 1.375; g.add(body);
+  wheels(g, m, [[-1.16, 3.3], [1.16, 3.3], [-1.16, -3.1], [1.16, -3.1]], 0.5, wreck);
+  if (wreck) { g.rotation.z = rand(-0.04, 0.04); body.rotation.x = rand(-0.012, 0.012); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+// box truck about 2.6 x 3.7 x 7.2 m, origin on the ground, cab toward +z
+export function buildTruck(color = 0xd8d0c0, wreck = false) {
+  const g = new THREE.Group(), hex = hexStr(color), k = 'truck' + hex + wreck;
+  const m = MATS[k] || (MATS[k] = (() => { const M = t => new THREE.MeshStandardMaterial({ map: t, roughness: wreck ? 0.9 : 0.55, metalness: 0.2 }); const cs = M(pxCabSide('#b8342a', wreck)), cg = M(pxCargoSide(hex, wreck)), plain = new THREE.MeshStandardMaterial({ color: wreck ? 0x4a4644 : 0xa8a49c, roughness: 0.9 }), cabTop = new THREE.MeshStandardMaterial({ color: wreck ? 0x5a2a24 : 0xb8342a, roughness: 0.8 });
+    return { cab: [cs, cs, cabTop, under, M(pxBusEnd('#b8342a', wreck, true)), cabTop], cargo: [cg, cg, plain, under, plain, M(pxCargoSide(hex, wreck))], tire: new THREE.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new THREE.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) }; })());
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.35, 7), under); chassis.position.y = 0.72; g.add(chassis);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.15, 2), m.cab); cab.position.set(0, 0.6 + 1.075, 2.6); g.add(cab);
+  const cargo = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.85, 5), m.cargo); cargo.position.set(0, 0.88 + 1.425, -1.05); g.add(cargo);
+  wheels(g, m, [[-1.14, 2.6], [1.14, 2.6], [-1.14, -1.7], [1.14, -1.7], [-1.14, -2.85], [1.14, -2.85]], 0.5, wreck);
+  if (wreck) { g.rotation.z = rand(-0.04, 0.04); cargo.rotation.z = rand(-0.03, 0.03); cab.rotation.x = rand(-0.03, 0.03); }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }

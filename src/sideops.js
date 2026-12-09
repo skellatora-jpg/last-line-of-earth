@@ -135,7 +135,7 @@ const S3 = { id: 's3', title: 'Rescue Run', loc: 'East City — Outskirts', brie
     // 1. roadblock on the way in
     c.radio('kesh', 'The shelter is north of here, but the Red Ribbon has the road blocked. Two charges on the barricade — set them and stand clear.');
     const W = G.world, m0 = W.root.children.length, c0 = W.colliders.length;
-    L.blockade(0, 30, 26, 'x', 3.2, 'rubble');
+    L.blockade(0, 30, 26, 'x', 3.2, 'twall');
     const rbMesh = W.root.children.slice(m0), rbCol = W.colliders.slice(c0);
     c.squad(['rrTrooper', 'rrTrooper', 'rrBazooka'], 5, V3(0, 0, 18));
     c.objective('Breach the roadblock', 'Plant two charges');

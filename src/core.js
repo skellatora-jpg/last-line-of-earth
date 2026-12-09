@@ -143,10 +143,14 @@ export const Input = {
   keys: {}, pressed: {}, released: {}, mdx: 0, mdy: 0, mouse: [false, false, false], mousePressed: [false, false, false], wheel: 0, locked: false,
   init(canvas) {
     window.addEventListener('keydown', e => {
-      if (['Tab', 'Space', 'AltLeft', 'ControlLeft'].includes(e.code) || (e.ctrlKey && e.code === 'KeyW')) e.preventDefault();
+      // crouch is Ctrl: keep Ctrl+S / Ctrl+D / Ctrl+F and friends from opening browser dialogs mid-fight (they also eat the key-up)
+      if (['Tab', 'Space', 'AltLeft', 'ControlLeft'].includes(e.code) || (e.ctrlKey && (e.code === 'KeyW' || (this.locked && /^(Key|Digit)/.test(e.code))))) e.preventDefault();
       if (!this.keys[e.code]) this.pressed[e.code] = true; this.keys[e.code] = true;
     });
     window.addEventListener('keyup', e => { this.keys[e.code] = false; this.released[e.code] = true; });
+    // a key released while the window is not focused never sends its key-up: drop everything held when focus goes
+    const letGo = () => { this.keys = {}; this.mouse = [false, false, false]; };
+    window.addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
     window.addEventListener('mousemove', e => { if (this.locked) { this.mdx += e.movementX; this.mdy += e.movementY; } });
     window.addEventListener('mousedown', e => { this.mouse[e.button] = true; this.mousePressed[e.button] = true; });
     window.addEventListener('mouseup', e => { this.mouse[e.button] = false; });

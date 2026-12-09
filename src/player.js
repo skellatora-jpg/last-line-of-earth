@@ -240,13 +240,16 @@ export class Player {
     this.airT = this.grounded ? 0 : (this.airT || 0) + dt;
     // integrate with substeps to avoid tunneling at high speed
     const steps = Math.ceil(this.vel.length() * dt / 0.3) || 1; const wasGround = this.grounded; const vyBefore = this.vel.y;
-    let res;
+    let res, touched = false;
     for (let i = 0; i < steps; i++) {
       this.pos.addScaledVector(this.vel, dt / steps);
-      res = G.world.collide(this.pos, this.vel, this.radius, this.height);
+      res = G.world.collide(this.pos, this.vel, this.radius, this.height); touched = touched || res.ground;
       if (res.wallNormal && !res.ground) this.lastWall = { n: res.wallNormal, t: G.time };
     }
-    this.grounded = res.ground;
+    // Landing in an early substep zeroes the fall, so the later substeps rest exactly on the surface and report no contact.
+    // Taking only the last one made a running player count as airborne whenever a frame needed two substeps (below about
+    // 30 fps, or 45 when sprinting): no ground friction, so letting go of the keys did not stop you.
+    this.grounded = res.ground || (touched && this.vel.y <= 0);
     if (this.grounded && !wasGround) {
       this.landDip = clamp(-vyBefore * 0.012, 0, 0.25); if (vyBefore < -8) SFX.play('land');
       if (this.pounding) { this.pounding = false; this.groundPound(); }
@@ -481,7 +484,7 @@ export class Player {
     const half = Math.tan(G.camera.fov * Math.PI / 360) * -VM_Z, scr = half * 2 * (G.camera.aspect < 1.2 ? G.camera.aspect / 1.2 : 1);
     vm.userData.setFrame(this.vmFrame());
     const sc = vm.userData.ch * VM_PX * scr; vm.scale.setScalar(sc);
-    const ax = 0, ay = -half + VM_FLOOR * half * 2 - 0.035 * sc; // centred, standing on the HUD panel
+    const ax = -vm.userData.muzzle.x * sc, ay = -half + VM_FLOOR * half * 2 - 0.035 * sc; // barrel tip under the crosshair, standing on the HUD panel
     vm.position.set(ax + bobX * 2 + this.vmSway.x * 1.4 + (sprinting ? 0.07 : 0) + this.kick * 0.3, ay - bobY * 2.2 - swap * 0.8 + this.vmSway.y * 1.4 - (sprinting ? 0.1 : 0) - this.landDip * 0.4 - this.kick * 0.6, VM_Z);
     vm.rotation.set(0, 0, (sprinting ? -0.22 : 0) + (this.sliding ? 0.12 : 0) - this.vmSway.x * 1.2 - this.kick * 0.6);
     vm.userData.mat.color.setScalar(this.flashT > 0 ? 1.45 : 1);

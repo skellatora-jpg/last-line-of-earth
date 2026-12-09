@@ -32740,13 +32740,21 @@ void main() {
         locked: false,
         init(canvas) {
           window.addEventListener("keydown", (e) => {
-            if (["Tab", "Space", "AltLeft", "ControlLeft"].includes(e.code) || e.ctrlKey && e.code === "KeyW") e.preventDefault();
+            if (["Tab", "Space", "AltLeft", "ControlLeft"].includes(e.code) || e.ctrlKey && (e.code === "KeyW" || this.locked && /^(Key|Digit)/.test(e.code))) e.preventDefault();
             if (!this.keys[e.code]) this.pressed[e.code] = true;
             this.keys[e.code] = true;
           });
           window.addEventListener("keyup", (e) => {
             this.keys[e.code] = false;
             this.released[e.code] = true;
+          });
+          const letGo = () => {
+            this.keys = {};
+            this.mouse = [false, false, false];
+          };
+          window.addEventListener("blur", letGo);
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden) letGo();
           });
           window.addEventListener("mousemove", (e) => {
             if (this.locked) {
@@ -34893,7 +34901,7 @@ void main() {
       init_wside_scatter();
       init_wside_smg();
       WEAPON_URLS = { rifle: rifle_default, smg: smg_default, cannon: cannon_default, rocket: rocket_default, minigun: minigun_default, rail: rail_default, blaster: blaster_default, plasma: plasma_default, scatter: scatter_default, flamer: flamer_default, kiHands: kiHands_default, kameHands: kameHands_default, bombHands: bombHands_default, punchHands: punchHands_default };
-      WEAPON_META = { "rifle": { "cw": 155, "ch": 77, "n": 8, "h0": 59, "w0": 54, "muzzle": [77.5, 20] }, "smg": { "cw": 154, "ch": 76, "n": 8, "h0": 60, "w0": 42, "muzzle": [77, 18] }, "cannon": { "cw": 135, "ch": 77, "n": 8, "h0": 63, "w0": 59, "muzzle": [67.5, 16] }, "rocket": { "cw": 147, "ch": 77, "n": 8, "h0": 58, "w0": 65, "muzzle": [73.5, 21] }, "minigun": { "cw": 147, "ch": 76, "n": 8, "h0": 61, "w0": 138, "muzzle": [73.5, 17] }, "rail": { "cw": 127, "ch": 76, "n": 8, "h0": 62, "w0": 51, "muzzle": [63.5, 16] }, "blaster": { "cw": 157, "ch": 71, "n": 8, "h0": 62, "w0": 49, "muzzle": [78.5, 11] }, "plasma": { "cw": 114, "ch": 76, "n": 8, "h0": 60, "w0": 69, "muzzle": [57, 18] }, "scatter": { "cw": 135, "ch": 76, "n": 8, "h0": 59, "w0": 55, "muzzle": [67.5, 19] }, "flamer": { "cw": 161, "ch": 75, "n": 8, "h0": 62, "w0": 94, "muzzle": [80.5, 15] }, "kiHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "kameHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "bombHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "punchHands": { "cw": 156, "ch": 132, "n": 6, "muzzle": [78, 39.6] } };
+      WEAPON_META = { "rifle": { "cw": 155, "ch": 77, "n": 8, "h0": 59, "w0": 54, "muzzle": [84.2, 20] }, "smg": { "cw": 154, "ch": 76, "n": 8, "h0": 60, "w0": 42, "muzzle": [82.4, 18] }, "cannon": { "cw": 135, "ch": 77, "n": 8, "h0": 63, "w0": 59, "muzzle": [75, 16] }, "rocket": { "cw": 147, "ch": 77, "n": 8, "h0": 58, "w0": 65, "muzzle": [78.1, 21] }, "minigun": { "cw": 147, "ch": 76, "n": 8, "h0": 61, "w0": 138, "muzzle": [72.8, 17] }, "rail": { "cw": 127, "ch": 76, "n": 8, "h0": 62, "w0": 51, "muzzle": [69.1, 16] }, "blaster": { "cw": 157, "ch": 71, "n": 8, "h0": 62, "w0": 49, "muzzle": [78.8, 11] }, "plasma": { "cw": 114, "ch": 76, "n": 8, "h0": 60, "w0": 69, "muzzle": [56.2, 18] }, "scatter": { "cw": 135, "ch": 76, "n": 8, "h0": 59, "w0": 55, "muzzle": [72.2, 19] }, "flamer": { "cw": 161, "ch": 75, "n": 8, "h0": 62, "w0": 94, "muzzle": [83, 15] }, "kiHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "kameHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "bombHands": { "cw": 156, "ch": 132, "n": 8, "muzzle": [78, 39.6] }, "punchHands": { "cw": 156, "ch": 132, "n": 6, "muzzle": [78, 39.6] } };
       UI_URLS = { "face_0": face_0_default, "face_1": face_1_default, "face_2": face_2_default, "face_3": face_3_default, "face_4": face_4_default, "face_5": face_5_default, "face_6": face_6_default, "face_7": face_7_default, "fx_boom1": fx_boom1_default, "fx_boom2": fx_boom2_default, "fx_boom3": fx_boom3_default, "fx_boom4": fx_boom4_default, "fx_burst": fx_burst_default, "fx_chip": fx_chip_default, "fx_dust": fx_dust_default, "fx_fireball": fx_fireball_default, "fx_kiBlue": fx_kiBlue_default, "fx_laser": fx_laser_default, "fx_orb": fx_orb_default, "fx_rocket": fx_rocket_default, "fx_smokeRing": fx_smokeRing_default, "fx_spark": fx_spark_default, "fx_sparkRed": fx_sparkRed_default, "hud_frame": hud_frame_default, "pickup_ammo": pickup_ammo_default, "pickup_armor": pickup_armor_default, "pickup_armor2": pickup_armor2_default, "pickup_armor3": pickup_armor3_default, "pickup_bigHealth": pickup_bigHealth_default, "pickup_bullets": pickup_bullets_default, "pickup_cell": pickup_cell_default, "pickup_crate": pickup_crate_default, "pickup_health": pickup_health_default, "pickup_ki": pickup_ki_default, "pickup_luckybag": pickup_luckybag_default, "pickup_radar": pickup_radar_default, "pickup_senzu": pickup_senzu_default, "pickup_shieldcc": pickup_shieldcc_default, "sface_0": sface_0_default, "sface_1": sface_1_default, "sface_10": sface_10_default, "sface_2": sface_2_default, "sface_3": sface_3_default, "sface_4": sface_4_default, "sface_5": sface_5_default, "sface_6": sface_6_default, "sface_7": sface_7_default, "sface_8": sface_8_default, "sface_9": sface_9_default, "wpick_blaster": wpick_blaster_default, "wpick_cannon": wpick_cannon_default, "wpick_flamer": wpick_flamer_default, "wpick_minigun": wpick_minigun_default, "wpick_plasma": wpick_plasma_default, "wpick_rail": wpick_rail_default, "wpick_rifle": wpick_rifle_default, "wpick_rocket": wpick_rocket_default, "wpick_scatter": wpick_scatter_default, "wpick_smg": wpick_smg_default, "wside_blaster": wside_blaster_default, "wside_cannon": wside_cannon_default, "wside_flamer": wside_flamer_default, "wside_minigun": wside_minigun_default, "wside_plasma": wside_plasma_default, "wside_rail": wside_rail_default, "wside_rifle": wside_rifle_default, "wside_rocket": wside_rocket_default, "wside_scatter": wside_scatter_default, "wside_smg": wside_smg_default };
       VOICE_URLS = {};
       ATLAS_URLS = { civilian: civilian_default, dot: dot_default, ffElite: ffElite_default, ffHeavy: ffHeavy_default, ffSoldier: ffSoldier_default, gpOfficer: gpOfficer_default, hollis: hollis_default, kenji: kenji_default, kragg: kragg_default, linshui: linshui_default, namekian: namekian_default, nyx: nyx_default, quarro: quarro_default, resistance: resistance_default, rrRobot: rrRobot_default, rrTrooper: rrTrooper_default, saibaman: saibaman_default, saiyan: saiyan_default, voss: voss_default, zorvath: zorvath_default, civilian_3: civilian_3_default, civilian_4: civilian_4_default, ffElite_10: ffElite_10_default, ffElite_11: ffElite_11_default, ffElite_2: ffElite_2_default, ffElite_3: ffElite_3_default, ffElite_4: ffElite_4_default, ffElite_5: ffElite_5_default, ffElite_6: ffElite_6_default, ffElite_7: ffElite_7_default, ffElite_8: ffElite_8_default, ffElite_9: ffElite_9_default, ffHeavy_2: ffHeavy_2_default, ffHeavy_3: ffHeavy_3_default, ffHeavy_4: ffHeavy_4_default, ffSoldier_2: ffSoldier_2_default, ffSoldier_3: ffSoldier_3_default, ffSoldier_4: ffSoldier_4_default, ffSoldier_5: ffSoldier_5_default, ffSoldier_6: ffSoldier_6_default, ffSoldier_7: ffSoldier_7_default, ffSoldier_8: ffSoldier_8_default, frostDemon: frostDemon_default, gpOfficer_2: gpOfficer_2_default, oozaru: oozaru_default, resistance_2: resistance_2_default, resistance_3: resistance_3_default, resistance_4: resistance_4_default, rrBattleship: rrBattleship_default, rrBazooka: rrBazooka_default, rrDrone: rrDrone_default, rrHeli: rrHeli_default, rrRobot_2: rrRobot_2_default, rrTank: rrTank_default, rrTrooper_2: rrTrooper_2_default, zorvath2: zorvath2_default };
@@ -36885,7 +36893,19 @@ void main() {
     for (let i = 0; i < (wreck ? 60 : 10); i++) p.set(p.r() * w | 0, p.r() * h | 0, wreck ? RUST[p.r() * 4 | 0] : R[1]);
     if (wreck) for (let i = 0; i < 5; i++) p.stain(p.r() * w | 0, p.r() * h * 0.5 | 0, 6 + p.r() * 10 | 0, R, 0);
   }
-  var CACHE, BAYER, Pix, make, pxBrick, pxConcrete, pxMetal, pxRock, pxFacade, pxGround, pxRoad, pxWalk, pxGrass, pxCrate, pxBarrel, pxSandbag, clearPix, pxStripes, pxCrackDecal, pxOil, pxDirt, pxMarking, pxGrate, pxDebris, pxTileFloor, carRamp, GLASS, CHROME, RUST, pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxTire, pxRim, pxArmor, pxTracks, pxHull;
+  function soot(p, w, h, n = 7) {
+    for (let b = 0; b < n; b++) {
+      const cx = p.r() * w, cy = p.r() * h * 0.7, rad = (0.14 + p.r() * 0.2) * Math.max(w, h) * 0.5;
+      for (let y = Math.max(0, cy - rad | 0); y < Math.min(h, cy + rad); y++) for (let x = Math.max(0, cx - rad | 0); x < Math.min(w, cx + rad); x++) {
+        const d = Math.hypot(x - cx, (y - cy) * 1.3) / rad;
+        if (d < 1 && p.r() > d * d) {
+          const c = p.get(x, y), k = 0.3 + d * 0.45;
+          p.set(x, y, [c[0] * k, c[1] * k, c[2] * k]);
+        }
+      }
+    }
+  }
+  var CACHE, BAYER, Pix, make, pxBrick, pxConcrete, pxMetal, pxRock, pxFacade, pxGround, pxRoad, pxWalk, pxGrass, pxCrate, pxBarrel, pxSandbag, clearPix, pxStripes, pxCrackDecal, pxOil, pxDirt, pxMarking, pxGrate, pxDebris, pxTileFloor, carRamp, GLASS, CHROME, RUST, pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxBusSide, pxBusEnd, pxBusTop, pxCargoSide, pxCabSide, pxTire, pxRim, pxArmor, pxTracks, pxHull;
   var init_pixeltex = __esm({
     "src/pixeltex.js"() {
       init_core();
@@ -37366,6 +37386,98 @@ void main() {
         p.rect(10, 24, 44, 18, R[3]);
         p.bevel(10, 24, 44, 18, R, 5, 1);
         grime(p, R, wreck, 64, 64);
+      });
+      pxBusSide = (hex = "#e8b020", wreck = false) => make("busside" + hex + wreck, 128, 48, (p) => {
+        const R = ramp(hex, 6, 0.75);
+        p.cluster(0, 0, 128, 48, R, 2, 3, 10, 0.6);
+        for (let x = 4; x < 124; x++) {
+          const pane = (x - 4) / 15 | 0, pil = (x - 4) % 15 < 2;
+          if (pil) continue;
+          const broken = wreck && (pane * 7 + 3) % 5 < 2;
+          for (let y = 5; y < 22; y++) p.set(x, y, broken ? [14 + (p.r() < 0.1 ? 40 : 0), 14, 18] : GLASS[Math.min(5, 1 + ((x + y * 2) % 23 < 3 ? 4 : y < 9 ? 2 : 1))]);
+        }
+        p.rect(2, 22, 124, 1, CHROME[wreck ? 1 : 3]);
+        p.rect(0, 25, 128, 3, [236, 232, 220]);
+        p.rect(0, 28, 128, 1, R[1]);
+        p.rect(108, 5, 13, 39, R[1]);
+        p.rect(109, 6, 5, 37, GLASS[wreck ? 0 : 2]);
+        p.rect(115, 6, 5, 37, GLASS[wreck ? 0 : 2]);
+        for (const cx of [22, 96]) for (let x = -10; x <= 10; x++) for (let y = 36; y < 48; y++) if (Math.hypot(x, (y - 48) * 1.05) < 10) p.set(cx + x, y, [14, 12, 14]);
+        p.rect(0, 45, 128, 3, R[0]);
+        p.bevel(0, 0, 128, 48, R, 4, 0);
+        grime(p, R, false, 128, 48);
+        if (wreck) {
+          soot(p, 128, 48, 6);
+          for (let i = 0; i < 50; i++) p.set(p.r() * 128 | 0, 24 + p.r() * 22 | 0, RUST[p.r() * 4 | 0]);
+        }
+      });
+      pxBusEnd = (hex = "#e8b020", wreck = false, front = true) => make("busend" + hex + wreck + front, 64, 64, (p) => {
+        const R = ramp(hex, 6, 0.75);
+        p.cluster(0, 0, 64, 64, R, 2, 3, 8, 0.6);
+        if (front) {
+          p.rect(8, 2, 48, 5, [30, 26, 20]);
+          for (let x = 12; x < 52; x += 2) if (p.r() < 0.6) p.set(x, 4, [255, 170, 40]);
+        }
+        p.rect(5, 9, 54, 22, GLASS[wreck ? 0 : 2]);
+        if (!wreck) for (let i = 0; i < 20; i++) p.set(8 + i * 2, 12 + i, GLASS[5]);
+        else for (let i = 0; i < 4; i++) p.crack(10 + p.r() * 44 | 0, 10, 16, [8, 8, 10], GLASS[3]);
+        p.rect(31, 9, 2, 22, R[1]);
+        p.bevel(5, 9, 54, 22, CHROME, 4, 0);
+        for (const x of [4, 50]) {
+          p.rect(x, 40, 10, 6, front ? wreck ? [40, 36, 30] : [255, 244, 200] : wreck ? [50, 20, 20] : [230, 40, 30]);
+          p.bevel(x, 40, 10, 6, CHROME, 4, 0);
+        }
+        if (front) {
+          p.rect(20, 38, 24, 9, [20, 20, 24]);
+          for (let x = 21; x < 43; x += 3) p.rect(x, 39, 1, 7, CHROME[2]);
+        } else p.rect(22, 40, 20, 6, [220, 220, 210]);
+        p.rect(0, 52, 64, 6, CHROME[wreck ? 1 : 2]);
+        p.rect(0, 58, 64, 6, R[0]);
+        p.bevel(0, 0, 64, 64, R, 4, 0);
+        grime(p, R, false, 64, 64);
+        if (wreck) soot(p, 64, 64, 4);
+      });
+      pxBusTop = (hex = "#e8b020", wreck = false) => make("bustop" + hex + wreck, 32, 128, (p) => {
+        const R = ramp(hex, 6, 0.6);
+        p.cluster(0, 0, 32, 128, R, 3, 4, 10, 0.5);
+        for (const y of [22, 62, 100]) {
+          p.rect(10, y, 12, 10, R[2]);
+          p.bevel(10, y, 12, 10, R, 5, 0);
+        }
+        for (let y = 0; y < 128; y += 16) p.rect(0, y, 32, 1, R[2]);
+        if (wreck) soot(p, 32, 128, 6);
+      });
+      pxCargoSide = (hex = "#d8d0c0", wreck = false) => make("cargo" + hex + wreck, 128, 64, (p) => {
+        const R = ramp(hex, 6, 0.6);
+        p.cluster(0, 0, 128, 64, R, 2, 4, 12, 0.5);
+        for (let x = 0; x < 128; x += 8) {
+          p.rect(x, 2, 1, 58, R[1]);
+          p.rect(x + 1, 2, 1, 58, R[5]);
+        }
+        p.rect(0, 26, 128, 10, [176, 44, 34]);
+        p.rect(0, 25, 128, 1, [90, 20, 16]);
+        p.rect(0, 36, 128, 1, [90, 20, 16]);
+        for (let x = 0; x < 128; x += 8) p.rect(x, 26, 1, 10, [120, 28, 22]);
+        p.rect(0, 0, 128, 2, CHROME[1]);
+        p.rect(0, 60, 128, 4, R[0]);
+        p.bevel(0, 0, 128, 64, R, 4, 0);
+        grime(p, R, wreck, 128, 64);
+        for (let i = 0; i < 6; i++) p.stain(p.r() * 128 | 0, 2, 20 + p.r() * 30 | 0, R, 0);
+        if (wreck) soot(p, 128, 64, 6);
+      });
+      pxCabSide = (hex = "#b8342a", wreck = false) => make("cab" + hex + wreck, 48, 48, (p) => {
+        const R = ramp(hex, 6, 0.7);
+        p.cluster(0, 0, 48, 48, R, 2, 3, 8, 0.6);
+        p.rect(8, 5, 30, 15, GLASS[wreck ? 0 : 2]);
+        p.bevel(8, 5, 30, 15, CHROME, 4, 0);
+        if (!wreck) for (let i = 0; i < 10; i++) p.set(12 + i * 2, 8 + i, GLASS[5]);
+        p.rect(7, 22, 1, 20, R[0]);
+        p.rect(39, 22, 1, 20, R[0]);
+        p.rect(30, 26, 5, 2, CHROME[wreck ? 1 : 4]);
+        for (let x = -9; x <= 9; x++) for (let y = 37; y < 48; y++) if (Math.hypot(x, (y - 48) * 1.05) < 9) p.set(24 + x, y, [14, 12, 14]);
+        p.bevel(0, 0, 48, 48, R, 4, 0);
+        grime(p, R, false, 48, 48);
+        if (wreck) soot(p, 48, 48, 3);
       });
       pxTire = () => make("tire", 32, 32, (p) => {
         const R = ramp("#2a2a2e", 5, 0.5);
@@ -38027,8 +38139,8 @@ void main() {
     const k = hex + wreck;
     if (MATS[k]) return MATS[k];
     const M13 = (t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: wreck ? 1 : 0.45, metalness: wreck ? 0.1 : 0.35 });
-    const side = M13(pxCarSide(hex, wreck)), front = M13(pxCarFront(hex, wreck)), back = M13(pxCarBack(hex, wreck)), top = M13(pxCarTop(hex, wreck)), under = new three_module_exports.MeshStandardMaterial({ color: 1315862, roughness: 1 });
-    return MATS[k] = { body: [side, side, top, under, front, back], tire: new three_module_exports.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new three_module_exports.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) };
+    const side = M13(pxCarSide(hex, wreck)), front = M13(pxCarFront(hex, wreck)), back = M13(pxCarBack(hex, wreck)), top = M13(pxCarTop(hex, wreck)), under2 = new three_module_exports.MeshStandardMaterial({ color: 1315862, roughness: 1 });
+    return MATS[k] = { body: [side, side, top, under2, front, back], tire: new three_module_exports.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new three_module_exports.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) };
   }
   function buildCar(color, wreck = false) {
     const g = new three_module_exports.Group();
@@ -38053,6 +38165,73 @@ void main() {
     if (wreck) {
       g.rotation.z = rand(-0.08, 0.08);
       body.rotation.x = rand(-0.05, 0.05);
+    }
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    return g;
+  }
+  function wheels(g, m, list, r, wreck) {
+    const wg = new three_module_exports.CylinderGeometry(r, r, 0.34, 14);
+    wg.rotateZ(Math.PI / 2);
+    for (const [x, z] of list) {
+      if (wreck && Math.random() < 0.15) continue;
+      const w = new three_module_exports.Mesh(wg, [m.tire, m.rim, m.rim]);
+      w.position.set(x, r, z);
+      if (wreck && Math.random() < 0.3) {
+        w.position.y = r * 0.6;
+        w.rotation.x = rand(-0.3, 0.3);
+      }
+      g.add(w);
+    }
+  }
+  function buildBus(color = 15249440, wreck = false) {
+    const g = new three_module_exports.Group(), hex = hexStr(color), k = "bus" + hex + wreck;
+    const m = MATS[k] || (MATS[k] = (() => {
+      const M13 = (t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: wreck ? 0.9 : 0.5, metalness: 0.2 });
+      const side = M13(pxBusSide(hex, wreck));
+      return { body: [side, side, M13(pxBusTop(hex, wreck)), under, M13(pxBusEnd(hex, wreck, true)), M13(pxBusEnd(hex, wreck, false))], tire: new three_module_exports.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new three_module_exports.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) };
+    })());
+    const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.6, 2.75, 10.4), m.body);
+    body.position.y = 0.42 + 1.375;
+    g.add(body);
+    wheels(g, m, [[-1.16, 3.3], [1.16, 3.3], [-1.16, -3.1], [1.16, -3.1]], 0.5, wreck);
+    if (wreck) {
+      g.rotation.z = rand(-0.04, 0.04);
+      body.rotation.x = rand(-0.012, 0.012);
+    }
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    return g;
+  }
+  function buildTruck(color = 14209216, wreck = false) {
+    const g = new three_module_exports.Group(), hex = hexStr(color), k = "truck" + hex + wreck;
+    const m = MATS[k] || (MATS[k] = (() => {
+      const M13 = (t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: wreck ? 0.9 : 0.55, metalness: 0.2 });
+      const cs = M13(pxCabSide("#b8342a", wreck)), cg = M13(pxCargoSide(hex, wreck)), plain = new three_module_exports.MeshStandardMaterial({ color: wreck ? 4867652 : 11052188, roughness: 0.9 }), cabTop = new three_module_exports.MeshStandardMaterial({ color: wreck ? 5909028 : 12071978, roughness: 0.8 });
+      return { cab: [cs, cs, cabTop, under, M13(pxBusEnd("#b8342a", wreck, true)), cabTop], cargo: [cg, cg, plain, under, plain, M13(pxCargoSide(hex, wreck))], tire: new three_module_exports.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new three_module_exports.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) };
+    })());
+    const chassis = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 0.35, 7), under);
+    chassis.position.y = 0.72;
+    g.add(chassis);
+    const cab = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.5, 2.15, 2), m.cab);
+    cab.position.set(0, 0.6 + 1.075, 2.6);
+    g.add(cab);
+    const cargo = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.6, 2.85, 5), m.cargo);
+    cargo.position.set(0, 0.88 + 1.425, -1.05);
+    g.add(cargo);
+    wheels(g, m, [[-1.14, 2.6], [1.14, 2.6], [-1.14, -1.7], [1.14, -1.7], [-1.14, -2.85], [1.14, -2.85]], 0.5, wreck);
+    if (wreck) {
+      g.rotation.z = rand(-0.04, 0.04);
+      cargo.rotation.z = rand(-0.03, 0.03);
+      cab.rotation.x = rand(-0.03, 0.03);
     }
     g.traverse((o) => {
       if (o.isMesh) {
@@ -38100,13 +38279,14 @@ void main() {
     });
     return g;
   }
-  var MATS, hexStr;
+  var MATS, hexStr, under;
   var init_vehicles = __esm({
     "src/vehicles.js"() {
       init_core();
       init_pixeltex();
       MATS = {};
       hexStr = (c) => "#" + new three_module_exports.Color(c).getHexString();
+      under = new three_module_exports.MeshStandardMaterial({ color: 1315862, roughness: 1 });
     }
   });
 
@@ -38522,72 +38702,164 @@ void main() {
       if (row === 0) W4.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
     }
   }
-  function rubbleWall(x, z, len, axis, h, natural = false) {
+  function rubbleWall(x, z, len, axis, h, natural = false, tint = null) {
     const W4 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
-    const [cc, dc] = natural ? [10119754, 5913130] : pick([[9341570, 3814706], [9341570, 3814706], [10510410, 4860450], [12630184, 6971992], [6446680, 2235932]]);
-    const concM = new three_module_exports.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new three_module_exports.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
-    const chunks = [], slabs = [];
-    const cols = Math.ceil(len / 1.1);
-    for (let i = 0; i < cols; i++) {
-      const t = -len / 2 + (i + 0.5) * len / cols, ch = h * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + x * 0.3))) * rand(0.85, 1.1);
-      for (let y = 0; y < ch; y += rand(0.7, 1.1)) {
-        const s = rand(0.55, 1.15) * (1 - y / (ch + 2) * 0.4);
-        chunks.push([t + rand(-0.5, 0.5), y + s * 0.35, rand(-0.6, 0.6), s]);
+    const [cc, dc] = tint ? tint : natural ? [10119754, 5913130] : pick([[9341570, 3814706], [9341570, 3814706], [10510410, 4860450], [12630184, 6971992], [6446680, 2235932]]);
+    const tex2 = natural ? pxRock() : pxConcrete("#b4b0a8");
+    const pieceM = new three_module_exports.MeshStandardMaterial({ map: tex2, color: cc, roughness: 0.95 }), darkM = new three_module_exports.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
+    const B = heapBase(h), sc = Math.min(1, Math.max(0.4, h / 4.5));
+    const glassM2 = tint && tint[2] ? new three_module_exports.MeshStandardMaterial({ color: tint[2], metalness: 0.5, roughness: 0.2, emissive: 660516 }) : winM;
+    const halfW = (y, ch) => {
+      const k = Math.min(0.95, Math.max(0, y / ch));
+      for (let i = 0; i < 3; i++) if (k <= PROF[i + 1][1]) {
+        const f = (k - PROF[i][1]) / (PROF[i + 1][1] - PROF[i][1]);
+        return B * (PROF[i][0] + (PROF[i + 1][0] - PROF[i][0]) * f);
       }
-      if (Math.random() < 0.45) slabs.push([t + rand(-0.4, 0.4), rand(0.4, ch * 0.8), rand(-0.5, 0.5), rand(1.6, 2.6), rand(0.18, 0.3), rand(0.9, 1.5)]);
+      return 0;
+    };
+    const st = Math.max(2, Math.ceil(len / 1.5)), crest = [], mid = [];
+    for (let i = 0; i <= st; i++) {
+      crest.push(Math.max(0.6, h * (0.62 + 0.38 * Math.abs(Math.sin(i * 1.7 + x * 0.3))) * rand(0.9, 1.05)));
+      mid.push(Math.sin(i * 0.9 + z * 0.2) * B * 0.14);
     }
-    const spill = Math.round(len * 3.2);
-    for (let k = 0; k < spill; k++) {
-      const side = Math.random() < 0.5 ? -1 : 1, d = 1 + Math.pow(Math.random(), 1.6) * 4.2, s = rand(0.12, 0.6) * (1.2 - d / 6);
-      chunks.push([rand(-len / 2 - 1, len / 2 + 1), s * 0.3, side * d, Math.max(0.1, s)]);
+    const crestAt = (t) => {
+      const f = Math.min(st - 1e-3, Math.max(0, (t + len / 2) / len * st)), i = f | 0, k = f - i;
+      return [crest[i] * (1 - k) + crest[i + 1] * k, mid[i] * (1 - k) + mid[i + 1] * k];
+    };
+    {
+      const rings = [];
+      for (let i = 0; i <= st; i++) {
+        const t = -len / 2 + i * len / st, c = crest[i], m = mid[i], r = [];
+        for (let k = -3; k <= 3; k++) {
+          const [fo, fy] = PROF[3 - Math.abs(k)], edge = Math.abs(k) === 3, j = edge ? 1 : rand(0.88, 1.12);
+          r.push([t + (edge || i === 0 || i === st ? 0 : rand(-0.3, 0.3)), c * fy * j, m * fy + Math.sign(k) * B * fo * (edge ? rand(0.9, 1.1) : j), t * 0.3, (k + 3) * 0.45]);
+        }
+        rings.push(r);
+      }
+      const pos = [], uv = [], V = (v) => {
+        const [px2, pz2] = at(v[0], v[2]);
+        pos.push(px2, v[1], pz2);
+        uv.push(v[3], v[4]);
+      };
+      for (let i = 0; i < st; i++) {
+        const a = rings[i], b = rings[i + 1];
+        for (let k = 0; k < 6; k++) {
+          V(a[k]);
+          V(a[k + 1]);
+          V(b[k]);
+          V(b[k]);
+          V(a[k + 1]);
+          V(b[k + 1]);
+        }
+      }
+      for (const a of [rings[0], rings[st]]) for (let k = 1; k < 6; k++) {
+        V(a[0]);
+        V(a[k]);
+        V(a[k + 1]);
+      }
+      const g = new three_module_exports.BufferGeometry();
+      g.setAttribute("position", new three_module_exports.Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new three_module_exports.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      const body = new three_module_exports.Mesh(g, new three_module_exports.MeshStandardMaterial({ map: tex2, color: new three_module_exports.Color(cc).lerp(new three_module_exports.Color(dc), 0.45), roughness: 1, side: three_module_exports.DoubleSide }));
+      body.castShadow = body.receiveShadow = true;
+      W4.root.add(body);
     }
-    for (let k = 0; k < Math.round(len / 3); k++) {
-      const side = Math.random() < 0.5 ? -1 : 1;
-      slabs.push([rand(-len / 2, len / 2), 0.08, side * rand(1.3, 3.2), rand(1, 2), rand(0.12, 0.22), rand(0.7, 1.3), true]);
-    }
-    const geo = new three_module_exports.DodecahedronGeometry(1, 0), o = new three_module_exports.Object3D(), col = new three_module_exports.Color();
-    const lightC = chunks.filter(() => true);
-    const mk = (list, material) => {
-      const m = new three_module_exports.InstancedMesh(geo, material, list.length);
-      list.forEach(([t, y, off, s], k) => {
-        const [px2, pz2] = at(t, off);
-        o.position.set(px2, y, pz2);
-        o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-        o.scale.set(s * rand(0.8, 1.25), s * rand(0.55, 0.9), s * rand(0.8, 1.25));
+    const spot = (lo, hi) => {
+      const t = rand(-len / 2 + 0.6, len / 2 - 0.6), [ch, m] = crestAt(t), y = rand(lo, hi) * ch, side = Math.random() < 0.5 ? -1 : 1;
+      return { t, y, side, off: m * (y / ch) + side * halfW(y, ch) };
+    };
+    const o = new three_module_exports.Object3D(), col = new three_module_exports.Color();
+    o.rotation.order = "YXZ";
+    const leanAt = (sp, lean, yaw, roll, out2 = 0.2) => {
+      const [px2, pz2] = at(sp.t, sp.off + sp.side * out2);
+      o.position.set(px2, sp.y, pz2);
+      o.rotation.set(-sp.side * lean, (ax ? 0 : Math.PI / 2) + yaw, roll);
+    };
+    const inst = (list, material, geo2 = _unit) => {
+      if (!list.length) return;
+      const m = new three_module_exports.InstancedMesh(geo2, material, list.length);
+      list.forEach((f, k) => {
+        f();
         o.updateMatrix();
         m.setMatrixAt(k, o.matrix);
-        const v = rand(0.8, 1.1);
-        m.setColorAt(k, col.setRGB(v, v, v * rand(0.95, 1.02)));
+        const v = rand(0.8, 1.08);
+        m.setColorAt(k, col.setRGB(v, v, v * rand(0.96, 1.02)));
       });
-      m.castShadow = true;
-      m.receiveShadow = true;
+      m.castShadow = m.receiveShadow = true;
       W4.root.add(m);
     };
-    mk(lightC.filter((_, k) => k % 3 !== 0), concM);
-    mk(lightC.filter((_, k) => k % 3 === 0), darkM);
-    const slabGeo = new three_module_exports.BoxGeometry(1, 1, 1), sm = new three_module_exports.InstancedMesh(slabGeo, concM, slabs.length);
-    slabs.forEach(([t, y, off, w, th, d, flat3], k) => {
-      const [px2, pz2] = at(t, off);
-      o.position.set(px2, y, pz2);
-      o.rotation.set(flat3 ? rand(-0.15, 0.15) : rand(-0.6, 0.6), rand(0, 3), flat3 ? rand(-0.15, 0.15) : rand(-0.9, 0.9));
-      o.scale.set(w, th, d);
-      o.updateMatrix();
-      sm.setMatrixAt(k, o.matrix);
+    const flat3 = [], blocks = [];
+    if (!natural) {
+      for (let k = 0; k < Math.round(len / 2.2); k++) flat3.push(() => {
+        const sp = spot(0.2, 0.62);
+        leanAt(sp, rand(0.75, 1.15), rand(-0.4, 0.4), rand(-0.2, 0.2), 0.25);
+        o.scale.set(rand(2.2, 4.2) * sc, rand(2, 3.4) * sc, rand(0.24, 0.36));
+      });
+      for (let k = 0; k < Math.round(len / 4.5); k++) flat3.push(() => {
+        const side = Math.random() < 0.5 ? -1 : 1, [px2, pz2] = at(rand(-len / 2, len / 2), side * rand(B + 0.3, B + 2.2));
+        o.position.set(px2, 0.14, pz2);
+        o.rotation.set(Math.PI / 2 + rand(-0.08, 0.08), rand(0, 3), rand(-0.08, 0.08));
+        o.scale.set(rand(1.4, 2.6), rand(1.2, 2.2), rand(0.2, 0.3));
+      });
+      for (let k = 0; k < Math.round(len / 5); k++) flat3.push(() => {
+        const sp = spot(0.3, 0.7);
+        leanAt(sp, rand(0.5, 1.25), rand(-0.9, 0.9), rand(-0.3, 0.3), 0.3);
+        o.scale.set(0.5, rand(2.6, 4.6) * sc, 0.5);
+      });
+      inst(flat3, pieceM);
+      for (let k = 0; k < (h < 3 ? 0 : Math.max(len > 6 ? 1 : 0, Math.round(len / 7))); k++) {
+        const g = new three_module_exports.Group(), w = rand(2.8, 3.9), hh = rand(2.1, 2.8), n = w > 3.3 ? 2 : 1;
+        const pn = new three_module_exports.Mesh(_unit, pieceM);
+        pn.scale.set(w, hh, 0.28);
+        g.add(pn);
+        for (let i = 0; i < n; i++) {
+          const win = new three_module_exports.Mesh(_unit, glassM2);
+          win.scale.set(0.95, 1.15, 0.31);
+          win.position.set((i - (n - 1) / 2) * 1.6, 0.1, 0);
+          g.add(win);
+        }
+        const sp = spot(0.15, 0.45);
+        leanAt(sp, rand(0.55, 0.95), rand(-0.3, 0.3), rand(-0.3, 0.3), 0.35);
+        g.position.copy(o.position);
+        g.rotation.order = "YXZ";
+        g.rotation.copy(o.rotation);
+        g.traverse((q) => {
+          if (q.isMesh) q.castShadow = q.receiveShadow = true;
+        });
+        W4.root.add(g);
+      }
+    }
+    const geo = new three_module_exports.DodecahedronGeometry(1, 0);
+    o.rotation.order = "XYZ";
+    const onSlope = Math.round(len * (natural ? 2.2 : 0.8)), spill = Math.round(len * (natural ? 1.4 : 1));
+    for (let k = 0; k < onSlope; k++) blocks.push(() => {
+      const sp = spot(0, 0.9), sz = natural ? rand(0.8, 1.9) * (1 - sp.y / (h * 1.6)) : rand(0.45, 1);
+      const [px2, pz2] = at(sp.t, sp.off);
+      o.position.set(px2, sp.y + sz * 0.2, pz2);
+      o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+      o.scale.set(sz * rand(0.8, 1.25), sz * rand(0.55, 0.9), sz * rand(0.8, 1.25));
     });
-    sm.castShadow = true;
-    W4.root.add(sm);
-    for (let k = 0; k < Math.round(len / 2.5); k++) {
-      const [px2, pz2] = at(rand(-len / 2, len / 2), rand(-0.6, 0.6));
+    for (let k = 0; k < spill; k++) blocks.push(() => {
+      const side = Math.random() < 0.5 ? -1 : 1, d = B * 0.95 + Math.pow(Math.random(), 1.6) * 3.4, sz = Math.max(0.12, rand(0.15, 0.6) * (1.2 - (d - B) / 5)), [px2, pz2] = at(rand(-len / 2 - 0.5, len / 2 + 0.5), side * d);
+      o.position.set(px2, sz * 0.3, pz2);
+      o.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+      o.scale.set(sz * rand(0.8, 1.25), sz * rand(0.55, 0.9), sz * rand(0.8, 1.25));
+    });
+    inst(blocks.filter((_, k) => k % 3 !== 0), natural ? pieceM : new three_module_exports.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), geo);
+    inst(blocks.filter((_, k) => k % 3 === 0), darkM, geo);
+    if (!natural) for (let k = 0; k < Math.round(len / 3); k++) {
+      const sp = spot(0.3, 0.8), [px2, pz2] = at(sp.t, sp.off * 0.8);
       const r = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM);
-      r.position.set(px2, rand(h * 0.4, h * 0.8), pz2);
+      r.position.set(px2, sp.y + 0.4, pz2);
       r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1));
       W4.root.add(r);
     }
-    const dust = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new three_module_exports.MeshBasicMaterial({ color: 6972508, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const dw = B * 2 + 7, dust = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(ax ? len + 4 : dw, ax ? dw : len + 4), new three_module_exports.MeshBasicMaterial({ color: 6972508, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     dust.rotation.x = -Math.PI / 2;
     dust.position.set(x, 0.03, z);
     W4.root.add(dust);
-    if (!natural) rubbleJunk(x, z, len, axis, h, at);
+    if (!natural && h >= 2.5) rubbleJunk(x, z, len, axis, h * 0.85, at);
   }
   function iBeam(l, m) {
     const g = new three_module_exports.Group();
@@ -38764,7 +39036,7 @@ void main() {
     }
     return placed;
   }
-  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM, rustM, barbM, scorchTex, _bagGeo, _bagMat, bagM, rebarM, steelM, steelM2, pipeM, frameM, glassM, acM, tyreM, _sandMat;
+  var hash2, rockMats, brushTex, barkM, poleM, metalM, jerseyM, wireM, tentM, rustM, barbM, scorchTex, _bagGeo, _bagMat, bagM, rebarM, heapBase, PROF, _unit, winM, steelM, steelM2, pipeM, frameM, glassM, acM, tyreM, _sandMat;
   var init_terrainkit = __esm({
     "src/terrainkit.js"() {
       init_core();
@@ -38788,6 +39060,10 @@ void main() {
       _bagMat = null;
       bagM = new three_module_exports.MeshStandardMaterial({ color: 9075288, roughness: 1, flatShading: true });
       rebarM = new three_module_exports.MeshStandardMaterial({ color: 5913128, roughness: 0.7, metalness: 0.5 });
+      heapBase = (h) => Math.min(3.2, Math.max(1.5, h * 0.5));
+      PROF = [[0.95, 0], [0.62, 0.42], [0.3, 0.78], [0, 0.95]];
+      _unit = new three_module_exports.BoxGeometry(1, 1, 1);
+      winM = new three_module_exports.MeshStandardMaterial({ color: 1712684, roughness: 0.3, metalness: 0.4 });
       steelM = new three_module_exports.MeshStandardMaterial({ color: 6179392, roughness: 0.55, metalness: 0.6, flatShading: true });
       steelM2 = new three_module_exports.MeshStandardMaterial({ color: 4082258, roughness: 0.5, metalness: 0.7, flatShading: true });
       pipeM = new three_module_exports.MeshStandardMaterial({ color: 9079944, roughness: 0.45, metalness: 0.6 });
@@ -45690,13 +45966,14 @@ void main() {
           const steps = Math.ceil(this.vel.length() * dt / 0.3) || 1;
           const wasGround = this.grounded;
           const vyBefore = this.vel.y;
-          let res;
+          let res, touched = false;
           for (let i = 0; i < steps; i++) {
             this.pos.addScaledVector(this.vel, dt / steps);
             res = G.world.collide(this.pos, this.vel, this.radius, this.height);
+            touched = touched || res.ground;
             if (res.wallNormal && !res.ground) this.lastWall = { n: res.wallNormal, t: G.time };
           }
-          this.grounded = res.ground;
+          this.grounded = res.ground || touched && this.vel.y <= 0;
           if (this.grounded && !wasGround) {
             this.landDip = clamp2(-vyBefore * 0.012, 0, 0.25);
             if (vyBefore < -8) SFX.play("land");
@@ -46220,7 +46497,7 @@ void main() {
           vm.userData.setFrame(this.vmFrame());
           const sc = vm.userData.ch * VM_PX * scr;
           vm.scale.setScalar(sc);
-          const ax = 0, ay = -half + VM_FLOOR * half * 2 - 0.035 * sc;
+          const ax = -vm.userData.muzzle.x * sc, ay = -half + VM_FLOOR * half * 2 - 0.035 * sc;
           vm.position.set(ax + bobX * 2 + this.vmSway.x * 1.4 + (sprinting ? 0.07 : 0) + this.kick * 0.3, ay - bobY * 2.2 - swap * 0.8 + this.vmSway.y * 1.4 - (sprinting ? 0.1 : 0) - this.landDip * 0.4 - this.kick * 0.6, VM_Z);
           vm.rotation.set(0, 0, (sprinting ? -0.22 : 0) + (this.sliding ? 0.12 : 0) - this.vmSway.x * 1.2 - this.kick * 0.6);
           vm.userData.mat.color.setScalar(this.flashT > 0 ? 1.45 : 1);
@@ -47048,6 +47325,133 @@ void main() {
     }
   });
 
+  // src/roadblocks.js
+  function wreckBlock(x, z, len, axis, h) {
+    const W4 = G.world, ax = axis === "x", at = (t, o) => ax ? [x + t, z + o] : [x + o, z + t], yaw0 = ax ? Math.PI / 2 : 0;
+    if (len < TRUCK) {
+      rubbleWall(x, z, len, axis, h);
+      return;
+    }
+    const put = (g, t, o, y, ry = 0, rx = 0, rz = 0) => {
+      const [px2, pz2] = at(t, o);
+      g.position.set(px2, y, pz2);
+      g.rotation.set(rx, yaw0 + ry, rz);
+      W4.root.add(g);
+      return g;
+    };
+    const flip = Math.random() < 0.5 ? 1 : -1, busCol = pick([15249440, 2783936, 14210248, 12597802]), trCol = pick([14209216, 4876938, 9067066]);
+    let used, busT = null, trT = null;
+    if (len >= BUS + TRUCK) {
+      used = BUS + TRUCK;
+      const slack2 = len - used;
+      busT = flip * (-len / 2 + slack2 * 0.3 + BUS / 2);
+      trT = flip * (len / 2 - slack2 * 0.3 - TRUCK / 2);
+    } else if (len >= BUS) {
+      used = BUS;
+      busT = 0;
+    } else {
+      used = TRUCK;
+      trT = 0;
+    }
+    if (busT !== null) {
+      put(buildBus(busCol, true), busT, rand(-0.15, 0.15), 0, (flip > 0 ? 0 : Math.PI) + rand(-0.04, 0.04));
+      put(buildCar(5592405, true), busT + rand(-2, 2), rand(-0.2, 0.2), 3.05, rand(-0.5, 0.5) + Math.PI / 2, 0, rand(0.1, 0.22));
+      W4.fires.push({ p: new three_module_exports.Vector3(...((p) => [p[0], 4.4, p[1]])(at(busT + rand(-2, 2), 0))), s: 1.6, t: 0 });
+    }
+    if (trT !== null) {
+      put(buildTruck(trCol, true), trT, rand(-0.15, 0.15), 0, (flip > 0 ? Math.PI : 0) + rand(-0.05, 0.05));
+      if (busT === null) W4.fires.push({ p: new three_module_exports.Vector3(...((p) => [p[0], 3.9, p[1]])(at(trT - 1, 0))), s: 1.4, t: 0 });
+    }
+    const slack = len - used;
+    if (busT !== null && trT !== null) {
+      const [sx, sz] = at((busT + trT) / 2 + flip * (BUS - TRUCK) / 4, 0);
+      rubbleWall(sx, sz, Math.max(1.6, slack * 0.4 + 1.2), axis, 2.6);
+    }
+    if (slack > 0.8) {
+      const e = busT !== null && trT !== null ? slack * 0.3 : slack / 2;
+      for (const s of [-1, 1]) {
+        const [ex, ez] = at(s * (len / 2 - e / 2), 0);
+        rubbleWall(ex, ez, e + 0.6, axis, Math.min(h, 3.4));
+      }
+    }
+    const [cx, cz] = at(0, 0);
+    scorch(cx, cz, Math.min(7, len * 0.4));
+    const tm = new three_module_exports.MeshStandardMaterial({ color: 1710618, roughness: 0.9 });
+    for (let k = 0; k < 3; k++) {
+      const t = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.42, 0.17, 6, 12), tm);
+      const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(2.2, 3.6));
+      t.position.set(px2, 0.18, pz2);
+      t.rotation.set(Math.PI / 2 + rand(-0.2, 0.2), 0, rand(0, 3));
+      t.castShadow = true;
+      W4.root.add(t);
+    }
+  }
+  function twallBlock(x, z, len, axis, h) {
+    const W4 = G.world, ax = axis === "x", at = (t, o) => ax ? [x + t, z + o] : [x + o, z + t], yaw = ax ? 0 : Math.PI / 2;
+    if (!_twM) {
+      const t = pxConcrete("#9c9a92").clone();
+      t.repeat.set(0.5, 0.5);
+      t.needsUpdate = true;
+      _twM = new three_module_exports.MeshStandardMaterial({ map: t, roughness: 0.95 });
+      _wireM = new three_module_exports.MeshStandardMaterial({ color: 9079952, roughness: 0.4, metalness: 0.8 });
+      _redM = new three_module_exports.MeshStandardMaterial({ color: 11017238, roughness: 0.8 });
+    }
+    const n = Math.max(1, Math.round(len / 2.4)), seg = len / n, pg = new three_module_exports.BoxGeometry(seg - 0.05, h, 0.42), fg = new three_module_exports.BoxGeometry(seg - 0.05, 0.5, 1.3), rg = new three_module_exports.BoxGeometry(1.1, 0.7, 0.46);
+    for (let i = 0; i < n; i++) {
+      const t = -len / 2 + (i + 0.5) * seg, o = rand(-0.04, 0.04), [px2, pz2] = at(t, o), dy = rand(-0.05, 0.02);
+      const p = new three_module_exports.Mesh(pg, _twM);
+      p.position.set(px2, h / 2 + dy, pz2);
+      p.rotation.y = yaw + rand(-0.012, 0.012);
+      p.castShadow = p.receiveShadow = true;
+      W4.root.add(p);
+      const f = new three_module_exports.Mesh(fg, _twM);
+      f.position.set(px2, 0.25, pz2);
+      f.rotation.y = yaw;
+      f.castShadow = f.receiveShadow = true;
+      W4.root.add(f);
+      if (i % 3 === 1 && h > 2.6) {
+        const r = new three_module_exports.Mesh(rg, _redM);
+        r.position.set(px2, Math.min(h - 0.9, 2.5), pz2);
+        r.rotation.y = yaw;
+        W4.root.add(r);
+      }
+    }
+    if (len > 3) {
+      _stM = _stM || pxStripes();
+      const tex2 = _stM.clone();
+      tex2.repeat.set(Math.max(1, Math.round(len / 2)), 1);
+      tex2.needsUpdate = true;
+      const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(len - 0.1, 0.4, 0.45), new three_module_exports.MeshStandardMaterial({ map: tex2, roughness: 0.8 }));
+      s.position.set(x, 0.75, z);
+      s.rotation.y = yaw;
+      W4.root.add(s);
+    }
+    const rings = Math.max(2, Math.round(len / 0.42)), wire = new three_module_exports.InstancedMesh(new three_module_exports.TorusGeometry(0.3, 0.018, 4, 10), _wireM, rings), o3 = new three_module_exports.Object3D();
+    for (let k = 0; k < rings; k++) {
+      const [px2, pz2] = at(-len / 2 + (k + 0.5) * len / rings, 0);
+      o3.position.set(px2, h + 0.28, pz2);
+      o3.rotation.set(rand(-0.25, 0.25), yaw + Math.PI / 2 + rand(-0.35, 0.35), 0);
+      o3.updateMatrix();
+      wire.setMatrixAt(k, o3.matrix);
+    }
+    W4.root.add(wire);
+  }
+  var BUS, TRUCK, _twM, _stM, _wireM, _redM;
+  var init_roadblocks = __esm({
+    "src/roadblocks.js"() {
+      init_core();
+      init_vehicles();
+      init_terrainkit();
+      init_pixeltex();
+      BUS = 10.4;
+      TRUCK = 7.2;
+      _twM = null;
+      _stM = null;
+      _wireM = null;
+      _redM = null;
+    }
+  });
+
   // src/dress.js
   var DM, dmat, decalMat, MATS2, M, W, flat, Dress;
   var init_dress = __esm({
@@ -47303,6 +47707,7 @@ void main() {
       init_pixeltex();
       init_core();
       init_terrainkit();
+      init_roadblocks();
       init_combat();
       init_dress();
       KEYC = { red: 16724016, blue: 3838207, yellow: 16764976 };
@@ -47913,14 +48318,16 @@ void main() {
           return it;
         },
         // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
-        blockade(x, z, len, axis, h = 4.5, style = "rubble", fill2 = false) {
+        blockade(x, z, len, axis, h = 4.5, style = "rubble", fill2 = false, tint = null) {
           const W4 = G.world;
           if (!fill2) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
           const conc = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95 }), burnt = new three_module_exports.MeshStandardMaterial({ color: 2893862, roughness: 1, flatShading: true });
           const sand = new three_module_exports.MeshStandardMaterial({ color: 11573352, roughness: 1 });
           const n = Math.ceil(len / 2.2);
           if (style === "sandbag") sandbagWall(x, z, len, axis, 6, 2);
-          else if (style === "rubble" || style === "rock") rubbleWall(x, z, len, axis, h, style === "rock");
+          else if (style === "rubble" || style === "rock") rubbleWall(x, z, len, axis, h, style === "rock", tint);
+          else if (style === "wreck") wreckBlock(x, z, len, axis, h);
+          else if (style === "twall") twallBlock(x, z, len, axis, h);
           else for (let i = 0; i < n; i++) {
             const t = -len / 2 + (i + 0.5) * len / n;
             const px2 = axis === "x" ? x + t : x, pz2 = axis === "x" ? z : z + t;
@@ -47933,7 +48340,7 @@ void main() {
               W4.root.add(rb);
             }
           }
-          const hh = style === "sandbag" ? 1.5 : h, hw = style === "sandbag" ? 0.6 : 1.2;
+          const hh = style === "sandbag" ? 1.5 : h, hw = style === "sandbag" || style === "twall" ? 0.6 : style === "wreck" ? 1.5 : style === "rubble" || style === "rock" ? Math.max(1.2, heapBase(h) * 0.75) : 1.2;
           if (axis === "x") W4.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
           else W4.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
         },
@@ -47980,8 +48387,8 @@ void main() {
           const from = at.clone().add(V3(rand(-40, 40), 120, rand(-40, 40)));
           if (!opts.noTele) FX.teleCircle(at, 2.2, 1, 16724064);
           const podM = Level._podM || (Level._podM = new three_module_exports.MeshStandardMaterial({ color: 15790320, roughness: 0.3, metalness: 0.4 }));
-          const winM = Level._winM || (Level._winM = new three_module_exports.MeshBasicMaterial({ color: 12591200 }));
-          const pod = podMesh(podM, winM);
+          const winM2 = Level._winM || (Level._winM = new three_module_exports.MeshBasicMaterial({ color: 12591200 }));
+          const pod = podMesh(podM, winM2);
           pod.position.copy(from);
           W4.root.add(pod);
           const dur = opts.dur || 1;
@@ -48741,8 +49148,8 @@ void main() {
     });
     W4.root.add(tank);
     W4.addCollider(5, 0, 95, 9, 2.8, 101);
-    L6.blockade(-21, 90, 40, "z", 5);
-    L6.blockade(21, 90, 40, "z", 5);
+    L6.blockade(-21, 90, 40, "z", 5, "twall");
+    L6.blockade(21, 90, 40, "z", 5, "twall");
     const towerG = new three_module_exports.Group();
     towerG.position.set(-13, 0, 47);
     towerG.rotation.order = "YXZ";
@@ -48779,6 +49186,7 @@ void main() {
     L6.sign("CAPSULE CORP. EAST", V3(-8.8, 5, 47), "#ffffff", 0.8).rotation.y = Math.PI / 2;
     const collapseTower = () => Tasks.run((function* () {
       W4.addCollider(-9, 0, 47, 9, 7, 49);
+      W4.addCollider(-20.5, 0, 48.1, -12.5, 7, 52.9);
       FX.explosion(V3(-10, 2, 47), 6);
       SFX.play("bigExplosion", V3(-10, 2, 47));
       G.shake = 0.9;
@@ -48803,9 +49211,21 @@ void main() {
       SFX.play("bigExplosion", V3(0, 2, 42));
       FX.explosion(V3(8, 2, 40), 8);
       for (let n = 0; n < 10; n++) FX.puff(V3(rand(-14, 16), rand(0.5, 3), 40 + rand(-8, 8)), 16, [0.62, 0.58, 0.52], 4);
-      L6.blockade(0, 48, 18, "x", 7);
-      L6.blockade(0, 32, 18, "x", 7);
-      L6.blockade(-11, 40, 18, "z", 7);
+      const TC = [14076596, 7235162, 4881072];
+      L6.blockade(0, 48, 18, "x", 7, "rubble", true, TC);
+      L6.blockade(0, 32, 18, "x", 7, "rubble", true, TC);
+      L6.blockade(-11, 40, 18, "z", 7, "rubble", true, TC);
+      L6.blockade(11, 40, 18, "z", 7, "rubble", true, TC);
+      L6.blockade(-16.5, 50.5, 8, "x", 7, "rubble", true, TC);
+      W4.addCollider(11.5, 0, 35, 20.5, 8, 43.8);
+      W4.gridDirty = true;
+      {
+        const P2 = G.player, q = P2 && P2.pos;
+        if (q && q.z > 29 && q.z < 53.5 && q.x > -40 && q.x < 21 && !(q.x > 13.6 && (q.z > 44.2 || q.z < 34.6))) {
+          q.set(-3, 0, 57);
+          P2.vel && P2.vel.set(0, 0, 0);
+        }
+      }
       W4.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
     })());
     L6.room(20, 60, 23, 23, 6, [{ side: "w", at: 0, w: 4 }, { side: "n", at: -1, w: 4 }], { color: 15787208, light: 16774368 });
@@ -48830,8 +49250,8 @@ void main() {
     L6.secret(V3(24, 0, 69), 2.5, () => {
       Pickups.spawn("senzu", V3(26, 1, 69.5), { life: 1e9, vel: V3() });
     });
-    L6.blockade(54, 40, 18, "z", 6);
-    L6.blockade(40, 56, 18, "x", 6);
+    L6.blockade(54, 40, 18, "z", 6, "wreck");
+    L6.blockade(40, 56, 18, "x", 6, "wreck");
     W4.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 });
     W4.addBox(54, 7, 32, 10, 0.4, 10, red);
     for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W4.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
@@ -48860,7 +49280,7 @@ void main() {
       Pickups.spawn("armor", V3(27, 1, 32.5), { life: 1e9, vel: V3() });
     });
     const gate = L6.door(40, 14, 19, 6, "x", { key: "red" });
-    L6.blockade(52, 0, 18, "z", 7);
+    L6.blockade(52, 0, 18, "z", 7, "twall");
     L6.blockade(27, 0, 10, "z", 4, "sandbag");
     for (const z of [-3, 3]) {
       const tr = buildCar(z < 0 ? 11541012 : 14209216, true);
@@ -48871,10 +49291,10 @@ void main() {
       W4.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
       W4.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
     }
-    L6.blockade(52, -40, 18, "z", 7);
-    L6.blockade(40, -52, 18, "x", 7);
+    L6.blockade(52, -40, 18, "z", 7, "twall");
+    L6.blockade(40, -52, 18, "x", 7, "wreck");
     L6.blockade(-12, -40, 18, "z", 7);
-    L6.blockade(0, -52, 18, "x", 7);
+    L6.blockade(0, -52, 18, "x", 7, "twall");
     const busM = new three_module_exports.MeshStandardMaterial({ color: 15249440, roughness: 0.6 }), glass = new three_module_exports.MeshStandardMaterial({ color: 1714744, roughness: 0.2, metalness: 0.4 });
     W4.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
     W4.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
@@ -48959,10 +49379,10 @@ void main() {
   }
   function layoutWest() {
     const W4 = G.world, L6 = Level;
-    L6.blockade(-40, 12, 19, "x", 6);
+    L6.blockade(-40, 12, 19, "x", 6, "wreck");
     L6.blockade(-52, 0, 19, "z", 6);
-    L6.blockade(-40, -52, 19, "x", 6);
-    L6.blockade(-80, -28, 19, "x", 6);
+    L6.blockade(-40, -52, 19, "x", 6, "twall");
+    L6.blockade(-80, -28, 19, "x", 6, "wreck");
     const shM = new three_module_exports.MeshStandardMaterial({ color: 3836632, roughness: 0.5 }), conc = L6.mat(10131086);
     W4.addBox(-34.5, 3, -20, 2.4, 0.25, 7, shM, { collide: false });
     for (const z of [-23, -17]) W4.addBox(-35.4, 0, z, 0.2, 3, 0.2, conc, { collide: false });
@@ -49018,7 +49438,7 @@ void main() {
     W4.addBox(-79, 4.45, -90.6, 46, 0.3, 4, L6.mat(9087176, { plain: true, emissive: 1713200 }), { collide: false });
     const train = new three_module_exports.Group();
     W4.root.add(train);
-    const bodyM = new three_module_exports.MeshStandardMaterial({ color: 15262936, roughness: 0.5, metalness: 0.2 }), stripe = new three_module_exports.MeshStandardMaterial({ color: 2779856, roughness: 0.4 }), winM = new three_module_exports.MeshStandardMaterial({ color: 1714746, roughness: 0.15, metalness: 0.5, emissive: 3155984 }), red = new three_module_exports.MeshStandardMaterial({ color: 12595232, roughness: 0.5 });
+    const bodyM = new three_module_exports.MeshStandardMaterial({ color: 15262936, roughness: 0.5, metalness: 0.2 }), stripe = new three_module_exports.MeshStandardMaterial({ color: 2779856, roughness: 0.4 }), winM2 = new three_module_exports.MeshStandardMaterial({ color: 1714746, roughness: 0.15, metalness: 0.5, emissive: 3155984 }), red = new three_module_exports.MeshStandardMaterial({ color: 12595232, roughness: 0.5 });
     const cars = [-97, -85, -73, -61];
     cars.forEach((cx, i) => {
       const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(11, 3.3, 3.1), bodyM);
@@ -49027,7 +49447,7 @@ void main() {
       const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(11.04, 0.35, 3.14), i === 0 ? red : stripe);
       s.position.set(cx, 1.15, -84);
       train.add(s);
-      const w = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(9.6, 0.9, 3.16), winM);
+      const w = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(9.6, 0.9, 3.16), winM2);
       w.position.set(cx, 2.6, -84);
       train.add(w);
       const roof = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(1.6, 1.6, 11, 12, 1, false, 0, Math.PI), bodyM);
@@ -49874,7 +50294,7 @@ void main() {
         sealed = true;
         Tasks.run((function* () {
           yield 0.4;
-          L.blockade(30, 0, 9, "z", 9);
+          L.blockade(30, 0, 9, "z", 9, "rock");
           FX.explosion(V3(30, 3, 0), 9);
           SFX.play("bigExplosion", V3(30, 2, 0));
           G.shake = 1;
@@ -50796,10 +51216,10 @@ void main() {
         music: "tense",
         *script(c) {
           const MT = metro();
-          L.blockade(-37, 40, 12, "z", 7);
-          L.blockade(37, 40, 12, "z", 7);
-          L.blockade(-37, 80, 12, "z", 7);
-          L.blockade(37, 80, 12, "z", 7);
+          L.blockade(-37, 40, 12, "z", 7, "wreck");
+          L.blockade(37, 40, 12, "z", 7, "twall");
+          L.blockade(-37, 80, 12, "z", 7, "twall");
+          L.blockade(37, 80, 12, "z", 7, "wreck");
           const B = [apartments(), clinic(), temple()];
           evacPlaza();
           const KQ = kameQuay();
@@ -51523,10 +51943,10 @@ void main() {
     lampC.position.set(-20, 8, -20);
     W4.root.add(lampC);
     L2.sign("DETENTION", V3(-8, 6.8, -20), "#c060ff", 1).rotation.y = Math.PI / 2;
-    L2.blockade(-37, 40, 12, "z", 7);
+    L2.blockade(-37, 40, 12, "z", 7, "wreck");
     L2.blockade(37, 40, 12, "z", 7);
     L2.blockade(-37, 80, 12, "z", 7);
-    L2.blockade(37, 80, 12, "z", 7);
+    L2.blockade(37, 80, 12, "z", 7, "wreck");
     compound(-20, 60, { side: "e", w: 5 }, { westHole: true });
     L2.breakWall(-31.5, 0, 60, 0.8, 3.2, 3);
     L2.box(-36, 56, -35.4, 64, 4, ffWall());
@@ -54747,7 +55167,7 @@ void main() {
           c.allies("resistance", 2);
           c.radio("kesh", "The shelter is north of here, but the Red Ribbon has the road blocked. Two charges on the barricade \u2014 set them and stand clear.");
           const W4 = G.world, m0 = W4.root.children.length, c0 = W4.colliders.length;
-          L5.blockade(0, 30, 26, "x", 3.2, "rubble");
+          L5.blockade(0, 30, 26, "x", 3.2, "twall");
           const rbMesh = W4.root.children.slice(m0), rbCol = W4.colliders.slice(c0);
           c.squad(["rrTrooper", "rrTrooper", "rrBazooka"], 5, V3(0, 0, 18));
           c.objective("Breach the roadblock", "Plant two charges");

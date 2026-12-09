@@ -56,7 +56,7 @@ function layoutM6() {
   for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W.addBox(x, 0, z, 2.4, 1.6, 2.4, L.metal([100, 90, 110]), { hp: 120 });
   const lampC = new THREE.PointLight(0xff60ff, 4, 26); lampC.position.set(-20, 8, -20); W.root.add(lampC);
   L.sign('DETENTION', V3(-8, 6.8, -20), '#c060ff', 1).rotation.y = Math.PI / 2;
-  L.blockade(-37, 40, 12, 'z', 7); L.blockade(37, 40, 12, 'z', 7); L.blockade(-37, 80, 12, 'z', 7); L.blockade(37, 80, 12, 'z', 7);
+  L.blockade(-37, 40, 12, 'z', 7, 'wreck'); L.blockade(37, 40, 12, 'z', 7); L.blockade(-37, 80, 12, 'z', 7); L.blockade(37, 80, 12, 'z', 7, 'wreck');
   // W compound (open gate, pylon 1, secret nook behind the cracked west wall)
   compound(-20, 60, { side: 'e', w: 5 }, { westHole: true });
   L.breakWall(-31.5, 0, 60, 0.8, 3.2, 3);

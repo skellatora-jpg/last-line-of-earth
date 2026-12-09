@@ -25,7 +25,11 @@ if __name__ == '__main__':
         a = strip.getchannel('A').point(lambda v: 255 if v > 110 else 0); strip.putalpha(a)
         strip.save(os.path.join(OUT, wid + '.png'), optimize=True)
         f0 = frames[0]
-        meta[wid] = {'cw': cw, 'ch': ch, 'n': 8, 'h0': f0.height, 'w0': f0.width, 'muzzle': [cw / 2, ch - f0.height + 2]}
+        # barrel tip: the top eighth of the idle frame. The frame is centred on the whole picture (hands included), so the
+        # barrel is usually a few pixels off the middle; the game slides the sprite so this point sits under the crosshair.
+        al = strip.crop((0, 0, cw, ch)).getchannel('A'); top = al.getbbox()[1]; bh = max(2, int((ch - top) * 0.12))
+        xs = [x for y in range(top, top + bh) for x in range(cw) if al.getpixel((x, y))]
+        meta[wid] = {'cw': cw, 'ch': ch, 'n': 8, 'h0': f0.height, 'w0': f0.width, 'muzzle': [round(sum(xs) / len(xs) + 0.5, 1), ch - f0.height + 2]}
         print(wid, cw, ch)
     # floor pickups: 8 angles of each gun turning in place -> assets/ui_user/wpick_<id>.png (square cells)
     pk = slice_sheet(os.path.join(ROOT, 'assets', 'user_sheets', 'guns_pickup.png'), *GRIDS['guns_pickup'])

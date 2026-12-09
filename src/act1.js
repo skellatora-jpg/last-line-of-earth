@@ -49,7 +49,7 @@ function layoutM2() {
   // East: the gully (z -4..4) cuts deep into the cliff; enemies flank through it
   L.cliff(22, -140, 64, -4, 22); L.cliff(22, 4, 64, 140, 22); L.box(58, -4, 64, 4, 22, L.rock());
   const tanks = []; let sealed = false;
-  for (const z of [-2, 2]) { const tm = new THREE.MeshStandardMaterial({ color: 0xc8a030, metalness: 0.4, roughness: 0.5 }); W.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 0xc8a030 }); const dd = W.destructibles[W.destructibles.length - 1]; tanks.push(dd); dd.onDestroy = () => { if (sealed) return; sealed = true; Tasks.run((function* () { yield 0.4; L.blockade(30, 0, 9, 'z', 9); FX.explosion(V3(30, 3, 0), 9); SFX.play('bigExplosion', V3(30, 2, 0)); G.shake = 1; UI.toast('GULLY SEALED', '#ffc040', 2.5); })()); }; }
+  for (const z of [-2, 2]) { const tm = new THREE.MeshStandardMaterial({ color: 0xc8a030, metalness: 0.4, roughness: 0.5 }); W.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 0xc8a030 }); const dd = W.destructibles[W.destructibles.length - 1]; tanks.push(dd); dd.onDestroy = () => { if (sealed) return; sealed = true; Tasks.run((function* () { yield 0.4; L.blockade(30, 0, 9, 'z', 9, 'rock'); FX.explosion(V3(30, 3, 0), 9); SFX.play('bigExplosion', V3(30, 2, 0)); G.shake = 1; UI.toast('GULLY SEALED', '#ffc040', 2.5); })()); }; }
   L.sign('FUEL — FLAMMABLE', V3(27, 4.4, 0), '#ffb020', 0.8).rotation.y = -Math.PI / 2;
   // Line A (forward), Line B (trenches), Line C (overpass): sandbag rows leave the road open
   for (const z of [-35, 5, 60]) { L.blockade(-14, z, 14, 'x', 2, 'sandbag'); L.blockade(14, z, 14, 'x', 2, 'sandbag'); }
@@ -463,7 +463,7 @@ export const M3 = { id: 'm3', act: 1, title: 'Search and Rescue', loc: 'East Cit
   start: { pos: V3(0, 0, 100), yaw: 0 }, music: 'tense',
   *script(c) {
     // district fence
-    const MT = metro(); L.blockade(-37, 40, 12, 'z', 7); L.blockade(37, 40, 12, 'z', 7); L.blockade(-37, 80, 12, 'z', 7); L.blockade(37, 80, 12, 'z', 7);
+    const MT = metro(); L.blockade(-37, 40, 12, 'z', 7, 'wreck'); L.blockade(37, 40, 12, 'z', 7, 'twall'); L.blockade(-37, 80, 12, 'z', 7, 'twall'); L.blockade(37, 80, 12, 'z', 7, 'wreck');
     const B = [apartments(), clinic(), temple()]; evacPlaza(); const KQ = kameQuay();
     const names = ['APARTMENTS', 'CLINIC', 'SHRINE'];
     const voss = spawn('rrLoyal', V3(3, 0, 96), { sprite: 'voss', follow: c.P, hero: true, invuln: true, name: 'Sgt. Voss' });

@@ -26,7 +26,7 @@ function layout() {
   const tank = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 6), olive); hull.position.y = 1.1; tank.add(hull); const tur = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 1, 12), olive); tur.position.y = 2.3; tank.add(tur); const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.5), olive); gun.rotation.x = Math.PI / 2; gun.position.set(0, 2.3, -2.6); tank.add(gun); for (const s of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 6.2), new THREE.MeshStandardMaterial({ color: 0x2a2a22 })); tr.position.set(s * 1.9, 0.5, 0); tank.add(tr); } const star = new THREE.Mesh(new THREE.CircleGeometry(0.5, 5), red); star.position.set(1.81, 1.2, 0); star.rotation.y = Math.PI / 2; tank.add(star);
   tank.position.set(7, 0, 98); tank.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(tank); W.addCollider(5, 0, 95, 9, 2.8, 101);
   // route shaping: the firebase street only opens north
-  L.blockade(-21, 90, 40, 'z', 5); L.blockade(21, 90, 40, 'z', 5); // run to the map edge so the firebase can't be left sideways
+  L.blockade(-21, 90, 40, 'z', 5, 'twall'); L.blockade(21, 90, 40, 'z', 5, 'twall'); // run to the map edge so the firebase can't be left sideways
   // --- Capsule Corp office tower on the 40th Street corner: standing at the start, a pod takes out its base during the
   //     first fight and it topples across Hoi-Poi Avenue, burying the intersection (collapseTower below) ---
   const towerG = new THREE.Group(); towerG.position.set(-13, 0, 47); towerG.rotation.order = 'YXZ'; towerG.rotation.y = 0.26;
@@ -40,7 +40,7 @@ function layout() {
   towerG.traverse(o => { if (o.isMesh) o.castShadow = true; }); W.root.add(towerG);
   const towerCol = W.addCollider(-17, 0, 43, -9, 30, 51); L.sign('CAPSULE CORP. EAST', V3(-8.8, 5, 47), '#ffffff', 0.8).rotation.y = Math.PI / 2;
   const collapseTower = () => Tasks.run((function* () {
-    W.addCollider(-9, 0, 47, 9, 7, 49); // seal the avenue at once so nobody sprints under it
+    W.addCollider(-9, 0, 47, 9, 7, 49); W.addCollider(-20.5, 0, 48.1, -12.5, 7, 52.9); // seal the avenue and the corner by the tower at once so nobody sprints under it
     FX.explosion(V3(-10, 2, 47), 6); SFX.play('bigExplosion', V3(-10, 2, 47)); G.shake = 0.9;
     for (let i = 0; i < 3; i++) { FX.puff(V3(-13 + rand(-3, 3), rand(1, 4), 47 + rand(-3, 3)), 14, [0.6, 0.55, 0.5], 3); yield 0.25; }
     SFX.play('debris', V3(-13, 10, 47)); let t = 0; const D = 2.4, END = -(Math.PI / 2 - 0.12);
@@ -48,7 +48,13 @@ function layout() {
     const i = W.colliders.indexOf(towerCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true;
     G.shake = 1.6; SFX.play('bigExplosion', V3(0, 2, 42)); FX.explosion(V3(8, 2, 40), 8);
     for (let n = 0; n < 10; n++) FX.puff(V3(rand(-14, 16), rand(0.5, 3), 40 + rand(-8, 8)), 16, [0.62, 0.58, 0.52], 4);
-    L.blockade(0, 48, 18, 'x', 7); L.blockade(0, 32, 18, 'x', 7); L.blockade(-11, 40, 18, 'z', 7);
+    const TC = [0xd6cab4, 0x6e665a, 0x4a7ab0]; // the tower's own cream concrete and blue glass
+    L.blockade(0, 48, 18, 'x', 7, 'rubble', true, TC); L.blockade(0, 32, 18, 'x', 7, 'rubble', true, TC); L.blockade(-11, 40, 18, 'z', 7, 'rubble', true, TC);
+    // close the buried junction on every side: the east face, and the corner where the tower stood (its footprint used to
+    // be the wall there; once it fell you could stroll round the west end of the rubble). The fallen crown is solid too.
+    L.blockade(11, 40, 18, 'z', 7, 'rubble', true, TC); L.blockade(-16.5, 50.5, 8, 'x', 7, 'rubble', true, TC); W.addCollider(11.5, 0, 35, 20.5, 8, 43.8); W.gridDirty = true;
+    // anyone caught on the wrong side of the collapse is thrown clear, back onto the avenue
+    { const P = G.player, q = P && P.pos; if (q && q.z > 29 && q.z < 53.5 && q.x > -40 && q.x < 21 && !(q.x > 13.6 && (q.z > 44.2 || q.z < 34.6))) { q.set(-3, 0, 57); P.vel && P.vel.set(0, 0, 0); } }
     W.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
   })());
   // --- Kame Mart (enterable interior) fills the block east of the avenue ---
@@ -65,7 +71,7 @@ function layout() {
   const closet = L.closet(14, 66, 'x', ['saibaman'], 4, { dir: 1, w: 4, h: 3.5, color: 0xf0e4c8 });
   L.secret(V3(24, 0, 69), 2.5, () => { Pickups.spawn('senzu', V3(26, 1, 69.5), { life: 1e9, vel: V3() }); });
   // --- bus terminal arena (east), monorail platform with the RED key ---
-  L.blockade(54, 40, 18, 'z', 6); L.blockade(40, 56, 18, 'x', 6);
+  L.blockade(54, 40, 18, 'z', 6, 'wreck'); L.blockade(40, 56, 18, 'x', 6, 'wreck'); // the terminal's own buses, wrecked across both exits
   W.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 }); W.addBox(54, 7, 32, 10, 0.4, 10, red);
   for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
   L.stairs(38.6, 33, 1, 0, 7, 3);
@@ -76,10 +82,10 @@ function layout() {
   L.secret(V3(28, 0, 32), 1.6, () => { Pickups.spawn('intel', V3(28, 1, 31.5), { life: 1e9, data: 'ff_orders', vel: V3() }); Pickups.spawn('armor', V3(27, 1, 32.5), { life: 1e9, vel: V3() }); });
   // --- RR security gate on 40th Ave (needs the RED key) ---
   const gate = L.door(40, 14, 19, 6, 'x', { key: 'red' });
-  L.blockade(52, 0, 18, 'z', 7);
+  L.blockade(52, 0, 18, 'z', 7, 'twall');
   // --- the plaza road is a wall of burning fuel trucks: the squad loops north up 40th Avenue ---
   L.blockade(27, 0, 10, 'z', 4, 'sandbag'); for (const z of [-3, 3]) { const tr = buildCar(z < 0 ? 0xb01a14 : 0xd8d0c0, true); tr.scale.set(1.3, 1.5, 1.6); tr.position.set(30, 0, z); tr.rotation.y = Math.PI / 2 + z * 0.08; W.root.add(tr); W.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2); W.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 }); }
-  L.blockade(52, -40, 18, 'z', 7); L.blockade(40, -52, 18, 'x', 7); L.blockade(-12, -40, 18, 'z', 7); L.blockade(0, -52, 18, 'x', 7);
+  L.blockade(52, -40, 18, 'z', 7, 'twall'); L.blockade(40, -52, 18, 'x', 7, 'wreck'); L.blockade(-12, -40, 18, 'z', 7); L.blockade(0, -52, 18, 'x', 7, 'twall');
   // stranded city bus on 40th (civilians pinned inside)
   const busM = new THREE.MeshStandardMaterial({ color: 0xe8b020, roughness: 0.6 }), glass = new THREE.MeshStandardMaterial({ color: 0x1a2a38, roughness: 0.2, metalness: 0.4 });
   W.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 }); W.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
@@ -112,7 +118,7 @@ function layout() {
 // Uses the city's own western streets; new barricades keep it one route.
 function layoutWest() {
   const W = G.world, L = Level;
-  L.blockade(-40, 12, 19, 'x', 6); L.blockade(-52, 0, 19, 'z', 6); L.blockade(-40, -52, 19, 'x', 6); L.blockade(-80, -28, 19, 'x', 6);
+  L.blockade(-40, 12, 19, 'x', 6, 'wreck'); L.blockade(-52, 0, 19, 'z', 6); L.blockade(-40, -52, 19, 'x', 6, 'twall'); L.blockade(-80, -28, 19, 'x', 6, 'wreck');
   // Lotus Crossing: the bus shelter where civilians are pinned, a burnt-out tram across the junction for cover
   const shM = new THREE.MeshStandardMaterial({ color: 0x3a8ad8, roughness: 0.5 }), conc = L.mat(0x9a968e);
   W.addBox(-34.5, 3, -20, 2.4, 0.25, 7, shM, { collide: false }); for (const z of [-23, -17]) W.addBox(-35.4, 0, z, 0.2, 3, 0.2, conc, { collide: false }); W.addBox(-35.5, 0, -20, 0.3, 2.2, 6.6, L.mat(0x6a8aa0, { plain: true, transparent: true, opacity: 0.55 }));
