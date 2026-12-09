@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 SDK="${ANDROID_SDK:-${ANDROID_HOME:-}}"; [ -n "$SDK" ] || { echo "set ANDROID_SDK"; exit 1; }
 BT="$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)"; JAR="$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
-KEYSTORE="${KEYSTORE:-android/release.keystore}"; KEYPASS="${KEYPASS:-}"
+KEYSTORE="${KEYSTORE:-android/release.keystore}"; export KEYPASS="${KEYPASS:-}"
 [ -f "$KEYSTORE" ] || { echo "no keystore at $KEYSTORE"; exit 1; }
 [ -f game/index.html ] || { echo "build the game first: node tools/build.js"; exit 1; }
 EXE=""; BAT=""; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe"; BAT=".bat";; esac
@@ -18,7 +18,7 @@ OUT=dist/apk; rm -rf "$OUT"; mkdir -p "$OUT/res" "$OUT/classes" "$OUT/dex"
   --version-code "$VER" --version-name "$NAME" --min-sdk-version 24 --target-sdk-version 34 "$OUT/res.zip"
 javac -source 11 -target 11 -nowarn -cp "$JAR" -d "$OUT/classes" $(find android/src -name '*.java')
 "$BT/d8$BAT" --release --lib "$JAR" --min-api 24 --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
-python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED).write(sys.argv[2],'classes.dex')" "$OUT/base.apk" "$OUT/dex/classes.dex"
+"$(command -v python3 || command -v python)" -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1],'a',zipfile.ZIP_DEFLATED).write(sys.argv[2],'classes.dex')" "$OUT/base.apk" "$OUT/dex/classes.dex"
 "$BT/zipalign$EXE" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
-"$BT/apksigner$BAT" sign --ks "$KEYSTORE" --ks-pass "pass:$KEYPASS" --out dist/LastLineOfEarth.apk "$OUT/aligned.apk"
+"$BT/apksigner$BAT" sign --ks "$KEYSTORE" --ks-pass env:KEYPASS --out dist/LastLineOfEarth.apk "$OUT/aligned.apk"
 "$BT/apksigner$BAT" verify dist/LastLineOfEarth.apk && ls -la dist/LastLineOfEarth.apk
