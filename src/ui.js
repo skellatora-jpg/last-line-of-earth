@@ -89,8 +89,19 @@ export const UI = {
     if (G.time > (f.glanceT || 0)) { f.glance = Math.random() < 0.55 ? 0 : Math.random() < 0.5 ? 1 : 2; f.glanceT = G.time + (f.glance ? 0.7 : 1.8 + Math.random() * 2); }
     const firing = G.time - P.lastShot < 0.2; f.fireHold = firing ? (f.fireHold || 0) + G.dt : 0;
     const r = P.hp / P.maxHp;
-    const face = P.faceOverride && !P.dead && P.faceOverride() != null ? P.faceOverride() : P.dead ? 7 : r < 0.25 ? 6 : r < 0.5 ? 5 : f.hitT > 0 ? 4 : (f.fireHold > 0.7 || P.multiKill >= 2) ? 3 : f.glance;
-    if (f.last.face !== (P.faceSet || '') + face) { f.last.face = (P.faceSet || '') + face; f.face.style.backgroundImage = `url(${UI_URLS[(P.faceSet || 'face_') + face] || UI_URLS['face_' + face]})`; }
+    f.deadT = P.dead ? (f.deadT || 0) + G.dt / Math.max(0.05, G.timeScale || 1) : 0;
+    let face;
+    if (P.faceSet) face = P.faceOverride && !P.dead && P.faceOverride() != null ? P.faceOverride() : P.dead ? 7 : r < 0.25 ? 6 : r < 0.5 ? 5 : f.hitT > 0 ? 4 : (f.fireHold > 0.7 || P.multiKill >= 2) ? 3 : f.glance;
+    else { // the soldier's sheet: a row per health band (healthy, light, heavy, critical), a firing row and a K.O. row
+      const tier = r >= 0.8 ? 0 : r >= 0.5 ? 1 : r >= 0.2 ? 2 : 3, hard = f.fireHold > 0.7;
+      if (P.dead) face = 'r5' + Math.min(3, Math.floor(f.deadT / 0.3));                              // hat flies off, he goes down
+      else if (f.hitT > 0) face = tier === 0 ? 'r11' : 'r' + tier + '3';                             // flinch
+      else if (hard && tier < 2) face = 'r4' + [0, 1, 0, 2][Math.floor(G.time * 9) % 4];              // shouting over the gun, muzzle flash on his face
+      else if (hard) face = 'r' + tier + '2';                                                        // too hurt to shout: teeth set
+      else if (P.multiKill >= 2) face = tier === 0 ? 'r03' : tier === 1 ? 'r43' : 'r' + tier + '2';   // a grin when it goes well
+      else face = 'r' + tier + (tier === 3 ? [0, 2, 1] : [0, 1, 2])[f.glance];
+    }
+    if (f.last.face !== (P.faceSet || '') + face) { f.last.face = (P.faceSet || '') + face; f.face.style.backgroundImage = `url(${UI_URLS[(P.faceSet || 'face_') + face] || UI_URLS['face_' + face] || UI_URLS.face_0})`; }
     f.face.classList.toggle('hit', f.hitT > 0.3);
   },
   initFrame() {

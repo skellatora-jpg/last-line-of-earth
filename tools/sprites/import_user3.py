@@ -271,6 +271,20 @@ def hands2():
     json.dump(meta, open(os.path.join(wdir, 'weapons.json'), 'w'), indent=1)
     print('built hands2')
 
+def faces2():
+    # second soldier portrait sheet for the HUD: 6 rows (healthy, light, heavy, critical, firing, K.O.) of up to 5 faces in framed cells.
+    # Each face becomes assets/ui_user/face_r<row><col>.png, a square cut from the middle of its cell.
+    im = Image.open(os.path.join(ROOT, 'assets', 'user_sheets', 'new', 'soldier_faces2.jpg')).convert('RGB')
+    out = os.path.join(ROOT, 'assets', 'ui_user'); S = 112; frames = []
+    for r, n in enumerate([5, 5, 5, 5, 4, 4]):
+        for c in range(n):
+            cx, cy = 343.5 + 170 * c, 100 + 136 * r
+            f = im.crop((int(cx - S / 2), int(cy - S / 2), int(cx - S / 2) + S, int(cy - S / 2) + S)).resize((161, 161), Image.LANCZOS).convert('RGBA')
+            f.save(os.path.join(out, 'face_r%d%d.png' % (r, c)), optimize=True); frames.append(f)
+    if DEBUG: contact(frames, os.path.join(DEBUG, 'faces2.png'))
+    print('built faces2', len(frames))
+
+
 def hands4():
     # fourth hands sheet (same grid as the third): its first row replaces the ki-blast frames
     hands3('saiyan_hands4', {'kiHands': [84]})
@@ -325,4 +339,5 @@ if __name__ == '__main__':
     if 'hands' in args or 'hands2' in args: hands2()
     if 'hands3' in args: hands3()
     if 'hands4' in args: hands4()
+    if 'faces2' in args: faces2()
     if 'face' in args: face()
