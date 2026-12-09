@@ -16,6 +16,7 @@ import { Level } from './level.js';
 import { LightPool } from './lights.js';
 import { Batch } from './batch.js';
 import { initApkBanner } from './apkbanner.js';
+import { TouchUI } from './touch.js';
 import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -27,9 +28,9 @@ let missionTask = null, titleWorld = null, lastFrame = performance.now(), titleT
 
 // ================================================================== BOOT
 async function boot() {
-  Progress.load();
+  Progress.load(); TouchUI.defaults();
   initRenderer($('game')); applyQuality(G.settings.quality); LightPool.init(G.scene);
-  Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init(); initApkBanner();
+  Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init(); TouchUI.init(); initApkBanner();
   G.hostile = hostile; G.stats = newStats();
   UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.levelItems = () => Level.items; UI.xpFor = l => Progress.xpFor(l);
   G.app = { missionFailed, missionComplete };

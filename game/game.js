@@ -516,7 +516,7 @@
   function floorPowerOfTwo(value) {
     return Math.pow(2, Math.floor(Math.log(value) / Math.LN2));
   }
-  function setQuaternionFromProperEuler(q, a, b, c, order) {
+  function setQuaternionFromProperEuler(q2, a, b, c, order) {
     const cos = Math.cos;
     const sin = Math.sin;
     const c2 = cos(b / 2);
@@ -529,22 +529,22 @@
     const s3_1 = sin((c - a) / 2);
     switch (order) {
       case "XYX":
-        q.set(c2 * s13, s2 * c1_3, s2 * s1_3, c2 * c13);
+        q2.set(c2 * s13, s2 * c1_3, s2 * s1_3, c2 * c13);
         break;
       case "YZY":
-        q.set(s2 * s1_3, c2 * s13, s2 * c1_3, c2 * c13);
+        q2.set(s2 * s1_3, c2 * s13, s2 * c1_3, c2 * c13);
         break;
       case "ZXZ":
-        q.set(s2 * c1_3, s2 * s1_3, c2 * s13, c2 * c13);
+        q2.set(s2 * c1_3, s2 * s1_3, c2 * s13, c2 * c13);
         break;
       case "XZX":
-        q.set(c2 * s13, s2 * s3_1, s2 * c3_1, c2 * c13);
+        q2.set(c2 * s13, s2 * s3_1, s2 * c3_1, c2 * c13);
         break;
       case "YXY":
-        q.set(s2 * c3_1, c2 * s13, s2 * s3_1, c2 * c13);
+        q2.set(s2 * c3_1, c2 * s13, s2 * s3_1, c2 * c13);
         break;
       case "ZYZ":
-        q.set(s2 * s3_1, s2 * c3_1, c2 * s13, c2 * c13);
+        q2.set(s2 * s3_1, s2 * c3_1, c2 * s13, c2 * c13);
         break;
       default:
         console.warn("THREE.MathUtils: .setQuaternionFromProperEuler() encountered an unknown order: " + order);
@@ -683,12 +683,12 @@
     }
     return true;
   }
-  function hue2rgb(p, q, t) {
+  function hue2rgb(p, q2, t) {
     if (t < 0) t += 1;
     if (t > 1) t -= 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * 6 * (2 / 3 - t);
+    if (t < 1 / 6) return p + (q2 - p) * 6 * t;
+    if (t < 1 / 2) return q2;
+    if (t < 2 / 3) return p + (q2 - p) * 6 * (2 / 3 - t);
     return p;
   }
   function _generateTables() {
@@ -8018,7 +8018,7 @@
     sortLinked(p);
   }
   function sortLinked(list) {
-    let i, p, q, e, tail, numMerges, pSize, qSize, inSize = 1;
+    let i, p, q2, e, tail, numMerges, pSize, qSize, inSize = 1;
     do {
       p = list;
       list = null;
@@ -8026,22 +8026,22 @@
       numMerges = 0;
       while (p) {
         numMerges++;
-        q = p;
+        q2 = p;
         pSize = 0;
         for (i = 0; i < inSize; i++) {
           pSize++;
-          q = q.nextZ;
-          if (!q) break;
+          q2 = q2.nextZ;
+          if (!q2) break;
         }
         qSize = inSize;
-        while (pSize > 0 || qSize > 0 && q) {
-          if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
+        while (pSize > 0 || qSize > 0 && q2) {
+          if (pSize !== 0 && (qSize === 0 || !q2 || p.z <= q2.z)) {
             e = p;
             p = p.nextZ;
             pSize--;
           } else {
-            e = q;
-            q = q.nextZ;
+            e = q2;
+            q2 = q2.nextZ;
             qSize--;
           }
           if (tail) tail.nextZ = e;
@@ -8049,7 +8049,7 @@
           e.prevZ = tail;
           tail = e;
         }
-        p = q;
+        p = q2;
       }
       tail.nextZ = null;
       inSize *= 2;
@@ -8086,8 +8086,8 @@
     (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
     equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
   }
-  function area(p, q, r) {
-    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+  function area(p, q2, r) {
+    return (q2.y - p.y) * (r.x - q2.x) - (q2.x - p.x) * (r.y - q2.y);
   }
   function equals(p1, p2) {
     return p1.x === p2.x && p1.y === p2.y;
@@ -8104,8 +8104,8 @@
     if (o4 === 0 && onSegment(p2, q1, q2)) return true;
     return false;
   }
-  function onSegment(p, q, r) {
-    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+  function onSegment(p, q2, r) {
+    return q2.x <= Math.max(p.x, r.x) && q2.x >= Math.min(p.x, r.x) && q2.y <= Math.max(p.y, r.y) && q2.y >= Math.min(p.y, r.y);
   }
   function sign(num) {
     return num > 0 ? 1 : num < 0 ? -1 : 0;
@@ -9187,13 +9187,13 @@
           r[8] = m[8];
           return this;
         }
-        setUvTransform(tx2, ty, sx, sy, rotation, cx, cy) {
+        setUvTransform(tx3, ty, sx, sy, rotation, cx, cy) {
           const c = Math.cos(rotation);
           const s = Math.sin(rotation);
           this.set(
             sx * c,
             sx * s,
-            -sx * (c * cx + s * cy) + cx + tx2,
+            -sx * (c * cx + s * cy) + cx + tx3,
             -sy * s,
             sy * c,
             -sy * (-s * cx + c * cy) + cy + ty,
@@ -9212,8 +9212,8 @@
           this.premultiply(_m3.makeRotation(-theta));
           return this;
         }
-        translate(tx2, ty) {
-          this.premultiply(_m3.makeTranslation(tx2, ty));
+        translate(tx3, ty) {
+          this.premultiply(_m3.makeTranslation(tx3, ty));
           return this;
         }
         // for 2D Transforms
@@ -9899,17 +9899,17 @@
         divideScalar(scalar) {
           return this.multiplyScalar(1 / scalar);
         }
-        setAxisAngleFromQuaternion(q) {
-          this.w = 2 * Math.acos(q.w);
-          const s = Math.sqrt(1 - q.w * q.w);
+        setAxisAngleFromQuaternion(q2) {
+          this.w = 2 * Math.acos(q2.w);
+          const s = Math.sqrt(1 - q2.w * q2.w);
           if (s < 1e-4) {
             this.x = 1;
             this.y = 0;
             this.z = 0;
           } else {
-            this.x = q.x / s;
-            this.y = q.y / s;
-            this.z = q.z / s;
+            this.x = q2.x / s;
+            this.y = q2.y / s;
+            this.z = q2.z / s;
           }
           return this;
         }
@@ -10490,14 +10490,14 @@
           }
           return this.normalize();
         }
-        angleTo(q) {
-          return 2 * Math.acos(Math.abs(clamp(this.dot(q), -1, 1)));
+        angleTo(q2) {
+          return 2 * Math.acos(Math.abs(clamp(this.dot(q2), -1, 1)));
         }
-        rotateTowards(q, step) {
-          const angle = this.angleTo(q);
+        rotateTowards(q2, step) {
+          const angle = this.angleTo(q2);
           if (angle === 0) return this;
           const t = Math.min(1, step / angle);
-          this.slerp(q, t);
+          this.slerp(q2, t);
           return this;
         }
         identity() {
@@ -10539,11 +10539,11 @@
           this._onChangeCallback();
           return this;
         }
-        multiply(q) {
-          return this.multiplyQuaternions(this, q);
+        multiply(q2) {
+          return this.multiplyQuaternions(this, q2);
         }
-        premultiply(q) {
-          return this.multiplyQuaternions(q, this);
+        premultiply(q2) {
+          return this.multiplyQuaternions(q2, this);
         }
         multiplyQuaternions(a, b) {
           const qax = a._x, qay = a._y, qaz = a._z, qaw = a._w;
@@ -10809,15 +10809,15 @@
           this.z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
           return this;
         }
-        applyQuaternion(q) {
+        applyQuaternion(q2) {
           const vx = this.x, vy = this.y, vz = this.z;
-          const qx = q.x, qy = q.y, qz = q.z, qw = q.w;
-          const tx2 = 2 * (qy * vz - qz * vy);
+          const qx = q2.x, qy = q2.y, qz = q2.z, qw = q2.w;
+          const tx3 = 2 * (qy * vz - qz * vy);
           const ty = 2 * (qz * vx - qx * vz);
           const tz = 2 * (qx * vy - qy * vx);
-          this.x = vx + qw * tx2 + qy * tz - qz * ty;
-          this.y = vy + qw * ty + qz * tx2 - qx * tz;
-          this.z = vz + qw * tz + qx * ty - qy * tx2;
+          this.x = vx + qw * tx3 + qy * tz - qz * ty;
+          this.y = vy + qw * ty + qz * tx3 - qx * tz;
+          this.z = vz + qw * tz + qx * ty - qy * tx3;
           return this;
         }
         project(camera) {
@@ -11967,8 +11967,8 @@
           te[15] = 1;
           return this;
         }
-        makeRotationFromQuaternion(q) {
-          return this.compose(_zero, q, _one);
+        makeRotationFromQuaternion(q2) {
+          return this.compose(_zero, q2, _one);
         }
         lookAt(eye, target, up) {
           const te = this.elements;
@@ -12260,17 +12260,17 @@
           const s = Math.sin(angle);
           const t = 1 - c;
           const x = axis.x, y = axis.y, z = axis.z;
-          const tx2 = t * x, ty = t * y;
+          const tx3 = t * x, ty = t * y;
           this.set(
-            tx2 * x + c,
-            tx2 * y - s * z,
-            tx2 * z + s * y,
+            tx3 * x + c,
+            tx3 * y - s * z,
+            tx3 * z + s * y,
             0,
-            tx2 * y + s * z,
+            tx3 * y + s * z,
             ty * y + c,
             ty * z - s * x,
             0,
-            tx2 * z - s * y,
+            tx3 * z - s * y,
             ty * z + s * x,
             t * z * z + c,
             0,
@@ -12619,8 +12619,8 @@
           if (update === true) this._onChangeCallback();
           return this;
         }
-        setFromQuaternion(q, order, update) {
-          _matrix$2.makeRotationFromQuaternion(q);
+        setFromQuaternion(q2, order, update) {
+          _matrix$2.makeRotationFromQuaternion(q2);
           return this.setFromRotationMatrix(_matrix$2, order, update);
         }
         setFromVector3(v, order = this._order) {
@@ -12784,8 +12784,8 @@
           this.matrix.premultiply(matrix);
           this.matrix.decompose(this.position, this.quaternion, this.scale);
         }
-        applyQuaternion(q) {
-          this.quaternion.premultiply(q);
+        applyQuaternion(q2) {
+          this.quaternion.premultiply(q2);
           return this;
         }
         setRotationFromAxisAngle(axis, angle) {
@@ -12797,8 +12797,8 @@
         setRotationFromMatrix(m) {
           this.quaternion.setFromRotationMatrix(m);
         }
-        setRotationFromQuaternion(q) {
-          this.quaternion.copy(q);
+        setRotationFromQuaternion(q2) {
+          this.quaternion.copy(q2);
         }
         rotateOnAxis(axis, angle) {
           _q1.setFromAxisAngle(axis, angle);
@@ -13645,10 +13645,10 @@
             this.r = this.g = this.b = l;
           } else {
             const p = l <= 0.5 ? l * (1 + s) : l + s - l * s;
-            const q = 2 * l - p;
-            this.r = hue2rgb(q, p, h + 1 / 3);
-            this.g = hue2rgb(q, p, h);
-            this.b = hue2rgb(q, p, h - 1 / 3);
+            const q2 = 2 * l - p;
+            this.r = hue2rgb(q2, p, h + 1 / 3);
+            this.g = hue2rgb(q2, p, h);
+            this.b = hue2rgb(q2, p, h - 1 / 3);
           }
           ColorManagement.toWorkingColorSpace(this, colorSpace);
           return this;
@@ -14738,8 +14738,8 @@
           }
           return this;
         }
-        applyQuaternion(q) {
-          _m1$2.makeRotationFromQuaternion(q);
+        applyQuaternion(q2) {
+          _m1$2.makeRotationFromQuaternion(q2);
           this.applyMatrix4(_m1$2);
           return this;
         }
@@ -22133,11 +22133,11 @@ void main() {
           normals[0] = new Vector3();
           binormals[0] = new Vector3();
           let min = Number.MAX_VALUE;
-          const tx2 = Math.abs(tangents[0].x);
+          const tx3 = Math.abs(tangents[0].x);
           const ty = Math.abs(tangents[0].y);
           const tz = Math.abs(tangents[0].z);
-          if (tx2 <= min) {
-            min = tx2;
+          if (tx3 <= min) {
+            min = tx3;
             normal.set(1, 0, 0);
           }
           if (ty <= min) {
@@ -22243,10 +22243,10 @@ void main() {
           if (this.aRotation !== 0) {
             const cos = Math.cos(this.aRotation);
             const sin = Math.sin(this.aRotation);
-            const tx2 = x - this.aX;
+            const tx3 = x - this.aX;
             const ty = y - this.aY;
-            x = tx2 * cos - ty * sin + this.aX;
-            y = tx2 * sin + ty * cos + this.aY;
+            x = tx3 * cos - ty * sin + this.aX;
+            y = tx3 * sin + ty * cos + this.aY;
           }
           return point.set(x, y);
         }
@@ -23790,8 +23790,8 @@ void main() {
         static area(contour) {
           const n = contour.length;
           let a = 0;
-          for (let p = n - 1, q = 0; q < n; p = q++) {
-            a += contour[p].x * contour[q].y - contour[q].x * contour[p].y;
+          for (let p = n - 1, q2 = 0; q2 < n; p = q2++) {
+            a += contour[p].x * contour[q2].y - contour[q2].x * contour[p].y;
           }
           return a * 0.5;
         }
@@ -24676,7 +24676,7 @@ void main() {
         }
       };
       TorusKnotGeometry = class _TorusKnotGeometry extends BufferGeometry {
-        constructor(radius = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p = 2, q = 3) {
+        constructor(radius = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p = 2, q2 = 3) {
           super();
           this.type = "TorusKnotGeometry";
           this.parameters = {
@@ -24685,7 +24685,7 @@ void main() {
             tubularSegments,
             radialSegments,
             p,
-            q
+            q: q2
           };
           tubularSegments = Math.floor(tubularSegments);
           radialSegments = Math.floor(radialSegments);
@@ -24702,8 +24702,8 @@ void main() {
           const N = new Vector3();
           for (let i = 0; i <= tubularSegments; ++i) {
             const u = i / tubularSegments * p * Math.PI * 2;
-            calculatePositionOnCurve(u, p, q, radius, P1);
-            calculatePositionOnCurve(u + 0.01, p, q, radius, P2);
+            calculatePositionOnCurve(u, p, q2, radius, P1);
+            calculatePositionOnCurve(u + 0.01, p, q2, radius, P2);
             T.subVectors(P2, P1);
             N.addVectors(P2, P1);
             B.crossVectors(T, N);
@@ -24738,10 +24738,10 @@ void main() {
           this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
           this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
           this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-          function calculatePositionOnCurve(u, p2, q2, radius2, position) {
+          function calculatePositionOnCurve(u, p2, q3, radius2, position) {
             const cu = Math.cos(u);
             const su = Math.sin(u);
-            const quOverP = q2 / p2 * u;
+            const quOverP = q3 / p2 * u;
             const cs = Math.cos(quOverP);
             position.x = radius2 * (2 + cs) * 0.5 * cu;
             position.y = radius2 * (2 + cs) * su * 0.5;
@@ -31457,14 +31457,14 @@ void main() {
           function isPointInsidePolygon(inPt, inPolygon) {
             const polyLen = inPolygon.length;
             let inside = false;
-            for (let p = polyLen - 1, q = 0; q < polyLen; p = q++) {
+            for (let p = polyLen - 1, q2 = 0; q2 < polyLen; p = q2++) {
               let edgeLowPt = inPolygon[p];
-              let edgeHighPt = inPolygon[q];
+              let edgeHighPt = inPolygon[q2];
               let edgeDx = edgeHighPt.x - edgeLowPt.x;
               let edgeDy = edgeHighPt.y - edgeLowPt.y;
               if (Math.abs(edgeDy) > Number.EPSILON) {
                 if (edgeDy < 0) {
-                  edgeLowPt = inPolygon[q];
+                  edgeLowPt = inPolygon[q2];
                   edgeDx = -edgeDx;
                   edgeHighPt = inPolygon[p];
                   edgeDy = -edgeDy;
@@ -32514,12 +32514,12 @@ void main() {
     window.addEventListener("resize", onResize);
     return G;
   }
-  function applyQuality(q) {
+  function applyQuality(q2) {
     const r = G.renderer;
     if (!r) return;
-    r.setPixelRatio(q === 0 ? 0.75 : q === 1 ? 1 : Math.min(window.devicePixelRatio, 1.5));
-    r.shadowMap.enabled = q > 0;
-    G.bloom.enabled = q > 0;
+    r.setPixelRatio(q2 === 0 ? 0.75 : q2 === 1 ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    r.shadowMap.enabled = q2 > 0;
+    G.bloom.enabled = q2 > 0;
     onResize();
   }
   function onResize() {
@@ -35006,14 +35006,14 @@ void main() {
     o.stop(t + a + dur + 0.05);
     return o;
   }
-  function noise(dur, vol, pos, filt = "lowpass", f0 = 3e3, f1 = 300, q = 0.8, a = 3e-3, bus) {
+  function noise(dur, vol, pos, filt = "lowpass", f0 = 3e3, f1 = 300, q2 = 0.8, a = 3e-3, bus) {
     const t = now2();
     const s = ctx.createBufferSource();
     s.buffer = noiseBuf;
     s.loop = true;
     const f = ctx.createBiquadFilter();
     f.type = filt;
-    f.Q.value = q;
+    f.Q.value = q2;
     f.frequency.setValueAtTime(f0, t);
     f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     const g = ctx.createGain();
@@ -36944,8 +36944,8 @@ void main() {
             return g[k] ?? (g[k] = this.r());
           };
           for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-            const fx = x / scale, fy = y / scale, ix = Math.floor(fx), iy = Math.floor(fy), tx2 = fx - ix, ty = fy - iy;
-            const sx = tx2 * tx2 * (3 - 2 * tx2), sy = ty * ty * (3 - 2 * ty);
+            const fx = x / scale, fy = y / scale, ix = Math.floor(fx), iy = Math.floor(fy), tx3 = fx - ix, ty = fy - iy;
+            const sx = tx3 * tx3 * (3 - 2 * tx3), sy = ty * ty * (3 - 2 * ty);
             const v = (cell(ix, iy) * (1 - sx) + cell(ix + 1, iy) * sx) * (1 - sy) + (cell(ix, iy + 1) * (1 - sx) + cell(ix + 1, iy + 1) * sx) * sy;
             const t = (v - 0.5) * amp + 0.5 + BAYER[(y & 3) * 4 + (x & 3)] * 0.35;
             const k = Math.max(lo, Math.min(hi, Math.round(lo + t * (hi - lo))));
@@ -38824,8 +38824,8 @@ void main() {
         g.position.copy(o.position);
         g.rotation.order = "YXZ";
         g.rotation.copy(o.rotation);
-        g.traverse((q) => {
-          if (q.isMesh) q.castShadow = q.receiveShadow = true;
+        g.traverse((q2) => {
+          if (q2.isMesh) q2.castShadow = q2.receiveShadow = true;
         });
         W4.root.add(g);
       }
@@ -40643,8 +40643,8 @@ void main() {
                 }
                 const steps = Math.min(8, 1 + Math.floor(last[i].distanceTo(f.p) / 2.5));
                 for (let k = 1; k <= steps; k++) {
-                  const q = last[i].clone().lerp(f.p, k / steps);
-                  E(q.x, q.y, q.z, 0, 0, 0, 0.4, 3.4, 0.8, f.col[0], f.col[1], f.col[2], 1);
+                  const q2 = last[i].clone().lerp(f.p, k / steps);
+                  E(q2.x, q2.y, q2.z, 0, 0, 0, 0.4, 3.4, 0.8, f.col[0], f.col[1], f.col[2], 1);
                 }
                 E(f.p.x, f.p.y, f.p.z, rand(-2, 2), rand(1, 5), rand(-2, 2), 0.18, 5 + Math.random() * 2, 2.5, f.col[0] * 0.8, f.col[1] * 0.8, f.col[2] * 0.8, 1);
                 E(f.p.x, f.p.y, f.p.z, 0, 0, 0, 0.06, 1.5, 1.5, 1, 1, 1, 1);
@@ -40669,13 +40669,13 @@ void main() {
               let t2 = 0, prev = a.clone();
               while (t2 < dur2) {
                 t2 += G.dt;
-                const q = a.clone().lerp(b, Math.min(1, t2 / dur2));
+                const q2 = a.clone().lerp(b, Math.min(1, t2 / dur2));
                 for (let k = 1; k <= 3; k++) {
-                  const s = prev.clone().lerp(q, k / 3);
+                  const s = prev.clone().lerp(q2, k / 3);
                   E(s.x, s.y, s.z, 0, 0, 0, 0.12, 2.6, 1.2, col[0], col[1], col[2], 1);
                 }
-                E(q.x, q.y, q.z, 0, 0, 0, 0.05, 3.4, 3.4, 1, 1, 1, 1);
-                prev = q;
+                E(q2.x, q2.y, q2.z, 0, 0, 0, 0.05, 3.4, 3.4, 1, 1, 1, 1);
+                prev = q2;
                 yield null;
               }
               E(b.x, b.y, b.z, 0, 0, 0, 0.25, 6, 14, col[0], col[1], col[2], 1);
@@ -43471,7 +43471,7 @@ void main() {
               E(id).style.width = v;
             }
           };
-          const tx2 = (id, v) => {
+          const tx3 = (id, v) => {
             if (C["t" + id] !== v) {
               C["t" + id] = v;
               E(id).textContent = v;
@@ -43485,7 +43485,7 @@ void main() {
             }
           };
           wd("hpbar", P2.hp / P2.maxHp * 100);
-          tx2("hptext", Math.ceil(P2.hp));
+          tx3("hptext", Math.ceil(P2.hp));
           wd("shbar", Math.min(100, P2.shield / P2.maxShield * 100));
           cl("shbar", "over", P2.shield > P2.maxShield);
           wd("kibar", P2.ki / P2.maxKi * 100);
@@ -43505,8 +43505,8 @@ void main() {
             E("dashes").innerHTML = pips;
           }
           const W4 = P2.weaponDef ? P2.weaponDef() : this.weaponDefs[P2.cur];
-          tx2("wname", W4.name);
-          tx2("ammo", W4.ammo ? Math.floor(P2.ammo[W4.ammo] || 0) : "\u221E");
+          tx3("wname", W4.name);
+          tx3("ammo", W4.ammo ? Math.floor(P2.ammo[W4.ammo] || 0) : "\u221E");
           wd("charge", P2.charge > 0 ? Math.min(100, P2.charge / (W4.charge || 1.5) * 100) : 0);
           const sk = P2.cur + "|" + P2.weapons.length;
           if (sk !== this._sk && !P2.weaponDef) {
@@ -43524,7 +43524,7 @@ void main() {
               this.hud.classList.toggle("kifull", full);
             }
           }
-          tx2("lvl", "LV " + G.save.level);
+          tx3("lvl", "LV " + G.save.level);
           wd("xpbar", G.save.xp / this.xpFor(G.save.level) * 100);
           if (this.hitT > 0) {
             this.hitT -= G.dt;
@@ -43983,7 +43983,7 @@ void main() {
             }
             x = clamp2(x, 40, w - 40);
             y = clamp2(y, 60, h - 60);
-            for (let k = 0; k < 6 && placed.some((q) => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
+            for (let k = 0; k < 6 && placed.some((q2) => Math.abs(q2[0] - x) < 96 && Math.abs(q2[1] - y) < 46); k++) y += 46;
             placed.push([x, y]);
             m.e.style.transform = `translate(${x}px,${y}px)`;
             {
@@ -44034,7 +44034,7 @@ void main() {
           if (!G.settings.subtitles && !cine) box.style.visibility = "hidden";
           else box.style.visibility = "";
           if (opts.radio || !cine) SFX.play("radio");
-          const tx2 = box.querySelector(".tx");
+          const tx3 = box.querySelector(".tx");
           let shown = 0;
           let acc = 0;
           const cps = opts.cps || 42;
@@ -44051,10 +44051,10 @@ void main() {
               const ch = text[shown++];
               if (/[A-Za-z0-9]/.test(ch) && shown % 2 === 0) blip(speaker, ch);
             }
-            tx2.textContent = text.slice(0, shown);
+            tx3.textContent = text.slice(0, shown);
             yield null;
           }
-          tx2.textContent = text;
+          tx3.textContent = text;
           const hold = opts.hold ?? Math.max(1.2, text.length / 22);
           let t = 0;
           while (t < hold) {
@@ -45714,16 +45714,16 @@ void main() {
               SFX.play("radarPing");
               setTimeout(() => SFX.play("radarPing"), 700);
               setTimeout(() => SFX.play("radarPing"), 1400);
-              const hid = Pickups.list.filter((q) => q.type === "dragonball" || q.type === "intel");
+              const hid = Pickups.list.filter((q2) => q2.type === "dragonball" || q2.type === "intel");
               if (!hid.length) {
                 UI.toast("DRAGON RADAR \u2014 nothing on this map", "#60ff80");
                 break;
               }
               UI.toast("DRAGON RADAR \u2014 " + hid.length + " signal" + (hid.length > 1 ? "s" : "") + " marked", "#60ff80");
-              hid.forEach((q) => {
-                const m = UI.marker(() => q.pos, q.type === "dragonball" ? "DRAGON BALL" : "INTEL", "#ffa020");
+              hid.forEach((q2) => {
+                const m = UI.marker(() => q2.pos, q2.type === "dragonball" ? "DRAGON BALL" : "INTEL", "#ffa020");
                 const t = setInterval(() => {
-                  if (!Pickups.list.includes(q)) {
+                  if (!Pickups.list.includes(q2)) {
                     m.remove();
                     clearInterval(t);
                   }
@@ -47988,10 +47988,10 @@ void main() {
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const A = [Math.round(x + az * 3), Math.round(z + ax * 3)], B = [Math.round(x - az * 3), Math.round(z - ax * 3)];
-            const seen = /* @__PURE__ */ new Map([[A[0] * 4096 + A[1], -1]]), q = [A];
+            const seen = /* @__PURE__ */ new Map([[A[0] * 4096 + A[1], -1]]), q2 = [A];
             let found = -1;
-            for (let qi = 0; qi < q.length && q.length < 6e4; qi++) {
-              const [cx, cz] = q[qi];
+            for (let qi = 0; qi < q2.length && q2.length < 6e4; qi++) {
+              const [cx, cz] = q2[qi];
               if (cx === B[0] && cz === B[1]) {
                 found = qi;
                 break;
@@ -48000,13 +48000,13 @@ void main() {
                 const k = (cx + dx) * 4096 + cz + dz;
                 if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5) || sol(cx + dx * 0.25, cz + dz * 0.25) || sol(cx + dx * 0.75, cz + dz * 0.75)) continue;
                 seen.set(k, qi);
-                q.push([cx + dx, cz + dz]);
+                q2.push([cx + dx, cz + dz]);
               }
             }
             let path = null;
             if (found >= 0) {
               path = [];
-              for (let i = found; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) path.push(q[i]);
+              for (let i = found; i >= 0; i = seen.get(q2[i][0] * 4096 + q2[i][1])) path.push(q2[i]);
             }
             for (const cc of added) W4.colliders.splice(W4.colliders.indexOf(cc), 1);
             W4.gridDirty = true;
@@ -48025,14 +48025,14 @@ void main() {
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const flood = (sx, sz) => {
-              const seen = /* @__PURE__ */ new Set([sx * 4096 + sz]), q = [[sx, sz]];
-              for (let qi = 0; qi < q.length && q.length < 6e4; qi++) {
-                const [cx, cz] = q[qi];
+              const seen = /* @__PURE__ */ new Set([sx * 4096 + sz]), q2 = [[sx, sz]];
+              for (let qi = 0; qi < q2.length && q2.length < 6e4; qi++) {
+                const [cx, cz] = q2[qi];
                 for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
                   const k = (cx + dx) * 4096 + cz + dz;
                   if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5)) continue;
                   seen.add(k);
-                  q.push([cx + dx, cz + dz]);
+                  q2.push([cx + dx, cz + dz]);
                 }
               }
               return seen;
@@ -49194,6 +49194,280 @@ void main() {
     }
   });
 
+  // src/touch.js
+  var q, isTouch, BTN, press, release, WORDS, tx2, TouchUI;
+  var init_touch = __esm({
+    "src/touch.js"() {
+      init_core();
+      init_ui();
+      init_pilots();
+      q = location.search;
+      isTouch = /[?&]touch=0/.test(q) ? false : /[?&]touch=1/.test(q) ? true : navigator.maxTouchPoints > 0 && (matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+      BTN = {
+        fire: { m: 0, lab: ["FIRE", "GUNS", "BLAST"], r: 8, b: 27, s: 25, aim: true, big: true },
+        alt: { m: 2, lab: ["GRAPPLE", "ROCKETS", "KAME"], r: 35, b: 46, s: 15, aim: true },
+        jump: { k: "Space", lab: ["JUMP", "UP", "UP"], r: 36, b: 25, s: 18 },
+        crouch: { k: "ControlLeft", lab: ["SLIDE", "DOWN", "DOWN"], r: 56, b: 25, s: 15 },
+        dash: { k: "KeyQ", lab: ["DASH", "EVADE", "STEP"], r: 52, b: 43, s: 14 },
+        reload: { k: "KeyR", lab: ["RELOAD", null, null], r: 8, b: 55, s: 13 },
+        melee: { k: "KeyF", lab: ["MELEE", "FLARES", "PUNCH"], r: 23, b: 62, s: 13 },
+        nade: { k: "KeyG", lab: ["NADE", null, "BOMB"], r: 38, b: 64, s: 13 },
+        ult: { k: "KeyV", lab: ["LAST LINE", "ULT", "RAGE"], r: 8, b: 71, s: 13, gold: true },
+        kiai: { k: "KeyX", lab: ["KIAI", null, null], r: 53, b: 60, s: 12 }
+      };
+      press = (k) => {
+        if (!Input.keys[k]) Input.pressed[k] = true;
+        Input.keys[k] = true;
+      };
+      release = (k) => {
+        Input.keys[k] = false;
+        Input.released[k] = true;
+      };
+      WORDS = [
+        [/WASD move · SHIFT sprint · SPACE jump \(again off a wall = wall-jump\).*ESC pause/, "LEFT STICK move (push to the rim to sprint) \xB7 DRAG the right side to aim \xB7 FIRE \xB7 JUMP (again off a wall = wall-jump) \xB7 SLIDE \xB7 DASH \xB7 GRAPPLE \xB7 MELEE \xB7 NADE \xB7 \u25C0 \u25B6 change weapon"],
+        [/WASD move · SHIFT sprint · SPACE jump · CTRL slide · Q dash · RMB grapple/, "LEFT STICK move, push to the rim to sprint \xB7 DRAG right side to aim \xB7 JUMP \xB7 SLIDE \xB7 DASH \xB7 GRAPPLE"],
+        [/WASD fly · SPACE\/CTRL climb\/descend · LMB chain gun · RMB rockets · F flares · Q evade/, "STICK fly \xB7 UP / DOWN climb and descend \xB7 GUNS \xB7 ROCKETS \xB7 FLARES \xB7 EVADE"],
+        [/Free flight: WASD \+ SPACE\/CTRL · LMB ki blasts · hold RMB Kamehameha · hold G ki bomb · F punch · Q flash-step · V rage/, "Free flight: STICK + UP / DOWN \xB7 BLAST \xB7 hold KAME \xB7 hold BOMB \xB7 PUNCH \xB7 STEP \xB7 RAGE"],
+        [/Sprint, then CTRL to slide/, "Sprint, then SLIDE to slide"],
+        [/\(hold RMB\)/, "(hold KAME)"],
+        [/\(RMB\)/, "(ROCKETS)"],
+        [/flash-step \(Q\)/, "flash-step (STEP)"],
+        [/the LAST LINE \[V\]/, "the LAST LINE button"],
+        [/CLICK TO BEGIN/, "TAP TO BEGIN"],
+        [/Mouse sensitivity/, "Aim sensitivity"],
+        [/HOLD SPACE TO SKIP/, "HOLD THE SCREEN TO SKIP"],
+        [/ \[[XV]\]/, ""]
+      ];
+      tx2 = (s) => {
+        if (typeof s !== "string") return s;
+        for (const [a, b] of WORDS) s = s.replace(a, b);
+        return s;
+      };
+      TouchUI = {
+        on: isTouch,
+        mode: -1,
+        // first run on a phone: start on Medium quality (the player can raise it in Settings)
+        defaults() {
+          if (!isTouch || G.settings.touchInit) return;
+          G.settings.touchInit = true;
+          G.settings.quality = Math.min(G.settings.quality, 1);
+        },
+        init() {
+          if (!isTouch) return;
+          document.body.classList.add("touch");
+          Input.lock = () => {
+            Input.locked = true;
+          };
+          Input.unlock = () => {
+            Input.locked = false;
+          };
+          for (const f of ["openMenu", "banner", "toast", "objective", "objectiveSub"]) {
+            const o = UI[f];
+            UI[f] = function(a, ...r) {
+              return o.call(this, tx2(a), ...f === "openMenu" ? r : r.map(tx2));
+            };
+          }
+          const sk = document.getElementById("skiphint");
+          if (sk && sk.firstChild) sk.firstChild.nodeValue = "HOLD THE SCREEN TO SKIP";
+          const st = document.createElement("style");
+          st.textContent = `body.touch, body.touch * { touch-action:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+      body.touch #menu, body.touch #menu * { touch-action:pan-y; }
+      #touch { position:fixed; inset:0; z-index:1; display:none; user-select:none; -webkit-user-select:none; font-family:var(--fh, sans-serif); }
+      #touch .tb { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; text-align:center; color:#fff; font-weight:800; font-size:2.9vh; letter-spacing:.03em; line-height:1.05;
+        background:rgba(18,22,34,.42); border:.45vh solid rgba(255,255,255,.62); text-shadow:0 .2vh .4vh #000; box-sizing:border-box; }
+      #touch .tb.big { font-size:3.6vh; border-color:rgba(255,176,32,.85); background:rgba(255,140,20,.22); } #touch .tb.gold { border-color:rgba(255,214,64,.8); }
+      #touch .tb.on { background:rgba(255,176,32,.55); transform:scale(.94); } #touch .tb.dim { opacity:.32; }
+      #touch #t_top { position:absolute; left:0; right:0; top:calc(10.5vh + env(safe-area-inset-top)); display:flex; justify-content:center; gap:1.6vh; pointer-events:none; }
+      #touch .tp { pointer-events:auto; height:9.5vh; min-width:10vh; padding:0 1.8vh; border-radius:1.4vh; display:flex; align-items:center; justify-content:center; color:#fff; font:800 3vh system-ui,sans-serif; white-space:nowrap;
+        background:rgba(18,22,34,.42); border:.35vh solid rgba(255,255,255,.4); box-sizing:border-box; }
+      #touch.one .tw, #touch.fly .tw { display:none; } body.touch #objective .ot::after { content:none; }
+      #touch #t_base { position:absolute; width:30vh; height:30vh; margin:-15vh 0 0 -15vh; border-radius:50%; border:.45vh solid rgba(255,255,255,.4); background:rgba(18,22,34,.25); box-sizing:border-box; left:25vh; top:56vh; opacity:.45; }
+      #touch #t_knob { position:absolute; width:13vh; height:13vh; margin:-6.5vh 0 0 -6.5vh; left:50%; top:50%; border-radius:50%; background:rgba(255,255,255,.5); border:.4vh solid rgba(255,255,255,.8); box-sizing:border-box; }
+      #touch #t_base.live { opacity:1; } #touch #t_base.run #t_knob { background:rgba(255,176,32,.8); }
+      #touch.cine .tb, #touch.cine #t_base, #touch.cine .tp:not(:first-child) { display:none !important; }
+      #t_rotate { display:none; position:fixed; inset:0; z-index:9998; background:#07060c; color:#ffd040; align-items:center; justify-content:center; text-align:center; font:800 5vw var(--fh, sans-serif); letter-spacing:.1em; padding:8vw; }
+      @media (orientation:portrait) { body.touch #t_rotate { display:flex; } }
+      body.touch #menu .panel { zoom:var(--mz, 1); max-height:calc(94vh / var(--mz, 1)); max-width:calc(94vw / var(--mz, 1)); } body.touch #menu .panel.wide { width:min(1000px, calc(94vw / var(--mz, 1))); }
+      body.touch #menu button, body.touch #menu select { min-height:48px; } body.touch #menu .panel:not(.wide) { min-width:min(760px, calc(94vw / var(--mz, 1))); } body.touch #menu .col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      body.touch #skiphint { right:auto; left:50%; transform:translateX(-50%); bottom:6vh; font-size:3vh; }`;
+          document.head.appendChild(st);
+          const el2 = this.el = document.createElement("div");
+          el2.id = "touch";
+          el2.innerHTML = Object.keys(BTN).map((id) => {
+            const b = BTN[id];
+            return `<div class="tb${b.big ? " big" : ""}${b.gold ? " gold" : ""}" data-b="${id}" style="right:calc(${b.r}vh + env(safe-area-inset-right));bottom:${b.b}vh;width:${b.s}vh;height:${b.s}vh"></div>`;
+          }).join("") + `<div id="t_top"><div class="tp" data-p="Escape">\u2759\u2759</div><div class="tp" data-p="Tab">OBJ</div><div class="tp tw" data-w="-1">\u25C0 WPN</div><div class="tp tw" data-w="1">WPN \u25B6</div></div><div id="t_base"><div id="t_knob"></div></div>`;
+          const ui = document.getElementById("ui");
+          ui.parentNode.insertBefore(el2, ui);
+          const rot = document.createElement("div");
+          rot.id = "t_rotate";
+          rot.textContent = "TURN YOUR PHONE SIDEWAYS";
+          document.body.appendChild(rot);
+          this.base = el2.querySelector("#t_base");
+          this.knob = el2.querySelector("#t_knob");
+          this.btnEl = {};
+          el2.querySelectorAll(".tb").forEach((b) => this.btnEl[b.dataset.b] = b);
+          this.ptr = /* @__PURE__ */ new Map();
+          el2.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+          el2.addEventListener("contextmenu", (e) => e.preventDefault());
+          el2.addEventListener("pointerdown", (e) => this.down(e));
+          el2.addEventListener("pointermove", (e) => this.move(e));
+          for (const n of ["pointerup", "pointercancel"]) el2.addEventListener(n, (e) => this.up(e));
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden && (G.state === "play" || G.state === "cutscene")) Input.pressed.Escape = true;
+            this.dropAll();
+          });
+          const fs = () => {
+            try {
+              const d = document.documentElement;
+              if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {
+              })).catch(() => {
+              });
+            } catch (e) {
+            }
+          };
+          document.addEventListener("pointerup", fs, { once: true });
+          const fit = () => document.body.style.setProperty("--mz", Math.max(0.7, Math.min(1, innerHeight / 540)).toFixed(3));
+          fit();
+          addEventListener("resize", fit);
+          window.__androidBack = () => {
+            if (G.state === "play" || G.state === "cutscene") {
+              Input.pressed.Escape = true;
+              return true;
+            }
+            return G.state === "paused";
+          };
+          setInterval(() => this.sync(), 200);
+          this.sync();
+        },
+        // which buttons exist right now
+        sync() {
+          const playing = G.state === "play" || G.state === "cutscene", P2 = G.player;
+          this.el.style.display = playing ? "block" : "none";
+          this.el.classList.toggle("cine", G.state === "cutscene");
+          if (!playing) {
+            if (this.ptr.size) this.dropAll();
+            return;
+          }
+          const mode = P2 instanceof SaiyanPlayer ? 2 : P2 instanceof GunshipPlayer ? 1 : 0;
+          if (mode !== this.mode) {
+            this.mode = mode;
+            for (const id in BTN) {
+              const lab = BTN[id].lab[mode], e = this.btnEl[id];
+              e.style.display = lab ? "" : "none";
+              e.innerHTML = lab ? lab.replace(" ", "<br>") : "";
+            }
+          }
+          if (mode === 0 && P2) this.btnEl.kiai.style.display = P2.skill && P2.skill("kiai") > 0 ? "" : "none";
+          this.el.classList.toggle("fly", mode !== 0);
+          this.el.classList.toggle("one", !(P2 && P2.weapons && P2.weapons.length > 1));
+        },
+        down(e) {
+          if (this.ptr.has(e.pointerId)) return;
+          const t = e.target.closest ? e.target.closest("[data-b],[data-p],[data-w]") : null, cine = G.state === "cutscene";
+          let o;
+          if (t && t.dataset.p) {
+            Input.pressed[t.dataset.p] = true;
+            return;
+          }
+          if (t && t.dataset.w) {
+            if (!cine) Input.wheel += +t.dataset.w;
+            return;
+          }
+          if (cine) {
+            o = { type: "skip", x: e.clientX, y: e.clientY };
+            press("Enter");
+          } else if (t) {
+            const id = t.dataset.b, b = BTN[id];
+            o = { type: "btn", id, b, x: e.clientX, y: e.clientY, t0: performance.now() };
+            t.classList.add("on");
+            if (b.k) press(b.k);
+            else if (b.m !== void 0) {
+              Input.mouse[b.m] = true;
+              Input.mousePressed[b.m] = true;
+            }
+          } else if (e.clientX < innerWidth * 0.42 && !this.stickId()) {
+            o = { type: "stick", ox: e.clientX, oy: e.clientY };
+            this.base.style.left = e.clientX + "px";
+            this.base.style.top = e.clientY + "px";
+            this.base.classList.add("live");
+            this.stick(o, e);
+          } else o = { type: "look", x: e.clientX, y: e.clientY };
+          this.ptr.set(e.pointerId, o);
+        },
+        stickId() {
+          for (const o of this.ptr.values()) if (o.type === "stick") return true;
+          return false;
+        },
+        move(e) {
+          const o = this.ptr.get(e.pointerId);
+          if (!o) return;
+          if (o.type === "skip" && G.state === "play") {
+            o.type = "look";
+            release("Enter");
+            o.x = e.clientX;
+            o.y = e.clientY;
+          }
+          if (o.type === "stick") this.stick(o, e);
+          else if (o.type === "look" || o.type === "btn" && o.b.aim) {
+            const k = 2400 / Math.max(innerWidth, 480);
+            Input.mdx += (e.clientX - o.x) * k;
+            Input.mdy += (e.clientY - o.y) * k;
+            o.x = e.clientX;
+            o.y = e.clientY;
+          }
+        },
+        stick(o, e) {
+          const R = innerHeight * 0.13;
+          let dx = e.clientX - o.ox, dy = e.clientY - o.oy;
+          const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / R);
+          dx /= d;
+          dy /= d;
+          this.knob.style.transform = `translate(${dx * m * R}px,${dy * m * R}px)`;
+          const live2 = m > 0.22, set = (k, v) => {
+            if (v) press(k);
+            else if (Input.keys[k]) release(k);
+          };
+          set("KeyW", live2 && dy < -0.38);
+          set("KeyS", live2 && dy > 0.38);
+          set("KeyA", live2 && dx < -0.38);
+          set("KeyD", live2 && dx > 0.38);
+          const run = m > 0.9 && dy < -0.38;
+          set("ShiftLeft", run);
+          this.base.classList.toggle("run", run);
+        },
+        up(e) {
+          const o = this.ptr.get(e.pointerId);
+          if (!o) return;
+          this.ptr.delete(e.pointerId);
+          this.end(o);
+        },
+        end(o) {
+          if (o.type === "stick") {
+            for (const k of ["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft"]) if (Input.keys[k]) release(k);
+            this.knob.style.transform = "";
+            this.base.classList.remove("live", "run");
+            this.base.style.left = this.base.style.top = "";
+          } else if (o.type === "skip") release("Enter");
+          else if (o.type === "btn") {
+            const b = o.b, off = () => {
+              this.btnEl[o.id].classList.remove("on");
+              if (b.k) release(b.k);
+              else if (b.m !== void 0) Input.mouse[b.m] = false;
+            };
+            const held = performance.now() - o.t0;
+            if (held < 70) setTimeout(off, 70 - held);
+            else off();
+          }
+        },
+        dropAll() {
+          for (const o of this.ptr.values()) this.end(o);
+          this.ptr.clear();
+        }
+      };
+    }
+  });
+
   // src/m1.js
   function layout() {
     const W4 = G.world, L6 = Level;
@@ -49300,9 +49574,9 @@ void main() {
       W4.addCollider(11.5, 0, 35, 20.5, 8, 43.8);
       W4.gridDirty = true;
       {
-        const P2 = G.player, q = P2 && P2.pos;
-        if (q && q.z > 29 && q.z < 53.5 && q.x > -40 && q.x < 21 && !(q.x > 13.6 && (q.z > 44.2 || q.z < 34.6))) {
-          q.set(-3, 0, 57);
+        const P2 = G.player, q2 = P2 && P2.pos;
+        if (q2 && q2.z > 29 && q2.z < 53.5 && q2.x > -40 && q2.x < 21 && !(q2.x > 13.6 && (q2.z > 44.2 || q2.z < 34.6))) {
+          q2.set(-3, 0, 57);
           P2.vel && P2.vel.set(0, 0, 0);
         }
       }
@@ -50029,8 +50303,8 @@ void main() {
               for (const s of mortS) {
                 if (s.dead) continue;
                 FX.flash(s.center().add(V3(0, 6, 0)), 16736511, 8, 0.2, 10);
-                const tx2 = pick(west.cars) + rand(-4, 4);
-                G.world.artillery(V3(tx2, 0, -84 + rand(-2, 2)), 4, 1.6, 40);
+                const tx3 = pick(west.cars) + rand(-4, 4);
+                G.world.artillery(V3(tx3, 0, -84 + rand(-2, 2)), 4, 1.6, 40);
                 Tasks.run((function* () {
                   yield 1.6;
                   hurtTrain(3);
@@ -50206,16 +50480,16 @@ void main() {
           if (!bossOn || cfg.duringBoss) {
             const na = extras.filter((a) => a.team === "ally").length, ne = extras.length - na;
             if (cfg.allies && na < (cfg.nAllies ?? 4)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W4.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
-              if (!inMap(q) || !far(q, 10)) continue;
-              const a = spawn(pick(cfg.allies), q, { team: "ally", follow: G.player, followOffset: V3(rand(-12, 12), 0, rand(-6, 10)) });
+              const p = P2(), q2 = W4.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
+              if (!inMap(q2) || !far(q2, 10)) continue;
+              const a = spawn(pick(cfg.allies), q2, { team: "ally", follow: G.player, followOffset: V3(rand(-12, 12), 0, rand(-6, 10)) });
               a.extra = true;
               extras.push(a);
             }
             if (cfg.enemies && ne < (cfg.nEnemies ?? 5)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W4.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
-              if (!inMap(q) || !far(q, 40)) continue;
-              const e = spawn(pick(cfg.enemies), q, { goal: V3(p.x + rand(-15, 15), 0, p.z + dir * rand(8, 20)) });
+              const p = P2(), q2 = W4.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
+              if (!inMap(q2) || !far(q2, 40)) continue;
+              const e = spawn(pick(cfg.enemies), q2, { goal: V3(p.x + rand(-15, 15), 0, p.z + dir * rand(8, 20)) });
               e.extra = true;
               extras.push(e);
             }
@@ -50249,11 +50523,11 @@ void main() {
         const x = -S + 2 * S * (k + rand(0, 0.6)) / 9, frac = (flip ? x1 - x : x - x0) / (x1 - x0);
         setTimeout(() => {
           if (G.world !== W4) return;
-          const q = V3(x, 0.4, z + rand(-6, 6));
-          if (!inMap(q) || !far(q, 25)) return;
-          FX.explosion(q, rand(3.5, 5), { color: [1, 0.55, 0.2] });
-          FX.puff(q, 14, [0.4, 0.36, 0.32], 3);
-          SFX.play("distantBoom", q, 0.8);
+          const q2 = V3(x, 0.4, z + rand(-6, 6));
+          if (!inMap(q2) || !far(q2, 25)) return;
+          FX.explosion(q2, rand(3.5, 5), { color: [1, 0.55, 0.2] });
+          FX.puff(q2, 14, [0.4, 0.36, 0.32], 3);
+          SFX.play("distantBoom", q2, 0.8);
           G.shake = Math.max(G.shake, 0.08);
         }, (frac * dur + 0.6) * 1e3);
       }
@@ -52440,7 +52714,7 @@ void main() {
             SFX.play("alarm");
             c.radio("dot", pick(["They spotted you \u2014 dropship inbound!", "Alarm! Reinforcements coming in hot!", "That patrol just called it in \u2014 move!"]));
             const P2 = c.P.pos;
-            const d = roadDrops.slice().sort((p, q) => p.distanceTo(P2) - q.distanceTo(P2))[1];
+            const d = roadDrops.slice().sort((p, q2) => p.distanceTo(P2) - q2.distanceTo(P2))[1];
             c.drop(d, ["ffSoldier", "ffSoldier", "saibaman", "ffHeavy"], 5);
           };
           L2.group(["ffSoldier", "ffSoldier", "ffHeavy", "ffSoldier"], pts2([-4, 38], [4, 42], [0, 36], [-3, 44]));
@@ -53015,7 +53289,7 @@ void main() {
   }
   function wallX(z, x0, x1, gaps, H, m) {
     let cur = x0;
-    for (const [a, b, h = H] of [...gaps].sort((p, q) => p[0] - q[0])) {
+    for (const [a, b, h = H] of [...gaps].sort((p, q2) => p[0] - q2[0])) {
       if (a > cur) L3.box(cur, z - 0.3, a, z + 0.3, H, m);
       if (h < H) L3.box(a, z - 0.3, b, z + 0.3, H - h, m, { y: h });
       cur = b;
@@ -53024,7 +53298,7 @@ void main() {
   }
   function wallZ(x, z0, z1, gaps, H, m) {
     let cur = z0;
-    for (const [a, b, h = H] of [...gaps].sort((p, q) => p[0] - q[0])) {
+    for (const [a, b, h = H] of [...gaps].sort((p, q2) => p[0] - q2[0])) {
       if (a > cur) L3.box(x - 0.3, cur, x + 0.3, a, H, m);
       if (h < H) L3.box(x - 0.3, a, x + 0.3, b, H - h, m, { y: h });
       cur = b;
@@ -53478,12 +53752,12 @@ void main() {
             let t = 0;
             while (lightOn) {
               t += G.dt;
-              const tx2 = 84 + Math.sin(t * 0.5) * 20, tz = -20 + Math.cos(t * 0.37) * 18;
-              lay.spot.target.position.set(tx2, 0, tz);
-              lay.cone.lookAt(tx2, 0, tz);
+              const tx3 = 84 + Math.sin(t * 0.5) * 20, tz = -20 + Math.cos(t * 0.37) * 18;
+              lay.spot.target.position.set(tx3, 0, tz);
+              lay.cone.lookAt(tx3, 0, tz);
               lay.cone.rotateX(-Math.PI / 2);
               const P2 = c.P.pos;
-              if (Math.hypot(P2.x - tx2, P2.z - tz) < 7) outsideSpotted();
+              if (Math.hypot(P2.x - tx3, P2.z - tz) < 7) outsideSpotted();
               yield null;
             }
           })());
@@ -53549,7 +53823,7 @@ void main() {
             c.music("war", 0.9);
             c.radio("dot", pick(["You've been made! Alarm's up!", "Alarm! Find a corner and hold it!", "They saw you \u2014 here they come!"]));
             const P2 = c.P.pos;
-            spawnPts.slice().sort((p, q) => q[0].distanceTo(P2) - p[0].distanceTo(P2)).slice(0, 2).forEach((g) => L3.group(["rrTrooper", "rrTrooper"], g).forEach((x) => x.alertNow()));
+            spawnPts.slice().sort((p, q2) => q2[0].distanceTo(P2) - p[0].distanceTo(P2)).slice(0, 2).forEach((g) => L3.group(["rrTrooper", "rrTrooper"], g).forEach((x) => x.alertNow()));
           };
           Tasks.run((function* () {
             while (true) {
@@ -53770,7 +54044,7 @@ void main() {
               if (idle > 13) {
                 warned = false;
                 b.lastHitT = G.time - 4;
-                const civs = alive((a) => a.team === "civ").sort((p, q) => p.pos.distanceTo(b.pos) - q.pos.distanceTo(b.pos)).slice(0, 3);
+                const civs = alive((a) => a.team === "civ").sort((p, q2) => p.pos.distanceTo(b.pos) - q2.pos.distanceTo(b.pos)).slice(0, 3);
                 for (const cv of civs) {
                   FX.beam(b.center(), cv.center(), 0.4, 12599551, 0.4);
                   FX.explosion(cv.center(), 3, { color: [0.8, 0.3, 1] });
@@ -54381,11 +54655,11 @@ void main() {
                 tF = rand(0.6, 1.6);
                 const ang = rand(0, 6.28), d = rand(90, 200), sky = V3(P2.pos.x + Math.cos(ang) * d, rand(45, 110), P2.pos.z + Math.sin(ang) * d);
                 for (let k = 0; k < 4; k++) {
-                  const q = sky.clone().add(V3(rand(-10, 10), rand(-5, 5), rand(-10, 10)));
+                  const q2 = sky.clone().add(V3(rand(-10, 10), rand(-5, 5), rand(-10, 10)));
                   setTimeout(() => {
                     if (G.world) {
-                      FX.explosion(q, rand(1.5, 2.6), { silent: true, noDebris: true });
-                      FX.puff(q, 3, [0.2, 0.2, 0.2], 2);
+                      FX.explosion(q2, rand(1.5, 2.6), { silent: true, noDebris: true });
+                      FX.puff(q2, 3, [0.2, 0.2, 0.2], 2);
                     }
                   }, k * 140);
                 }
@@ -54976,8 +55250,8 @@ void main() {
             c.radio("frostDemon", pick(["Guards! Hold the monkey still!", "Honour guard \u2014 to me!"]));
             setTimeout(() => {
               if (!G.world || !c.P) return;
-              const q = c.P.pos.clone().add(V3(rand(-20, 20), 6, 20));
-              for (const a of sq("gpOfficer", q, 2, 5, { team: "ally", leash: null })) {
+              const q2 = c.P.pos.clone().add(V3(rand(-20, 20), 6, 20));
+              for (const a of sq("gpOfficer", q2, 2, 5, { team: "ally", leash: null })) {
                 a.extra = true;
                 extras.push(a);
               }
@@ -55432,14 +55706,14 @@ void main() {
         get P() {
           return G.player;
         }
-        say(sp, tx2, o) {
-          return UI.say(sp, tx2, o);
+        say(sp, tx3, o) {
+          return UI.say(sp, tx3, o);
         }
-        radio(sp, tx2, o) {
-          UI.chatter(sp, tx2, o);
+        radio(sp, tx3, o) {
+          UI.chatter(sp, tx3, o);
         }
-        *radioWait(sp, tx2, o) {
-          yield* UI.say(sp, tx2, Object.assign({ radio: true }, o));
+        *radioWait(sp, tx3, o) {
+          yield* UI.say(sp, tx3, Object.assign({ radio: true }, o));
         }
         objective(t, s) {
           UI.objective(t, s);
@@ -55749,6 +56023,7 @@ void main() {
       init_lights();
       init_batch();
       init_apkbanner();
+      init_touch();
       init_missions();
       var $2 = (id) => document.getElementById(id);
       var esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -55760,6 +56035,7 @@ void main() {
       var titleT = 0;
       async function boot() {
         Progress.load();
+        TouchUI.defaults();
         initRenderer($2("game"));
         applyQuality(G.settings.quality);
         LightPool.init(G.scene);
@@ -55767,6 +56043,7 @@ void main() {
         UI.init();
         FX.init();
         Proj.init();
+        TouchUI.init();
         initApkBanner();
         G.hostile = hostile;
         G.stats = newStats();
@@ -55787,9 +56064,9 @@ void main() {
         $2("loading").style.display = "none";
         buildTitleWorld();
         titleScreen();
-        const q = new URLSearchParams(location.search), st = q.get("stage");
+        const q2 = new URLSearchParams(location.search), st = q2.get("stage");
         if (st) {
-          TEST.god = q.get("god") === "1";
+          TEST.god = q2.get("god") === "1";
           const m = [...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((x) => x.id === st);
           if (m) {
             const go = () => {
@@ -56343,10 +56620,10 @@ void main() {
         for (const d of doors) {
           if (d.open) continue;
           const ax = d.axis === "x" ? 1 : 0, az = 1 - ax, A = [Math.round(d.x + az * 3), Math.round(d.z + ax * 3)], B = [Math.round(d.x - az * 3), Math.round(d.z - ax * 3)];
-          const seen = /* @__PURE__ */ new Map([[A[0] * 4096 + A[1], -1]]), q = [A];
+          const seen = /* @__PURE__ */ new Map([[A[0] * 4096 + A[1], -1]]), q2 = [A];
           let f = -1;
-          for (let qi = 0; qi < q.length && q.length < 9e4; qi++) {
-            const [cx, cz] = q[qi];
+          for (let qi = 0; qi < q2.length && q2.length < 9e4; qi++) {
+            const [cx, cz] = q2[qi];
             if (cx === B[0] && cz === B[1]) {
               f = qi;
               break;
@@ -56355,13 +56632,13 @@ void main() {
               const k = (cx + dx) * 4096 + cz + dz;
               if (seen.has(k) || sol(cx + dx, cz + dz) || sol(cx + dx * 0.5, cz + dz * 0.5)) continue;
               seen.set(k, qi);
-              q.push([cx + dx, cz + dz]);
+              q2.push([cx + dx, cz + dz]);
             }
           }
           let path = "";
           if (f >= 0) {
             const pts4 = [];
-            for (let i = f; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) pts4.push(q[i].join(","));
+            for (let i = f; i >= 0; i = seen.get(q2[i][0] * 4096 + q2[i][1])) pts4.push(q2[i].join(","));
             path = pts4.filter((_, i) => i % 5 === 0).join(" ");
           }
           res.push(`door@${d.x},${d.z}: ${f >= 0 ? "LEAK " + path : "ok"}`);

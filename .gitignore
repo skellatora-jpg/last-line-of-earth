@@ -6,3 +6,6 @@ assets/weapons_cand/
 .claude/
 assets/story/*.png
 assets/portraits_gen/_raw_*
+
+android/*.keystore
+android/icon_preview.png
