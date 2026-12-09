@@ -117,7 +117,6 @@ function layoutHayate() {
     for (const x of [-95.2, -84.8]) for (const y of [0.9, 1.7]) for (let k = 0; k < 4; k++) W.addBox(x, y, 15.6 + k * 1.25, 0.5, 0.45, 0.6, L.mat(pick([0xc04030, 0x3a7ad0, 0xe0c040, 0x40a060]), { plain: true }), { collide: false });
     D.crates(-94.6, 20, 2); D.barrels(-86, 20, 2, 0, false); D.decal('dirt', -90, 18, 4);
     W.addBox(-93.3, 0, 49, 0.9, 1.8, 1.2, metalC); W.addBox(-93.3, 0, 50.4, 0.9, 1.8, 1.2, metalC);
-    W.addBox(-88, 1.1, 56.75, 3.2, 1.6, 0.1, L.mat(0x2a3a2a, { plain: true }), { collide: false }); L.sign('SHIFT 3: ADIT 2', V3(-88, 2.1, 56.6), '#e8e4d0', 0.5).rotation.y = Math.PI;
     W.addBox(-91, 1, 55, 0.5, 0.35, 0.35, L.metal([60, 60, 60]), { collide: false }); W.addBox(-90.6, 0, 53.4, 0.6, 0.9, 0.6, shelf);
     D.decal('dirt', -88, 50, 4);
     D.area(-104, 22, -74, 46, { dirt: 12, debris: 4, mud: 3 }); D.area(-136, 24, -104, 44, { dirt: 8, oil: 4 });
@@ -133,6 +132,12 @@ function layoutHayate() {
   const fuelM = new THREE.MeshStandardMaterial({ color: 0xc8a030, metalness: 0.4, roughness: 0.5 });
   for (const z of [10, 16]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 6, 14), fuelM); c.rotation.z = Math.PI / 2; c.position.set(-128, 2.4, z); c.castShadow = true; W.root.add(c); W.addCollider(-131, 0, z - 2, -125, 4.4, z + 2); }
   W.addBox(-124, 0, 22, 1.2, 1.8, 1, L.metal([170, 60, 40]));
+  { // make it read as a fuel pump, not a pillar: a lit yellow cabinet face, a lamp on top and a hose running to the tanks
+    const lit = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.06), new THREE.MeshBasicMaterial({ color: 0xffc030 })); lit.position.set(-124, 1.15, 22.54); W.root.add(lit);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff5030 })); lamp.position.set(-124, 2.05, 22); W.root.add(lamp);
+    const pl = new THREE.PointLight(0xffb040, 2.2, 14, 1.6); pl.position.set(-124, 2.6, 23.4); W.root.add(pl);
+    const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.4, 6), new THREE.MeshStandardMaterial({ color: 0x18181c, roughness: 0.9 })); hose.rotation.x = Math.PI / 2; hose.position.set(-124.4, 0.12, 19); W.root.add(hose);
+  }
   L.sign('FUEL', V3(-124, 2.4, 22.6), '#ffb020', 0.6);
   // the ridge: a plateau above town where the Frieza Force set up a tracking radar
   L.box(-136, -40, -90, -12, 7, L.rock(), { tile: 6 }); L.stairs(-100, -1, 0, -1, 7, 4); L.stairs(-130, -1, 0, -1, 7, 4);

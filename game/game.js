@@ -49267,19 +49267,24 @@ void main() {
         },
         // simple sign / landmark label floating text sprite
         sign(text, pos, color = "#ffd040", size2 = 1) {
-          const t = canvasTex(256, 64, (x, w, h) => {
-            x.fillStyle = "rgba(10,10,20,0.85)";
-            x.fillRect(0, 0, w, h);
-            x.strokeStyle = color;
-            x.lineWidth = 4;
-            x.strokeRect(2, 2, w - 4, h - 4);
-            x.fillStyle = color;
-            x.font = "bold 30px sans-serif";
+          const t = canvasTex(512, 128, (x, w, h) => {
+            x.clearRect(0, 0, w, h);
+            let px2 = 60;
+            x.font = `900 ${px2}px sans-serif`;
+            while (x.measureText(text).width > w - 24 && px2 > 20) {
+              px2 -= 2;
+              x.font = `900 ${px2}px sans-serif`;
+            }
             x.textAlign = "center";
             x.textBaseline = "middle";
+            x.lineJoin = "round";
+            x.lineWidth = 9;
+            x.strokeStyle = "rgba(8,8,14,0.9)";
+            x.strokeText(text, w / 2, h / 2 + 2);
+            x.fillStyle = color;
             x.fillText(text, w / 2, h / 2 + 2);
           });
-          const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(4 * size2, 1 * size2), new three_module_exports.MeshBasicMaterial({ map: t, side: three_module_exports.DoubleSide }));
+          const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(4 * size2, 1 * size2), new three_module_exports.MeshBasicMaterial({ map: t, side: three_module_exports.DoubleSide, transparent: true, alphaTest: 0.25, depthWrite: false }));
           m.position.copy(pos);
           G.world.root.add(m);
           return m;
@@ -51794,8 +51799,6 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       D2.decal("dirt", -90, 18, 4);
       W4.addBox(-93.3, 0, 49, 0.9, 1.8, 1.2, metalC);
       W4.addBox(-93.3, 0, 50.4, 0.9, 1.8, 1.2, metalC);
-      W4.addBox(-88, 1.1, 56.75, 3.2, 1.6, 0.1, L.mat(2767402, { plain: true }), { collide: false });
-      L.sign("SHIFT 3: ADIT 2", V3(-88, 2.1, 56.6), "#e8e4d0", 0.5).rotation.y = Math.PI;
       W4.addBox(-91, 1, 55, 0.5, 0.35, 0.35, L.metal([60, 60, 60]), { collide: false });
       W4.addBox(-90.6, 0, 53.4, 0.6, 0.9, 0.6, shelf);
       D2.decal("dirt", -88, 50, 4);
@@ -51836,6 +51839,21 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       W4.addCollider(-131, 0, z - 2, -125, 4.4, z + 2);
     }
     W4.addBox(-124, 0, 22, 1.2, 1.8, 1, L.metal([170, 60, 40]));
+    {
+      const lit = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.9, 0.9, 0.06), new three_module_exports.MeshBasicMaterial({ color: 16760880 }));
+      lit.position.set(-124, 1.15, 22.54);
+      W4.root.add(lit);
+      const lamp = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.22, 10, 8), new three_module_exports.MeshBasicMaterial({ color: 16732208 }));
+      lamp.position.set(-124, 2.05, 22);
+      W4.root.add(lamp);
+      const pl = new three_module_exports.PointLight(16756800, 2.2, 14, 1.6);
+      pl.position.set(-124, 2.6, 23.4);
+      W4.root.add(pl);
+      const hose = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.09, 0.09, 6.4, 6), new three_module_exports.MeshStandardMaterial({ color: 1579036, roughness: 0.9 }));
+      hose.rotation.x = Math.PI / 2;
+      hose.position.set(-124.4, 0.12, 19);
+      W4.root.add(hose);
+    }
     L.sign("FUEL", V3(-124, 2.4, 22.6), "#ffb020", 0.6);
     L.box(-136, -40, -90, -12, 7, L.rock(), { tile: 6 });
     L.stairs(-100, -1, 0, -1, 7, 4);
@@ -56189,13 +56207,13 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
           yield* c.cine(function* (c2) {
             yield* c2.cam(c2.P.pos.clone().add(V3(-12, 4, 14)), c2.P.pos.clone().add(V3(-6, 3, 8)), V3(0, 80, -40), V3(0, 70, -40), 3);
             for (const [x, z] of lay.arms) FX.chargeUp(() => V3(x, 70, z), 3, [0.8, 0.3, 1], 5);
-            yield* c2.say("okran", "They're charging early. Each lance has a capacitor cage on the emitter. Pop all three.");
+            yield* c2.say("okran", "They're charging early. Each lance has a capacitor on top of its arm \u2014 the violet cores in the cages. Shoot all three.");
           });
           let caps = 3, testFired = false;
           const T0 = G.time, LIMIT = 170;
           const capS = [];
           for (const [x, z] of lay.arms) {
-            const s = c.structure("lance", V3(x, 76, z), { team: "ff", hp: 2600, label: "CAPACITOR", collide: false, onDestroy: (s2) => {
+            const s = c.structure("lance", V3(x, 108, z), { team: "ff", hp: 1400, label: "CAPACITOR", collide: false, onDestroy: (s2) => {
               caps--;
               FX.explosion(s2.center(), 10);
               FX.sphereBlast(s2.center(), 22, 13660415, 0.8);
@@ -56203,10 +56221,13 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
             } });
             s.arm = [x, z];
             capS.push(s);
-            s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 5, 0)), "CAPACITOR", "#c060ff");
-            sq(["ffSoldier", "ffElite"], V3(x, 82, z), 3);
+            s.group.scale.setScalar(1.5);
+            s.vol = [[0, 5.1], [-4.5, 3.9], [4.5, 3.9]];
+            s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 8, 0)), "CAPACITOR 100%", "#c060ff");
+            sq(["ffSoldier", "ffElite"], V3(x, 120, z), 3);
           }
-          c.objective("Destroy the 3 lance capacitors", "Before the array fires on the evacuation camps");
+          c.objective("Destroy the 3 lance capacitors", "Shoot the violet cores on top of the three arms");
+          UI.toast("SHOOT THE VIOLET CORES ON TOP OF THE ARMS \u2014 KAMEHAMEHA HITS HARDEST", "#d890ff", 5);
           const reinf = Tasks.run((function* () {
             while (true) {
               yield 18;
@@ -56793,13 +56814,42 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
         *interact(pos, label = "USE", secs = 2.5, r = 2.8) {
           const mk = UI.marker(() => pos.clone().setY(pos.y + 1.5), label, "#ffd040");
           let t = 0;
-          yield () => {
-            const inside = this.P.pos.distanceTo(pos) < r;
-            if (inside) t += G.dt;
-            const n = Math.round(Math.min(1, t / secs) * 10);
-            UI.objectiveSub(inside ? `${label}: <b>${"\u25A0".repeat(n)}${"\u25A1".repeat(10 - n)}</b>` : `Get to the marker \u2014 ${label}`);
-            return t >= secs;
-          };
+          const bm = new three_module_exports.Group();
+          bm.position.copy(pos);
+          bm.position.y += 0.08;
+          const mat2 = (o) => new three_module_exports.MeshBasicMaterial(Object.assign({ color: 16764992, transparent: true, depthWrite: false, side: three_module_exports.DoubleSide, fog: false, blending: three_module_exports.AdditiveBlending }, o));
+          const ring = new three_module_exports.Mesh(new three_module_exports.RingGeometry(r - 0.28, r, 40), mat2({ opacity: 0.9 }));
+          ring.rotation.x = -Math.PI / 2;
+          bm.add(ring);
+          const disc = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(r - 0.28, 40), mat2({ opacity: 0.12 }));
+          disc.rotation.x = -Math.PI / 2;
+          bm.add(disc);
+          const beam = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.35, 0.35, 26, 10, 1, true), mat2({ opacity: 0.22 }));
+          beam.position.y = 13;
+          bm.add(beam);
+          const host = G.world && G.world.root || G.scene;
+          host.add(bm);
+          try {
+            yield () => {
+              const inside = this.P.pos.distanceTo(pos) < r;
+              if (inside) t += G.dt;
+              const n = Math.round(Math.min(1, t / secs) * 10);
+              const pu = 0.5 + 0.5 * Math.sin(G.time * 5);
+              ring.material.opacity = inside ? 1 : 0.55 + 0.4 * pu;
+              disc.material.opacity = inside ? 0.12 + 0.3 * Math.min(1, t / secs) : 0.1;
+              ring.material.color.setHex(inside ? 8454016 : 16764992);
+              disc.material.color.setHex(inside ? 8454016 : 16764992);
+              beam.visible = !inside;
+              UI.objectiveSub(inside ? `${label}: <b>${"\u25A0".repeat(n)}${"\u25A1".repeat(10 - n)}</b> \u2014 stay in the circle` : `Stand in the glowing circle \u2014 ${label}`);
+              return t >= secs;
+            };
+          } finally {
+            host.remove(bm);
+            bm.traverse((o) => {
+              if (o.geometry) o.geometry.dispose();
+              if (o.material) o.material.dispose();
+            });
+          }
           mk.remove();
           SFX.play("objective");
           UI.objectiveSub("");

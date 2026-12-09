@@ -40,7 +40,18 @@ export class Ctx {
   // stand in a spot for a few seconds (plant a charge, hack a terminal); leaving the circle pauses the progress
   *interact(pos, label = 'USE', secs = 2.5, r = 2.8) {
     const mk = UI.marker(() => pos.clone().setY(pos.y + 1.5), label, '#ffd040'); let t = 0;
-    yield () => { const inside = this.P.pos.distanceTo(pos) < r; if (inside) t += G.dt; const n = Math.round(Math.min(1, t / secs) * 10); UI.objectiveSub(inside ? `${label}: <b>${'■'.repeat(n)}${'□'.repeat(10 - n)}</b>` : `Get to the marker — ${label}`); return t >= secs; };
+    // show where to stand: a pulsing ring on the ground the size of the trigger, and a soft beam of light you can see from across the map
+    const bm = new THREE.Group(); bm.position.copy(pos); bm.position.y += 0.08;
+    const mat = o => new THREE.MeshBasicMaterial(Object.assign({ color: 0xffd040, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }, o));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.28, r, 40), mat({ opacity: 0.9 })); ring.rotation.x = -Math.PI / 2; bm.add(ring);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(r - 0.28, 40), mat({ opacity: 0.12 })); disc.rotation.x = -Math.PI / 2; bm.add(disc);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 26, 10, 1, true), mat({ opacity: 0.22 })); beam.position.y = 13; bm.add(beam);
+    const host = (G.world && G.world.root) || G.scene; host.add(bm); // dies with the level if the mission is abandoned
+    try {
+      yield () => { const inside = this.P.pos.distanceTo(pos) < r; if (inside) t += G.dt; const n = Math.round(Math.min(1, t / secs) * 10);
+        const pu = 0.5 + 0.5 * Math.sin(G.time * 5); ring.material.opacity = inside ? 1 : 0.55 + 0.4 * pu; disc.material.opacity = inside ? 0.12 + 0.3 * Math.min(1, t / secs) : 0.1; ring.material.color.setHex(inside ? 0x80ff80 : 0xffd040); disc.material.color.setHex(inside ? 0x80ff80 : 0xffd040); beam.visible = !inside;
+        UI.objectiveSub(inside ? `${label}: <b>${'■'.repeat(n)}${'□'.repeat(10 - n)}</b> — stay in the circle` : `Stand in the glowing circle — ${label}`); return t >= secs; };
+    } finally { host.remove(bm); bm.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
     mk.remove(); SFX.play('objective'); UI.objectiveSub('');
   }
   *survive(seconds, label = 'SURVIVE') { const t0 = G.time; const tick = () => { const left = Math.max(0, seconds - (G.time - t0)); UI.objectiveSub(`${label}: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</b>`); return left <= 0; }; yield tick; }

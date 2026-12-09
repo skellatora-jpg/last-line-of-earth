@@ -341,11 +341,11 @@ export const M10B = { id: 'm10b', act: 3, title: 'Okran', loc: 'Low Orbit — Bo
     yield* c.cine(function* (c) {
       yield* c.cam(c.P.pos.clone().add(V3(-12, 4, 14)), c.P.pos.clone().add(V3(-6, 3, 8)), V3(0, 80, -40), V3(0, 70, -40), 3);
       for (const [x, z] of lay.arms) FX.chargeUp(() => V3(x, 70, z), 3, [0.8, 0.3, 1], 5);
-      yield* c.say('okran', 'They\'re charging early. Each lance has a capacitor cage on the emitter. Pop all three.');
+      yield* c.say('okran', 'They\'re charging early. Each lance has a capacitor on top of its arm — the violet cores in the cages. Shoot all three.');
     });
     let caps = 3, testFired = false; const T0 = G.time, LIMIT = 170; const capS = [];
-    for (const [x, z] of lay.arms) { const s = c.structure('lance', V3(x, 76, z), { team: 'ff', hp: 2600, label: 'CAPACITOR', collide: false, onDestroy: s => { caps--; FX.explosion(s.center(), 10); FX.sphereBlast(s.center(), 22, 0xd070ff, 0.8); SFX.play('bigExplosion', s.pos); } }); s.arm = [x, z]; capS.push(s); s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 5, 0)), 'CAPACITOR', '#c060ff'); sq(['ffSoldier', 'ffElite'], V3(x, 82, z), 3); }
-    c.objective('Destroy the 3 lance capacitors', 'Before the array fires on the evacuation camps');
+    for (const [x, z] of lay.arms) { const s = c.structure('lance', V3(x, 108, z), { team: 'ff', hp: 1400, label: 'CAPACITOR', collide: false, onDestroy: s => { caps--; FX.explosion(s.center(), 10); FX.sphereBlast(s.center(), 22, 0xd070ff, 0.8); SFX.play('bigExplosion', s.pos); } }); s.arm = [x, z]; capS.push(s); s.group.scale.setScalar(1.5); s.vol = [[0, 5.1], [-4.5, 3.9], [4.5, 3.9]]; /* stands in the open on top of the arm's end (it used to sit inside the emitter column, unseen and unhittable), and half as big again */ s.mk = UI.marker(() => s.dead ? null : s.center().add(V3(0, 8, 0)), 'CAPACITOR 100%', '#c060ff'); sq(['ffSoldier', 'ffElite'], V3(x, 120, z), 3); }
+    c.objective('Destroy the 3 lance capacitors', 'Shoot the violet cores on top of the three arms'); UI.toast('SHOOT THE VIOLET CORES ON TOP OF THE ARMS — KAMEHAMEHA HITS HARDEST', '#d890ff', 5);
     const reinf = Tasks.run((function* () { while (true) { yield 18; const p = c.P.pos.clone().add(V3(rand(-40, 40), rand(-10, 10), rand(-40, -20))); FX.kiBurst(p, [0.8, 0.4, 1], 20, 8, 0.4); sq(['ffSoldier', 'ffElite', 'ffHeavy'], p, 4); } })());
     G.world.flyover({ faction: 'ff', y: 160, speed: 50 });
     while (caps > 0) {

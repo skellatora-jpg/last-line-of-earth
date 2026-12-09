@@ -395,8 +395,10 @@ export const Level = {
   },
   // simple sign / landmark label floating text sprite
   sign(text, pos, color = '#ffd040', size = 1) {
-    const t = canvasTex(256, 64, (x, w, h) => { x.fillStyle = 'rgba(10,10,20,0.85)'; x.fillRect(0, 0, w, h); x.strokeStyle = color; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = color; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2); });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(4 * size, 1 * size), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.position.copy(pos); G.world.root.add(m); return m;
+    // painted lettering only: no black backing slab hanging in the air (those blocked the view in rooms and cutscenes)
+    const t = canvasTex(512, 128, (x, w, h) => { x.clearRect(0, 0, w, h); let px = 60; x.font = `900 ${px}px sans-serif`; while (x.measureText(text).width > w - 24 && px > 20) { px -= 2; x.font = `900 ${px}px sans-serif`; }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = 'rgba(8,8,14,0.9)'; x.strokeText(text, w / 2, h / 2 + 2); x.fillStyle = color; x.fillText(text, w / 2, h / 2 + 2); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(4 * size, 1 * size), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, transparent: true, alphaTest: 0.25, depthWrite: false })); m.position.copy(pos); G.world.root.add(m); return m;
   },
   dress: Dress,
   pickups(list) { for (const [k, x, y, z, data] of list) Pickups.spawn(k, V3(x, y, z), { life: 1e9, vel: V3(), data }); },
