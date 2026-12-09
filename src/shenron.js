@@ -19,10 +19,10 @@ const CSS = `
 .dbt .ring img.on { filter:drop-shadow(0 0 7px rgba(255,160,30,.9)); }
 .dbt.ready .ring img.on { animation:db-beat 1.1s ease-in-out infinite alternate; }
 #menu button.seal { position:absolute; left:50%; top:50%; width:96px; height:96px; min-height:0; margin:-48px 0 0 -48px; padding:0; border-radius:50%; clip-path:none; background:radial-gradient(#141a16, #07090a); border:2px solid #2a3a30; box-shadow:none; }
-#menu button.seal img { display:block; width:82px; height:82px; margin:5px auto 0; object-fit:contain; filter:grayscale(1) brightness(.5); pointer-events:none; }
+#menu button.seal img { position:absolute; left:50%; top:50%; width:78px; height:78px; margin:0; transform:translate(-50%,-50%); object-fit:contain; image-rendering:pixelated; filter:grayscale(1) brightness(.5); pointer-events:none; }
 #menu button.seal::before, #menu button.seal::after { display:none; }
 .dbt.ready button.seal { cursor:pointer; background:radial-gradient(#1c5a2c, #06180c); border-color:#6aff8a; box-shadow:0 0 22px #2fdc6a, inset 0 0 16px rgba(80,255,140,.5); animation:db-seal 1.4s ease-in-out infinite alternate; }
-.dbt.ready button.seal img { filter:drop-shadow(0 0 5px #ffd860); }
+#menu .dbt.ready button.seal img { filter:drop-shadow(0 0 5px #ffd860); }
 .dbt .st { margin-top:8px; font:13px var(--fh); letter-spacing:2px; color:#9a9486; min-height:34px; line-height:1.3; } .dbt.ready .st { color:#8dffa6; text-shadow:0 0 10px #2f8; } .dbt .st b { color:var(--gold); }
 @keyframes db-beat { to { filter:drop-shadow(0 0 14px #ffd040) brightness(1.25); } } @keyframes db-seal { to { box-shadow:0 0 40px #5aff8a, inset 0 0 22px rgba(120,255,160,.8); } }
 body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
