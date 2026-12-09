@@ -49941,7 +49941,7 @@ void main() {
 #menu button.seal img { display:block; width:82px; height:82px; margin:5px auto 0; object-fit:contain; filter:grayscale(1) brightness(.5); pointer-events:none; }
 #menu button.seal::before, #menu button.seal::after { display:none; }
 .dbt.ready button.seal { cursor:pointer; background:radial-gradient(#1c5a2c, #06180c); border-color:#6aff8a; box-shadow:0 0 22px #2fdc6a, inset 0 0 16px rgba(80,255,140,.5); animation:db-seal 1.4s ease-in-out infinite alternate; }
-.dbt.ready button.seal img { filter:drop-shadow(0 0 5px #6aff8a); }
+.dbt.ready button.seal img { filter:drop-shadow(0 0 5px #ffd860); }
 .dbt .st { margin-top:8px; font:13px var(--fh); letter-spacing:2px; color:#9a9486; min-height:34px; line-height:1.3; } .dbt.ready .st { color:#8dffa6; text-shadow:0 0 10px #2f8; } .dbt .st b { color:var(--gold); }
 @keyframes db-beat { to { filter:drop-shadow(0 0 14px #ffd040) brightness(1.25); } } @keyframes db-seal { to { box-shadow:0 0 40px #5aff8a, inset 0 0 22px rgba(120,255,160,.8); } }
 body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
@@ -49951,9 +49951,9 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
 .shs canvas.drg.go { animation:sh-fade .55s ease-out; }
 .shs .beam { position:absolute; left:30%; bottom:0; width:10vmin; height:100%; margin-left:-5vmin; background:linear-gradient(0deg, rgba(255,235,140,.95), rgba(140,255,160,.35) 55%, transparent); transform-origin:50% 100%; transform:scaleY(0); filter:blur(6px); }
 .shs.rise .beam { animation:sh-beam 3.4s ease-out forwards; }
-.shs .dw { position:absolute; left:30%; bottom:14vh; width:min(70vh, 46vw); aspect-ratio:759/820; transform:translateX(-50%); clip-path:inset(100% -20% -20% -20%); }
+.shs .dw { position:absolute; left:30%; bottom:11vh; width:min(51vh, 36vw); aspect-ratio:2/3; transform:translateX(-50%); clip-path:inset(100% -20% -20% -20%); }
 .shs.rise .dw { animation:sh-rise 3.2s cubic-bezier(.2,.7,.2,1) forwards; }
-.shs .dw img { width:100%; height:100%; filter:drop-shadow(0 0 22px rgba(90,255,140,.75)) drop-shadow(0 0 4px #dfffe0); animation:sh-float 5s ease-in-out infinite alternate; }
+.shs .dw img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(0 0 22px rgba(255,205,80,.6)) drop-shadow(0 0 3px #fff3c0); animation:sh-float 5s ease-in-out infinite alternate; }
 .shs.grant .dw img { animation:sh-float 5s ease-in-out infinite alternate, sh-glow .35s linear infinite alternate; }
 .shs.gone .dw { transition:opacity 1.1s, transform 1.1s, filter 1.1s; opacity:0; filter:brightness(4) saturate(0); transform:translateX(-50%) scale(1.12); }
 .shs .bolt { position:absolute; inset:0; background:#eaffea; opacity:0; pointer-events:none; }
