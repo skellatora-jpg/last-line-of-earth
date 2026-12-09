@@ -48669,8 +48669,8 @@ void main() {
             SFX.play("podFall", at, 0.9);
             while (t < dur) {
               t += G.dt;
-              const k = Math.min(1, t / dur);
-              pod.position.lerpVectors(from, at.clone().setY(1), k * k);
+              const k2 = Math.min(1, t / dur);
+              pod.position.lerpVectors(from, at.clone().setY(1), k2 * k2);
               for (let i = 0; i < 3; i++) FX.add.emit(pod.position.x, pod.position.y, pod.position.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.5, 2.2, 0.3, 1, 0.5, 0.2, 1);
               FX.smoke.emit(pod.position.x, pod.position.y, pod.position.z, 0, 0, 0, 2, 1, 3, 0.3, 0.28, 0.26, 0.6);
               yield null;
@@ -48689,6 +48689,17 @@ void main() {
               const a = spawn(type, at.clone().add(V3(rand(-1, 1), 0, rand(-1, 1))), opts.actorOpts);
               opts.onSpawn && opts.onSpawn(a);
             }
+            yield (opts.linger ?? 25) - (type ? 0.7 : 0);
+            FX.puff(pod.position.clone().setY(0.8), 10, [0.8, 0.8, 0.85], 1.6);
+            let k = 0;
+            while (k < 1) {
+              k += G.dt / 0.6;
+              const e = Math.max(1e-3, 1 - k);
+              pod.scale.setScalar(e);
+              pod.position.y = 0.3 - k * 0.6;
+              yield null;
+            }
+            if (pod.parent) pod.parent.remove(pod);
           })());
         },
         // ---------------- extra primitives (missions 2-12) ----------------

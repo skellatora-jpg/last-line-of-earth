@@ -297,6 +297,11 @@ export const Level = {
       crater(W, at.x, at.z, 3, W.root);
       if (opts.radius !== 0 && G.combat !== undefined) {}
       if (type) { yield 0.7; SFX.play('clang', at, 0.6); const a = spawn(type, at.clone().add(V3(rand(-1, 1), 0, rand(-1, 1))), opts.actorOpts); opts.onSpawn && opts.onSpawn(a); }
+      // the empty pod does not litter the level for the rest of the fight: 25 seconds after landing it sinks away in a puff
+      yield (opts.linger ?? 25) - (type ? 0.7 : 0);
+      FX.puff(pod.position.clone().setY(0.8), 10, [0.8, 0.8, 0.85], 1.6); let k = 0;
+      while (k < 1) { k += G.dt / 0.6; const e = Math.max(0.001, 1 - k); pod.scale.setScalar(e); pod.position.y = 0.3 - k * 0.6; yield null; }
+      if (pod.parent) pod.parent.remove(pod);
     })());
   },
   // ---------------- extra primitives (missions 2-12) ----------------
