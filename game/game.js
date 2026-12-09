@@ -13004,9 +13004,9 @@
           this.matrix.compose(this.position, this.quaternion, this.scale);
           this.matrixWorldNeedsUpdate = true;
         }
-        updateMatrixWorld(force) {
+        updateMatrixWorld(force2) {
           if (this.matrixAutoUpdate) this.updateMatrix();
-          if (this.matrixWorldNeedsUpdate || force) {
+          if (this.matrixWorldNeedsUpdate || force2) {
             if (this.matrixWorldAutoUpdate === true) {
               if (this.parent === null) {
                 this.matrixWorld.copy(this.matrix);
@@ -13015,12 +13015,12 @@
               }
             }
             this.matrixWorldNeedsUpdate = false;
-            force = true;
+            force2 = true;
           }
           const children = this.children;
           for (let i = 0, l = children.length; i < l; i++) {
             const child = children[i];
-            child.updateMatrixWorld(force);
+            child.updateMatrixWorld(force2);
           }
         }
         updateWorldMatrix(updateParents, updateChildren) {
@@ -15603,8 +15603,8 @@
         getWorldDirection(target) {
           return super.getWorldDirection(target).negate();
         }
-        updateMatrixWorld(force) {
-          super.updateMatrixWorld(force);
+        updateMatrixWorld(force2) {
+          super.updateMatrixWorld(force2);
           this.matrixWorldInverse.copy(this.matrixWorld).invert();
         }
         updateWorldMatrix(updateParents, updateChildren) {
@@ -20572,8 +20572,8 @@ void main() {
             skinWeight.setXYZW(i, vector.x, vector.y, vector.z, vector.w);
           }
         }
-        updateMatrixWorld(force) {
-          super.updateMatrixWorld(force);
+        updateMatrixWorld(force2) {
+          super.updateMatrixWorld(force2);
           if (this.bindMode === AttachedBindMode) {
             this.bindMatrixInverse.copy(this.matrixWorld).invert();
           } else if (this.bindMode === DetachedBindMode) {
@@ -28484,8 +28484,8 @@ void main() {
           this.gain.gain.setTargetAtTime(value, this.context.currentTime, 0.01);
           return this;
         }
-        updateMatrixWorld(force) {
-          super.updateMatrixWorld(force);
+        updateMatrixWorld(force2) {
+          super.updateMatrixWorld(force2);
           const listener = this.context.listener;
           const up = this.up;
           this.timeDelta = this._clock.getDelta();
@@ -28782,8 +28782,8 @@ void main() {
           this.panner.coneOuterGain = coneOuterGain;
           return this;
         }
-        updateMatrixWorld(force) {
-          super.updateMatrixWorld(force);
+        updateMatrixWorld(force2) {
+          super.updateMatrixWorld(force2);
           if (this.hasPlaybackControl === true && this.isPlaying === false) return;
           this.matrixWorld.decompose(_position, _quaternion, _scale);
           _orientation.set(0, 0, 1).applyQuaternion(_quaternion);
@@ -30778,7 +30778,7 @@ void main() {
           this.matrix = object.matrixWorld;
           this.matrixAutoUpdate = false;
         }
-        updateMatrixWorld(force) {
+        updateMatrixWorld(force2) {
           const bones = this.bones;
           const geometry = this.geometry;
           const position = geometry.getAttribute("position");
@@ -30796,7 +30796,7 @@ void main() {
             }
           }
           geometry.getAttribute("position").needsUpdate = true;
-          super.updateMatrixWorld(force);
+          super.updateMatrixWorld(force2);
         }
         dispose() {
           this.geometry.dispose();
@@ -31244,13 +31244,13 @@ void main() {
           this.type = "Box3Helper";
           this.geometry.computeBoundingSphere();
         }
-        updateMatrixWorld(force) {
+        updateMatrixWorld(force2) {
           const box = this.box;
           if (box.isEmpty()) return;
           box.getCenter(this.position);
           box.getSize(this.scale);
           this.scale.multiplyScalar(0.5);
-          super.updateMatrixWorld(force);
+          super.updateMatrixWorld(force2);
         }
         dispose() {
           this.geometry.dispose();
@@ -31274,12 +31274,12 @@ void main() {
           geometry2.computeBoundingSphere();
           this.add(new Mesh(geometry2, new MeshBasicMaterial({ color, opacity: 0.2, transparent: true, depthWrite: false, toneMapped: false })));
         }
-        updateMatrixWorld(force) {
+        updateMatrixWorld(force2) {
           this.position.set(0, 0, 0);
           this.scale.set(0.5 * this.size, 0.5 * this.size, 1);
           this.lookAt(this.plane.normal);
           this.translateZ(-this.plane.constant);
-          super.updateMatrixWorld(force);
+          super.updateMatrixWorld(force2);
         }
         dispose() {
           this.geometry.dispose();
@@ -32607,10 +32607,10 @@ void main() {
       tmpV = [V3(), V3(), V3(), V3(), V3(), V3()];
       G.hitStop = 0;
       G.lastStop = -9;
-      G.freeze = (s, force = false) => {
+      G.freeze = (s, force2 = false) => {
         if (!(s > 0)) return;
         const t = performance.now() / 1e3;
-        if (!force && t - G.lastStop < 0.6) return;
+        if (!force2 && t - G.lastStop < 0.6) return;
         G.lastStop = t;
         G.hitStop = Math.max(G.hitStop, s);
       };
@@ -36299,10 +36299,10 @@ void main() {
         speedLines(k = 1) {
           Anime.lines = Math.max(Anime.lines, k);
         },
-        impactFrame(force = false) {
+        impactFrame(force2 = false) {
           const S = G.settings || {};
           if (S.impactFlash === false) return;
-          if (!force && G.time - Anime.last < 1.2) return;
+          if (!force2 && G.time - Anime.last < 1.2) return;
           Anime.last = G.time;
           Anime.impactT = 0.18;
         },
@@ -49114,6 +49114,86 @@ void main() {
     }
   });
 
+  // src/apkbanner.js
+  function onAndroidBrowser() {
+    const ua = navigator.userAgent || "";
+    if (!/Android/i.test(ua)) return false;
+    if (/; wv\)/.test(ua) || window.Capacitor || window.cordova) return false;
+    if (!/^https?:$/.test(location.protocol)) return false;
+    return true;
+  }
+  async function newestApk() {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(KEY2) || "null");
+      if (c) return c.url ? c : null;
+    } catch (e) {
+    }
+    let found = { url: "" };
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`, { headers: { Accept: "application/vnd.github+json" } });
+      if (r.ok) for (const rel of await r.json()) {
+        const a = (rel.assets || []).find((a2) => /\.apk$/i.test(a2.name));
+        if (a) {
+          found = { url: a.browser_download_url, mb: Math.round(a.size / 1048576) };
+          break;
+        }
+      }
+      else return null;
+    } catch (e) {
+      return null;
+    }
+    try {
+      sessionStorage.setItem(KEY2, JSON.stringify(found));
+    } catch (e) {
+    }
+    return found.url ? found : null;
+  }
+  async function initApkBanner() {
+    if (!force && !onAndroidBrowser()) return;
+    try {
+      if (!force && sessionStorage.getItem(OFF2)) return;
+    } catch (e) {
+    }
+    let apk = await newestApk();
+    if (!apk) {
+      if (!force) return;
+      apk = { url: `https://github.com/${REPO}/releases`, mb: 0 };
+    }
+    const st = document.createElement("style");
+    st.textContent = `#apkbar{position:fixed;left:0;right:0;top:0;z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+    background:linear-gradient(#20283c,#141a2a);border-bottom:2px solid #ffb020;color:#fff;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    #apkbar .t{flex:1;min-width:0}#apkbar .t small{display:block;font-weight:400;color:#b8c4dc;font-size:12px}
+    #apkbar a{flex:none;background:#ffb020;color:#1a1200;text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:800;white-space:nowrap}
+    #apkbar button{flex:none;background:none;border:0;color:#b8c4dc;font-size:24px;line-height:1;padding:6px 8px}`;
+    document.head.appendChild(st);
+    const bar = document.createElement("div");
+    bar.id = "apkbar";
+    bar.innerHTML = `<div class="t">Playing on a phone?<small>The Android app has touch controls${apk.mb ? ` \xB7 ${apk.mb} MB` : ""}</small></div><a href="${apk.url}" rel="noopener">GET THE APP</a><button aria-label="Close">\xD7</button>`;
+    bar.querySelector("button").onclick = () => {
+      bar.remove();
+      clearInterval(iv);
+      try {
+        sessionStorage.setItem(OFF2, "1");
+      } catch (e) {
+      }
+    };
+    document.body.appendChild(bar);
+    const iv = setInterval(() => {
+      const hide = G.state === "play" || G.state === "cutscene" || G.state === "paused" || G.state === "dead";
+      bar.style.display = hide ? "none" : "flex";
+    }, 300);
+  }
+  var REPO, KEY2, OFF2, force;
+  var init_apkbanner = __esm({
+    "src/apkbanner.js"() {
+      init_core();
+      REPO = "skellatora-jpg/last-line-of-earth";
+      KEY2 = "lloe_apk";
+      OFF2 = "lloe_apk_off";
+      force = /[?&]apkbanner=1/.test(location.search);
+    }
+  });
+
   // src/m1.js
   function layout() {
     const W4 = G.world, L6 = Level;
@@ -55668,6 +55748,7 @@ void main() {
       init_level();
       init_lights();
       init_batch();
+      init_apkbanner();
       init_missions();
       var $2 = (id) => document.getElementById(id);
       var esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -55686,6 +55767,7 @@ void main() {
         UI.init();
         FX.init();
         Proj.init();
+        initApkBanner();
         G.hostile = hostile;
         G.stats = newStats();
         UI.weaponDefs = WEAPONS;
