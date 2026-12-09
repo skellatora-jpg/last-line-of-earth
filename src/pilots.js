@@ -146,7 +146,7 @@ export class GunshipPlayer extends Player {
 }
 
 // ======================================================================= SAIYAN IN SPACE
-const HANDS = ['kiHands', 'kameHands', 'bombHands', 'punchHands'];
+const HANDS = ['kiHands', 'restHands', 'kameHands', 'bombHands', 'punchHands'];
 export class SaiyanPlayer extends Player {
   constructor(pos, yaw) {
     super(pos, yaw);
@@ -266,10 +266,11 @@ export class SaiyanPlayer extends Player {
     if (this.act === 'bombThrow') return ['bombHands', 7];
     if (this.act === 'punch') return ['punchHands', (this.punchN % 2) * 3 + Math.min(2, Math.floor((0.3 - this.actT) / 0.3 * 4))]; // right, then left
     const since = t - this.lastShot;
-    // ki blasts: one hand throws at a time (frame 0 = left hand, 3 = right; shots alternate), then both hands smoke for a moment
-    if (since < 0.15) return ['kiHands', this.shotN % 2 ? 3 : 0];
-    if (since < 0.5) return ['kiHands', 7];
-    return ['kiHands', 2]; // both hands open at rest
+    // ki blasts: frames with both hands held apart and one of them firing (even frames = left hand, odd = right; shots alternate),
+    // so the middle of the view, where the shots fly, stays clear. Then both hands smoke for a moment.
+    if (since < 0.17) return ['kiHands', (this.shotN % 2) + 2 * ((this.shotN >> 1) % 4)];
+    if (since < 0.5) return ['restHands', 7];
+    return ['restHands', 2]; // both hands open at rest
   }
   updateCamera(dt) {
     const cam = G.camera; const S = G.settings;
@@ -287,7 +288,7 @@ export class SaiyanPlayer extends Player {
     const swayX = clamp(-Input.mdx * 0.0006, -0.05, 0.05), swayY = clamp(Input.mdy * 0.0006, -0.05, 0.05);
     this.vmSway = this.vmSway || V3(); this.vmSway.x = damp(this.vmSway.x, swayX, 10, dt); this.vmSway.y = damp(this.vmSway.y, swayY, 10, dt);
     const bob = Math.sin(G.time * 2) * 0.006;
-    const lift = strip === 'kiHands' || strip === 'kameHands' ? VM_FLOOR * scr * 0.5 : 0; // raise the hands clear of the HUD's bottom panel; their sleeves still run off behind it
+    const lift = strip === 'kiHands' ? VM_FLOOR * scr * 0.9 : strip === 'kameHands' || strip === 'restHands' ? VM_FLOOR * scr * 0.5 : 0; // the ki-blast frames end at the wrists: stand them on the HUD panel; // raise the hands clear of the HUD's bottom panel; their sleeves still run off behind it
     vm.position.set(this.vmSway.x * 1.2, -half + lift + bob + this.vmSway.y * 1.2 - this.kick * 0.3 - (strip === 'punchHands' ? 0.02 : 0), VM_Z);
     vm.rotation.set(0, 0, -this.vmSway.x);
     vm.userData.mat.color.setRGB(this.rage > 0 ? 1.35 : 1, this.rage > 0 ? 1.2 : 1, this.rage > 0 ? 0.75 : 1);

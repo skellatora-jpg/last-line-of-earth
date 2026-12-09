@@ -275,7 +275,7 @@ def hands3():
     # third hands sheet (8 framed cells per row, 152x154 inside the frames): the ki blasts (one hand throws at a time),
     # the Kamehameha charge and the Kamehameha itself. kameHands = charge (frames 0-7) then the beam (8-15).
     xs = [25 + i * 163 for i in range(8)]; W, H = 152, 154
-    rows = {'kiHands': [84], 'kameHands': [330, 576]}
+    rows = {'restHands': [84], 'kameHands': [330, 576]}  # row 1 is kept only for its open-hands and smoking-hands frames: the ki blasts themselves use sheet 2 (hands apart, the shots stay visible)
     wdir = os.path.join(ROOT, 'assets', 'weapons_user'); meta = json.load(open(os.path.join(wdir, 'weapons.json')))
     for key, tops in rows.items():
         frames = []
