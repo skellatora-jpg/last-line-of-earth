@@ -259,15 +259,17 @@ export class SaiyanPlayer extends Player {
   // which hand strip and frame to show
   handFrame() {
     const t = G.time;
-    if (this.act === 'kame') return ['kameHands', Math.floor(t * 10) % 3];
-    if (this.act === 'kameFire') { const k = this.kameT; if (k < 0.07) return ['kameHands', 3]; if (k < 0.18) return ['kameHands', 4]; if (this.actT < 0.25) return ['kameHands', 7]; return ['kameHands', 5 + Math.floor(t * 14) % 2]; }
+    // kameHands: frames 0-7 are the charge (the ball grows between the cupped hands), 8-15 the beam
+    if (this.act === 'kame') { const k = this.kame || 0; return ['kameHands', k < 0.2 ? 0 : k < 0.45 ? 1 : k < 0.75 ? 2 : 3 + Math.floor(t * 10) % 2]; }
+    if (this.act === 'kameFire') { const k = this.kameT; if (k < 0.07) return ['kameHands', 8]; if (k < 0.16) return ['kameHands', 9]; if (this.actT < 0.1) return ['kameHands', 15]; if (this.actT < 0.28) return ['kameHands', 13]; return ['kameHands', 10 + Math.floor(t * 14) % 3]; }
     if (this.act === 'bomb') return ['bombHands', 1 + Math.min(6, Math.floor(this.bomb / 1.6 * 7))];
     if (this.act === 'bombThrow') return ['bombHands', 7];
     if (this.act === 'punch') return ['punchHands', (this.punchN % 2) * 3 + Math.min(2, Math.floor((0.3 - this.actT) / 0.3 * 4))]; // right, then left
     const since = t - this.lastShot;
-    // ki blasts: every frame shows both hands apart with one of them firing (even frames = left hand, odd = right; shots alternate)
-    if (since < 0.17) return ['kiHands', (this.shotN % 2) + 2 * ((this.shotN >> 1) % 4)];
-    return ['kameHands', 7]; // open hands at rest, same art as the blasts
+    // ki blasts: one hand throws at a time (frame 0 = left hand, 3 = right; shots alternate), then both hands smoke for a moment
+    if (since < 0.15) return ['kiHands', this.shotN % 2 ? 3 : 0];
+    if (since < 0.5) return ['kiHands', 7];
+    return ['kiHands', 2]; // both hands open at rest
   }
   updateCamera(dt) {
     const cam = G.camera; const S = G.settings;
@@ -285,8 +287,7 @@ export class SaiyanPlayer extends Player {
     const swayX = clamp(-Input.mdx * 0.0006, -0.05, 0.05), swayY = clamp(Input.mdy * 0.0006, -0.05, 0.05);
     this.vmSway = this.vmSway || V3(); this.vmSway.x = damp(this.vmSway.x, swayX, 10, dt); this.vmSway.y = damp(this.vmSway.y, swayY, 10, dt);
     const bob = Math.sin(G.time * 2) * 0.006;
-    // the ki-blast frames (and the open hands at rest) end at the wrists: stand them on the HUD's bottom panel like the guns, not behind it
-    const lift = strip === 'kiHands' || (strip === 'kameHands' && fr === 7 && !this.act) ? VM_FLOOR * scr * 0.9 : 0;
+    const lift = strip === 'kiHands' || strip === 'kameHands' ? VM_FLOOR * scr * 0.5 : 0; // raise the hands clear of the HUD's bottom panel; their sleeves still run off behind it
     vm.position.set(this.vmSway.x * 1.2, -half + lift + bob + this.vmSway.y * 1.2 - this.kick * 0.3 - (strip === 'punchHands' ? 0.02 : 0), VM_Z);
     vm.rotation.set(0, 0, -this.vmSway.x);
     vm.userData.mat.color.setRGB(this.rage > 0 ? 1.35 : 1, this.rage > 0 ? 1.2 : 1, this.rage > 0 ? 0.75 : 1);
