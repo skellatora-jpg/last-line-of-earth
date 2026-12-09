@@ -13653,15 +13653,15 @@
           ColorManagement.toWorkingColorSpace(this, colorSpace);
           return this;
         }
-        setStyle(style, colorSpace = SRGBColorSpace) {
+        setStyle(style2, colorSpace = SRGBColorSpace) {
           function handleAlpha(string) {
             if (string === void 0) return;
             if (parseFloat(string) < 1) {
-              console.warn("THREE.Color: Alpha component of " + style + " will be ignored.");
+              console.warn("THREE.Color: Alpha component of " + style2 + " will be ignored.");
             }
           }
           let m;
-          if (m = /^(\w+)\(([^\)]*)\)/.exec(style)) {
+          if (m = /^(\w+)\(([^\)]*)\)/.exec(style2)) {
             let color;
             const name = m[1];
             const components = m[2];
@@ -13700,9 +13700,9 @@
                 }
                 break;
               default:
-                console.warn("THREE.Color: Unknown color model " + style);
+                console.warn("THREE.Color: Unknown color model " + style2);
             }
-          } else if (m = /^\#([A-Fa-f\d]+)$/.exec(style)) {
+          } else if (m = /^\#([A-Fa-f\d]+)$/.exec(style2)) {
             const hex = m[1];
             const size2 = hex.length;
             if (size2 === 3) {
@@ -13715,19 +13715,19 @@
             } else if (size2 === 6) {
               return this.setHex(parseInt(hex, 16), colorSpace);
             } else {
-              console.warn("THREE.Color: Invalid hex color " + style);
+              console.warn("THREE.Color: Invalid hex color " + style2);
             }
-          } else if (style && style.length > 0) {
-            return this.setColorName(style, colorSpace);
+          } else if (style2 && style2.length > 0) {
+            return this.setColorName(style2, colorSpace);
           }
           return this;
         }
-        setColorName(style, colorSpace = SRGBColorSpace) {
-          const hex = _colorKeywords[style.toLowerCase()];
+        setColorName(style2, colorSpace = SRGBColorSpace) {
+          const hex = _colorKeywords[style2.toLowerCase()];
           if (hex !== void 0) {
             this.setHex(hex, colorSpace);
           } else {
-            console.warn("THREE.Color: Unknown color " + style);
+            console.warn("THREE.Color: Unknown color " + style2);
           }
           return this;
         }
@@ -26614,7 +26614,7 @@ void main() {
         constructor(manager) {
           super(manager);
         }
-        load(urls, onLoad, onProgress, onError) {
+        load(urls2, onLoad, onProgress, onError) {
           const texture = new CubeTexture();
           texture.colorSpace = SRGBColorSpace;
           const loader = new ImageLoader(this.manager);
@@ -26622,7 +26622,7 @@ void main() {
           loader.setPath(this.path);
           let loaded = 0;
           function loadTexture(i) {
-            loader.load(urls[i], function(image) {
+            loader.load(urls2[i], function(image) {
               texture.images[i] = image;
               loaded++;
               if (loaded === 6) {
@@ -26631,7 +26631,7 @@ void main() {
               }
             }, void 0, onError);
           }
-          for (let i = 0; i < urls.length; ++i) {
+          for (let i = 0; i < urls2.length; ++i) {
             loadTexture(i);
           }
           return texture;
@@ -37084,7 +37084,7 @@ void main() {
           p.set(x + 1, yy + 1, [70, 40, 30]);
         }
       });
-      pxFacade = (base = "#f4ecd8", night = false, style = 0) => make(`fac${base}${night}${style}`, 128, 128, (p) => {
+      pxFacade = (base = "#f4ecd8", night = false, style2 = 0) => make(`fac${base}${night}${style2}`, 128, 128, (p) => {
         const R = ramp(base, 7, 0.6), G2 = ramp(night ? "#1a2238" : "#3e6488", 5, 0.7), L6 = ramp("#ffd070", 5, 0.5);
         p.cluster(0, 0, 128, 128, R, 3, 4, 8, 0.9);
         for (let f = 0; f < 2; f++) {
@@ -37092,12 +37092,12 @@ void main() {
           p.rect(0, f * 64 + 56, 128, 2, R[1]);
           p.rect(0, f * 64 + 58, 128, 1, R[6]);
           for (let i = 0; i < 4; i++) {
-            const x = i * 32 + 6, w = style === 0 ? 26 : 20, h = style === 2 ? 30 : 24, lit = night && p.r() < 0.45;
+            const x = i * 32 + 6, w = style2 === 0 ? 26 : 20, h = style2 === 2 ? 30 : 24, lit = night && p.r() < 0.45;
             const W4 = lit ? L6 : G2;
             p.rect(x - 1, y - 1, w + 2, h + 2, R[0]);
             for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) p.set(x + k, y + j, W4[j < 3 ? 3 : (k + (h - j)) % 11 < 2 ? 4 : 1 + (j > h * 0.6 | 0)]);
             p.rect(x + (w >> 1), y, 1, h, R[1]);
-            if (style !== 1) p.rect(x, y + (h >> 1), w, 1, R[1]);
+            if (style2 !== 1) p.rect(x, y + (h >> 1), w, 1, R[1]);
             p.rect(x - 2, y + h + 1, w + 4, 2, R[6]);
             p.rect(x - 2, y + h + 3, w + 4, 1, R[1]);
             if (!night && p.r() < 0.2) p.rect(x + 2, y + 2, w - 4, h - 4, R[0]);
@@ -37558,21 +37558,21 @@ void main() {
   });
 
   // src/city.js
-  function facade(base, night, style) {
-    return pxFacade(base, night, style);
-    return tx(`f${base}${night}${style}`, () => canvasTex(128, 128, (x, w, h) => {
+  function facade(base, night, style2) {
+    return pxFacade(base, night, style2);
+    return tx(`f${base}${night}${style2}`, () => canvasTex(128, 128, (x, w, h) => {
       const c = new three_module_exports.Color(base);
       noiseFill(x, w, h, [c.r * 255, c.g * 255, c.b * 255], 10);
       for (let f = 0; f < 2; f++) {
         const y = f * 64 + 18;
-        if (style === 0) {
+        if (style2 === 0) {
           x.fillStyle = night ? Math.random() < 0.5 ? "#ffd88a" : "#1a2238" : "#3e6488";
           x.fillRect(0, y, w, 26);
           x.fillStyle = "rgba(255,255,255,0.25)";
           x.fillRect(0, y, w, 4);
           x.fillStyle = "rgba(0,0,0,0.25)";
           for (let i = 0; i < 4; i++) x.fillRect(i * 32, y, 3, 26);
-        } else if (style === 1) {
+        } else if (style2 === 1) {
           for (let i = 0; i < 4; i++) {
             x.fillStyle = "rgba(0,0,0,0.25)";
             x.beginPath();
@@ -37604,8 +37604,8 @@ void main() {
       }
     }, { repeat: true }));
   }
-  function nightEmissive(style) {
-    return tx("ne" + style, () => canvasTex(128, 128, (x, w, h) => {
+  function nightEmissive(style2) {
+    return tx("ne" + style2, () => canvasTex(128, 128, (x, w, h) => {
       x.fillStyle = "#000";
       x.fillRect(0, 0, w, h);
       x.fillStyle = "#ffcc77";
@@ -37652,10 +37652,10 @@ void main() {
     const root2 = W4.root;
     const mats2 = [];
     for (let i = 0; i < 9; i++) {
-      const style = i % 3;
-      const m = new three_module_exports.MeshStandardMaterial({ map: facade(PAL[i % PAL.length], night, style), roughness: 0.7, metalness: 0.05 });
+      const style2 = i % 3;
+      const m = new three_module_exports.MeshStandardMaterial({ map: facade(PAL[i % PAL.length], night, style2), roughness: 0.7, metalness: 0.05 });
       if (night) {
-        m.emissiveMap = nightEmissive(style);
+        m.emissiveMap = nightEmissive(style2);
         m.emissive = new three_module_exports.Color(16777215);
         m.emissiveIntensity = 0.8;
       }
@@ -40664,7 +40664,7 @@ void main() {
               boom(0.55 * big);
               far("clash", 0.6 * big);
             };
-            const bolt = (from, to, col) => Tasks.run((function* () {
+            const bolt2 = (from, to, col) => Tasks.run((function* () {
               const a = from.clone(), b = to.clone().add(V3(rand(-4, 4), rand(-4, 4), rand(-4, 4))), dur2 = rand(0.35, 0.6);
               let t2 = 0, prev = a.clone();
               while (t2 < dur2) {
@@ -40759,13 +40759,13 @@ void main() {
                       const o = F[1 - i];
                       if (Math.random() < 0.18) {
                         const mid = f.p.clone().lerp(o.p, rand(0.4, 0.6));
-                        bolt(f.p, mid, f.col);
-                        bolt(o.p, mid, o.col);
+                        bolt2(f.p, mid, f.col);
+                        bolt2(o.p, mid, o.col);
                         Tasks.run((function* () {
                           yield 0.45;
                           clash(mid, 0.4);
                         })());
-                      } else bolt(f.p, o.p, f.col);
+                      } else bolt2(f.p, o.p, f.col);
                     }
                   }
                   draw();
@@ -42250,12 +42250,13 @@ void main() {
             return;
           }
           if (this.hero) dmg *= 0.25;
+          if (G.wish === "onehit" && src && src === G.player && this.team !== "civ" && !isFriendly(this.team)) dmg = Math.max(dmg, this.hp + 1);
           this.hp -= dmg;
           this.body.flash();
           this.lastAttacker = src;
           const look = lookOf(this.sprite);
           if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
-          if (src === G.player) {
+          if (src && src === G.player) {
             G.player.onHitConfirm(head, this);
             this.aware = true;
             if (!this.target || Math.random() < 0.5) this.target = G.player;
@@ -42265,11 +42266,11 @@ void main() {
             }
           } else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
           if (this.hp <= 0) {
-            if (src === G.player) G.freeze(kind === "melee" ? 0.09 : dmg >= 60 ? 0.05 : 0);
+            if (src && src === G.player) G.freeze(kind === "melee" ? 0.09 : dmg >= 60 ? 0.05 : 0);
             this.die(dmg, dir, src, kind);
             return;
           }
-          if (src === G.player && kind === "melee") G.freeze(0.05);
+          if (src && src === G.player && kind === "melee") G.freeze(0.05);
           if (!this.hero && !isFriendly(this.team) && this.hp < this.maxHp * 0.22 && !this.stagger && this.T.ai !== "civilian") {
             this.stagger = true;
             this.staggerT = 4;
@@ -42303,7 +42304,7 @@ void main() {
             this.body.group.visible = false;
           }
           if (dir) this.knockV.copy(dir).setY(0).normalize().multiplyScalar(4);
-          if (src === G.player) {
+          if (src && src === G.player) {
             G.player.onKill(this, kind);
           }
           if (!isFriendly(this.team) && this.team !== "civ") this.dropLoot(kind === "melee" ? 2 : 1, kind);
@@ -44191,9 +44192,10 @@ void main() {
         { id: "ultimate", name: "Last Line Mastery [V]", max: 2, cost: 2, reqFlag: "ultimate", desc: "Empowers your Last Line ki beam (unlocked by story)." }
       ];
       WISHES = [
-        { id: "power", name: "Wish for Power", desc: "Permanent +15% damage on every weapon." },
-        { id: "immortal", name: "Wish for Resilience", desc: "Permanent +40 max health and shield." },
-        { id: "legend", name: "Wish for Legends", desc: "Unlocks LEGENDARY difficulty and the Saiyan aura cosmetic for the Ki Gauntlet." }
+        // one wish is in force at a time; the dragon can be summoned again to change it
+        { id: "onehit", name: "ONE-HIT KILLS", tag: "POWER BEYOND MORTALS", desc: "Every enemy falls to a single hit from any weapon. Bosses take four times the damage." },
+        { id: "arsenal", name: "ENDLESS ARSENAL", tag: "EVERY WEAPON, NO RELOADS", desc: "Carry every weapon in the game from the first mission, and never run out of ammunition." },
+        { id: "fly", name: "FLIGHT", tag: "FLY LIKE A Z FIGHTER", desc: "On foot you can fly: jump, then hold JUMP to climb and SLIDE to sink. Let go to hover." }
       ];
       DIFFICULTIES = [
         { name: "RECRUIT", dmg: 0.6, hp: 0.8, bh: 0.8, acc: 0.8, fire: 0.85, bossHp: 0.75 },
@@ -44210,6 +44212,10 @@ void main() {
           }
           G.save = Object.assign(fresh(), s && s.save || {});
           G.settings = Object.assign({}, DEFAULT_SETTINGS, s && s.settings || {});
+          if (G.save.wish && !WISHES.some((w) => w.id === G.save.wish)) {
+            G.save.flags.legendary = true;
+            G.save.wish = null;
+          }
           this.applyDifficulty();
         },
         save() {
@@ -44274,7 +44280,7 @@ void main() {
             G.save.weapons.push(id);
             this.save();
             if (G.player) {
-              G.player.weapons = this.unlockedWeapons();
+              if (G.wish !== "arsenal") G.player.weapons = this.unlockedWeapons();
               G.player.selectWeapon(id);
             }
           }
@@ -44304,10 +44310,12 @@ void main() {
           this.addXP(50);
         },
         makeWish(id) {
-          G.save.wish = id;
-          if (id === "legend") G.save.flags.legendary = true;
+          G.save.wish = id || null;
+          if (id) G.save.flags.legendary = true;
           this.save();
+          this.applyDifficulty();
         },
+        // meeting the dragon also unlocks LEGENDARY difficulty
         applyDifficulty() {
           const d = DIFFICULTIES[G.settings.difficulty ?? 1] || DIFFICULTIES[1];
           G.difficultyDmg = d.dmg;
@@ -44316,8 +44324,9 @@ void main() {
           G.difficultyAcc = d.acc;
           G.difficultyFire = d.fire;
           G.difficultyBossHp = d.bossHp;
-          G.difficultyDmgTaken = G.save && G.save.wish === "immortal" ? 0.9 : 1;
-          G.wishDamage = G.save && G.save.wish === "power" ? 1.15 : 1;
+          G.difficultyDmgTaken = 1;
+          G.wish = G.save && G.save.wish || null;
+          G.wishDamage = G.wish === "onehit" ? 4 : 1;
         },
         completeMission(id, stats) {
           const first = !G.save.completed[id];
@@ -45552,7 +45561,7 @@ void main() {
           this.jetting = false;
           this.jetTime = 0;
           this.grapple = null;
-          this.weapons = Progress.unlockedWeapons();
+          this.weapons = G.wish === "arsenal" ? Object.keys(WEAPONS) : Progress.unlockedWeapons();
           this.ammo = Object.assign({}, G.save.ammoStart || { rifle: 180, shells: 20, cells: 16, rail: 10 });
           this.mag = {};
           for (const w in WEAPONS) if (WEAPONS[w].mag) this.mag[w] = WEAPONS[w].mag;
@@ -45883,7 +45892,7 @@ void main() {
             this.vel.addScaledVector(d, 5);
             SFX.play("slide");
           }
-          if (crouchKey && !this.grounded && !this.pounding && (Input.hit("ControlLeft") || Input.hit("KeyC")) && this.pos.y > 1.5) {
+          if (G.wish !== "fly" && crouchKey && !this.grounded && !this.pounding && (Input.hit("ControlLeft") || Input.hit("KeyC")) && this.pos.y > 1.5) {
             this.pounding = true;
             this.vel.set(this.vel.x * 0.2, -38, this.vel.z * 0.2);
             SFX.play("dash");
@@ -45961,7 +45970,10 @@ void main() {
           this.jetLoop.set(this.jetting ? 0.25 : 0, 700 + this.vel.y * 20);
           if (this.grounded) this.fuel = Math.min(this.maxFuel, this.fuel + 45 * dt);
           else this.fuel = Math.min(this.maxFuel, this.fuel + (this.jetting ? 0 : 6) * dt);
-          if (!this.grapple) this.vel.y -= (this.vel.y > 0 && !K("Space") ? 30 : 24) * dt * (G.gravScale ?? 1);
+          if (G.wish === "fly" && !(G.mission && G.mission.player) && !this.grounded && !this.grapple) {
+            this.vel.y = damp2(this.vel.y, ((K("Space") ? 1 : 0) - (crouchKey ? 1 : 0)) * 10, 6, dt);
+            this.fuel = this.maxFuel;
+          } else if (!this.grapple) this.vel.y -= (this.vel.y > 0 && !K("Space") ? 30 : 24) * dt * (G.gravScale ?? 1);
           this.airT = this.grounded ? 0 : (this.airT || 0) + dt;
           const steps = Math.ceil(this.vel.length() * dt / 0.3) || 1;
           const wasGround = this.grounded;
@@ -46080,7 +46092,7 @@ void main() {
             this.startReload();
             if (this.reloadT > 0) return;
           }
-          const hasAmmo = () => !W4.ammo || (W4.mag ? this.mag[this.cur] : this.ammo[W4.ammo] || 0) >= (W4.ammoCost || 1);
+          const hasAmmo = () => !W4.ammo || G.wish === "arsenal" || (W4.mag ? this.mag[this.cur] : this.ammo[W4.ammo] || 0) >= (W4.ammoCost || 1);
           if (fire && W4.mag && !hasAmmo() && (this.ammo[W4.ammo] || 0) > 0) {
             this.startReload();
             return;
@@ -46112,7 +46124,8 @@ void main() {
               return;
             }
             this.fireT = 1 / (W4.rate * (1 + 0.05 * this.skill("marksman")));
-            if (W4.mag) this.mag[this.cur] -= W4.ammoCost || 1;
+            if (G.wish === "arsenal") {
+            } else if (W4.mag) this.mag[this.cur] -= W4.ammoCost || 1;
             else if (W4.ammo) this.ammo[W4.ammo] -= W4.ammoCost || 1;
             this.fireWeapon(W4);
           }
@@ -48318,16 +48331,16 @@ void main() {
           return it;
         },
         // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
-        blockade(x, z, len, axis, h = 4.5, style = "rubble", fill2 = false, tint = null) {
+        blockade(x, z, len, axis, h = 4.5, style2 = "rubble", fill2 = false, tint = null) {
           const W4 = G.world;
-          if (!fill2) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
+          if (!fill2) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style: style2 });
           const conc = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95 }), burnt = new three_module_exports.MeshStandardMaterial({ color: 2893862, roughness: 1, flatShading: true });
           const sand = new three_module_exports.MeshStandardMaterial({ color: 11573352, roughness: 1 });
           const n = Math.ceil(len / 2.2);
-          if (style === "sandbag") sandbagWall(x, z, len, axis, 6, 2);
-          else if (style === "rubble" || style === "rock") rubbleWall(x, z, len, axis, h, style === "rock", tint);
-          else if (style === "wreck") wreckBlock(x, z, len, axis, h);
-          else if (style === "twall") twallBlock(x, z, len, axis, h);
+          if (style2 === "sandbag") sandbagWall(x, z, len, axis, 6, 2);
+          else if (style2 === "rubble" || style2 === "rock") rubbleWall(x, z, len, axis, h, style2 === "rock", tint);
+          else if (style2 === "wreck") wreckBlock(x, z, len, axis, h);
+          else if (style2 === "twall") twallBlock(x, z, len, axis, h);
           else for (let i = 0; i < n; i++) {
             const t = -len / 2 + (i + 0.5) * len / n;
             const px2 = axis === "x" ? x + t : x, pz2 = axis === "x" ? z : z + t;
@@ -48340,15 +48353,15 @@ void main() {
               W4.root.add(rb);
             }
           }
-          const hh = style === "sandbag" ? 1.5 : h, hw = style === "sandbag" || style === "twall" ? 0.6 : style === "wreck" ? 1.5 : style === "rubble" || style === "rock" ? Math.max(1.2, heapBase(h) * 0.75) : 1.2;
+          const hh = style2 === "sandbag" ? 1.5 : h, hw = style2 === "sandbag" || style2 === "twall" ? 0.6 : style2 === "wreck" ? 1.5 : style2 === "rubble" || style2 === "rock" ? Math.max(1.2, heapBase(h) * 0.75) : 1.2;
           if (axis === "x") W4.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
           else W4.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
         },
         // a barricade that can be blown open later in the mission: everything it builds is recorded so open() takes away exactly
         // that (and nothing else). It is not auto-fitted, so give it a length that runs into the buildings either side.
-        gate(x, z, len, axis, h = 6, style = "rubble") {
+        gate(x, z, len, axis, h = 6, style2 = "rubble") {
           const W4 = G.world, m0 = W4.root.children.length, c0 = W4.colliders.length;
-          this.blockade(x, z, len, axis, h, style, true);
+          this.blockade(x, z, len, axis, h, style2, true);
           const meshes = W4.root.children.slice(m0), cols = W4.colliders.slice(c0);
           return { open: false, pos: V3(x, 0, z), openUp(fx = true) {
             if (this.open) return;
@@ -49511,12 +49524,27 @@ void main() {
       f.fillStyle = "#c8201a";
       f.fill();
     };
+    const sr = stars > 5 ? 2.9 : stars > 3 ? 3.5 : 4.2;
     if (stars === 1) star(C, C + 0.5, 6.2);
-    else for (let i = 0; i < stars; i++) {
+    else if (stars === 7) {
+      star(C, C + 0.5, sr);
+      for (let i = 0; i < 6; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 3;
+        star(C + Math.cos(a) * 7, C + 0.5 + Math.sin(a) * 7, sr);
+      }
+    } else for (let i = 0; i < stars; i++) {
       const a = -Math.PI / 2 + i * Math.PI * 2 / stars;
-      star(C + Math.cos(a) * 5.6, C + 0.5 + Math.sin(a) * 5.6, 4.2);
+      star(C + Math.cos(a) * (stars > 3 ? 6.6 : 5.6), C + 0.5 + Math.sin(a) * (stars > 3 ? 6.6 : 5.6), sr);
     }
     return [body, face];
+  }
+  function ballURL(n) {
+    if (!urls[n]) {
+      const [body, face] = ballLayers(n);
+      body.getContext("2d").drawImage(face, 0, 0);
+      urls[n] = body.toDataURL();
+    }
+    return urls[n];
   }
   function titleLogoHTML() {
     return '<div class="tl"></div>';
@@ -49558,11 +49586,12 @@ void main() {
       if (w && w.isConnected) w.classList.add("hit");
     }, (roll0 + rollT) * 1e3);
   }
-  var PX, SIZE2, CSS, styled;
+  var PX, SIZE2, urls, CSS, styled;
   var init_titlelogo = __esm({
     "src/titlelogo.js"() {
       PX = 32;
       SIZE2 = 80;
+      urls = {};
       CSS = `
 .tl { position:relative; text-align:center; min-height:210px; --ball:${SIZE2}px; }
 .tl-rays { position:absolute; left:50%; top:46%; width:150vmin; height:150vmin; margin:-75vmin 0 0 -75vmin; pointer-events:none; opacity:0; animation:tl-fade 1.6s .2s forwards, tl-spin 90s linear infinite;
@@ -49599,6 +49628,224 @@ void main() {
 @media (max-width:520px) { .tl { zoom:.4; } }
 `;
       styled = false;
+    }
+  });
+
+  // src/shenron.js
+  function bolt(c, W4, H) {
+    c.clearRect(0, 0, W4, H);
+    c.strokeStyle = "#e8ffe0";
+    c.shadowColor = "#7dff9a";
+    c.shadowBlur = 18;
+    c.lineCap = "round";
+    const fork = (x, y, len, w) => {
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(x, y);
+      let n = 0;
+      while (y < len && n++ < 60) {
+        x += (Math.random() - 0.5) * W4 * 0.07;
+        y += H * (0.03 + Math.random() * 0.05);
+        c.lineTo(x, y);
+        if (w > 1.5 && Math.random() < 0.18) {
+          c.stroke();
+          fork(x, y, y + H * 0.25, w * 0.5);
+          c.lineWidth = w;
+          c.beginPath();
+          c.moveTo(x, y);
+        }
+      }
+      c.stroke();
+    };
+    fork(W4 * (0.08 + Math.random() * 0.84), 0, H * (0.5 + Math.random() * 0.4), 3.5);
+  }
+  function trackerHTML() {
+    style();
+    const n = have(), all = n >= 7, w = WISHES.find((x) => x.id === G.save.wish);
+    const balls = [1, 2, 3, 4, 5, 6, 7].map((i) => {
+      const a = -Math.PI / 2 + (i - 1) * Math.PI * 2 / 7;
+      return `<img src="${ballURL(i)}" class="${G.save.dragonBalls.includes(i) ? "on" : "off"}" style="left:${(110 + Math.cos(a) * 84).toFixed(1)}px;top:${(110 + Math.sin(a) * 84).toFixed(1)}px" alt="${i}-star ball">`;
+    }).join("");
+    return `<div class="dbt${all ? " ready" : ""}"><h4>DRAGON BALLS ${n} / 7</h4><div class="ring">${balls}<button class="seal" id="b_shen" ${all ? "" : "disabled"} aria-label="Summon Shenron"></button></div>
+    <div class="st">${all ? "PRESS THE DRAGON TO SUMMON SHENRON" : "Find all seven, hidden through the missions, to summon Shenron"}${w ? `<br>Wish in force: <b>${w.name}</b>` : ""}</div></div>`;
+  }
+  function trackerBind(root2) {
+    const b = root2.querySelector("#b_shen");
+    if (b) {
+      const im = new Image();
+      im.src = DRAGON;
+      im.alt = "";
+      b.append(im);
+    }
+  }
+  function summon(done) {
+    if (have() < 7) return;
+    style();
+    Audio2.init();
+    Music.play("final", 0.3);
+    document.body.classList.add("shenron");
+    const cur = G.save.wish;
+    UI.openMenu(
+      `<div class="shs"><div class="beam"></div><div class="dw"><img src="${DRAGON}" alt=""></div><canvas class="drg" width="640" height="360"></canvas><div class="bolt"></div>
+    <div class="balls">${[1, 2, 3, 4, 5, 6, 7].map((i) => {
+        const a = i * Math.PI * 2 / 7;
+        return `<img src="${ballURL(i)}" style="left:${(Math.cos(a) * 96).toFixed(0)}px;top:${(Math.sin(a) * 24).toFixed(0)}px">`;
+      }).join("")}</div>
+    <div class="say"></div>
+    <div class="wishes">${WISHES.map((w) => `<button class="wish${cur === w.id ? " cur" : ""}" data-id="${w.id}"><b>${w.name}</b><i>${w.tag}${cur === w.id ? " \xB7 IN FORCE NOW" : ""}</i><span>${w.desc}</span></button>`).join("")}
+      <div class="low">${cur ? '<button class="wish" data-id="">TAKE BACK MY WISH</button>' : ""}<button id="b_leave">NOT YET</button></div></div></div>`,
+      (el2) => {
+        const root2 = el2.querySelector(".shs"), cv = root2.querySelector("canvas"), c = cv.getContext("2d"), say = root2.querySelector(".say"), white = root2.querySelector(".bolt");
+        let t0 = performance.now(), last = t0, phase = 0, riseT = 0, typed = "", target = "", tt = 0, closed = false;
+        const speak = (s) => {
+          target = s;
+          typed = "";
+          tt = 0;
+        };
+        const flash = () => {
+          white.classList.remove("go");
+          void white.offsetWidth;
+          white.classList.add("go");
+        };
+        const strike = () => {
+          bolt(c, 640, 360);
+          cv.classList.remove("go");
+          void cv.offsetWidth;
+          cv.classList.add("go");
+        };
+        const leave = (wished) => {
+          if (closed) return;
+          closed = true;
+          document.body.classList.remove("shenron");
+          done(wished);
+        };
+        SFX.play("dragonBall");
+        speak("The seven Dragon Balls answer one another\u2026");
+        const frame = (now3) => {
+          if (!root2.isConnected) return;
+          requestAnimationFrame(frame);
+          const t = (now3 - t0) / 1e3, dt = Math.min(0.1, (now3 - last) / 1e3);
+          last = now3;
+          if (phase === 0 && t > 2.2) {
+            phase = 1;
+            flash();
+            strike();
+            SFX.play("saiyanArrive");
+            speak("");
+            root2.classList.add("rise");
+          }
+          if (phase === 1) {
+            riseT += dt;
+            if (Math.random() < dt * 1.6) strike();
+            if (riseT >= 3.3) {
+              phase = 2;
+              flash();
+              speak("I AM THE ETERNAL DRAGON. YOU HAVE GATHERED THE SEVEN DRAGON BALLS. SPEAK YOUR WISH \u2014 I SHALL GRANT ONE.");
+              setTimeout(() => root2.isConnected && phase === 2 && root2.classList.add("ask"), 2600);
+            }
+          }
+          if (phase >= 2 && Math.random() < dt * 0.35) strike();
+          if (typed.length < target.length) {
+            tt += dt;
+            while (tt > 0.028 && typed.length < target.length) {
+              tt -= 0.028;
+              typed += target[typed.length];
+            }
+            say.textContent = typed;
+          } else if (say.textContent !== target) say.textContent = target;
+        };
+        requestAnimationFrame(frame);
+        const grant = (id) => {
+          if (phase !== 2) return;
+          phase = 3;
+          root2.classList.remove("ask");
+          root2.classList.add("grant");
+          flash();
+          strike();
+          SFX.play("levelUp");
+          const w = WISHES.find((x) => x.id === id);
+          Progress.makeWish(id);
+          speak(w ? `${w.name}. IT IS DONE. YOUR WISH HAS BEEN GRANTED. FAREWELL.` : "THEN IT IS UNDONE. FAREWELL.");
+          setTimeout(() => {
+            phase = 4;
+            root2.classList.add("gone");
+            root2.querySelectorAll(".balls img").forEach((im, i) => {
+              const a = i * 0.9 + 0.4;
+              im.style.transform = `translate(${Math.cos(a) * 900}px, ${-Math.abs(Math.sin(a)) * 700 - 200}px)`;
+            });
+          }, 3e3);
+          setTimeout(() => leave(w || null), 4700);
+        };
+        el2.querySelectorAll(".wish").forEach((b) => b.onclick = () => grant(b.dataset.id));
+        el2.querySelector("#b_leave").onclick = () => leave(void 0);
+      }
+    );
+  }
+  var CSS2, styled2, style, have, DRAGON;
+  var init_shenron = __esm({
+    "src/shenron.js"() {
+      init_core();
+      init_ui();
+      init_audio();
+      init_progress();
+      init_titlelogo();
+      CSS2 = `
+.mm { display:flex; gap:26px; align-items:center; } .mm > .col { flex:1; min-width:0; }
+.dbt { flex:none; width:232px; text-align:center; }
+.dbt h4 { margin:0 0 6px; font:15px var(--fh); letter-spacing:3px; color:var(--gold); }
+.dbt .ring { position:relative; width:220px; height:220px; margin:0 auto; }
+.dbt .ring img { position:absolute; width:48px; height:48px; margin:-24px 0 0 -24px; image-rendering:pixelated; }
+.dbt .ring img.off { filter:grayscale(1) brightness(.42); opacity:.75; }
+.dbt .ring img.on { filter:drop-shadow(0 0 7px rgba(255,160,30,.9)); }
+.dbt.ready .ring img.on { animation:db-beat 1.1s ease-in-out infinite alternate; }
+#menu button.seal { position:absolute; left:50%; top:50%; width:96px; height:96px; min-height:0; margin:-48px 0 0 -48px; padding:0; border-radius:50%; clip-path:none; background:radial-gradient(#141a16, #07090a); border:2px solid #2a3a30; box-shadow:none; }
+#menu button.seal img { display:block; width:82px; height:82px; margin:5px auto 0; object-fit:contain; filter:grayscale(1) brightness(.5); pointer-events:none; }
+#menu button.seal::before, #menu button.seal::after { display:none; }
+.dbt.ready button.seal { cursor:pointer; background:radial-gradient(#1c5a2c, #06180c); border-color:#6aff8a; box-shadow:0 0 22px #2fdc6a, inset 0 0 16px rgba(80,255,140,.5); animation:db-seal 1.4s ease-in-out infinite alternate; }
+.dbt.ready button.seal img { filter:drop-shadow(0 0 5px #6aff8a); }
+.dbt .st { margin-top:8px; font:13px var(--fh); letter-spacing:2px; color:#9a9486; min-height:34px; line-height:1.3; } .dbt.ready .st { color:#8dffa6; text-shadow:0 0 10px #2f8; } .dbt .st b { color:var(--gold); }
+@keyframes db-beat { to { filter:drop-shadow(0 0 14px #ffd040) brightness(1.25); } } @keyframes db-seal { to { box-shadow:0 0 40px #5aff8a, inset 0 0 22px rgba(120,255,160,.8); } }
+body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
+.shs { position:fixed; inset:0; overflow:hidden; background:radial-gradient(ellipse at 50% 110%, rgba(30,120,50,.55), rgba(2,10,6,.86) 60%, rgba(0,0,0,.94)); animation:sh-in 1.4s both; font-family:var(--fh); }
+.shs::before { content:''; position:absolute; inset:-20%; background:radial-gradient(ellipse at 30% 30%, rgba(60,70,90,.5), transparent 45%), radial-gradient(ellipse at 70% 20%, rgba(40,60,60,.5), transparent 40%), radial-gradient(ellipse at 50% 60%, rgba(30,50,40,.45), transparent 50%); animation:sh-cloud 26s linear infinite alternate; }
+.shs canvas.drg { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+.shs canvas.drg.go { animation:sh-fade .55s ease-out; }
+.shs .beam { position:absolute; left:30%; bottom:0; width:10vmin; height:100%; margin-left:-5vmin; background:linear-gradient(0deg, rgba(255,235,140,.95), rgba(140,255,160,.35) 55%, transparent); transform-origin:50% 100%; transform:scaleY(0); filter:blur(6px); }
+.shs.rise .beam { animation:sh-beam 3.4s ease-out forwards; }
+.shs .dw { position:absolute; left:30%; bottom:14vh; width:min(70vh, 46vw); aspect-ratio:759/820; transform:translateX(-50%); clip-path:inset(100% -20% -20% -20%); }
+.shs.rise .dw { animation:sh-rise 3.2s cubic-bezier(.2,.7,.2,1) forwards; }
+.shs .dw img { width:100%; height:100%; filter:drop-shadow(0 0 22px rgba(90,255,140,.75)) drop-shadow(0 0 4px #dfffe0); animation:sh-float 5s ease-in-out infinite alternate; }
+.shs.grant .dw img { animation:sh-float 5s ease-in-out infinite alternate, sh-glow .35s linear infinite alternate; }
+.shs.gone .dw { transition:opacity 1.6s, transform 1.6s; opacity:0; transform:translateX(-50%) translateY(-30vh) scale(1.25); }
+.shs .bolt { position:absolute; inset:0; background:#eaffea; opacity:0; pointer-events:none; }
+.shs .bolt.go { animation:sh-bolt .9s ease-out; }
+.shs .balls { position:absolute; left:30%; bottom:9vh; width:0; height:0; }
+.shs .balls img { position:absolute; width:46px; height:46px; margin:-23px; image-rendering:pixelated; filter:drop-shadow(0 0 10px #ffb020); animation:db-beat .5s ease-in-out infinite alternate; transition:transform 1.1s cubic-bezier(.5,0,.9,.4), opacity 1.1s; }
+.shs.gone .balls img { opacity:0; }
+.shs .say { position:absolute; left:50%; top:5%; transform:translateX(-50%); width:min(860px,92vw); text-align:center; font-size:22px; letter-spacing:3px; line-height:1.35; color:#c8ffd2; text-shadow:0 0 14px #2f8, 2px 2px 0 #021; min-height:2.7em; }
+.shs .wishes { position:absolute; right:3%; top:50%; transform:translateY(-46%); width:min(400px,44vw); display:flex; flex-direction:column; gap:9px; opacity:0; pointer-events:none; transition:opacity .8s; }
+.shs.ask .wishes { opacity:1; pointer-events:auto; }
+.shs .wishes button { text-align:left; display:block; width:100%; }
+.shs .wishes button b { display:block; font-size:19px; letter-spacing:2px; } .shs .wishes button i { display:block; font:11px var(--fh); letter-spacing:2px; color:#ffd24a; font-style:normal; margin:1px 0 3px; } .shs .wishes button span { display:block; font:12.5px var(--fb); letter-spacing:0; color:#d6d6d6; line-height:1.3; text-transform:none; }
+.shs .wishes button.cur { box-shadow:inset 0 0 0 2px #6aff8a; } .shs .wishes .low { display:flex; gap:9px; } .shs .wishes .low button { text-align:center; }
+@keyframes sh-in { from { opacity:0; } } @keyframes sh-fade { 0% { opacity:1; } 100% { opacity:0; } } @keyframes sh-cloud { to { transform:translate(6%, 3%) scale(1.12); } }
+@keyframes sh-beam { 0% { transform:scaleY(0); opacity:1; } 35% { transform:scaleY(1); opacity:1; } 100% { transform:scaleY(1) scaleX(.25); opacity:.35; } }
+@keyframes sh-rise { 0% { clip-path:inset(100% -20% -20% -20%); transform:translateX(-50%) translateY(18vh) scale(.82); } 100% { clip-path:inset(-20% -20% -20% -20%); transform:translateX(-50%) translateY(0) scale(1); } }
+@keyframes sh-float { from { transform:translateY(-1.2vh) rotate(-1.2deg); } to { transform:translateY(1.2vh) rotate(1.2deg); } }
+@keyframes sh-glow { to { filter:drop-shadow(0 0 46px #fff7b0) drop-shadow(0 0 10px #fff) brightness(1.35); } } @keyframes sh-bolt { 0% { opacity:.95; } 12% { opacity:.15; } 20% { opacity:.8; } 100% { opacity:0; } }
+@media (max-height:520px) { .shs .say { font-size:15px; top:3%; } .shs .wishes { gap:5px; width:46vw; } .shs .wishes button { padding:5px 12px; min-height:0 !important; } .shs .wishes button b { font-size:14px; } .shs .wishes button span { font-size:11px; } .shs .balls img { width:30px; height:30px; margin:-15px; } }
+`;
+      styled2 = false;
+      style = () => {
+        if (!styled2) {
+          styled2 = true;
+          const st = document.createElement("style");
+          st.textContent = CSS2;
+          document.head.appendChild(st);
+        }
+      };
+      have = () => (G.save.dragonBalls || []).length;
+      DRAGON = "story/dragon.webp";
     }
   });
 
@@ -56159,6 +56406,7 @@ void main() {
       init_apkbanner();
       init_touch();
       init_titlelogo();
+      init_shenron();
       init_missions();
       var $2 = (id) => document.getElementById(id);
       var esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -56201,7 +56449,6 @@ void main() {
         titleScreen();
         const q2 = new URLSearchParams(location.search), st = q2.get("stage");
         if (st) {
-          TEST.god = q2.get("god") === "1";
           const m = [...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((x) => x.id === st);
           if (m) {
             const go = () => {
@@ -56246,6 +56493,7 @@ void main() {
           if (G.player) {
             G.player.vmRoot.visible = G.state === "play";
             if (!G.camOverride) G.player.update(dt);
+            if (G.wish === "arsenal" && G.player.rocketMax) G.player.ammo.rockets = G.player.rocketMax;
             if (G.world && G.state === "play" && !G.player.dead) {
               const P2 = G.player, S = G.world.S - 1.2, v = P2.vel;
               let out2 = false;
@@ -56386,9 +56634,6 @@ void main() {
         })());
       }
       function startMission(m, opts = {}) {
-        if (TEST.god) setTimeout(() => {
-          if (G.player) G.player.maxHp = G.player.hp = 99999;
-        }, 300);
         Audio2.init();
         UI.closeMenu();
         teardown();
@@ -56535,18 +56780,20 @@ void main() {
         const next = MISSIONS.find((m) => !G.save.completed[m.id]) || MISSIONS[0];
         UI.openMenu(
           `<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
-    <div class="col">
+    <div class="mm"><div class="col">
       <button id="b_cont" class="primary">${done ? "CONTINUE \u2014 " + esc(next.title) : "NEW CAMPAIGN"}</button>
       <button id="b_camp">CAMPAIGN \u2014 MISSION SELECT</button>
       <button id="b_side" ${sideUnlocked ? "" : "disabled"}>RESISTANCE OPS ${sideUnlocked ? "" : "\u{1F512}"}</button>
       <button id="b_end" ${campaignDone ? "" : "disabled"}>ENDGAME ${campaignDone ? "" : "\u{1F512}"}</button>
-      <button id="b_shen" ${G.save.dragonBalls.length >= 7 ? 'class="gold"' : "disabled"}>SUMMON SHENRON (${G.save.dragonBalls.length}/7 \u2605)</button>
       <button id="b_skills">SKILLS (${G.save.points} pts) \u2014 LV ${G.save.level}</button>
       <button id="b_arch">ARCHIVE</button>
       <button id="b_set">SETTINGS</button>
       <button id="b_stage">STAGE SELECT (TEST)</button>
-    </div><div class="foot">Fan fiction \xB7 Made with free tools: Three.js, Blender, ComfyUI \xB7 Music generated locally with ACE-Step 1.5</div></div>`,
-          () => UI.bindClicks({ b_cont: () => briefing(next), b_camp: campaignMenu, b_side: sideMenu, b_end: endgameMenu, b_shen: shenron, b_skills: () => skillsMenu(mainMenu), b_arch: archive, b_set: () => settingsMenu(mainMenu), b_stage: stageSelect })
+    </div>${trackerHTML()}</div><div class="foot">Fan fiction \xB7 Made with free tools: Three.js, Blender, ComfyUI \xB7 Music generated locally with ACE-Step 1.5</div></div>`,
+          (el2) => {
+            trackerBind(el2);
+            UI.bindClicks({ b_cont: () => briefing(next), b_camp: campaignMenu, b_side: sideMenu, b_end: endgameMenu, b_shen: shenron, b_skills: () => skillsMenu(mainMenu), b_arch: archive, b_set: () => settingsMenu(mainMenu), b_stage: stageSelect });
+          }
         );
       }
       function campaignMenu() {
@@ -56568,19 +56815,15 @@ void main() {
           UI.bindClicks({ b_back: mainMenu });
         });
       }
-      var TEST = { god: false };
       function stageSelect() {
         const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map((m) => [m, "OPS \u2014 " + m.title]), [ENDLESS, "ENDLESS WAR"], [BOSS_RUSH, "BOSS RUSH"]];
         let html = `<div class="panel wide"><h1>STAGE SELECT</h1><p>Test any stage. Progress still saves. Direct link: <code>index.html?stage=m5</code></p>
-    <div class="row"><label><input type="checkbox" id="t_god" ${TEST.god ? "checked" : ""}> God mode</label></div><div class="missions">`;
+    <div class="missions">`;
         all.forEach(([m, label], i) => {
           html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || "")} \xB7 ${m.id}</span></button>`;
         });
         html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
         UI.openMenu(html, (el2) => {
-          el2.querySelector("#t_god").onchange = (e) => {
-            TEST.god = e.target.checked;
-          };
           el2.querySelectorAll(".mis").forEach((b) => b.onclick = () => {
             SFX.play("uiOk");
             startMission(all[+b.dataset.i][0]);
@@ -56739,34 +56982,10 @@ void main() {
         UI.openMenu(html, () => UI.bindClicks({ b_back: mainMenu }));
       }
       function shenron() {
-        if (G.save.dragonBalls.length < 7) return;
-        Music.play("final", 0.3);
-        SFX.play("saiyanArrive");
-        document.body.classList.add("shenron");
-        const done = G.save.wish;
-        UI.openMenu(
-          `<div class="panel shen"><h1>THE ETERNAL DRAGON</h1><p class="dragon">"YOU WHO HAVE GATHERED THE DRAGON BALLS. STATE YOUR WISH. I SHALL GRANT ONE WISH."</p>
-    ${done ? `<p>Your wish has been granted: <b>${esc(WISHES.find((w) => w.id === done).name)}</b>. The dragon may be summoned again to change it.</p>` : ""}
-    <div class="col">${WISHES.map((w) => `<button class="wish ${done === w.id ? "gold" : ""}" data-id="${w.id}"><b>${esc(w.name)}</b><span>${esc(w.desc)}</span></button>`).join("")}<button id="b_back">LEAVE</button></div></div>`,
-          (el2) => {
-            el2.querySelectorAll(".wish").forEach((b) => b.onclick = () => {
-              Audio2.init();
-              Progress.makeWish(b.dataset.id);
-              Progress.applyDifficulty();
-              SFX.play("levelUp");
-              UI.banner("YOUR WISH HAS BEEN GRANTED", WISHES.find((w) => w.id === b.dataset.id).name, 4);
-              document.body.classList.remove("shenron");
-              mainMenu();
-            });
-            UI.bindClicks({ b_back: () => {
-              document.body.classList.remove("shenron");
-              mainMenu();
-            } });
-          }
-        );
+        summon(() => mainMenu());
       }
-      window.DBG = { LightPool, Batch, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
-        G.player.maxHp = G.player.hp = 99999;
+      window.DBG = { Progress, LightPool, Batch, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
+        if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999;
       }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio: Audio2, spawn, skip: () => {
         G.cineSkip = true;
       } };

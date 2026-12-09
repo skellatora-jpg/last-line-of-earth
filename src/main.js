@@ -18,6 +18,7 @@ import { Batch } from './batch.js';
 import { initApkBanner } from './apkbanner.js';
 import { TouchUI } from './touch.js';
 import { titleLogoHTML, startTitleLogo } from './titlelogo.js';
+import { trackerHTML, trackerBind, summon } from './shenron.js';
 import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -43,7 +44,7 @@ async function boot() {
   $('loading').style.display = 'none';
   buildTitleWorld(); titleScreen();
   const q = new URLSearchParams(location.search), st = q.get('stage');
-  if (st) { TEST.god = q.get('god') === '1'; const m = [...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(x => x.id === st);
+  if (st) { const m = [...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(x => x.id === st);
     if (m) { const go = () => { removeEventListener('pointerdown', go); removeEventListener('keydown', go); startMission(m); }; addEventListener('pointerdown', go); addEventListener('keydown', go); } }
   requestAnimationFrame(loop);
 }
@@ -69,6 +70,7 @@ function loop(now) {
     if (G.player) {
       G.player.vmRoot.visible = G.state === 'play';
       if (!G.camOverride) G.player.update(dt);
+      if (G.wish === 'arsenal' && G.player.rocketMax) G.player.ammo.rockets = G.player.rocketMax; // the gunship's pods too
       // hard edge of the playable area: the perimeter walls are what you see, this is what guarantees nobody jumps,
       // jet-packs or flies out past them (or above the sky in the flying missions)
       if (G.world && G.state === 'play' && !G.player.dead) {
@@ -138,7 +140,6 @@ function titleBattle() {
 }
 
 function startMission(m, opts = {}) {
-  if (TEST.god) setTimeout(() => { if (G.player) G.player.maxHp = G.player.hp = 99999; }, 300);
   Audio.init(); UI.closeMenu(); teardown(); Audio.sfxScale = 1; Audio.applyVolumes();
   G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1; G.pickupFloat = !!m.player;
   Progress.applyDifficulty();
@@ -219,18 +220,17 @@ function mainMenu() {
   const done = Object.keys(G.save.completed).length, campaignDone = !!G.save.completed.m12, sideUnlocked = !!G.save.completed.m8;
   const next = MISSIONS.find(m => !G.save.completed[m.id]) || MISSIONS[0];
   UI.openMenu(`<div class="panel main"><div class="logo small"><div class="l1">DRAGON BALL</div><div class="l2">LAST LINE OF EARTH</div></div>
-    <div class="col">
+    <div class="mm"><div class="col">
       <button id="b_cont" class="primary">${done ? 'CONTINUE — ' + esc(next.title) : 'NEW CAMPAIGN'}</button>
       <button id="b_camp">CAMPAIGN — MISSION SELECT</button>
       <button id="b_side" ${sideUnlocked ? '' : 'disabled'}>RESISTANCE OPS ${sideUnlocked ? '' : '🔒'}</button>
       <button id="b_end" ${campaignDone ? '' : 'disabled'}>ENDGAME ${campaignDone ? '' : '🔒'}</button>
-      <button id="b_shen" ${G.save.dragonBalls.length >= 7 ? 'class="gold"' : 'disabled'}>SUMMON SHENRON (${G.save.dragonBalls.length}/7 ★)</button>
       <button id="b_skills">SKILLS (${G.save.points} pts) — LV ${G.save.level}</button>
       <button id="b_arch">ARCHIVE</button>
       <button id="b_set">SETTINGS</button>
       <button id="b_stage">STAGE SELECT (TEST)</button>
-    </div><div class="foot">Fan fiction · Made with free tools: Three.js, Blender, ComfyUI · Music generated locally with ACE-Step 1.5</div></div>`,
-    () => UI.bindClicks({ b_cont: () => briefing(next), b_camp: campaignMenu, b_side: sideMenu, b_end: endgameMenu, b_shen: shenron, b_skills: () => skillsMenu(mainMenu), b_arch: archive, b_set: () => settingsMenu(mainMenu), b_stage: stageSelect }));
+    </div>${trackerHTML()}</div><div class="foot">Fan fiction · Made with free tools: Three.js, Blender, ComfyUI · Music generated locally with ACE-Step 1.5</div></div>`,
+    el => { trackerBind(el); UI.bindClicks({ b_cont: () => briefing(next), b_camp: campaignMenu, b_side: sideMenu, b_end: endgameMenu, b_shen: shenron, b_skills: () => skillsMenu(mainMenu), b_arch: archive, b_set: () => settingsMenu(mainMenu), b_stage: stageSelect }); });
 }
 function campaignMenu() {
   let html = '<div class="panel wide"><h1>CAMPAIGN</h1><div class="missions">';
@@ -244,16 +244,14 @@ function campaignMenu() {
   html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
   UI.openMenu(html, el => { el.querySelectorAll('.mis').forEach(b => b.onclick = () => { SFX.play('uiOk'); briefing(MISSIONS[+b.dataset.i]); }); UI.bindClicks({ b_back: mainMenu }); });
 }
-// Test menu: every stage unlocked, optional god mode, and a link per stage (index.html?stage=<id>[&god=1])
-const TEST = { god: false };
+// Test menu: every stage unlocked, and a link per stage (index.html?stage=<id>). There is no god mode.
 function stageSelect() {
   const all = [...MISSIONS.map((m, i) => [m, `${i + 1}. ${m.title}`]), ...SIDE_OPS.map(m => [m, 'OPS — ' + m.title]), [ENDLESS, 'ENDLESS WAR'], [BOSS_RUSH, 'BOSS RUSH']];
   let html = `<div class="panel wide"><h1>STAGE SELECT</h1><p>Test any stage. Progress still saves. Direct link: <code>index.html?stage=m5</code></p>
-    <div class="row"><label><input type="checkbox" id="t_god" ${TEST.god ? 'checked' : ''}> God mode</label></div><div class="missions">`;
+    <div class="missions">`;
   all.forEach(([m, label], i) => { html += `<button class="mis" data-i="${i}"><b>${esc(label)}</b><span>${esc(m.loc || '')} · ${m.id}</span></button>`; });
   html += '</div><div class="row"><button id="b_back">BACK</button></div></div>';
   UI.openMenu(html, el => {
-    el.querySelector('#t_god').onchange = e => { TEST.god = e.target.checked; };
     el.querySelectorAll('.mis').forEach(b => b.onclick = () => { SFX.play('uiOk'); startMission(all[+b.dataset.i][0]); });
     UI.bindClicks({ b_back: mainMenu });
   });
@@ -343,20 +341,11 @@ function archive() {
   UI.openMenu(html, () => UI.bindClicks({ b_back: mainMenu }));
 }
 function shenron() {
-  if (G.save.dragonBalls.length < 7) return;
-  Music.play('final', 0.3); SFX.play('saiyanArrive'); document.body.classList.add('shenron');
-  const done = G.save.wish;
-  UI.openMenu(`<div class="panel shen"><h1>THE ETERNAL DRAGON</h1><p class="dragon">"YOU WHO HAVE GATHERED THE DRAGON BALLS. STATE YOUR WISH. I SHALL GRANT ONE WISH."</p>
-    ${done ? `<p>Your wish has been granted: <b>${esc(WISHES.find(w => w.id === done).name)}</b>. The dragon may be summoned again to change it.</p>` : ''}
-    <div class="col">${WISHES.map(w => `<button class="wish ${done === w.id ? 'gold' : ''}" data-id="${w.id}"><b>${esc(w.name)}</b><span>${esc(w.desc)}</span></button>`).join('')}<button id="b_back">LEAVE</button></div></div>`,
-    el => {
-      el.querySelectorAll('.wish').forEach(b => b.onclick = () => { Audio.init(); Progress.makeWish(b.dataset.id); Progress.applyDifficulty(); SFX.play('levelUp'); UI.banner('YOUR WISH HAS BEEN GRANTED', WISHES.find(w => w.id === b.dataset.id).name, 4); document.body.classList.remove('shenron'); mainMenu(); });
-      UI.bindClicks({ b_back: () => { document.body.classList.remove('shenron'); mainMenu(); } });
-    });
+  summon(() => mainMenu()); // the menu's tracker shows the wish now in force
 }
 
-// dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { LightPool, Batch, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+// dev helpers (console): DBG.start('m4'), DBG.god() (the automated tests' helper: it does nothing in the published game)
+window.DBG = { Progress, LightPool, Batch, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

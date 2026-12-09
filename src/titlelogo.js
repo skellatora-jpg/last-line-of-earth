@@ -17,9 +17,18 @@ function ballLayers(stars) {
   b.putImageData(img, 0, 0);
   b.fillStyle = '#fff3c0'; b.fillRect(9, 7, 4, 1); b.fillRect(7, 9, 1, 4); b.fillRect(8, 8, 2, 2); // glint (stays put while the ball turns)
   const star = (cx, cy, r) => { f.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; f.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } f.closePath(); f.fillStyle = '#c8201a'; f.fill(); };
+  const sr = stars > 5 ? 2.9 : stars > 3 ? 3.5 : 4.2;
   if (stars === 1) star(C, C + 0.5, 6.2);
-  else for (let i = 0; i < stars; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / stars; star(C + Math.cos(a) * 5.6, C + 0.5 + Math.sin(a) * 5.6, 4.2); }
+  else if (stars === 7) { star(C, C + 0.5, sr); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * Math.PI / 3; star(C + Math.cos(a) * 7, C + 0.5 + Math.sin(a) * 7, sr); } }
+  else for (let i = 0; i < stars; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / stars; star(C + Math.cos(a) * (stars > 3 ? 6.6 : 5.6), C + 0.5 + Math.sin(a) * (stars > 3 ? 6.6 : 5.6), sr); }
   return [body, face];
+}
+
+// one flat picture of an n-star ball (menus, the dragon ball tracker)
+const urls = {};
+export function ballURL(n) {
+  if (!urls[n]) { const [body, face] = ballLayers(n); body.getContext('2d').drawImage(face, 0, 0); urls[n] = body.toDataURL(); }
+  return urls[n];
 }
 
 const CSS = `

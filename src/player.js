@@ -71,7 +71,7 @@ export class Player {
     this.maxDash = 2 + s('dash'); this.dashes = this.maxDash; this.dashT = 0; this.dashRecharge = 0; this.iframes = 0;
     this.ki = 60; this.maxKi = 100 + 25 * s('ki'); this.ult = 0;
     this.slideT = 0; this.sliding = false; this.pounding = false; this.jetting = false; this.jetTime = 0;
-    this.grapple = null; this.weapons = Progress.unlockedWeapons(); this.ammo = Object.assign({}, G.save.ammoStart || { rifle: 180, shells: 20, cells: 16, rail: 10 });
+    this.grapple = null; this.weapons = G.wish === 'arsenal' ? Object.keys(WEAPONS) : Progress.unlockedWeapons(); this.ammo = Object.assign({}, G.save.ammoStart || { rifle: 180, shells: 20, cells: 16, rail: 10 });
     this.mag = {}; for (const w in WEAPONS) if (WEAPONS[w].mag) this.mag[w] = WEAPONS[w].mag; this.reloadT = 0; this.reloadDur = 1; this.lastShot = -9; this.spinT = 0;
     this.cur = this.weapons.includes('rifle') ? 'rifle' : this.weapons[0]; this.fireT = 0; this.charge = 0; this.swapT = 0;
     this.bobT = 0; this.landDip = 0; this.recoil = 0; this.kick = 0; this.tilt = 0; this.fovKick = 0;
@@ -193,7 +193,7 @@ export class Player {
       this.sliding = true; this.slideT = 1.0; const d = V3(this.vel.x, 0, this.vel.z).normalize(); this.vel.addScaledVector(d, 5); SFX.play('slide');
     }
     // ground pound
-    if (crouchKey && !this.grounded && !this.pounding && (Input.hit('ControlLeft') || Input.hit('KeyC')) && this.pos.y > 1.5) { this.pounding = true; this.vel.set(this.vel.x * 0.2, -38, this.vel.z * 0.2); SFX.play('dash'); }
+    if (G.wish !== 'fly' && crouchKey && !this.grounded && !this.pounding && (Input.hit('ControlLeft') || Input.hit('KeyC')) && this.pos.y > 1.5) { this.pounding = true; this.vel.set(this.vel.x * 0.2, -38, this.vel.z * 0.2); SFX.play('dash'); }
     if (this.sliding) { this.slideT -= dt; if (this.slideT <= 0 || !crouchKey || hspeed < 4) this.sliding = false; }
     const targetH = this.sliding || (crouchKey && this.grounded) ? 1.0 : this.standH;
     // stand up only if space above
@@ -236,7 +236,9 @@ export class Player {
     if (this.grounded) this.fuel = Math.min(this.maxFuel, this.fuel + 45 * dt);
     else this.fuel = Math.min(this.maxFuel, this.fuel + (this.jetting ? 0 : 6) * dt);
     // gravity
-    if (!this.grapple) this.vel.y -= (this.vel.y > 0 && !K('Space') ? 30 : 24) * dt * (G.gravScale ?? 1);
+    // the dragon's wish for flight (on foot only): once off the ground, hold JUMP to climb, SLIDE to sink, let go to hover
+    if (G.wish === 'fly' && !(G.mission && G.mission.player) && !this.grounded && !this.grapple) { this.vel.y = damp(this.vel.y, ((K('Space') ? 1 : 0) - (crouchKey ? 1 : 0)) * 10, 6, dt); this.fuel = this.maxFuel; }
+    else if (!this.grapple) this.vel.y -= (this.vel.y > 0 && !K('Space') ? 30 : 24) * dt * (G.gravScale ?? 1);
     this.airT = this.grounded ? 0 : (this.airT || 0) + dt;
     // integrate with substeps to avoid tunneling at high speed
     const steps = Math.ceil(this.vel.length() * dt / 0.3) || 1; const wasGround = this.grounded; const vyBefore = this.vel.y;
@@ -305,7 +307,7 @@ export class Player {
     const fire = Input.mouse[0] && G.state === 'play';
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) this.finishReload(); return; }
     if (Input.hit('KeyR')) { this.startReload(); if (this.reloadT > 0) return; }
-    const hasAmmo = () => !W.ammo || (W.mag ? this.mag[this.cur] : this.ammo[W.ammo] || 0) >= (W.ammoCost || 1);
+    const hasAmmo = () => !W.ammo || G.wish === 'arsenal' || (W.mag ? this.mag[this.cur] : this.ammo[W.ammo] || 0) >= (W.ammoCost || 1);
     if (fire && W.mag && !hasAmmo() && (this.ammo[W.ammo] || 0) > 0) { this.startReload(); return; }
     if (W.spin) { this.spinT = fire && hasAmmo() ? this.spinT + dt : Math.max(0, this.spinT - dt * 2); if (this.spinT < W.spin) return; }
     if (W.kind === 'rail' || W.kind === 'chargeOrb') {
@@ -320,7 +322,7 @@ export class Player {
     if (fire && this.fireT <= 0) {
       if (!hasAmmo()) { if (Input.mousePressed[0]) { SFX.play('empty'); UI.toast('OUT OF AMMO', '#ff6040', 0.8); } return; }
       this.fireT = 1 / (W.rate * (1 + 0.05 * this.skill('marksman')));
-      if (W.mag) this.mag[this.cur] -= W.ammoCost || 1; else if (W.ammo) this.ammo[W.ammo] -= W.ammoCost || 1;
+      if (G.wish === 'arsenal') { /* endless arsenal: nothing is spent */ } else if (W.mag) this.mag[this.cur] -= W.ammoCost || 1; else if (W.ammo) this.ammo[W.ammo] -= W.ammoCost || 1;
       this.fireWeapon(W);
     }
   }

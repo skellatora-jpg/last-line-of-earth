@@ -68,12 +68,13 @@ export class Actor {
     if (this.dead) return;
     if (this.invuln) { this.body.flash(0.03); return; }
     if (this.hero) dmg *= 0.25;
+    if (G.wish === 'onehit' && src && src === G.player && this.team !== 'civ' && !isFriendly(this.team)) dmg = Math.max(dmg, this.hp + 1); // the dragon's wish
     this.hp -= dmg; this.body.flash(); this.lastAttacker = src;
     const look = lookOf(this.sprite); if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
-    if (src === G.player) { G.player.onHitConfirm(head, this); this.aware = true; if (!this.target || Math.random() < 0.5) this.target = G.player; if (!this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); } }
+    if ((src && src === G.player)) { G.player.onHitConfirm(head, this); this.aware = true; if (!this.target || Math.random() < 0.5) this.target = G.player; if (!this.spotted) { this.spotted = true; G.onSpotted && G.onSpotted(this); } }
     else if (src && src.team && hostile(this.team, src.team) && !this.target) this.target = src;
-    if (this.hp <= 0) { if (src === G.player) G.freeze(kind === 'melee' ? 0.09 : dmg >= 60 ? 0.05 : 0); this.die(dmg, dir, src, kind); return; }
-    if (src === G.player && kind === 'melee') G.freeze(0.05);
+    if (this.hp <= 0) { if ((src && src === G.player)) G.freeze(kind === 'melee' ? 0.09 : dmg >= 60 ? 0.05 : 0); this.die(dmg, dir, src, kind); return; }
+    if ((src && src === G.player) && kind === 'melee') G.freeze(0.05);
     // stagger state: Doom-style finisher window
     if (!this.hero && !isFriendly(this.team) && this.hp < this.maxHp * 0.22 && !this.stagger && this.T.ai !== 'civilian') { this.stagger = true; this.staggerT = 4; }
     if (Math.random() < 0.45 || dmg > 20) { this.painT = 0.18; creature(this.pos, this.T.vox, 0.7, 'pain'); }
@@ -94,7 +95,7 @@ export class Actor {
     else if (this.deathStyle === 'explode') { FX.explosion(this.center(), 3.5, { debrisColor: 0x666670 }); this.body.group.visible = false; }
     if (dir) this.knockV.copy(dir).setY(0).normalize().multiplyScalar(4);
     // rewards
-    if (src === G.player) { G.player.onKill(this, kind); }
+    if ((src && src === G.player)) { G.player.onKill(this, kind); }
     if (!isFriendly(this.team) && this.team !== 'civ') this.dropLoot(kind === 'melee' ? 2 : 1, kind);
     if (this.team === 'civ') G.stats && G.stats.civLost++;
     if (this.onDeath) this.onDeath(this, src);

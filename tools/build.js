@@ -57,5 +57,5 @@ fs.copyFileSync(path.join(root, 'index.html'), path.join(root, 'game/index.html'
 const mus = path.join(root, 'assets/music/final'); fs.mkdirSync(path.join(root, 'game/music'), { recursive: true });
 for (const f of fs.readdirSync(mus)) if (f.endsWith('.mp3')) fs.copyFileSync(path.join(mus, f), path.join(root, 'game/music', f));
 const story = path.join(root, 'assets/story/final'); fs.mkdirSync(path.join(root, 'game/story'), { recursive: true });
-if (fs.existsSync(story)) for (const f of fs.readdirSync(story)) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(story, f), path.join(root, 'game/story', f));
+if (fs.existsSync(story)) for (const f of fs.readdirSync(story)) if (f.endsWith('.jpg') || f.endsWith('.webp')) fs.copyFileSync(path.join(story, f), path.join(root, 'game/story', f));
 console.log('built game/ —', (fs.statSync(path.join(root, 'game/game.js')).size / 1e6).toFixed(1), 'MB');
