@@ -34953,6 +34953,31 @@ void main() {
           start: 0.5,
           end: 142.3,
           dur: 150
+        },
+        war2: {
+          start: 0,
+          end: 122.4,
+          dur: 130
+        },
+        war3: {
+          start: 0,
+          end: 122.3,
+          dur: 130
+        },
+        boss2: {
+          start: 0.6,
+          end: 123,
+          dur: 130
+        },
+        boss3: {
+          start: 0,
+          end: 123.1,
+          dur: 130
+        },
+        boss4: {
+          start: 0,
+          end: 125.8,
+          dur: 130
         }
       };
     }
@@ -35361,7 +35386,21 @@ void main() {
       if (L6 && !a.paused && a.currentTime >= L6.end) a.currentTime = L6.start + (L6.loopFrom || 0);
     }
   }
-  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, baking, RAPID, baked, SFX, VOX, VPROF, VOWEL, LINES, voiceBufs, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, Music;
+  function nextVariant(name) {
+    const v = VARIANTS[name] && VARIANTS[name].filter((f2) => loops_default[f2]);
+    if (!v || v.length < 2) return name;
+    let q2 = queues[name];
+    if (!q2 || !q2.length) {
+      const last = q2 && q2.last;
+      q2 = v.slice().sort(() => Math.random() - 0.5);
+      if (q2[0] === last) q2.push(q2.shift());
+      queues[name] = q2;
+    }
+    const f = q2.shift();
+    q2.last = f;
+    return f;
+  }
+  var ctx, master, sfxBus, musicBus, voiceBus, noiseBuf, comp, now2, Audio2, later, lastPlay, baking, RAPID, baked, SFX, VOX, VPROF, VOWEL, LINES, voiceBufs, VOICES, decks, deckI, MUTE, hiddenMute, fadeTimer, VARIANTS, queues, Music;
   var init_audio = __esm({
     "src/audio.js"() {
       init_core();
@@ -35887,14 +35926,16 @@ void main() {
         }
       });
       fadeTimer = null;
+      VARIANTS = { war: ["war", "war2", "war3"], boss: ["boss", "boss2", "boss3", "boss4"] };
+      queues = {};
       Music = {
         current: null,
         intensity: 0.6,
         play(name, intensity) {
           if (intensity !== void 0) this.setIntensity(intensity);
           if (this.current === name) return;
-          const L6 = loops_default[name];
-          if (!L6) return;
+          if (!loops_default[name]) return;
+          const file = nextVariant(name), L6 = loops_default[file];
           deck();
           if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
           const old = decks[deckI];
@@ -35905,7 +35946,8 @@ void main() {
             old._vol = 0;
             old.pause();
           }
-          a.src = "music/" + name + ".mp3";
+          a.src = "music/" + file + ".mp3";
+          this.track = file;
           a._loop = L6;
           a.currentTime = L6.start;
           a._vol = 0;
@@ -42862,6 +42904,12 @@ void main() {
     const u = V3().crossVectors(r, f).normalize();
     return { f, r, u };
   }
+  function dip(m) {
+    const P2 = G.player;
+    if (!P2) return 0;
+    const c = P2.center();
+    return clamp2((c.y - m.y) / Math.max(6, Math.hypot(c.x - m.x, c.z - m.z)), -1.2, 1.2);
+  }
   function pointSegDist(p, a, b) {
     const ab = b.clone().sub(a);
     const t = clamp2(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1);
@@ -42896,7 +42944,7 @@ void main() {
       Patterns = {
         // ---- SPIRAL: rotating multi-arm stream
         *spiral(boss, o = {}) {
-          const arms = o.arms || 4, dur = o.duration || 4, rate = (o.rate || 18) * D(), spin = o.spin || 2.2, tilt = o.tilt || 0;
+          const arms = o.arms || 4, dur = o.duration || 4, rate = (o.rate || 18) * D(), spin = o.spin || 2.2;
           boss.setAnim && boss.setAnim("throw");
           SFX.play("charge", boss.pos, 0.4);
           yield o.windup ?? 0.5;
@@ -42911,7 +42959,7 @@ void main() {
               const m = boss.muzzle();
               for (let a = 0; a < arms; a++) {
                 const th = ang + a / arms * Math.PI * 2;
-                shot(boss, m, V3(Math.cos(th), tilt + (o.wobble ? Math.sin(t * 5) * 0.15 : 0), Math.sin(th)), o);
+                shot(boss, m, V3(Math.cos(th), (o.tilt ?? dip(m)) + (o.wobble ? Math.sin(t * 5) * 0.15 : 0), Math.sin(th)), o);
               }
               SFX.play("bossShot", m, 0.5);
             }
@@ -42929,7 +42977,7 @@ void main() {
             const off = w * (o.stagger ?? 0.5) * Math.PI * 2 / n;
             for (let i = 0; i < n; i++) {
               const th = off + i / n * Math.PI * 2;
-              shot(boss, m, V3(Math.cos(th), o.aimY ? toPlayer(m).y : rand(-0.02, 0.02), Math.sin(th)), o);
+              shot(boss, m, V3(Math.cos(th), o.aimY ? toPlayer(m).y : dip(m) + rand(-0.02, 0.02), Math.sin(th)), o);
             }
             SFX.play("bossShot", m, 0.8);
             FX.flash(m, o.color || 16732384, 20, 0.15, 15);
@@ -43140,7 +43188,7 @@ void main() {
             if (o.ringOnLand) {
               for (let i = 0; i < 16; i++) {
                 const th = i / 16 * Math.PI * 2;
-                shot(boss, boss.center(), V3(Math.cos(th), 0, Math.sin(th)), { speed: 14, color: 16752688 });
+                shot(boss, boss.center(), V3(Math.cos(th), dip(boss.center()), Math.sin(th)), { speed: 14, color: 16752688 });
               }
             }
             yield o.recover || 0.6;
@@ -43416,6 +43464,140 @@ void main() {
             yield 0.15;
           }
           yield 0.8;
+        },
+        // ---- LANES: parallel strips of ground light up, then bolts scream down every one of them; stand between the strips
+        *lanes(boss, o = {}) {
+          const n = o.count || 5, gap = o.spacing || 5, len = o.length || 70, waves = o.waves || 2, w = o.width || 2;
+          boss.setAnim && boss.setAnim("power");
+          for (let k = 0; k < waves; k++) {
+            const m = boss.muzzle(), fwd = flatToPlayer(m), side = V3(-fwd.z, 0, fwd.x), base = V3(m.x, 0, m.z), P2 = G.player;
+            const off = (P2 ? side.dot(P2.pos.clone().sub(base)) : 0) + (k % 2 ? gap / 2 : 0);
+            const starts = [];
+            for (let i = 0; i < n; i++) {
+              const st = base.clone().addScaledVector(side, off + (i - (n - 1) / 2) * gap);
+              starts.push(st);
+              FX.teleLane(st, fwd, len, w, o.telegraph || 0.85, o.color ?? 16724e3);
+            }
+            SFX.play("warn", m, 0.9);
+            yield o.telegraph || 0.85;
+            for (let b = 0; b < 5; b++) {
+              for (const st of starts) shot(boss, st.clone().setY(1), fwd, Object.assign({ speed: 48, size: 0.5, dmg: 16, life: 2.2, noWorld: true }, o));
+              SFX.play("bossShot", m, 0.8);
+              yield 0.07;
+            }
+            yield o.gap || 0.5;
+          }
+        },
+        // ---- MINES: charges land around the player, glow on the ground, then each bursts into a ring; the rings cross each other
+        *mines(boss, o = {}) {
+          const n = Math.round((o.count || 6) * Math.sqrt(D())), r = o.radius || 3, delay = o.delay || 1.5, burst = o.burst || 10;
+          boss.setAnim && boss.setAnim("throw");
+          const P2 = G.player;
+          for (let i = 0; i < n; i++) {
+            const c = P2 ? P2.pos : boss.pos, pp = V3(c.x + (i ? rand(-11, 11) : 0), 0, c.z + (i ? rand(-11, 11) : 0)), from = boss.muzzle();
+            Tasks.run((function* () {
+              let t = 0;
+              while (t < 0.45) {
+                t += G.dt;
+                const q2 = from.clone().lerp(pp, t / 0.45);
+                q2.y += Math.sin(t / 0.45 * Math.PI) * 5;
+                FX.add.emit(q2.x, q2.y, q2.z, 0, 0, 0, 0.25, 0.9, 1, 0.8, 0.3, 1, 1);
+                yield null;
+              }
+            })());
+            FX.teleCircle(pp, r, delay, o.color ?? 16752672, () => {
+              FX.explosion(pp.clone().setY(0.5), r * 0.8, { silent: i % 2 === 1, noDebris: true });
+              Combat.radiusDamage(pp.clone().setY(0.8), r, o.dmg || 25, boss.team, boss);
+              for (let b = 0; b < burst; b++) {
+                const th = b / burst * Math.PI * 2 + i;
+                shot(boss, pp.clone().setY(1), V3(Math.cos(th), 0, Math.sin(th)), { speed: o.speed || 11, size: 0.32, color: o.shotColor ?? 16760896, life: 3 });
+              }
+            });
+            SFX.play("plasma", from, 0.5);
+            yield o.interval ?? 0.22;
+          }
+          yield delay + 0.3;
+        },
+        // ---- SNIPE: a targeting line locks where the player is heading, then a very fast heavy bolt follows it; several in a row
+        *snipe(boss, o = {}) {
+          const n = o.count || 3, len = o.length || 90, lock = o.lock || 0.55;
+          boss.setAnim && boss.setAnim("charge");
+          for (let k = 0; k < n; k++) {
+            const m = boss.muzzle(), P2 = G.player;
+            if (!P2) return;
+            const aim = P2.center().addScaledVector(P2.vel || V3(), 0.3).sub(m).normalize();
+            FX.laserLine(m, m.clone().addScaledVector(aim, len), lock, 16719904);
+            SFX.play("warn", m, 0.8);
+            yield lock;
+            const mm = boss.muzzle();
+            boss.setAnim && boss.setAnim("throw");
+            shot(boss, mm, aim, Object.assign({ speed: 75, size: 0.6, dmg: 26, life: 2.5, color: 16777215 }, o));
+            if (o.flank) {
+              const B = basisTo(aim);
+              for (const sgn of [-1, 1]) shot(boss, mm, aim.clone().addScaledVector(B.r, sgn * 0.07), Object.assign({ speed: 40, size: 0.35, life: 3 }, o));
+            }
+            SFX.play("rail", mm, 0.9);
+            FX.flash(mm, o.color || 16777215, 16, 0.1, 12);
+            yield o.gap || 0.3;
+          }
+          yield 0.3;
+        },
+        // ---- FLOWER: bursts of petals (each a small fan, fastest in the middle) that turn a little every wave
+        *flower(boss, o = {}) {
+          const petals = o.petals || 6, waves = o.waves || 5, per = o.per || 5, sp = o.speed || 12;
+          boss.setAnim && boss.setAnim("power");
+          FX.chargeUp(() => boss.muzzle(), 0.55, [1, 0.5, 0.9], 2.4);
+          SFX.play("charge", boss.pos, 0.5);
+          yield 0.55;
+          const turn = (Math.random() < 0.5 ? 1 : -1) * Math.PI / petals;
+          let base = rand(0, 6.28);
+          for (let w = 0; w < waves; w++) {
+            const m = boss.muzzle(), y = dip(m);
+            base += turn;
+            for (let pt = 0; pt < petals; pt++) for (let k = 0; k < per; k++) {
+              const e = k - (per - 1) / 2, th = base + pt / petals * Math.PI * 2 + e * 0.075;
+              shot(boss, m, V3(Math.cos(th), y, Math.sin(th)), Object.assign({ size: 0.36 }, o, { speed: sp + ((per - 1) / 2 - Math.abs(e)) * 1.8 }));
+            }
+            SFX.play("bossShot", m, 0.8);
+            FX.flash(m, o.color || 16732384, 16, 0.12, 12);
+            yield o.gap || 0.4;
+          }
+        },
+        // ---- SLAM: the boss leaps (or dives) onto where the player stands; the landing blasts a shockwave and a ring of shots
+        *slam(boss, o = {}) {
+          const P2 = G.player;
+          if (!P2) return;
+          const r = o.radius || 7, T = o.time || 1, lim = G.world ? G.world.S - 6 : 1e9;
+          const target = V3(clamp2(P2.pos.x, -lim, lim), 0, clamp2(P2.pos.z, -lim, lim)), start = boss.pos.clone();
+          boss.setAnim && boss.setAnim("leap");
+          FX.teleCircle(target, r, T, 16724e3);
+          creature(boss.pos, boss.vox || "brute", 1, "roar");
+          SFX.play("warn", boss.pos, 1);
+          boss.charging = true;
+          let t = 0;
+          while (t < T) {
+            t += G.dt;
+            const k = Math.min(1, t / T), e = k * k * (3 - 2 * k);
+            boss.pos.lerpVectors(start, target, e);
+            boss.pos.y = start.y * (1 - e) + Math.sin(k * Math.PI) * (o.height || 9);
+            yield null;
+          }
+          boss.pos.copy(target);
+          boss.charging = false;
+          FX.shockwave(target.clone().setY(0.2), r * 1.6, 16755264, 0.5);
+          FX.explosion(target.clone().setY(0.6), r * 0.7, { noDebris: true });
+          SFX.play("thud", target, 1.2);
+          G.shake = Math.max(G.shake, 0.6);
+          Combat.radiusDamage(target.clone().setY(0.8), r, o.dmg || 35, boss.team, boss);
+          for (let w = 0; w < (o.rings || 1); w++) {
+            const cnt = o.count || 20;
+            for (let i = 0; i < cnt; i++) {
+              const th = (i + w * 0.5) / cnt * Math.PI * 2;
+              shot(boss, target.clone().setY(1), V3(Math.cos(th), 0, Math.sin(th)), { speed: 14 + w * 3, size: 0.36, color: o.color ?? 16752688, life: 4 });
+            }
+            if (w < (o.rings || 1) - 1) yield 0.3;
+          }
+          yield o.recover || 0.8;
         },
         // ---- CROSS: rotating cross of 4 lasers (area denial) around the boss
         *cross(boss, o = {}) {
@@ -43909,7 +44091,7 @@ void main() {
           this.dmgDirs.appendChild(e);
           (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 });
         },
-        // anime boss intro splash: slashed bands, portrait slam, name, title and a scouter reading
+        // anime boss warning: the camera zooms in on the boss, and a hazard-taped strip below it gives the name, title and a scouter reading
         bossCard(b) {
           const id = b.def.id, info = BOSS_CARD[id] || {};
           if ((G.settings || {}).bossCards === false || G.state !== "play") return;
@@ -43938,6 +44120,29 @@ void main() {
           setTimeout(() => SFX.play("distantBoom"), 380);
           const prev = G.timeScale;
           if (prev === 1) G.timeScale = 0.12;
+          const cam = G.camera, zt0 = performance.now(), look = new three_module_exports.Quaternion(), mine = new three_module_exports.Quaternion(), mat2 = new three_module_exports.Matrix4();
+          G.camHook = () => {
+            const t = (performance.now() - zt0) / 1e3;
+            if (t > 2.75 || b.dead || G.state !== "play") {
+              G.camHook = null;
+              return;
+            }
+            const k0 = Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (2.75 - t) / 0.45)), k = k0 * k0 * (3 - 2 * k0);
+            const h = b.model && b.model.height || 3, c = b.center(), dist = Math.max(4, cam.position.distanceTo(c));
+            const tgt = c.clone();
+            tgt.y -= h * 0.28;
+            mine.copy(cam.quaternion);
+            mat2.lookAt(cam.position, tgt, cam.up);
+            look.setFromRotationMatrix(mat2);
+            cam.quaternion.copy(mine).slerp(look, k);
+            const base = G.settings && G.settings.fov || 95, zoom = Math.min(base, Math.max(7, 2 * Math.atan(h * 0.85 / dist) * 180 / Math.PI));
+            cam.fov = base + (zoom - base) * k;
+            cam.updateProjectionMatrix();
+            if (G.player && G.player.vmRoot) G.player.vmRoot.visible = k < 0.05;
+            if (G.player && G.player.hands) {
+              for (const n in G.player.hands) if (k >= 0.05) G.player.hands[n].visible = false;
+            }
+          };
           setTimeout(() => {
             if (G.timeScale === 0.12) G.timeScale = 1;
             e.classList.add("out");
@@ -45269,7 +45474,7 @@ void main() {
           introDelay: 2.5,
           moveWhileAttacking: 0.7,
           phases: [
-            { at: 1, title: "BROADSIDE", attacks: [P("broadside", { guns: 7, length: 34, bursts: 4 }, 1.4), P("homing", { count: 10, color: 16740384, speed: 14 }), P("fan3d", { rows: 2, cols: 11, spread: 0.45, waves: 3, color: 16756800, speed: 24 }), P("summon", { air: true, count: 3, type: ["rrDrone", "rrDrone", "rrHeli"] }, 0.6)], pause: 1.2 },
+            { at: 1, title: "BROADSIDE", attacks: [P("broadside", { guns: 7, length: 34, bursts: 4 }, 1.4), P("homing", { count: 10, color: 16740384, speed: 14 }), P("fan3d", { rows: 2, cols: 11, spread: 0.45, waves: 3, color: 16756800, speed: 24 }), P("summon", { air: true, count: 3, type: ["rrDrone", "rrDrone", "rrHeli"] }, 0.6), P("snipe", { count: 3, length: 180, color: 16765024 })], pause: 1.2 },
             { at: 0.62, title: "ENERGY SHIELD \u2014 DOWN THE SHIELD DRONES", attacks: [P("helix", { arms: 4, duration: 3.5, color: 16732224, speed: 20 }), P("ring", { count: 30, waves: 3, aimY: true, color: 16736320 }), P("homing", { count: 12, color: 16740384 })], pause: 1 },
             { at: 0.3, title: "MAIN CANNON", enter: (b) => {
               b.def.orbitR = 48;
@@ -45298,7 +45503,7 @@ void main() {
           auraColor: [0.8, 0.3, 1],
           moveWhileAttacking: 0.5,
           phases: [
-            { at: 1, attacks: [P("beam", { charge: 0.8, duration: 1.2, radius: 0.7, length: 160, track: 1.4, color: 16724096, dmg: 55 }, 1.2), P("fan3d", { rows: 3, cols: 9, spread: 0.5, waves: 3, color: 16732352, speed: 22 }), P("homing", { count: 10, color: 12607743 }), P("helix", { arms: 3, duration: 3, color: 16736480 })], pause: 0.9 },
+            { at: 1, attacks: [P("beam", { charge: 0.8, duration: 1.2, radius: 0.7, length: 160, track: 1.4, color: 16724096, dmg: 55 }, 1.2), P("fan3d", { rows: 3, cols: 9, spread: 0.5, waves: 3, color: 16732352, speed: 22 }), P("homing", { count: 10, color: 12607743 }), P("helix", { arms: 3, duration: 3, color: 16736480 }), P("snipe", { count: 3, length: 160, color: 16744672 })], pause: 0.9 },
             { at: 0.6, title: "KRYOST UNLEASHED", enter: (b) => {
               b.def.speed = 22;
             }, attacks: [P("sphere3d", { count: 64, waves: 3, color: 13652223 }), P("deathball", { charge: 1.6, size: 2.4, burst: 48 }, 1.2), P("beam", { charge: 0.7, duration: 1.4, radius: 0.8, length: 170, track: 1.6, color: 16724096, dmg: 60 }), P("summon", { air: true, count: 3, type: "ffElite", noShadow: true }, 0.5), P("helix", { arms: 5, duration: 3.5, spin: 4, color: 16736480 })], pause: 0.7 },
@@ -45315,8 +45520,8 @@ void main() {
           vox: "ffHeavy",
           introDelay: 2,
           phases: [
-            { at: 1, title: "DESTROY THE TURRETS", attacks: [P("sweep", { arc: 2.2, duration: 2.5, color: 16728319 }), P("homing", { count: 10 }), P("summon", { count: 4, type: ["ffSoldier", "ffSoldier", "saibaman"] }), P("rain", { count: 12, color: 12603647 }, 0.6)], pause: 1.4 },
-            { at: 0, title: "CORE EXPOSED", attacks: [P("spiral", { arms: 5, duration: 4, speed: 14 }), P("beam", { charge: 1.6, duration: 2.6, radius: 2.2, length: 90 }), P("ring", { count: 28, waves: 3 }), P("summon", { count: 3, type: "ffHeavy" }, 0.5)], pause: 1.1 }
+            { at: 1, title: "DESTROY THE TURRETS", attacks: [P("sweep", { arc: 2.2, duration: 2.5, color: 16728319 }), P("homing", { count: 10 }), P("summon", { count: 4, type: ["ffSoldier", "ffSoldier", "saibaman"] }), P("rain", { count: 12, color: 12603647 }, 0.6), P("mines", { count: 6, color: 12603647, shotColor: 16736511 })], pause: 1.4 },
+            { at: 0, title: "CORE EXPOSED", attacks: [P("spiral", { arms: 5, duration: 4, speed: 14 }), P("beam", { charge: 1.6, duration: 2.6, radius: 2.2, length: 90 }), P("ring", { count: 28, waves: 3 }), P("summon", { count: 3, type: "ffHeavy" }, 0.5), P("flower", { petals: 6, waves: 5 }), P("lanes", { count: 5, color: 16728319 })], pause: 1.1 }
           ]
         },
         kragg: {
@@ -45335,11 +45540,14 @@ void main() {
           smash: 4,
           aura: false,
           phases: [
-            { at: 1, attacks: [P("charge", { count: 2, speed: 38 }, 2), P("nova", { count: 2 }), P("orbs", { count: 3 }), P("aoe", { mode: "player", count: 4, radius: 4 })], pause: 1 },
+            { at: 1, attacks: [P("charge", { count: 2, speed: 38 }, 2), P("nova", { count: 2 }), P("orbs", { count: 3 }), P("aoe", { mode: "player", count: 4, radius: 4 }), P("slam", { radius: 7 }, 1.2)], pause: 1 },
             { at: 0.55, title: "KRAGG IS ENRAGED", enter: (b) => {
               b.def.auraColor = [1, 0.3, 0.1];
               b.def.aura = true;
-            }, attacks: [P("charge", { count: 3, speed: 46, ringOnLand: true }, 2), P("nova", { count: 3, speed: 22 }), P("wall", { waves: 2, low: true }), P("rain", { count: 18 }), P("summon", { count: 5, type: "saibaman" }, 0.6)], pause: 0.7 }
+            }, attacks: [P("charge", { count: 3, speed: 46, ringOnLand: true }, 2), P("nova", { count: 3, speed: 22 }), P("wall", { waves: 2, low: true }), P("rain", { count: 18 }), P("summon", { count: 5, type: "saibaman" }, 0.6), P("slam", { radius: 8, rings: 2 }, 1.2), P("lanes", { count: 5, color: 16732192 })], pause: 0.7 },
+            { at: 0.25, title: "LAST STAND \u2014 KRAGG WILL NOT FALL", enter: (b) => {
+              b.def.speed = 7.5;
+            }, attacks: [P("slam", { radius: 9, rings: 3, time: 0.8 }, 1.6), P("charge", { count: 4, speed: 52, ringOnLand: true }, 1.4), P("lanes", { count: 7, waves: 3, color: 16732192 }), P("mines", { count: 8, color: 16736288 }), P("nova", { count: 4, speed: 24 }), P("flower", { petals: 6, waves: 4, color: 16752688 })], pause: 0.5 }
           ]
         },
         hunter: {
@@ -45360,7 +45568,7 @@ void main() {
           chargeWidth: 5,
           moveWhileAttacking: 0.6,
           allyTargetable: false,
-          phases: [{ at: 1, attacks: [P("homing", { count: 6, color: 16736288 }), P("sweep", { arc: 1.4, duration: 1.6, color: 16765024 }), P("beam", { charge: 1.3, duration: 1.4, radius: 1.3, track: 0.4, color: 16723984 }), P("aoe", { mode: "player", count: 5, radius: 4, color: 16736272 }), P("charge", { count: 1, speed: 30 }, 0.6)], pause: 1.2 }]
+          phases: [{ at: 1, attacks: [P("homing", { count: 6, color: 16736288 }), P("sweep", { arc: 1.4, duration: 1.6, color: 16765024 }), P("beam", { charge: 1.3, duration: 1.4, radius: 1.3, track: 0.4, color: 16723984 }), P("aoe", { mode: "player", count: 5, radius: 4, color: 16736272 }), P("charge", { count: 1, speed: 30 }, 0.6), P("snipe", { count: 2, color: 16736288 }), P("lanes", { count: 3, spacing: 6, waves: 1, color: 16736272 }, 0.7)], pause: 1.2 }]
         },
         nyx: {
           name: "CAPTAIN NYX",
@@ -45379,9 +45587,9 @@ void main() {
           aura: true,
           auraColor: [0.3, 1, 0.9],
           phases: [
-            { at: 1, attacks: [P("spiral", { arms: 3, duration: 3.5, color: 4259808, speed: 15 }), P("homing", { count: 8, color: 8454128 }), P("sweep", { arc: 1.8, duration: 2, color: 4251903, streams: 2 }), P("ring", { count: 22, waves: 3, color: 4259808 })], pause: 0.9 },
-            { at: 0.66, title: "NYX GOES SUPERSONIC", attacks: [P("spiral", { arms: 5, duration: 4, spin: 2.8, color: 4259808, wobble: true }), P("beam", { charge: 1.2, duration: 2.2, radius: 1.5, color: 4259808 }), P("wall", { waves: 3, rows: 3, color: 6353151 }), P("homing", { count: 12 }), P("summon", { count: 2, type: "ffElite" }, 0.5)], pause: 0.7 },
-            { at: 0.3, title: "COMET STORM", attacks: [P("cross", { duration: 4.5, arms: 3, color: 4259808 }), P("spiral", { arms: 6, duration: 4, accelSpin: true, color: 8454143 }), P("rain", { count: 20, color: 4251903 }), P("beam", { charge: 1, duration: 2.6, radius: 1.8, track: 1, color: 4259808 })], pause: 0.6 }
+            { at: 1, attacks: [P("spiral", { arms: 3, duration: 3.5, color: 4259808, speed: 15 }), P("homing", { count: 8, color: 8454128 }), P("sweep", { arc: 1.8, duration: 2, color: 4251903, streams: 2 }), P("ring", { count: 22, waves: 3, color: 4259808 }), P("snipe", { count: 3, color: 8454128 }), P("flower", { petals: 5, waves: 4, color: 4259808 })], pause: 0.9 },
+            { at: 0.66, title: "NYX GOES SUPERSONIC", attacks: [P("spiral", { arms: 5, duration: 4, spin: 2.8, color: 4259808, wobble: true }), P("beam", { charge: 1.2, duration: 2.2, radius: 1.5, color: 4259808 }), P("wall", { waves: 3, rows: 3, color: 6353151 }), P("homing", { count: 12 }), P("summon", { count: 2, type: "ffElite" }, 0.5), P("slam", { radius: 6, height: 4, time: 0.8, color: 4259808 }), P("mines", { count: 6, color: 4251903, shotColor: 8454128 })], pause: 0.7 },
+            { at: 0.3, title: "COMET STORM", attacks: [P("slam", { radius: 7, height: 4, time: 0.7, rings: 2, color: 4259808 }), P("flower", { petals: 8, waves: 6, per: 4, color: 8454143 }), P("snipe", { count: 5, lock: 0.45, flank: true, color: 8454128 }), P("cross", { duration: 4.5, arms: 3, color: 4259808 }), P("spiral", { arms: 6, duration: 4, accelSpin: true, color: 8454143 }), P("rain", { count: 20, color: 4251903 }), P("beam", { charge: 1, duration: 2.6, radius: 1.8, track: 1, color: 4259808 })], pause: 0.6 }
           ]
         },
         oozaru: {
@@ -45399,7 +45607,7 @@ void main() {
           smash: 9,
           chargeWidth: 9,
           turn: 1.2,
-          phases: [{ at: 1, attacks: [P("beam", { charge: 2, duration: 2.8, radius: 3.2, length: 160, track: 0.5, color: 16736511, dmg: 60 }, 1.3), P("nova", { count: 2, radius: 55, speed: 20, dmg: 30 }), P("aoe", { mode: "player", count: 6, radius: 6, delay: 1.4, dmg: 40 }), P("rain", { count: 22, color: 10518624 }), P("charge", { count: 1, speed: 28, dmg: 50 }, 0.6)], pause: 1.4 }]
+          phases: [{ at: 1, attacks: [P("beam", { charge: 2, duration: 2.8, radius: 3.2, length: 160, track: 0.5, color: 16736511, dmg: 60 }, 1.3), P("nova", { count: 2, radius: 55, speed: 20, dmg: 30 }), P("aoe", { mode: "player", count: 6, radius: 6, delay: 1.4, dmg: 40 }), P("rain", { count: 22, color: 10518624 }), P("charge", { count: 1, speed: 28, dmg: 50 }, 0.6), P("lanes", { count: 5, spacing: 8, width: 3.5, color: 16736511 }), P("mines", { count: 8, radius: 4.5, color: 10518624 })], pause: 1.4 }]
         },
         gunship: {
           name: "TYRANT BARGE",
@@ -45411,7 +45619,8 @@ void main() {
           vox: "ffHeavy",
           introDelay: 3,
           phases: [
-            { at: 1, title: "DESTROY THE CANNONS", attacks: [P("rain", { count: 22, color: 16736511 }), P("beam", { charge: 1.8, duration: 2.4, radius: 2.4, length: 160, track: 0.4 }), P("homing", { count: 12 }), P("summon", { dropship: true, count: 6, type: ["ffSoldier", "ffSoldier", "ffHeavy"] }, 0.8)], pause: 1.3 }
+            { at: 1, title: "DESTROY THE CANNONS", attacks: [P("rain", { count: 22, color: 16736511 }), P("beam", { charge: 1.8, duration: 2.4, radius: 2.4, length: 160, track: 0.4 }), P("homing", { count: 12 }), P("summon", { dropship: true, count: 6, type: ["ffSoldier", "ffSoldier", "ffHeavy"] }, 0.8), P("mines", { count: 7, color: 16736511, shotColor: 16744703 })], pause: 1.3 },
+            { at: 0.45, title: "HULL BREACH \u2014 THE BARGE FIRES EVERYTHING", attacks: [P("rain", { count: 30, color: 16736511 }), P("beam", { charge: 1.4, duration: 2.8, radius: 2.6, length: 160, track: 0.7 }, 1.2), P("lanes", { count: 6, waves: 3, color: 16728319 }), P("mines", { count: 10, color: 16736511, shotColor: 16744703 }), P("homing", { count: 16 }), P("snipe", { count: 4, flank: true, color: 16744703 })], pause: 0.8 }
           ]
         },
         voss: {
@@ -45430,8 +45639,11 @@ void main() {
           chargeWidth: 3.5,
           smash: 3,
           phases: [
-            { at: 1, attacks: [P("sweep", { arc: 1.6, duration: 2.2, color: 16765024, rate: 36 }), P("homing", { count: 8, color: 16736288 }), P("charge", { count: 2, speed: 36 }), P("aoe", { mode: "player", count: 5, radius: 4.5, color: 16736272 })], pause: 0.9 },
-            { at: 0.5, title: "OVERDRIVE ENGAGED", attacks: [P("sweep", { arc: 2.2, duration: 2.6, color: 16765024, rate: 44, streams: 2, pingpong: true }), P("wall", { waves: 2, low: true, color: 16756800 }), P("beam", { charge: 1.2, duration: 2, radius: 1.3, color: 16744480 }), P("homing", { count: 12, color: 16736288 }), P("summon", { count: 4, type: "rrTrooper" }, 0.6)], pause: 0.7 }
+            { at: 1, attacks: [P("sweep", { arc: 1.6, duration: 2.2, color: 16765024, rate: 36 }), P("homing", { count: 8, color: 16736288 }), P("charge", { count: 2, speed: 36 }), P("aoe", { mode: "player", count: 5, radius: 4.5, color: 16736272 }), P("lanes", { count: 5, color: 16756800 }), P("snipe", { count: 3, color: 16765024 })], pause: 0.9 },
+            { at: 0.5, title: "OVERDRIVE ENGAGED", attacks: [P("sweep", { arc: 2.2, duration: 2.6, color: 16765024, rate: 44, streams: 2, pingpong: true }), P("wall", { waves: 2, low: true, color: 16756800 }), P("beam", { charge: 1.2, duration: 2, radius: 1.3, color: 16744480 }), P("homing", { count: 12, color: 16736288 }), P("summon", { count: 4, type: "rrTrooper" }, 0.6), P("mines", { count: 7, color: 16736272 })], pause: 0.7 },
+            { at: 0.22, title: "CRITICAL DAMAGE \u2014 ALL WEAPONS FREE", enter: (b) => {
+              b.def.speed = 8;
+            }, attacks: [P("lanes", { count: 7, waves: 3, color: 16756800 }, 1.3), P("snipe", { count: 5, lock: 0.45, flank: true, color: 16765024 }), P("slam", { radius: 7, rings: 2 }), P("sweep", { arc: 2.6, duration: 2.8, color: 16765024, rate: 48, streams: 3, pingpong: true }), P("mines", { count: 9, color: 16736272 }), P("beam", { charge: 1, duration: 2.4, radius: 1.5, track: 0.9, color: 16744480 })], pause: 0.5 }
           ]
         },
         zorvath1: {
@@ -45451,7 +45663,7 @@ void main() {
           aura: true,
           auraColor: [0.8, 0.2, 1],
           allyTargetable: false,
-          phases: [{ at: 1, attacks: [P("spiral", { arms: 6, duration: 4, color: 12599551, speed: 16 }), P("beam", { charge: 1.4, duration: 2.4, radius: 2.4, color: 12599551, track: 0.9 }), P("rain", { count: 24, color: 12599551 }), P("ring", { count: 30, waves: 4, color: 12599551 }), P("homing", { count: 14, color: 16736511 }), P("cross", { duration: 4, arms: 4, color: 12599551 })], pause: 0.8 }]
+          phases: [{ at: 1, attacks: [P("spiral", { arms: 6, duration: 4, color: 12599551, speed: 16 }), P("beam", { charge: 1.4, duration: 2.4, radius: 2.4, color: 12599551, track: 0.9 }), P("rain", { count: 24, color: 12599551 }), P("ring", { count: 30, waves: 4, color: 12599551 }), P("homing", { count: 14, color: 16736511 }), P("cross", { duration: 4, arms: 4, color: 12599551 }), P("flower", { petals: 7, waves: 5, color: 12599551 }), P("snipe", { count: 4, flank: true, color: 16736511 }), P("mines", { count: 8, color: 12599551, shotColor: 16736511 })], pause: 0.8 }]
         },
         reactor: {
           name: "MOTHERSHIP REACTOR",
@@ -45462,8 +45674,8 @@ void main() {
           xp: 700,
           vox: "rrRobot",
           phases: [
-            { at: 1, title: "SHIELDS ONLINE", attacks: [P("spiral", { arms: 4, duration: 4.5, speed: 12, color: 12607743 }), P("wall", { waves: 3, color: 12607743 }), P("cross", { duration: 5, arms: 4, color: 12607743 }), P("aoe", { mode: "random", count: 10, radius: 4, pillar: true, spread: 35 })], pause: 1 },
-            { at: 0.5, title: "CORE CRITICAL", attacks: [P("spiral", { arms: 8, duration: 5, speed: 13, accelSpin: true, color: 16736511 }), P("ring", { count: 36, waves: 4 }), P("cross", { duration: 5, arms: 6, spin: 0.8 }), P("homing", { count: 16 }), P("aoe", { mode: "rings", count: 16, radius: 4, pillar: true })], pause: 0.6 }
+            { at: 1, title: "SHIELDS ONLINE", attacks: [P("spiral", { arms: 4, duration: 4.5, speed: 12, color: 12607743 }), P("wall", { waves: 3, color: 12607743 }), P("cross", { duration: 5, arms: 4, color: 12607743 }), P("aoe", { mode: "random", count: 10, radius: 4, pillar: true, spread: 35 }), P("flower", { petals: 6, waves: 5, color: 12607743 }), P("lanes", { count: 5, color: 12607743 })], pause: 1 },
+            { at: 0.5, title: "CORE CRITICAL", attacks: [P("spiral", { arms: 8, duration: 5, speed: 13, accelSpin: true, color: 16736511 }), P("ring", { count: 36, waves: 4 }), P("cross", { duration: 5, arms: 6, spin: 0.8 }), P("homing", { count: 16 }), P("aoe", { mode: "rings", count: 16, radius: 4, pillar: true }), P("flower", { petals: 8, waves: 6, per: 4, color: 16736511 }), P("mines", { count: 10, color: 12607743, shotColor: 16736511 }), P("lanes", { count: 7, waves: 3, color: 16736511 })], pause: 0.6 }
           ]
         },
         zorvath2: {
@@ -45482,10 +45694,10 @@ void main() {
           aura: true,
           auraColor: [0.8, 0.2, 1],
           phases: [
-            { at: 1, attacks: [P("spiral", { arms: 5, duration: 4, color: 12599551, speed: 16 }), P("beam", { charge: 1.3, duration: 2.4, radius: 2, color: 12599551, track: 0.9 }), P("homing", { count: 12 }), P("sweep", { arc: 2, duration: 2, streams: 3, color: 16728256 })], pause: 0.8 },
+            { at: 1, attacks: [P("spiral", { arms: 5, duration: 4, color: 12599551, speed: 16 }), P("beam", { charge: 1.3, duration: 2.4, radius: 2, color: 12599551, track: 0.9 }), P("homing", { count: 12 }), P("sweep", { arc: 2, duration: 2, streams: 3, color: 16728256 }), P("flower", { petals: 6, waves: 5, color: 12599551 }), P("snipe", { count: 3, flank: true, color: 16736511 })], pause: 0.8 },
             { at: 0.66, title: "SUPERNOVA \u2014 DISABLE THE ANCHORS", attacks: [], pause: 1 },
             // scripted by mission
-            { at: 0.33, title: "DESPERATION", attacks: [P("cross", { duration: 5, arms: 5, color: 12599551, spin: 0.9 }), P("spiral", { arms: 8, duration: 5, accelSpin: true, color: 16728319 }), P("wall", { waves: 3, rows: 4, gaps: 1, wideGaps: true }), P("rain", { count: 30 }), P("beam", { charge: 1, duration: 3, radius: 2.6, track: 1.2, color: 16777215 })], pause: 0.5 }
+            { at: 0.33, title: "DESPERATION", attacks: [P("cross", { duration: 5, arms: 5, color: 12599551, spin: 0.9 }), P("spiral", { arms: 8, duration: 5, accelSpin: true, color: 16728319 }), P("wall", { waves: 3, rows: 4, gaps: 1, wideGaps: true }), P("rain", { count: 30 }), P("beam", { charge: 1, duration: 3, radius: 2.6, track: 1.2, color: 16777215 }), P("slam", { radius: 8, height: 4, time: 0.75, rings: 3, color: 16728319 }), P("mines", { count: 10, color: 12599551, shotColor: 16736511 }), P("flower", { petals: 9, waves: 6, per: 4, color: 16728319 }), P("snipe", { count: 5, lock: 0.42, flank: true })], pause: 0.5 }
           ]
         }
       };
@@ -56549,6 +56761,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       init_touch();
       init_titlelogo();
       init_shenron();
+      init_bosses();
       init_missions();
       var $2 = (id) => document.getElementById(id);
       var esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -56635,6 +56848,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
           if (G.player) {
             G.player.vmRoot.visible = G.state === "play";
             if (!G.camOverride) G.player.update(dt);
+            if (G.camHook && !G.camOverride) G.camHook();
             if (G.wish === "arsenal" && G.player.rocketMax) G.player.ammo.rockets = G.player.rocketMax;
             if (G.world && G.state === "play" && !G.player.dead) {
               const P2 = G.player, S = G.world.S - 1.2, v = P2.vel;
@@ -56723,6 +56937,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
         UI.letterbox(false);
         UI.setFade(0);
         G.camOverride = false;
+        G.camHook = null;
         G.missionCtx = null;
         if (G.player) {
           G.player.dispose();
@@ -57126,7 +57341,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       function shenron() {
         summon(() => mainMenu());
       }
-      window.DBG = { Progress, LightPool, Batch, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
+      window.DBG = { Progress, LightPool, Batch, boss: spawnBoss, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999;
       }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio: Audio2, spawn, skip: () => {
         G.cineSkip = true;

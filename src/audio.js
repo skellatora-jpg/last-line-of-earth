@@ -505,16 +505,25 @@ function tickFade() {
     const L = a._loop; if (L && !a.paused && a.currentTime >= L.end) a.currentTime = L.start + (L.loopFrom || 0);
   }
 }
+const VARIANTS = { war: ['war', 'war2', 'war3'], boss: ['boss', 'boss2', 'boss3', 'boss4'] };
+const queues = {};
+function nextVariant(name) {
+  const v = VARIANTS[name] && VARIANTS[name].filter(f => LOOPS[f]); if (!v || v.length < 2) return name;
+  let q = queues[name]; if (!q || !q.length) { const last = q && q.last; q = v.slice().sort(() => Math.random() - 0.5); if (q[0] === last) q.push(q.shift()); queues[name] = q; }
+  const f = q.shift(); q.last = f; return f;
+}
 export const Music = {
   current: null, intensity: 0.6,
   play(name, intensity) {
     if (intensity !== undefined) this.setIntensity(intensity);
-    if (this.current === name) return; const L = LOOPS[name]; if (!L) return;
+    if (this.current === name) return; if (!LOOPS[name]) return;
+    // battle and boss music rotate through several tracks: each new request for 'war' or 'boss' gets the next one in a shuffled order
+    const file = nextVariant(name), L = LOOPS[file];
     deck(); if (!fadeTimer) fadeTimer = setInterval(tickFade, 50);
     const old = decks[deckI]; old._target = 0;
     deckI = 1 - deckI; const a = decks[deckI];
     if (old._vol < 0.02) { old._vol = 0; old.pause(); } // nothing audible to fade: cut it now
-    a.src = 'music/' + name + '.mp3'; a._loop = L; a.currentTime = L.start; a._vol = 0; a._target = this.level();
+    a.src = 'music/' + file + '.mp3'; this.track = file; a._loop = L; a.currentTime = L.start; a._vol = 0; a._target = this.level();
     a.volume = 0; a.muted = MUTE; this.current = name; if (MUTE) return; // start silent; ?mute=1 never starts playback at all
     const p = a.play(); if (p && p.catch) p.catch(() => {});
     this.current = name;

@@ -14,6 +14,12 @@ TRACKS = {
   'tense': ('instrumental, no vocals, anime soundtrack, dark tense suspense music, low synth drones, taiko drums, ticking percussion, distorted guitar swells, stealth, danger approaching, cinematic', 96, 'C minor', 140),
   'hope': (BASE + 'triumphant uplifting anime rock, victory theme, melodic twin guitar harmonies, bright major key, hopeful, heroes rising, emotional but powerful', 138, 'G major', 120),
   'menu': ('instrumental, no vocals, 90s anime opening theme song, japanese heavy metal anthem, energetic power metal, fast distorted electric guitar riffs, heroic soaring guitar lead melody, brass stabs, pounding double bass drums, driving bass guitar, shounen martial arts battle anime opening, epic, exciting, professional mix', 152, 'E minor', 120),
+  # more metal: extra battle and boss themes, rotated in by the game (audio.js VARIANTS)
+  'war2': ('instrumental, no vocals, thrash metal battle music, fast down-picked galloping riffs, tremolo picking, pounding double kick drums, wah guitar solo, raw aggressive energy, video game combat stage, tight professional mix', 190, 'E minor', 130),
+  'war3': ('instrumental, no vocals, modern groove metal, heavy syncopated low-tuned chugging riffs, pinch harmonics, breakdown, punchy snare, thick bass guitar, relentless marching momentum, military action game soundtrack, professional mix', 132, 'D minor', 130),
+  'boss2': ('instrumental, no vocals, melodic death metal boss battle, harmonized twin lead guitars, fast tremolo riffs, blast beats, dark epic minor melodies, sweeping guitar solo, relentless, menacing final enemy, video game boss theme, professional mix', 184, 'B minor', 130),
+  'boss3': ('instrumental, no vocals, power metal boss battle, neoclassical shred guitar, harpsichord and pipe organ, galloping double bass drums, dramatic diminished arpeggios, fast virtuoso solo, grand evil overlord theme, video game soundtrack, professional mix', 176, 'C# minor', 130),
+  'boss4': ('instrumental, no vocals, industrial metal boss battle, down-tuned crushing staccato riffs, mechanical pounding drums, distorted synth bass, sirens, slow heavy stomping groove then fast double-time, giant war machine, video game boss theme, professional mix', 148, 'C minor', 130),
   'sad': ('instrumental, no vocals, anime soundtrack, melancholic sad theme, solo piano, emotional strings, gentle clean guitar, loss and sacrifice, tearful farewell', 68, 'A minor', 110),
 }
 

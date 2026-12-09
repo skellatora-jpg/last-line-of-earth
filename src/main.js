@@ -19,6 +19,7 @@ import { initApkBanner } from './apkbanner.js';
 import { TouchUI } from './touch.js';
 import { titleLogoHTML, startTitleLogo } from './titlelogo.js';
 import { trackerHTML, trackerBind, summon } from './shenron.js';
+import { spawnBoss } from './bosses.js';
 import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -70,6 +71,7 @@ function loop(now) {
     if (G.player) {
       G.player.vmRoot.visible = G.state === 'play';
       if (!G.camOverride) G.player.update(dt);
+      if (G.camHook && !G.camOverride) G.camHook(); // the boss warning's zoom
       if (G.wish === 'arsenal' && G.player.rocketMax) G.player.ammo.rockets = G.player.rocketMax; // the gunship's pods too
       // hard edge of the playable area: the perimeter walls are what you see, this is what guarantees nobody jumps,
       // jet-packs or flies out past them (or above the sky in the flying missions)
@@ -103,7 +105,7 @@ function loop(now) {
 // ================================================================== WORLD / MISSION LIFECYCLE
 function teardown() {
   Tasks.clear(); clearActors(); clearBosses(); Proj.clear(); Pickups.clear(); FX.reset(); UI.clearMarkers(); UI.clearDialog(); UI.setBoss(null); UI.objective('');
-  UI.letterbox(false); UI.setFade(0); G.camOverride = false; G.missionCtx = null;
+  UI.letterbox(false); UI.setFade(0); G.camOverride = false; G.camHook = null; G.missionCtx = null;
   if (G.player) { G.player.dispose(); G.player = null; }
   if (G.world) { G.world.dispose(); G.world = null; }
   titleWorld = null; Level.items = [];
@@ -345,7 +347,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god() (the automated tests' helper: it does nothing in the published game)
-window.DBG = { Progress, LightPool, Batch, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+window.DBG = { Progress, LightPool, Batch, boss: spawnBoss, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

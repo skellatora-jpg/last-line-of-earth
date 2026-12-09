@@ -20,19 +20,22 @@ function shot(boss, pos, dir, o = {}) {
 const toPlayer = (from) => G.player ? G.player.center().sub(from).normalize() : V3(0, 0, 1);
 const flatToPlayer = (from) => { const d = toPlayer(from); d.y = 0; return d.normalize(); };
 function basisTo(d) { const f = d.clone().normalize(); const r = Math.abs(f.y) > 0.95 ? V3(1, 0, 0) : V3().crossVectors(f, UP).normalize(); const u = V3().crossVectors(r, f).normalize(); return { f, r, u }; }
+// A level fan of shots from a boss that floats above the player would pass harmlessly overhead. This is the slope that
+// brings such a fan down (or up) to the player's height by the time it has travelled the distance to them.
+function dip(m) { const P = G.player; if (!P) return 0; const c = P.center(); return clamp((c.y - m.y) / Math.max(6, Math.hypot(c.x - m.x, c.z - m.z)), -1.2, 1.2); }
 function pointSegDist(p, a, b) { const ab = b.clone().sub(a); const t = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); return p.distanceTo(a.clone().addScaledVector(ab, t)); }
 
 export const Patterns = {
   // ---- SPIRAL: rotating multi-arm stream
   *spiral(boss, o = {}) {
-    const arms = o.arms || 4, dur = o.duration || 4, rate = (o.rate || 18) * D(), spin = o.spin || 2.2, tilt = o.tilt || 0;
+    const arms = o.arms || 4, dur = o.duration || 4, rate = (o.rate || 18) * D(), spin = o.spin || 2.2;
     boss.setAnim && boss.setAnim('throw'); SFX.play('charge', boss.pos, 0.4); yield o.windup ?? 0.5;
     let t = 0, acc = 0, ang = rand(0, 6.28); const dirSign = o.reverse ? -1 : Math.random() < 0.5 ? 1 : -1;
     while (t < dur) {
       t += G.dt; acc += G.dt * rate; ang += spin * dirSign * G.dt * (o.accelSpin ? 1 + t * 0.3 : 1);
       while (acc >= 1) {
         acc--; const m = boss.muzzle();
-        for (let a = 0; a < arms; a++) { const th = ang + a / arms * Math.PI * 2; shot(boss, m, V3(Math.cos(th), tilt + (o.wobble ? Math.sin(t * 5) * 0.15 : 0), Math.sin(th)), o); }
+        for (let a = 0; a < arms; a++) { const th = ang + a / arms * Math.PI * 2; shot(boss, m, V3(Math.cos(th), (o.tilt ?? dip(m)) + (o.wobble ? Math.sin(t * 5) * 0.15 : 0), Math.sin(th)), o); }
         SFX.play('bossShot', m, 0.5);
       }
       yield null;
@@ -44,7 +47,7 @@ export const Patterns = {
     boss.setAnim && boss.setAnim('power'); FX.chargeUp(() => boss.muzzle(), 0.6, [1, 0.4, 0.9], 2); yield 0.6;
     for (let w = 0; w < waves; w++) {
       const m = boss.muzzle(); const off = w * (o.stagger ?? 0.5) * Math.PI * 2 / n;
-      for (let i = 0; i < n; i++) { const th = off + i / n * Math.PI * 2; shot(boss, m, V3(Math.cos(th), o.aimY ? toPlayer(m).y : rand(-0.02, 0.02), Math.sin(th)), o); }
+      for (let i = 0; i < n; i++) { const th = off + i / n * Math.PI * 2; shot(boss, m, V3(Math.cos(th), o.aimY ? toPlayer(m).y : dip(m) + rand(-0.02, 0.02), Math.sin(th)), o); }
       SFX.play('bossShot', m, 0.8); FX.flash(m, o.color || 0xff50e0, 20, 0.15, 15);
       yield o.gap || 0.45;
     }
@@ -155,7 +158,7 @@ export const Patterns = {
       }
       boss.charging = false; FX.shockwave(V3(boss.pos.x, 0.2, boss.pos.z), 10, 0xffaa40, 0.5); SFX.play('thud', boss.pos, 1); G.shake = Math.max(G.shake, 0.4);
       Combat.radiusDamage(V3(boss.pos.x, 0.5, boss.pos.z), 6, 25, boss.team, boss);
-      if (o.ringOnLand) { for (let i = 0; i < 16; i++) { const th = i / 16 * Math.PI * 2; shot(boss, boss.center(), V3(Math.cos(th), 0, Math.sin(th)), { speed: 14, color: 0xffa030 }); } }
+      if (o.ringOnLand) { for (let i = 0; i < 16; i++) { const th = i / 16 * Math.PI * 2; shot(boss, boss.center(), V3(Math.cos(th), dip(boss.center()), Math.sin(th)), { speed: 14, color: 0xffa030 }); } }
       yield o.recover || 0.6;
     }
   },
@@ -281,6 +284,72 @@ export const Patterns = {
       yield 0.15;
     }
     yield 0.8;
+  },
+  // ---- LANES: parallel strips of ground light up, then bolts scream down every one of them; stand between the strips
+  *lanes(boss, o = {}) {
+    const n = o.count || 5, gap = o.spacing || 5, len = o.length || 70, waves = o.waves || 2, w = o.width || 2;
+    boss.setAnim && boss.setAnim('power');
+    for (let k = 0; k < waves; k++) {
+      const m = boss.muzzle(), fwd = flatToPlayer(m), side = V3(-fwd.z, 0, fwd.x), base = V3(m.x, 0, m.z), P = G.player;
+      const off = (P ? side.dot(P.pos.clone().sub(base)) : 0) + (k % 2 ? gap / 2 : 0); // the first wave has a strip right under the player
+      const starts = []; for (let i = 0; i < n; i++) { const st = base.clone().addScaledVector(side, off + (i - (n - 1) / 2) * gap); starts.push(st); FX.teleLane(st, fwd, len, w, o.telegraph || 0.85, o.color ?? 0xff3020); }
+      SFX.play('warn', m, 0.9); yield o.telegraph || 0.85;
+      for (let b = 0; b < 5; b++) { for (const st of starts) shot(boss, st.clone().setY(1), fwd, Object.assign({ speed: 48, size: 0.5, dmg: 16, life: 2.2, noWorld: true }, o)); SFX.play('bossShot', m, 0.8); yield 0.07; }
+      yield o.gap || 0.5;
+    }
+  },
+  // ---- MINES: charges land around the player, glow on the ground, then each bursts into a ring; the rings cross each other
+  *mines(boss, o = {}) {
+    const n = Math.round((o.count || 6) * Math.sqrt(D())), r = o.radius || 3, delay = o.delay || 1.5, burst = o.burst || 10;
+    boss.setAnim && boss.setAnim('throw'); const P = G.player;
+    for (let i = 0; i < n; i++) {
+      const c = P ? P.pos : boss.pos, pp = V3(c.x + (i ? rand(-11, 11) : 0), 0, c.z + (i ? rand(-11, 11) : 0)), from = boss.muzzle();
+      Tasks.run((function* () { let t = 0; while (t < 0.45) { t += G.dt; const q = from.clone().lerp(pp, t / 0.45); q.y += Math.sin(t / 0.45 * Math.PI) * 5; FX.add.emit(q.x, q.y, q.z, 0, 0, 0, 0.25, 0.9, 1, 0.8, 0.3, 1, 1); yield null; } })());
+      FX.teleCircle(pp, r, delay, o.color ?? 0xffa020, () => {
+        FX.explosion(pp.clone().setY(0.5), r * 0.8, { silent: i % 2 === 1, noDebris: true }); Combat.radiusDamage(pp.clone().setY(0.8), r, o.dmg || 25, boss.team, boss);
+        for (let b = 0; b < burst; b++) { const th = b / burst * Math.PI * 2 + i; shot(boss, pp.clone().setY(1), V3(Math.cos(th), 0, Math.sin(th)), { speed: o.speed || 11, size: 0.32, color: o.shotColor ?? 0xffc040, life: 3 }); }
+      });
+      SFX.play('plasma', from, 0.5); yield o.interval ?? 0.22;
+    }
+    yield delay + 0.3;
+  },
+  // ---- SNIPE: a targeting line locks where the player is heading, then a very fast heavy bolt follows it; several in a row
+  *snipe(boss, o = {}) {
+    const n = o.count || 3, len = o.length || 90, lock = o.lock || 0.55; boss.setAnim && boss.setAnim('charge');
+    for (let k = 0; k < n; k++) {
+      const m = boss.muzzle(), P = G.player; if (!P) return;
+      const aim = P.center().addScaledVector(P.vel || V3(), 0.3).sub(m).normalize();
+      FX.laserLine(m, m.clone().addScaledVector(aim, len), lock, 0xff2020); SFX.play('warn', m, 0.8); yield lock;
+      const mm = boss.muzzle(); boss.setAnim && boss.setAnim('throw');
+      shot(boss, mm, aim, Object.assign({ speed: 75, size: 0.6, dmg: 26, life: 2.5, color: 0xffffff }, o));
+      if (o.flank) { const B = basisTo(aim); for (const sgn of [-1, 1]) shot(boss, mm, aim.clone().addScaledVector(B.r, sgn * 0.07), Object.assign({ speed: 40, size: 0.35, life: 3 }, o)); }
+      SFX.play('rail', mm, 0.9); FX.flash(mm, o.color || 0xffffff, 16, 0.1, 12); yield o.gap || 0.3;
+    }
+    yield 0.3;
+  },
+  // ---- FLOWER: bursts of petals (each a small fan, fastest in the middle) that turn a little every wave
+  *flower(boss, o = {}) {
+    const petals = o.petals || 6, waves = o.waves || 5, per = o.per || 5, sp = o.speed || 12;
+    boss.setAnim && boss.setAnim('power'); FX.chargeUp(() => boss.muzzle(), 0.55, [1, 0.5, 0.9], 2.4); SFX.play('charge', boss.pos, 0.5); yield 0.55;
+    const turn = (Math.random() < 0.5 ? 1 : -1) * Math.PI / petals; let base = rand(0, 6.28);
+    for (let w = 0; w < waves; w++) {
+      const m = boss.muzzle(), y = dip(m); base += turn;
+      for (let pt = 0; pt < petals; pt++) for (let k = 0; k < per; k++) { const e = k - (per - 1) / 2, th = base + pt / petals * Math.PI * 2 + e * 0.075; shot(boss, m, V3(Math.cos(th), y, Math.sin(th)), Object.assign({ size: 0.36 }, o, { speed: (sp + ((per - 1) / 2 - Math.abs(e)) * 1.8) })); }
+      SFX.play('bossShot', m, 0.8); FX.flash(m, o.color || 0xff50e0, 16, 0.12, 12); yield o.gap || 0.4;
+    }
+  },
+  // ---- SLAM: the boss leaps (or dives) onto where the player stands; the landing blasts a shockwave and a ring of shots
+  *slam(boss, o = {}) {
+    const P = G.player; if (!P) return; const r = o.radius || 7, T = o.time || 1.0, lim = G.world ? G.world.S - 6 : 1e9;
+    const target = V3(clamp(P.pos.x, -lim, lim), 0, clamp(P.pos.z, -lim, lim)), start = boss.pos.clone();
+    boss.setAnim && boss.setAnim('leap'); FX.teleCircle(target, r, T, 0xff3020); creature(boss.pos, boss.vox || 'brute', 1, 'roar'); SFX.play('warn', boss.pos, 1);
+    boss.charging = true; let t = 0;
+    while (t < T) { t += G.dt; const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); boss.pos.lerpVectors(start, target, e); boss.pos.y = start.y * (1 - e) + Math.sin(k * Math.PI) * (o.height || 9); yield null; }
+    boss.pos.copy(target); boss.charging = false;
+    FX.shockwave(target.clone().setY(0.2), r * 1.6, 0xffaa40, 0.5); FX.explosion(target.clone().setY(0.6), r * 0.7, { noDebris: true }); SFX.play('thud', target, 1.2); G.shake = Math.max(G.shake, 0.6);
+    Combat.radiusDamage(target.clone().setY(0.8), r, o.dmg || 35, boss.team, boss);
+    for (let w = 0; w < (o.rings || 1); w++) { const cnt = o.count || 20; for (let i = 0; i < cnt; i++) { const th = (i + w * 0.5) / cnt * Math.PI * 2; shot(boss, target.clone().setY(1), V3(Math.cos(th), 0, Math.sin(th)), { speed: 14 + w * 3, size: 0.36, color: o.color ?? 0xffa030, life: 4 }); } if (w < (o.rings || 1) - 1) yield 0.3; }
+    yield o.recover || 0.8;
   },
   // ---- CROSS: rotating cross of 4 lasers (area denial) around the boss
   *cross(boss, o = {}) {

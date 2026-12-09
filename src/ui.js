@@ -153,7 +153,7 @@ export const UI = {
   weaponChanged(id) { const e = $('wname'); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); },
   hitMarker(head, kill) { this.hitT = kill ? 0.35 : 0.15; this.hitm.className = kill ? 'kill' : head ? 'head' : ''; },
   damageDir(p) { const e = el('div', 'dmgdir'); this.dmgDirs.appendChild(e); (this.dirs = this.dirs || []).push({ e, p: p.clone(), t: 1 }); },
-  // anime boss intro splash: slashed bands, portrait slam, name, title and a scouter reading
+  // anime boss warning: the camera zooms in on the boss, and a hazard-taped strip below it gives the name, title and a scouter reading
   bossCard(b) {
     const id = b.def.id, info = BOSS_CARD[id] || {}; if ((G.settings || {}).bossCards === false || G.state !== 'play') return;
     this._cards = this._cards || {}; if (this._cards[id] && G.time - this._cards[id] < 60) return; this._cards[id] = G.time;
@@ -172,6 +172,18 @@ export const UI = {
     requestAnimationFrame(tick);
     SFX.play('sense'); SFX.play(typeof target === 'string' ? 'scouterBreak' : 'scouter'); setTimeout(() => SFX.play('distantBoom'), 380);
     const prev = G.timeScale; if (prev === 1) G.timeScale = 0.12;
+    // zoom: turn the camera onto the boss and narrow the view so it fills the upper half of the screen, then ease back
+    const cam = G.camera, zt0 = performance.now(), look = new THREE.Quaternion(), mine = new THREE.Quaternion(), mat = new THREE.Matrix4();
+    G.camHook = () => {
+      const t = (performance.now() - zt0) / 1000; if (t > 2.75 || b.dead || G.state !== 'play') { G.camHook = null; return; }
+      const k0 = Math.min(1, t / 0.35) * Math.min(1, Math.max(0, (2.75 - t) / 0.45)), k = k0 * k0 * (3 - 2 * k0);
+      const h = (b.model && b.model.height) || 3, c = b.center(), dist = Math.max(4, cam.position.distanceTo(c));
+      const tgt = c.clone(); tgt.y -= h * 0.28;                       // aim a little low: the boss sits above the strip
+      mine.copy(cam.quaternion); mat.lookAt(cam.position, tgt, cam.up); look.setFromRotationMatrix(mat); cam.quaternion.copy(mine).slerp(look, k);
+      const base = (G.settings && G.settings.fov) || 95, zoom = Math.min(base, Math.max(7, 2 * Math.atan(h * 0.85 / dist) * 180 / Math.PI));
+      cam.fov = base + (zoom - base) * k; cam.updateProjectionMatrix();
+      if (G.player && G.player.vmRoot) G.player.vmRoot.visible = k < 0.05; if (G.player && G.player.hands) for (const n in G.player.hands) if (k >= 0.05) G.player.hands[n].visible = false;
+    };
     setTimeout(() => { if (G.timeScale === 0.12) G.timeScale = 1; e.classList.add('out'); }, 2300);
     setTimeout(() => { e.remove(); document.body.classList.remove('carding'); }, 2800);
   },
