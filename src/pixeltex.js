@@ -171,6 +171,30 @@ export const pxSandbag = () => make('sandbag', 64, 32, p => {
 });
 
 // floor grate (alpha slots so the dark under-floor shows through) and debris/casings decal
+// floor decals for hand-dressed areas (alpha cut-outs)
+const clearPix = p => { for (let i = 0; i < p.w * p.h; i++) p.d[i * 4 + 3] = 0; };
+export const pxStripes = () => make('stripes', 64, 16, p => { // yellow/black hazard edge paint, worn
+  const Y = ramp('#e0b020', 4, 0.5), K = ramp('#202024', 3, 0.4);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 64; x++) { const band = ((x + y) >> 3) & 1; p.set(x, y, band ? Y[1 + (p.r() < 0.2 ? 1 : 0)] : K[1]); if (p.r() < 0.06) p.set(x, y, [90, 86, 80]); }
+  for (let x = 0; x < 64; x++) { p.set(x, 0, K[0]); p.set(x, 15, K[0]); }
+});
+export const pxCrackDecal = (seed = 0) => make('crackd' + seed, 64, 64, p => {
+  clearPix(p); const D = [24, 20, 18], L = [120, 112, 100];
+  for (let k = 0; k < 4; k++) { let x = 32 + (p.r() * 8 - 4 | 0), y = 32 + (p.r() * 8 - 4 | 0); const dx = p.r() * 2 - 1, dy = p.r() * 2 - 1;
+    for (let i = 0; i < 26; i++) { p.set(x, y, D); if (p.r() < 0.5) p.set(x + 1, y, L, 160); x += Math.round(dx + p.r() * 1.4 - 0.7); y += Math.round(dy + p.r() * 1.4 - 0.7); if (x < 1 || y < 1 || x > 62 || y > 62) break; } }
+  for (let i = 0; i < 18; i++) p.set(26 + (p.r() * 12 | 0), 26 + (p.r() * 12 | 0), D, 200);
+});
+export const pxOil = () => make('oil', 64, 64, p => { // dark puddle with a rainbow sheen pixel or two
+  clearPix(p); const O = ramp('#1a1814', 3, 0.3);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const dx = (x - 32) / 30, dy = (y - 32) / 22, n = Math.sin(x * 0.4) * 0.08 + Math.cos(y * 0.5) * 0.08; const d = dx * dx + dy * dy + n; if (d < 1) p.set(x, y, O[d < 0.5 ? 0 : 1], d > 0.85 ? 150 : 220); }
+  for (let i = 0; i < 10; i++) p.set(20 + (p.r() * 24 | 0), 24 + (p.r() * 16 | 0), [70, 60 + (p.r() * 60 | 0), 110], 200);
+});
+export const pxDirt = (hex = '#5a4a36') => make('dirt' + hex, 64, 64, p => { // soft patch of dirt/sand tracked over hard floors
+  clearPix(p); const R = ramp(hex, 4, 0.5);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const dx = (x - 32) / 31, dy = (y - 32) / 31; const d = dx * dx + dy * dy; if (d < 1 && p.r() < 1.1 - d) p.set(x, y, R[p.r() * 4 | 0], 200); }
+});
+export const pxMarking = (hex = '#e8e4d8') => make('mark' + hex, 64, 8, p => { const R = ramp(hex, 3, 0.4); for (let y = 0; y < 8; y++) for (let x = 0; x < 64; x++) p.set(x, y, R[1 + (p.r() < 0.3 ? 1 : 0)], p.r() < 0.12 ? 0 : 230); });
+
 export const pxGrate = () => make('grate', 64, 64, p => {
   const M = ramp('#4a4a52', 5, 0.6);
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) p.set(x, y, [8, 8, 10]);

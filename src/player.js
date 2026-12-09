@@ -10,19 +10,19 @@ import { WEAPON_URLS, WEAPON_META } from './spriteAssets.js';
 // ---------- Weapons ----------
 export const WEAPONS = {
   blaster: { name: 'Ki Gauntlet', slot: 1, single: true, ammo: null, rate: 7, dmg: 11, kind: 'proj', speed: 75, color: 0x50c8ff, spread: 0.01, homing: 1.5, sfx: 'kiShot', desc: 'Captured Frieza Force wrist emitter. Infinite, fast, light homing.' },
-  rifle: { name: 'RR-9 Service Rifle', slot: 2, ammo: 'rifle', mag: 30, reload: 1.4, rate: 11, dmg: 14, kind: 'hitscan', spread: 0.012, sfx: 'rifle', tracer: 0xffd890, desc: 'Red Ribbon issue automatic. Accurate, reliable, headshots x2.' },
-  scatter: { name: 'Brakk Double-Barrel', slot: 3, ammo: 'shells', mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 10, pellets: 11, kind: 'hitscan', spread: 0.075, sfx: 'scatter', tracer: 0xffaa60, desc: 'Brutal close-range pellet cannon.' },
-  plasma: { name: 'Plasma Launcher', slot: 4, ammo: 'cells', mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 85, kind: 'proj', speed: 48, color: 0xc060ff, explode: 4.5, sfx: 'plasma', desc: 'Frieza Force siege launcher. Explosive bolts.' },
-  rail: { name: 'CC Ki-Rail', slot: 5, ammo: 'rail', mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 150, kind: 'rail', charge: 0.5, sfx: 'rail', desc: 'Capsule Corp charge rifle. Hold to charge, pierces everything.' },
-  cannon: { name: 'RR Charge Cannon', slot: 6, ammo: 'cells', ammoCost: 3, mag: 6, reload: 2.0, single: true, rate: 0.7, dmg: 90, kind: 'chargeOrb', speed: 34, color: 0xff5040, sfx: 'cannon', desc: 'Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb.' },
-  smg: { name: 'Hornet SMG', slot: 7, ammo: 'rifle', mag: 40, reload: 1.3, rate: 15, dmg: 9, kind: 'hitscan', spread: 0.028, sfx: 'smg', tracer: 0xffd890, desc: 'Compact bullet hose. Shares rifle ammo.' },
-  rocket: { name: 'RR Bazooka', slot: 8, ammo: 'rockets', mag: 1, reload: 1.5, rate: 1.2, dmg: 150, kind: 'proj', speed: 42, color: 0xff9040, explode: 6, size: 0.3, sfx: 'rocket', single: true, desc: 'One rocket, one very bad day for whoever it hits.' },
-  minigun: { name: 'Thunder Minigun', slot: 9, ammo: 'rifle', mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: 'hitscan', spread: 0.045, spin: 0.35, sfx: 'minigun', tracer: 0xffe0a0, desc: 'Spins up, then shreds. Shares rifle ammo.' },
-  flamer: { name: 'Dragon Breath Flamer', slot: 10, ammo: 'fuel', mag: 60, reload: 2.0, rate: 14, dmg: 6, pellets: 2, kind: 'proj', speed: 24, life: 0.45, size: 0.32, color: 0xff7020, spread: 0.08, sfx: 'flamer', desc: 'Short-range fire stream. Burns through crowds.' },
+  rifle: { name: 'RR-9 Service Rifle', slot: 2, ammo: 'rifle', mag: 30, reload: 1.4, rate: 10, dmg: 16, kind: 'hitscan', spread: 0.012, sfx: 'rifle', tracer: 0xffd890, desc: 'Red Ribbon issue automatic. Accurate, reliable, headshots x2.' },
+  scatter: { name: 'Brakk Double-Barrel', slot: 3, ammo: 'shells', mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 13, pellets: 11, kind: 'hitscan', spread: 0.075, sfx: 'scatter', tracer: 0xffaa60, desc: 'Brutal close-range pellet cannon.' },
+  plasma: { name: 'Plasma Launcher', slot: 4, ammo: 'cells', mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 110, kind: 'proj', speed: 48, color: 0xc060ff, explode: 4.5, sfx: 'plasma', desc: 'Frieza Force siege launcher. Explosive bolts.' },
+  rail: { name: 'CC Ki-Rail', slot: 5, ammo: 'rail', mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 220, kind: 'rail', charge: 0.5, sfx: 'rail', desc: 'Capsule Corp charge rifle. Hold to charge, pierces everything.' },
+  cannon: { name: 'RR Charge Cannon', slot: 6, ammo: 'cells', ammoCost: 3, mag: 6, reload: 2.0, single: true, rate: 0.7, dmg: 112, kind: 'chargeOrb', speed: 34, color: 0xff5040, sfx: 'cannon', desc: 'Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb.' },
+  smg: { name: 'Hornet SMG', slot: 7, ammo: 'rifle', mag: 40, reload: 1.3, rate: 18, dmg: 9, kind: 'hitscan', spread: 0.03, sfx: 'smg', tracer: 0xffd890, desc: 'Compact bullet hose. Shares rifle ammo.' },
+  rocket: { name: 'RR Bazooka', slot: 8, ammo: 'rockets', mag: 1, reload: 1.5, rate: 1.2, dmg: 240, kind: 'proj', speed: 42, color: 0xff9040, explode: 6.5, size: 0.3, sfx: 'rocket', single: true, desc: 'One rocket, one very bad day for whoever it hits.' },
+  minigun: { name: 'Thunder Minigun', slot: 9, ammo: 'rifle', mag: 120, reload: 2.4, rate: 24, dmg: 11, kind: 'hitscan', spread: 0.045, spin: 0.35, sfx: 'minigun', tracer: 0xffe0a0, desc: 'Spins up, then shreds. Shares rifle ammo.' },
+  flamer: { name: 'Dragon Breath Flamer', slot: 10, ammo: 'fuel', mag: 80, reload: 2.2, rate: 15, dmg: 8, kind: 'flame', range: 13, cone: 0.2, burn: 14, burnT: 3.5, sfx: 'flamer', desc: 'Throws a cone of burning fuel. Short range, hits everything in the cone, and whatever it touches keeps burning. Weak against machines.' },
 };
 export const slotKey = W => 'Digit' + (W.slot % 10);
-const AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 240 };
-const AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 40 };
+const AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 320 };
+const AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 60 };
 
 // 2D pixel-art viewmodels from the hand-drawn gun sheet (tools/sprites/import_guns.py): a strip of 8 frames
 // (0 idle straight ahead, 1 firing, 2 cycling, 3-6 reload, 7 settle), drawn as a camera-space quad centred low on screen.
@@ -107,7 +107,7 @@ export class Player {
       case 'armor': this.shield = Math.min(this.maxShield * 1.5, this.shield + 25); SFX.play('shieldUp'); break;
       case 'ki': this.ki = Math.min(this.maxKi, this.ki + 25); SFX.play('pickup'); break;
       case 'ammo': for (const k in AMMO_MAX) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k]); SFX.play('pickup'); UI.toast('+AMMO', '#ffcc40'); break;
-      case 'senzu': this.hp = this.maxHp; this.shield = this.maxShield; this.ki = this.maxKi; this.fuel = this.maxFuel; G.healFlash = 1; SFX.play('pickupBig'); UI.toast('SENZU BEAN — fully restored!', '#70ff40'); G.stats.senzu++; break;
+      case 'senzu': this.hp = this.maxHp; this.shield = this.maxShield; this.ki = this.maxKi; this.fuel = this.maxFuel; G.healFlash = 1; SFX.play('senzu'); UI.toast('SENZU BEAN — fully restored!', '#70ff40'); G.stats.senzu++; break;
       case 'weapon': { const id = p.data, W = WEAPONS[id]; if (!W) break;
         if (W.ammo) this.ammo[W.ammo] = Math.min(AMMO_MAX[W.ammo] * this.ammoMult(), (this.ammo[W.ammo] || 0) + (W.mag || 10) * 2);
         if (!this.weapons.includes(id)) { Progress.unlockWeapon(id); UI.toast('NEW WEAPON — ' + W.name.toUpperCase() + '  [' + (W.slot % 10) + ']', '#ffe080', 2.2); SFX.play('pickupBig'); }
@@ -117,7 +117,7 @@ export class Player {
       case 'cells': for (const k of ['cells', 'rail']) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k] * 1.5); SFX.play('pickup'); UI.toast('+ENERGY CELLS', '#60c0ff'); break;
       case 'bullets': this.ammo.rifle = Math.min(AMMO_MAX.rifle * this.ammoMult(), (this.ammo.rifle || 0) + 30); SFX.play('pickup'); break;
       case 'luckybag': { this.hp = Math.min(this.maxHp, this.hp + 20); this.ki = Math.min(this.maxKi, this.ki + 30); for (const k in AMMO_MAX) this.ammo[k] = Math.min(AMMO_MAX[k] * this.ammoMult(), (this.ammo[k] || 0) + AMMO_PICK[k]); Progress.addXP(40); SFX.play('pickupBig'); UI.toast('LUCKY BAG — supplies and +40 XP', '#ffd080'); break; }
-      case 'radar': { SFX.play('dragonBall'); const hid = Pickups.list.filter(q => q.type === 'dragonball' || q.type === 'intel');
+      case 'radar': { SFX.play('radarPing'); setTimeout(() => SFX.play('radarPing'), 700); setTimeout(() => SFX.play('radarPing'), 1400); const hid = Pickups.list.filter(q => q.type === 'dragonball' || q.type === 'intel');
         if (!hid.length) { UI.toast('DRAGON RADAR — nothing on this map', '#60ff80'); break; }
         UI.toast('DRAGON RADAR — ' + hid.length + ' signal' + (hid.length > 1 ? 's' : '') + ' marked', '#60ff80');
         hid.forEach(q => { const m = UI.marker(() => q.pos, q.type === 'dragonball' ? 'DRAGON BALL' : 'INTEL', '#ffa020'); const t = setInterval(() => { if (!Pickups.list.includes(q)) { m.remove(); clearInterval(t); } }, 500); }); break; }
@@ -342,8 +342,35 @@ export class Player {
   fireWeapon(W) {
     const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld();
     const moving = Math.hypot(this.vel.x, this.vel.z) > 10 || !this.grounded;
-    SFX.play(W.sfx); this.muzzleFlash(); G.stats.shots++; this.lastShot = G.time;
-    if (W.kind === 'hitscan') {
+    SFX.play(W.sfx); if (W.kind === 'flame') { this.vmLight.color.set(0xff8030); this.vmLight.intensity = 5 + Math.random() * 2; } else this.muzzleFlash(); G.stats.shots++; this.lastShot = G.time;
+    if (W.kind === 'flame') {
+      // the stream: a white-hot jet at the nozzle that slows, swells and reddens into rolling fire, with smoke off the end
+      for (let i = 0; i < 11; i++) {
+        const d = f.clone(); d.x += rand(-W.cone, W.cone) * 0.6; d.y += rand(-W.cone, W.cone) * 0.45; d.z += rand(-W.cone, W.cone) * 0.6; d.normalize(); const sp = rand(19, 28), hot = Math.random();
+        const vx = d.x * sp + this.vel.x * 0.6, vy = d.y * sp + this.vel.y * 0.3, vz = d.z * sp + this.vel.z * 0.6, life = rand(0.5, 0.78);
+        // body of the fire: opaque orange-to-red tongues (alpha blended so they keep their colour instead of adding up to white)
+        if (i < 8) FX.smoke.emit(muzzle.x, muzzle.y, muzzle.z, vx, vy, vz, life, 0.4, rand(3.0, 5.2), 1, 0.3 + hot * 0.34, 0.02 + hot * 0.06, 0.9, -4, 0.9);
+        // glow: a thin additive layer for heat
+        else FX.add.emit(muzzle.x, muzzle.y, muzzle.z, vx, vy, vz, life * 0.8, 0.3, rand(1.8, 3.0), 0.9, 0.36 + hot * 0.2, 0.03, 0.35, -4, 0.9);
+      }
+      { const d = f.clone(), sp = rand(34, 40); FX.add.emit(muzzle.x, muzzle.y, muzzle.z, d.x * sp, d.y * sp, d.z * sp, 0.12, 0.22, 0.5, 1, 0.8, 0.35, 0.55, 0, 1); } // yellow jet at the nozzle
+      if (Math.random() < 0.5) { const e = muzzle.clone().addScaledVector(f, rand(8, 12)); FX.smoke.emit(e.x, e.y + 0.4, e.z, f.x * 3 + rand(-1, 1), rand(1.5, 3), f.z * 3 + rand(-1, 1), rand(0.7, 1.2), 0.8, 2.6, 0.16, 0.15, 0.14, 0.45, -0.6, 1); }
+      this.flameN = (this.flameN || 0) + 1; if (this.flameN % 3 === 0) FX.flash(o.clone().addScaledVector(f, 5), 0xff7a20, 9, 0.14, 16);
+      // damage: a fan of short rays; each thing in the cone burns once per tick, less at the end of the stream
+      const seen = new Set(); let any = false;
+      for (let i = 0; i < 7; i++) {
+        const d = f.clone(); if (i) { d.x += rand(-W.cone, W.cone); d.y += rand(-W.cone, W.cone) * 0.6; d.z += rand(-W.cone, W.cone); d.normalize(); }
+        const h = Combat.hitscan(o, d, W.range, 'player', null); const key = h.actor || h.boss || h.structure || (h.col && h.col.dd);
+        if (!key) { if (h.col && Math.random() < 0.5) { FX.add.emit(h.point.x, h.point.y, h.point.z, rand(-1.5, 1.5), rand(1, 3), rand(-1.5, 1.5), rand(0.3, 0.5), 0.6, 0.1, 1, rand(0.4, 0.7), 0.1, 1, -2, 1); if (h.point.y < 0.4 && Math.random() < 0.15) FX.scorch(h.point, rand(1.2, 2)); } continue; }
+        if (seen.has(key)) continue; seen.add(key); any = true;
+        const mech = h.actor && /rrRobot|rrTank|rrDrone|rrHeli/.test(h.actor.type); // steel does not catch fire
+        const dmg = W.dmg * this.dmgMult() * (1 - 0.45 * h.t / W.range) * (mech ? 0.4 : 1);
+        h.head = false; Combat.applyHit(h, dmg, d, 'player', this, 'fire');
+        if (h.actor && !mech && h.actor.ignite) h.actor.ignite(W.burn * this.dmgMult(), W.burnT, this);
+      }
+      if (any) G.stats.hits++;
+      this.recoil += 0.004; this.kick = 0.015;
+    } else if (W.kind === 'hitscan') {
       const n = W.pellets || 1; const spr = W.spread * (moving && n === 1 ? 1.8 : 1);
       for (let i = 0; i < n; i++) {
         const d = f.clone(); d.x += rand(-spr, spr); d.y += rand(-spr, spr); d.z += rand(-spr, spr); d.normalize();
@@ -388,7 +415,7 @@ export class Player {
     for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const to = a.center().sub(o); const d = to.length(); if (d < bd && to.normalize().dot(f) > 0.5) { bd = d; best = a; } }
     if (best) {
       if (best.stagger) { // brutal ki finisher
-        best.damage(9999, best.center(), f, this, 'melee'); this.iframes = 0.6; FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5); G.shake = 0.4; FX.star(best.center(), 0xfff0b0, 4, 0.25); FX.impactFrame(); shout('kenji', 'ha'); UI.shout('HAAA!'); SFX.play('explosion', best.pos, 0.5); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++;
+        best.damage(9999, best.center(), f, this, 'melee'); SFX.play('smash'); this.iframes = 0.6; FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5); G.shake = 0.4; FX.star(best.center(), 0xfff0b0, 4, 0.25); FX.impactFrame(); shout('kenji', 'ha'); UI.shout('HAAA!'); SFX.play('explosion', best.pos, 0.5); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++;
       } else { best.damage(45 + 15 * this.skill('kiai'), best.center(), f, this, 'melee'); best.knock(f.clone().setY(0.4).multiplyScalar(10)); FX.kiBurst(best.center(), [0.6, 0.8, 1], 12, 5, 0.3); G.shake = 0.15; FX.star(best.center(), 0xd0e8ff, 2.2, 0.16); }
     }
     for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) if (h.world().distanceTo(o) < h.r + 3) { b.damage(60 * h.mult, h.world(), h); break; } }
@@ -402,7 +429,7 @@ export class Player {
   kiai() {
     if (this.ki < 40) { UI.toast('NOT ENOUGH KI', '#40b0ff', 0.6); return; } this.ki -= 40;
     const c = this.center(); const r = 8 + 2 * this.skill('kiai'); const n = Proj.clearHostileNear(c, r);
-    FX.sphereBlast(c, r, 0x90d0ff, 0.4); FX.shockwave(this.pos, r, 0x90d0ff, 0.4); SFX.play('thud'); creature(this.pos, 'ally', 0.6, 'roar');
+    FX.sphereBlast(c, r, 0x90d0ff, 0.4); FX.shockwave(this.pos, r, 0x90d0ff, 0.4); SFX.play('thud'); SFX.play('clash', null, 0.8); creature(this.pos, 'ally', 0.6, 'roar');
     for (const a of G.actors) if (!a.dead && hostile('player', a.team) && a.center().distanceTo(c) < r) { a.knock(a.center().sub(c).setY(0.5).normalize().multiplyScalar(16)); a.damage(25, a.center(), null, this, 'melee'); }
     if (n > 0) UI.toast(`${n} SHOTS DEFLECTED`, '#90d0ff', 0.8);
   }
@@ -412,7 +439,7 @@ export class Player {
     this.ult = 0; const self = this; this.invuln = true; G.stats.ults++;
     UI.toast('— LAST LINE —', '#ffe060', 1.5);
     Tasks.run((function* () {
-      FX.chargeUp(() => self.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5); shout('kenji', 'charge'); yield 0.6;
+      FX.chargeUp(() => self.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5); SFX.play('aura'); SFX.play('kameCharge', null, 0.8); shout('kenji', 'charge'); yield 0.6;
       const from = self.muzzleWorld(); const h = FX.beam(from, from.clone().addScaledVector(self.forward(), 120), 1.6, 0x60b0ff, 2.6); SFX.play('beam'); FX.impactFrame(true); FX.speedLines(1.2); shout('kenji', 'beam'); UI.shout('LAST LINE!!', '#9fd8ff');
       let t = 0; while (t < 2.5) {
         t += G.dt; const o = self.eyePos(), f = self.forward(); h.from.copy(self.muzzleWorld()); const wh = G.world.raycast(o, f, 150); const end = wh ? wh.point : o.clone().addScaledVector(f, 150); h.to.copy(end);

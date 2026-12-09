@@ -193,10 +193,10 @@ export class SaiyanPlayer extends Player {
   handPoint(side) { return camPoint(side * 0.22, -0.26, -0.7); }
   combat(dt) {
     if (this.frozen) { this.act = null; return; }
-    this.rage = Math.max(0, this.rage - dt);
+    this.rage = Math.max(0, this.rage - dt); if (this.rage > 0) SFX.play('auraPulse', null, 0.7);
     const o = this.eyePos(), f = this.forward();
     // ---- Kamehameha: hold right mouse to cup and charge, release to fire straight ahead
-    if (this.act === null && Input.mousePressed[2]) { if (this.ki < 40) UI.toast('NOT ENOUGH KI', '#40b0ff', 0.6); else { this.act = 'kame'; this.kame = 0; SFX.play('charge'); shout('okran', 'charge'); } }
+    if (this.act === null && Input.mousePressed[2]) { if (this.ki < 40) UI.toast('NOT ENOUGH KI', '#40b0ff', 0.6); else { this.act = 'kame'; this.kame = 0; SFX.play('kameCharge'); shout('okran', 'charge'); } }
     if (this.act === 'kame') {
       this.kame += dt; this.ki = Math.max(0, this.ki - 14 * dt);
       const hp = camPoint(0, -0.18, -0.9); if (Math.random() < 0.8) FX.add.emit(hp.x + rand(-0.3, 0.3), hp.y + rand(-0.3, 0.3), hp.z + rand(-0.3, 0.3), rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.25, 0.25 + this.kame * 0.2, 0, 0.5, 0.85, 1, 1);
@@ -219,7 +219,7 @@ export class SaiyanPlayer extends Player {
     // ---- melee: dash-punch the nearest enemy in front
     if (Input.hit('KeyF') && this.act === null) this.punch();
     // ---- rage (V): the meter fills from kills
-    if (Input.hit('KeyV')) { if (this.ult < 100) UI.toast('RAGE NOT READY — KILLS CHARGE IT', '#ffd040', 0.6); else { this.ult = 0; this.rage = 14; G.stats.ults++; UI.shout('RAAAAGH!', '#ffd040'); UI.toast('— SAIYAN RAGE —', '#ffe060', 1.4); SFX.play('charge'); FX.sphereBlast(this.center(), 12, 0xffe080, 0.5); shout('okran', 'charge'); this.invuln = true; setTimeout(() => { this.invuln = false; }, 900); } }
+    if (Input.hit('KeyV')) { if (this.ult < 100) UI.toast('RAGE NOT READY — KILLS CHARGE IT', '#ffd040', 0.6); else { this.ult = 0; this.rage = 14; G.stats.ults++; UI.shout('RAAAAGH!', '#ffd040'); UI.toast('— SAIYAN RAGE —', '#ffe060', 1.4); SFX.play('aura'); SFX.play('charge', null, 0.6); FX.sphereBlast(this.center(), 12, 0xffe080, 0.5); shout('okran', 'charge'); this.invuln = true; setTimeout(() => { this.invuln = false; }, 900); } }
     // ---- ki blasts: left and right hand alternate
     if (Input.mouse[0] && this.fireT <= 0 && G.state === 'play' && this.act === null) {
       this.fireT = this.rage > 0 ? 1 / 12 : 1 / 8; this.shotN++; const side = this.shotN % 2 ? 1 : -1;
@@ -250,8 +250,8 @@ export class SaiyanPlayer extends Player {
     for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const to = a.center().sub(o); const d = to.length(); if (d < bd && to.normalize().dot(f) > 0.6) { bd = d; best = a; } }
     let bossHit = null; for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { const to = h.world().sub(o); const d = to.length() - h.r; if (d < bd && to.normalize().dot(f) > 0.6) { bd = d; bossHit = [b, h]; best = null; } } }
     const tgtPos = best ? best.center() : bossHit ? bossHit[1].world() : null;
-    if (tgtPos && bd > 2.5) { const to = tgtPos.clone().sub(o); const dist = to.length(); FX.zip(this.center(), 2.5); this.pos.addScaledVector(to.normalize(), dist - 2.2); this.iframes = 0.3; SFX.play('teleport', null, 0.5); }
-    if (best) { const fin = best.stagger; best.damage(fin ? 9999 : (120 + 40 * this.skill('kiai')) * this.dmgMult(), best.center(), f, this, 'melee'); best.knock(f.clone().multiplyScalar(22)); FX.kiBurst(best.center(), [1, 0.85, 0.5], 20, 8, 0.3); FX.star(best.center(), 0xfff0c0, 3, 0.2); G.shake = 0.3; if (fin) { UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++; } }
+    if (tgtPos && bd > 2.5) { const to = tgtPos.clone().sub(o); const dist = to.length(); FX.zip(this.center(), 2.5); this.pos.addScaledVector(to.normalize(), dist - 2.2); this.iframes = 0.3; SFX.play('vanish', null, 0.6); }
+    if (best) { const fin = best.stagger; best.damage(fin ? 9999 : (120 + 40 * this.skill('kiai')) * this.dmgMult(), best.center(), f, this, 'melee'); best.knock(f.clone().multiplyScalar(22)); FX.kiBurst(best.center(), [1, 0.85, 0.5], 20, 8, 0.3); FX.star(best.center(), 0xfff0c0, 3, 0.2); G.shake = 0.3; if (fin) { SFX.play('smash'); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++; } }
     else if (bossHit) { bossHit[0].damage(140 * bossHit[1].mult * this.dmgMult(), bossHit[1].world(), bossHit[1]); FX.kiBurst(bossHit[1].world(), [1, 0.85, 0.5], 24, 8, 0.3); G.shake = 0.35; }
     if (G.structures) for (const st of G.structures) { if (st.dead || !hostile('player', st.team)) continue; for (const [c, r] of st.spheres()) if (c.distanceTo(this.eyePos()) < r + 3) { st.damage(160, c); break; } }
     this.kick = -0.2;

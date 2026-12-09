@@ -12,7 +12,7 @@ import { battlefront } from './battlefront.js';
 import { Pickups } from './combat.js';
 import { Level } from './level.js';
 import { buildCar, buildTank } from './vehicles.js';
-import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebris, brush, deadTree, sandFloor, duneField } from './terrainkit.js';
+import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebris, brush, deadTree, sandFloor, duneField, tankTrap, barbedWire } from './terrainkit.js';
 
 const L = Level;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
@@ -111,6 +111,19 @@ function layoutHayate() {
   const adit = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5), new THREE.MeshBasicMaterial({ color: 0x060504 })); adit.position.set(-110, 2.5, 69.9 - 0.05); adit.rotation.y = Math.PI; W.root.add(adit);
   for (let i = 0; i < 2; i++) for (const dz of [-0.6, 0.6]) W.addBox(-110 + dz, 0.1, 62 - i * 0, 0.1, 0.1, 14, tin, { collide: false });
   L.secret(V3(-110, 0, 68), 2.2, () => L.pickups([['senzu', -110, 1, 68.5], ['ammo', -109, 1, 67], ['ki', -111, 1, 67]]));
+  { // dressing: store shelves and stock, mine office desk/cabinets/chalkboard, dirt street with barrels and crates
+    const D = L.dress, shelf = L.mat(0x5a4030), metalC = L.metal([110, 115, 105]);
+    W.addBox(-95.2, 0, 17.5, 0.9, 2.6, 5, shelf); W.addBox(-84.8, 0, 17.5, 0.9, 2.6, 5, shelf);
+    for (const x of [-95.2, -84.8]) for (const y of [0.9, 1.7]) for (let k = 0; k < 4; k++) W.addBox(x, y, 15.6 + k * 1.25, 0.5, 0.45, 0.6, L.mat(pick([0xc04030, 0x3a7ad0, 0xe0c040, 0x40a060]), { plain: true }), { collide: false });
+    D.crates(-94.6, 20, 2); D.barrels(-86, 20, 2, 0, false); D.decal('dirt', -90, 18, 4);
+    W.addBox(-93.3, 0, 49, 0.9, 1.8, 1.2, metalC); W.addBox(-93.3, 0, 50.4, 0.9, 1.8, 1.2, metalC);
+    W.addBox(-88, 1.1, 56.75, 3.2, 1.6, 0.1, L.mat(0x2a3a2a, { plain: true }), { collide: false }); L.sign('SHIFT 3: ADIT 2', V3(-88, 2.1, 56.6), '#e8e4d0', 0.5).rotation.y = Math.PI;
+    W.addBox(-91, 1, 55, 0.5, 0.35, 0.35, L.metal([60, 60, 60]), { collide: false }); W.addBox(-90.6, 0, 53.4, 0.6, 0.9, 0.6, shelf);
+    D.decal('dirt', -88, 50, 4);
+    D.area(-104, 22, -74, 46, { dirt: 12, debris: 4, mud: 3 }); D.area(-136, 24, -104, 44, { dirt: 8, oil: 4 });
+    D.barrels(-98, 24.5, 3, 0, null); D.crates(-80, 44, 3); D.crates(-102, 45, 2); D.barrels(-117, 45, 2, 0, false);
+    D.aftermath(-58, 34); D.aftermath(-80, 34); D.aftermath(-95, 30);
+  }
   // the convoy: three trucks on the haul road, facing the old west tunnel
   const trucks = [];
   for (const [x, col] of [[-104, 0x4a6a8a], [-114, 0x8a5a3a], [-124, 0x6a7a4a]]) { const t = buildCar(col); t.scale.set(1.4, 1.6, 2); t.rotation.y = -Math.PI / 2; t.position.set(x, 0, 32); W.root.add(t); trucks.push({ g: t, col: W.addCollider(x - 4.4, 0, 30.4, x + 4.4, 2.6, 33.6) }); }
@@ -408,6 +421,16 @@ function kameQuay() {
   const water = new THREE.Mesh(new THREE.PlaneGeometry(14, 140), new THREE.MeshStandardMaterial({ color: 0x0a1a2a, roughness: 0.1, metalness: 0.6 })); water.rotation.x = -Math.PI / 2; water.position.set(106, 0.02, 20); W.root.add(water);
   W.addBox(99, 0, 20, 0.4, 1.1, 138, L.metal([120, 120, 110])); // railing (river side)
   const bollards = [V3(98, 0, 12), V3(98, 0, 28)]; for (const b of bollards) W.addBox(b.x, 0, b.z, 0.8, 0.9, 0.8, L.mat(0x2a2a2a, { plain: true }));
+  { // dressing: cargo, fish barrels, rope coils, quay edge paint, lamps over the work areas, market litter
+    const D = L.dress;
+    D.area(89, -30, 98.5, 68, { oil: 5, crack: 8, debris: 4, stain: 4 }); D.stripes(98.6, -30, 98.6, 68, 0.4);
+    D.crates(91, 0, 3); D.crates(92, 56, 3); D.crates(90.5, -22, 2); D.barrels(96.5, -6, 3, 0, false); D.barrels(91, 30, 2, 0, false); D.barrels(96.6, 50, 3, 0, false);
+    const rope = new THREE.MeshStandardMaterial({ color: 0xb09a6a, roughness: 1 });
+    for (const [x, z] of [[97.2, 14.5], [97.2, 30.5], [95, -14]]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.14, 5, 12), rope); r.rotation.x = Math.PI / 2; r.position.set(x, 0.14, z); W.root.add(r); }
+    for (const z of [-20, 4, 26, 60]) D.lamp(89.1, 4.6, z, 0xffe0b0, 6, 16);
+    D.lamp(98.6, 2.6, 20, 0xfff0c0, 6, 10); // gangway
+    D.area(46, 30, 82, 50, { debris: 6, stain: 6, crack: 4 });
+  }
   const ferry = new THREE.Group(); W.root.add(ferry);
   const hullM = new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.6 }), hullR = new THREE.MeshStandardMaterial({ color: 0xa02a20, roughness: 0.6 }), deckM = new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 0.9 });
   const hull = new THREE.Mesh(new THREE.BoxGeometry(7, 2.4, 24), hullM); hull.position.set(104, 0.4, 20); ferry.add(hull);
@@ -634,6 +657,14 @@ function layoutM4() {
   const dishM = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, side: THREE.DoubleSide }); const dish = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), dishM); dish.position.set(66, 1.2, 2); dish.rotation.set(1.9, 0, 0.6); W.root.add(dish); W.addCollider(63, 0, -1, 69, 2.6, 5);
   for (const [x, z, a] of [[62, -18, 'z'], [80, 0, 'x'], [82, -18, 'z']]) L.blockade(x, z, 5, a, 2, 'sandbag');
   W.fires.push({ p: V3(78, 1, -2), s: 1.2, t: 0, smokeOnly: true });
+  { // dressing: shell craters, ammo crates by the mortars, a burnt-out jeep, wire and tank traps on the approach
+    const D = L.dress;
+    D.area(56, -26, 88, 6, { scorch: 10, sand: 6, debris: 8 }); for (const [x, z] of [[68, -17], [77, -6], [64, -5], [80, -14]]) D.rubble(x, z);
+    D.crates(78.5, -19.5, 3); D.crates(67.5, -1, 2); D.barrels(83.5, -12, 3, 0, null); D.barrels(61, -9, 2, 0, true);
+    const jeep = buildCar(0x6a6a40, true); jeep.rotation.y = 0.7; jeep.position.set(52, 0, -18); W.root.add(jeep); W.addCollider(49.8, 0, -20.2, 54.2, 1.6, -15.8); D.fire(52, 1.2, -18, 0.9, true);
+    for (const [x, z] of [[50, -6], [50, 2], [53, 8]]) tankTrap(x, z); barbedWire(54, -30, 54, -22);
+    D.aftermath(66, -14); D.aftermath(76, 0);
+  }
   L.sign('RR RADAR OUTPOST 3 — ABANDONED', V3(56.6, 2.6, -10), '#ffd040', 0.7).rotation.y = -Math.PI / 2;
   sandFloor(W.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
   duneField(0, 0, 46, 108, 28, [[72, -10, 24], [44, -4, 10], [0, 0, 38], [0, 50, 24], [0, -46, 9], [46, 0, 9], [-46, 0, 9], [-60, 20, 10], [-50, -40, 10], [-70, -30, 9], [-68, -46, 12], [-80, -70, 10], [-42, -22, 8], [-60, -58, 8]], 404);

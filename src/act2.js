@@ -88,7 +88,14 @@ function layoutM6() {
   W.addBox(65, 6, -25, 0.7, 20, 0.7, L.metal([170, 50, 40])); for (let k = 0; k < 4; k++) W.addBox(65, 9 + k * 4.5, -25, 2.4 - k * 0.4, 0.2, 0.2, L.metal([200, 200, 200]), { collide: false });
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2010 })); beacon.position.set(65, 26.4, -25); W.root.add(beacon);
   W.addBox(60, 6, -19, 2, 1.2, 1, L.metal([80, 90, 120])); // uplink console
-  for (const [x, z, a] of [[58, -26, 'x'], [66, -18, 'z']]) L.blockade(x, z, 3.5, a, 2, 'sandbag');
+  { // roof: AC units, a vent stack and sandbag lips to fight from during the broadcast
+    const D = L.dress, acM = L.metal([170, 170, 165]), bag = L.mat(0x9a8a60);
+    for (const [x, z] of [[58.6, -25.6], [65.6, -18.4]]) { W.addBox(x, 6, z, 2.2, 1.3, 1.6, acM); D.pipe(V3(x, 7.35, z), V3(x, 7.35, z - 1.8 * Math.sign(z + 22)), 0.12); }
+    W.addBox(62.5, 6, -26.6, 1.2, 1.8, 1.2, L.metal([90, 90, 100]));
+    W.addBox(63.5, 6, -16.9, 3.6, 0.9, 0.7, bag); W.addBox(67.2, 6, -22.5, 0.7, 0.9, 3.4, bag); W.addBox(60.2, 6, -27.2, 3, 0.9, 0.7, bag);
+    D.area(56.6, -27.4, 67.4, -16.6, { y: 6, debris: 4, stain: 3, grate: 2 }); D.cable(60, -18.4, 65, -24.4, 6);
+    D.lamp(56.5, 7.6, -16.5, 0xffe0b0, 5, 12);
+  }
   L.sign('ECB — EAST CITY BROADCASTING', V3(55.9, 4, -22), '#40c0ff', 0.9).rotation.y = -Math.PI / 2;
   L.pickups([['ammo', 62, 7, -21], ['health', 62, 7, -23], ['ammo', 80, 1, 4]]);
   // the tower yard is walled: one shuttered gate on Ninth (Dot hacks it), a guard hut inside, a catwalk over the gate

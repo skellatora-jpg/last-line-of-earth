@@ -86,6 +86,20 @@ function layoutM9() {
   // south yard: crates and a patrol lane between the facility wall and the fence
   for (const [x, z] of [[50, 92], [36, 98], [20, 90], [-14, 96], [-30, 90], [8, 102]]) W.addBox(x, 0, z, 2.6, 2.4, 2.6, L.mat(0x6a5a3a));
   for (const [x, z] of [[40, 86], [0, 96], [70, 60]]) light(x, 4, z, 0xffd8a0, 4, 16);
+  { // dressing: container stacks and crates to hide behind (dark gaps between the lamps), oil and dirt, parking bays
+    const D = L.dress;
+    const cont = (x, z, alongZ, tint, two) => { const w = alongZ ? 2.6 : 6.2, d = alongZ ? 6.2 : 2.6; W.addBox(x, 0, z, w, 2.6, d, L.metal(tint)); if (two) W.addBox(x, 2.6, z, w, 2.6, d, L.metal(two)); };
+    cont(70, -82, 1, [150, 60, 40], [60, 90, 130]); cont(102, -66, 0, [60, 90, 130]); cont(68, -52, 1, [90, 110, 60], [150, 120, 40]); cont(100, -28, 0, [150, 120, 40], [150, 60, 40]); cont(74, -22, 0, [70, 70, 80]);
+    D.crates(90, -72, 3); D.crates(78, -62, 2); D.barrels(105, -46, 3, 0, false); D.barrels(65, -34, 2, 0, null); D.crates(106, -88, 3);
+    D.area(61, -108, 108, -12, { dirt: 10, oil: 4, crack: 6, debris: 4 });
+    D.lamp(60.9, 5, -70, 0xffd8a0, 5, 14); D.lamp(60.9, 5, -36, 0xffd8a0, 5, 14);
+    // motor pool: parking bays, oil under the tanks, barrels and tool crates
+    for (let z = -2; z <= 26; z += 7) D.line(62, z, 90, z, 0.16);
+    D.area(61, -8, 108, 30, { oil: 12, crack: 6, debris: 4, grate: 3 }); D.barrels(90, 27, 3, 0, false); D.crates(64, 28.5, 3); D.crates(106, 4, 2);
+    // south yard: dock stripes, dirt and litter
+    D.stripes(-4, 81.2, 4, 81.2, 0.5); D.line(-2, 82, -2, 92, 0.16); D.line(2, 82, 2, 92, 0.16);
+    D.area(-58, 82, 58, 108, { dirt: 6, oil: 5, crack: 6, debris: 5 }); D.barrels(-44, 104, 3, 0, false); D.crates(28, 106, 2);
+  }
   return { labDoor, alarm, dockDoor, spot, cone, cut };
 }
 export const M9 = { id: 'm9', act: 3, title: 'Ghost Protocol', loc: 'Red Ribbon Base Scarlet', brief: 'Infiltrate Base Scarlet. Three power junctions feed the Project LAST LINE lab; the lab itself needs a security keycard. Stay quiet: every alarm floods the halls.',
@@ -375,6 +389,18 @@ function layoutM11() {
   W.addBox(96, 0, -80, 1.2, 1.4, 1.2, L.metal([200, 60, 40])); // launch console
   light(98, 10, -88, 0xffffff, 8, 24);
   L.sign('LIFEBOAT 7', V3(92.4, 6, -88), '#ffffff', 0.8).rotation.y = Math.PI / 2;
+  { // dressing: conduits, lane paint, consoles, cover in the bay, fires and torn plating from the battle
+    const D = L.dress;
+    D.pipes(52, -103.4, 102, -103.4, 4.5, 3); D.pipes(52, -30.6, 102, -30.6, 4.5, 3); D.pipes(103.4, -102, 103.4, -32, 8.5, 2); D.pipes(50.6, -102, 50.6, -72, 9, 2);
+    D.stripes(60, -59.5, 96, -59.5, 0.6); D.stripes(60, -48.5, 96, -48.5, 0.6);
+    for (const z of [-84.2, -71.8, -59.8, -35.8]) D.stripes(58, z, 98, z, 0.3);
+    D.console(52.2, -86, Math.PI / 2, 0xc080ff); D.console(52.2, -46, Math.PI / 2, 0xff4060); D.console(52.2, -38, Math.PI / 2, 0x40ff90);
+    D.crates(101.5, -77, 3); D.crates(94.5, -101.5, 2); D.barrels(102.4, -101.5, 2, 0, false); D.crates(56, -32.5, 3, 0, 0);
+    D.fire(56, 0, -97, 1.2); D.fire(90, 0, -33.5, 1); D.fire(66, 0, -78, 0.7);
+    D.sparks(103.4, 6, -50); D.sparks(80, 12.5, -78); D.sparks(50.6, 5, -96, 0xc080ff);
+    D.area(51, -103, 103, -31, { crack: 16, scorch: 8, oil: 6, grate: 12, debris: 8 }); for (const [x, z] of [[54, -60], [70, -101], [100, -40]]) D.rubble(x, z);
+    D.cable(52.4, -88, 56, -100); D.cable(52.4, -44, 60, -34);
+  }
   L.pickups([['ammo', 54, 1, -40], ['health', 54, 1, -92], ['ammo', 80, 1, -78], ['bigArmor', 88, 4.3, -54]]);
   return { d1, d2, lift, engDoor, boat, dropBarrier() { W.root.remove(barrier); const i = W.colliders.indexOf(barCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; } };
 }

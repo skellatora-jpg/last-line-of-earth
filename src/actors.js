@@ -56,6 +56,14 @@ export class Actor {
     return p.y > this.pos.y - r && p.y < this.pos.y + this.height + r;
   }
   knock(v) { if (this.T.ai === 'heavy') v.multiplyScalar(0.3); this.knockV.add(v); }
+  // set alight: keeps taking fire damage for a few seconds (flamethrower)
+  ignite(dps, secs, src) { this.burnT = Math.max(this.burnT || 0, secs); this.burnDps = dps; this.burnSrc = src; }
+  burnTick(dt) {
+    this.burnT -= dt; this.burnAcc = (this.burnAcc || 0) + dt; const c = this.center(), r = this.radius;
+    if (Math.random() < dt * 34) FX.add.emit(c.x + rand(-r, r), this.pos.y + rand(0.15, 0.95) * this.height, c.z + rand(-r, r), rand(-0.5, 0.5), rand(1.6, 3.2), rand(-0.5, 0.5), rand(0.3, 0.5), 0.55, 0.05, 1, rand(0.45, 0.8), 0.1, 1, -2, 1);
+    if (Math.random() < dt * 5) FX.puff(c.clone().setY(this.pos.y + this.height), 1, [0.18, 0.17, 0.16], 0.9);
+    if (this.burnAcc >= 0.25) { this.burnAcc = 0; this.damage(this.burnDps * 0.25, c, null, this.burnSrc, 'fire'); }
+  }
   damage(dmg, point, dir, src, kind = 'bullet', head = false) {
     if (this.dead) return;
     if (this.invuln) { this.body.flash(0.03); return; }
@@ -129,7 +137,7 @@ export class Actor {
       const dest = V3(x, gy, z); const c = dest.clone(); c.y += this.height * 0.6;
       if (W.pointInSolid(V3(x, gy + 0.9, z)) || W.pointInSolid(V3(x, gy + 1.7, z))) continue;
       if (!W.lineOfSight(this.center(), c) || !W.lineOfSight(c, tp)) continue; // never through walls, always facing the fight
-      this.afterimage(); FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25); FX.zip(this.center(), this.height * 1.6); SFX.play('teleport', this.pos, 0.5);
+      this.afterimage(); FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25); FX.zip(this.center(), this.height * 1.6); SFX.play('vanish', this.pos, 0.6);
       this.pos.copy(dest); this.vel.set(0, 0, 0); FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2); FX.zip(this.center(), this.height * 1.6);
       if (this.fly) this.pos.y = Math.max(this.pos.y, gy + 2);
       return true;
@@ -152,6 +160,7 @@ export class Actor {
     if (this.removed) return;
     const W = G.world;
     if (this.dead) { this.updateDeath(dt); return; }
+    if (this.burnT > 0) { this.burnTick(dt); if (this.dead) return; }
     this.animT += dt; this.thinkT -= dt; this.painT -= dt;
     if (this.stagger) { this.staggerT -= dt; if (this.staggerT <= 0) this.stagger = false; this.body.tint.setRGB(1.6 + Math.sin(G.time * 20) * 0.4, 0.9, 0.4); } else if (!this.hero) this.body.tint.setRGB(1, 1, 1);
     if (this.thinkT <= 0) {

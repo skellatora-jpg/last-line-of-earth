@@ -357,6 +357,7 @@ export class World {
       const F = [{ p: c.clone().add(V3(-40, rand(-8, 8), rand(-10, 10))), v: V3(), col: ca, hidden: 0 }, { p: c.clone().add(V3(40, rand(-8, 8), rand(-10, 10))), v: V3(), col: cb, hidden: 0 }];
       const dist = () => { const d = c.distanceTo(G.camera.position); return d; };
       const boom = (v) => { const d = dist(); SFX.play('distantBoom', null, Math.min(1, v * 220 / Math.max(120, d))); };
+      const far = (n, v) => SFX.play(n, null, Math.min(1, v * 200 / Math.max(120, dist())));
       const last = F.map(f => f.p.clone());
       const draw = () => { // aura + white core + a trail that stays continuous at high speed
         F.forEach((f, i) => {
@@ -374,7 +375,7 @@ export class World {
         const ax = V3(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize(), u = V3(0, 1, 0).cross(ax).normalize(), w = ax.clone().cross(u);
         for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2; const d = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w, Math.sin(t)).multiplyScalar(95 * big); E(m.x, m.y, m.z, d.x, d.y, d.z, 0.42, 3, 0.5, 1, 0.95, 0.8, 1, 0, 3); }
         for (let i = 0; i < 26; i++) E(m.x, m.y, m.z, rand(-60, 60), rand(-60, 60), rand(-60, 60), rand(0.25, 0.6), 2.2, 0.2, 1, rand(0.8, 1), 0.6, 1, 0, 2);
-        boom(0.55 * big);
+        boom(0.55 * big); far('clash', 0.6 * big);
       };
       const bolt = (from, to, col) => Tasks.run((function* () {
         const a = from.clone(), b = to.clone().add(V3(rand(-4, 4), rand(-4, 4), rand(-4, 4))), dur = rand(0.35, 0.6); let t = 0, prev = a.clone();
@@ -388,7 +389,7 @@ export class World {
         if (mode === 'rush') { // both charge in and SLAM together, grind, then knock apart
           const m = F[0].p.clone().lerp(F[1].p, 0.5).add(V3(rand(-6, 6), rand(-4, 4), rand(-6, 6)));
           let t = 0; while (t < 1.4 && F[0].p.distanceTo(F[1].p) > 3) { t += G.dt; for (const f of F) { const d = m.clone().sub(f.p); f.p.addScaledVector(d.normalize(), Math.min(d.length(), (60 + t * 180) * G.dt)); } draw(); yield null; }
-          clash(m, 1.1); const ax = F[1].p.clone().sub(F[0].p).normalize(); const lock = rand(0.3, 0.8); t = 0;
+          clash(m, 1.1); far('flurry', 0.7); const ax = F[1].p.clone().sub(F[0].p).normalize(); const lock = rand(0.3, 0.8); t = 0;
           while (t < lock) { t += G.dt; const j = V3(rand(-0.6, 0.6), rand(-0.6, 0.6), rand(-0.6, 0.6)); F[0].p.copy(m).addScaledVector(ax, -1.6).add(j); F[1].p.copy(m).addScaledVector(ax, 1.6).sub(j); for (let i = 0; i < 5; i++) E(m.x, m.y, m.z, rand(-40, 40), rand(-40, 40), rand(-40, 40), 0.3, 1.8, 0.2, 1, 0.95, 0.7, 1, 0, 2); E(m.x, m.y, m.z, 0, 0, 0, 0.06, 8 + Math.random() * 6, 8, 1, 1, 0.9, 1); if (Math.random() < 0.12) clash(m, 0.45); draw(); yield null; }
           clash(m, 0.8); F[0].v.copy(ax).multiplyScalar(-rand(70, 110)).add(V3(rand(-20, 20), rand(-15, 25), rand(-20, 20))); F[1].v.copy(ax).multiplyScalar(rand(70, 110)).add(V3(rand(-20, 20), rand(-15, 25), rand(-20, 20)));
           t = 0; while (t < 0.6) { t += G.dt; for (const f of F) { f.p.addScaledVector(f.v, G.dt); f.v.multiplyScalar(Math.pow(0.04, G.dt)); } draw(); yield null; }
@@ -399,7 +400,7 @@ export class World {
           while (t < dur) { t += G.dt; for (const [i, f] of F.entries()) { f.p.addScaledVector(side, Math.sin(G.time * 5 + i * 2) * 28 * G.dt).add(V3(0, Math.cos(G.time * 4 + i) * 10 * G.dt, 0)); cd[i] -= G.dt; if (cd[i] <= 0) { cd[i] = rand(0.1, 0.22); const o = F[1 - i]; if (Math.random() < 0.18) { const mid = f.p.clone().lerp(o.p, rand(0.4, 0.6)); bolt(f.p, mid, f.col); bolt(o.p, mid, o.col); Tasks.run((function* () { yield 0.45; clash(mid, 0.4); })()); } else bolt(f.p, o.p, f.col); } } draw(); yield null; }
         } else { // flash step: one vanishes, reappears behind the other and strikes it away
           const [a, b] = Math.random() < 0.5 ? F : [F[1], F[0]];
-          E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1); a.hidden = 1; let t = 0; while (t < 0.25) { t += G.dt; draw(); yield null; }
+          E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1); far('vanish', 0.6); a.hidden = 1; let t = 0; while (t < 0.25) { t += G.dt; draw(); yield null; }
           const dir = b.p.clone().sub(a.p).setY(0).normalize(); a.p.copy(b.p).addScaledVector(dir, 5).add(V3(0, 2, 0)); a.hidden = 0; E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1);
           t = 0; while (t < 0.12) { t += G.dt; draw(); yield null; }
           clash(b.p.clone(), 0.9); b.v.copy(dir).multiplyScalar(-150).add(V3(0, -40, 0));
@@ -411,6 +412,7 @@ export class World {
       }
       if (finale) { const ax = F[1].p.clone().sub(F[0].p).normalize(); const m = F[0].p.clone().lerp(F[1].p, 0.5); world.beamClash(m.clone().addScaledVector(ax, -50), m.clone().addScaledVector(ax, 50), 3.5, ca, cb); return; }
       // part ways: both streak off
+      far('takeoff', 0.7);
       const away = [V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize(), V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize()];
       let t = 0; while (t < 0.8) { t += G.dt; F.forEach((f, i) => f.p.addScaledVector(away[i], 160 * G.dt)); draw(); yield null; }
     })());
@@ -419,8 +421,8 @@ export class World {
     const mid = a.clone().lerp(b, 0.5); const ha = FX.beam(a, mid, 4, new THREE.Color(...ca).getHex(), dur); const hb = FX.beam(b, mid, 4, new THREE.Color(...cb).getHex(), dur);
     if (loud) SFX.play('beam', null, 0.6);
     Tasks.run((function* () {
-      let t = 0; while (t < dur) {
-        t += G.dt; const push = Math.sin(t * 1.3) * 0.15; const m = a.clone().lerp(b, 0.5 + push);
+      let t = 0, st = 0; while (t < dur) {
+        t += G.dt; st -= G.dt; if (st <= 0) { st = 2.4; SFX.play('struggle', null, loud ? 0.8 : 0.3); } const push = Math.sin(t * 1.3) * 0.15; const m = a.clone().lerp(b, 0.5 + push);
         ha.to.copy(m); hb.to.copy(m);
         FX.add.emit(m.x, m.y, m.z, 0, 0, 0, 0.2, 30 + Math.sin(t * 30) * 6, 10, 1, 1, 0.9, 1);
         for (let i = 0; i < 4; i++) FX.add.emit(m.x, m.y, m.z, rand(-40, 40), rand(-40, 40), rand(-40, 40), 0.6, 4, 0, 1, 0.9, 0.7, 1);

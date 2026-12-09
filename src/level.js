@@ -12,6 +12,7 @@ import { pxConcrete, pxTileFloor } from './pixeltex.js';
 import { Tasks } from './core.js';
 import { queueCliff, sandbagWall, rubbleWall } from './terrainkit.js';
 import { Pickups } from './combat.js';
+import { Dress } from './dress.js';
 
 const KEYC = { red: 0xff3030, blue: 0x3a90ff, yellow: 0xffd030 };
 const crackTex = () => canvasTex(128, 128, (x, w, h) => {
@@ -285,7 +286,7 @@ export const Level = {
     const pod = podMesh(podM, winM); pod.position.copy(from); W.root.add(pod);
     const dur = opts.dur || 1.0;
     return Tasks.run((function* () {
-      let t = 0; SFX.play('distantBoom', at, 0.5);
+      let t = 0; SFX.play('distantBoom', at, 0.5); SFX.play('podFall', at, 0.9);
       while (t < dur) { t += G.dt; const k = Math.min(1, t / dur); pod.position.lerpVectors(from, at.clone().setY(1), k * k); for (let i = 0; i < 3; i++) FX.add.emit(pod.position.x, pod.position.y, pod.position.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.5, 2.2, 0.3, 1, 0.5, 0.2, 1); FX.smoke.emit(pod.position.x, pod.position.y, pod.position.z, 0, 0, 0, 2, 1, 3, 0.3, 0.28, 0.26, 0.6); yield null; }
       pod.position.set(at.x, 0.3, at.z); pod.rotation.set(rand(-0.4, 0.4), rand(0, 6), rand(-0.4, 0.4));
       FX.explosion(at.clone().setY(0.8), 4, { color: [1, 0.6, 0.3] }); FX.shockwave && FX.shockwave(at, 8, 0xffaa66, 0.5); G.shake = Math.max(G.shake, 0.4 / Math.max(1, G.camera.position.distanceTo(at) / 15));
@@ -388,6 +389,7 @@ export const Level = {
     const t = canvasTex(256, 64, (x, w, h) => { x.fillStyle = 'rgba(10,10,20,0.85)'; x.fillRect(0, 0, w, h); x.strokeStyle = color; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = color; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(4 * size, 1 * size), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.position.copy(pos); G.world.root.add(m); return m;
   },
+  dress: Dress,
   pickups(list) { for (const [k, x, y, z, data] of list) Pickups.spawn(k, V3(x, y, z), { life: 1e9, vel: V3(), data }); },
   // open water north of shoreZ: piers/boats are safe; falling in = splash, damage, back to the last dry spot
   water(shoreZ, safe = []) {

@@ -145,7 +145,7 @@ export class Boss {
   }
   enterPhase(i) {
     if (i === this.phase) return; this.phase = i; const ph = this.def.phases[i];
-    if (i > 0) { FX.sphereBlast(this.center(), 8, 0xffffff, 0.6); SFX.play('bigExplosion', this.pos, 0.6); creature(this.pos, this.vox, 1.2, 'roar'); shout(this.def.sprite || 'boss', 'laugh', this.pos, 1.3); UI.toast(ph.title || `PHASE ${i + 1}`, '#ff60ff', 1.5); G.shake = 0.6; Progress && G.stats && (G.stats.bossPhases++); }
+    if (i > 0) { FX.sphereBlast(this.center(), 8, 0xffffff, 0.6); SFX.play('bigExplosion', this.pos, 0.6); SFX.play('aura', this.pos, 1); creature(this.pos, this.vox, 1.2, 'roar'); shout(this.def.sprite || 'boss', 'laugh', this.pos, 1.3); UI.toast(ph.title || `PHASE ${i + 1}`, '#ff60ff', 1.5); G.shake = 0.6; Progress && G.stats && (G.stats.bossPhases++); }
     if (ph.enter) ph.enter(this);
     if (this.onPhase) this.onPhase(this, i);
   }
@@ -207,6 +207,7 @@ export class Boss {
       this.sprite.update(this.pos, this.facing, f, dt, 1);
       if (this.flashT > 0) this.sprite.mat.color.setRGB(3, 3, 3);
       if (this.hover || this.pos.y > 1) this.sprite.shadow.position.y = -this.pos.y + 0.05;
+      if (!this.dead && (this.anim === 'power' || this.anim === 'charge')) SFX.play('auraPulse', this.pos, 1);
       if (!this.dead && (this.anim === 'power' || this.anim === 'charge' || this.def.aura)) FX.aura(this.center(), this.def.auraColor || [0.9, 0.3, 1], this.def.scale > 3 ? 3 : 1.2);
     } else {
       this.group.rotation.y = this.facing;

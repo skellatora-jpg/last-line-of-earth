@@ -113,7 +113,7 @@ export const SFX = {
   minigun(p, v = 1) { if (throttle('mg', 38)) return; noise(0.05, 0.5 * v, p, 'bandpass', 2600, 800, 1); osc('square', 150, 60, 0.04, 0.22 * v, p); },
   cannon(p, v = 1) { vib(osc('sawtooth', 320, 80, 0.6, 0.32 * v, p), 12, 40); rumble(0.55, 0.5 * v, p, 2600, 200, 30, 0.5); osc('sine', 1600, 300, 0.25, 0.1 * v, p); },
   rocket(p, v = 1) { noise(0.65, 0.7 * v, p, 'bandpass', 800, 2600, 1.2); osc('sawtooth', 90, 50, 0.3, 0.4 * v, p); noise(0.1, 0.5 * v, p, 'lowpass', 3000, 300, 0.8); },
-  flamer(p, v = 1) { if (throttle('fl', 90)) return; rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02); },
+  flamer(p, v = 1) { if (throttle('fl', 80)) return; rumble(0.26, 0.42 * v, p, 1500, 600, 36, 0.6, 0.02); noise(0.22, 0.2 * v, p, 'bandpass', 2800, 1100, 0.8, 0.02); osc('sine', 70, 55, 0.2, 0.18 * v, p, 0.03); },
   teleport(p, v = 1) { osc('sine', 3200, 900, 0.06, 0.16 * v, p); noise(0.1, 0.4 * v, p, 'highpass', 8000, 3000, 2); noise(0.14, 0.35 * v, p, 'lowpass', 900, 200, 1); later(80, () => osc('sine', 1100, 3400, 0.07, 0.12 * v, p)); },
   reload(p, v = 1) { noise(0.03, 0.3 * v, null, 'highpass', 3000, 2000, 2); osc('square', 420, 380, 0.03, 0.08 * v); later(200, () => { noise(0.04, 0.3 * v, null, 'bandpass', 1800, 1200, 2); osc('square', 600, 520, 0.03, 0.1 * v); }); },
   reloadDone(p, v = 1) { noise(0.04, 0.35 * v, null, 'bandpass', 2400, 1600, 2); osc('square', 900, 800, 0.03, 0.12 * v); },
@@ -147,6 +147,39 @@ export const SFX = {
   uiMove(p, v = 1) { osc('triangle', 700, 700, 0.04, 0.08 * v); },
   uiOk(p, v = 1) { osc('triangle', 880, 1320, 0.09, 0.12 * v); },
   dragonBall(p, v = 1) { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => osc('sine', f, f * 1.01, 0.5, 0.18 * v), i * 120)); },
+  // ---- Dragon Ball signatures (synthesised sound-alikes, no sampled audio) ----
+  // aura ignition: the FWOOSH of a power-up — air blast, a rising shriek, a rolling flame rumble
+  aura(p, v = 1) { noise(0.5, 0.7 * v, p, 'bandpass', 400, 5200, 0.9, 0.02); vib(osc('sawtooth', 180, 1500, 0.55, 0.14 * v, p, 0.04), 34, 60); osc('sine', 60, 30, 0.9, 0.6 * v, p); rumble(1.6, 0.5 * v, p, 2400, 700, 26, 0.7, 0.05); later(120, () => vib(osc('sine', 900, 2600, 0.5, 0.07 * v, p, 0.05), 50, 120)); },
+  // one pulse of a burning aura (called every frame it burns; throttled here)
+  auraPulse(p, v = 1) { if (throttle('aurap', 330)) return; rumble(0.42, 0.22 * v, p, 1600, 900, 30, 0.8, 0.06); vib(osc('sine', 1300, 1700, 0.3, 0.035 * v, p, 0.08), 40, 90); },
+  // flash-step: the sharp double "fwip" of a fighter vanishing
+  vanish(p, v = 1) { if (throttle('van', 60)) return; osc('sine', 4200, 1200, 0.05, 0.16 * v, p); noise(0.06, 0.45 * v, p, 'highpass', 9000, 4000, 2); later(55, () => { osc('sine', 3000, 700, 0.07, 0.14 * v, p); noise(0.1, 0.35 * v, p, 'bandpass', 5000, 1200, 2); }); },
+  // scouter lock-on: fast rising blips ending in a held tone
+  scouter(p, v = 1) { for (let i = 0; i < 9; i++) later(500 + i * 95, () => osc('square', 1500 + i * 130, 1500 + i * 130, 0.045, 0.07 * v)); later(500 + 9 * 95, () => { osc('square', 2900, 2900, 0.32, 0.07 * v); osc('sine', 1450, 1450, 0.32, 0.06 * v); }); },
+  // scouter overload: the reading runs off the scale and the lens pops
+  scouterBreak(p, v = 1) { for (let i = 0; i < 12; i++) later(500 + i * 70, () => osc('square', 1500 + i * 220, 1600 + i * 220, 0.04, 0.07 * v)); later(1380, () => { noise(0.12, 0.6 * v, null, 'highpass', 5000, 1500, 1.5); osc('sawtooth', 2400, 200, 0.2, 0.14 * v); noise(0.5, 0.2 * v, null, 'bandpass', 3000, 6000, 5, 0.05); }); },
+  // ki sense: the glassy sting when a fighter feels a huge power arrive
+  sense(p, v = 1) { osc('sine', 2637, 2637, 0.9, 0.12 * v, null, 0.002); osc('sine', 3951, 3940, 0.7, 0.07 * v, null, 0.002); osc('triangle', 1318, 1318, 0.5, 0.06 * v); noise(0.05, 0.2 * v, null, 'highpass', 9000, 7000, 3); },
+  // punch flurry: a burst of fast thwacks
+  flurry(p, v = 1) { if (throttle('flur', 300)) return; for (let i = 0; i < 7; i++) later(i * 62 + Math.random() * 14, () => { noise(0.05, (0.5 + Math.random() * 0.3) * v, p, 'lowpass', 3800, 300, 1); osc('sine', 150 + Math.random() * 60, 60, 0.06, 0.4 * v, p); }); },
+  // heavy anime hit: whip crack and a deep thump (the blow that sends someone through a cliff)
+  smash(p, v = 1) { noise(0.04, 0.8 * v, p, 'highpass', 6000, 2000, 1); osc('sine', 140, 38, 0.3, 0.9 * v, p); noise(0.22, 0.7 * v, p, 'lowpass', 2600, 150, 0.8); later(60, () => rumble(0.5, 0.3 * v, p, 900, 200, 24, 0.6)); },
+  // mid-air clash shockwave: hollow boom with an airy ring
+  clash(p, v = 1) { osc('sine', 110, 34, 0.7, 0.8 * v, p); noise(0.5, 0.5 * v, p, 'bandpass', 700, 180, 0.7, 0.005); later(40, () => noise(0.8, 0.22 * v, p, 'bandpass', 2600, 5200, 4, 0.05)); },
+  // beam struggle: wavering, crackling energy while two beams grind against each other
+  struggle(p, v = 1) { vib(osc('sawtooth', 160, 230, 2.6, 0.14 * v, p, 0.2), 9, 40); rumble(2.6, 0.5 * v, p, 2200, 1400, 34, 0.9, 0.2); for (let i = 0; i < 10; i++) later(200 + i * 230 + Math.random() * 120, () => noise(0.06, 0.3 * v, p, 'highpass', 5000, 9000, 3)); },
+  // wave-attack gather: five swelling pulses, each a step higher, tremolo speeding up
+  kameCharge(p, v = 1) { [0, 1, 2, 3, 4].forEach(i => later(i * 230, () => { const f = 220 * Math.pow(1.19, i); vib(osc('sawtooth', f, f * 1.12, 0.3, 0.1 * v, p, 0.06), 10 + i * 6, 14); osc('sine', f * 2, f * 2.3, 0.28, 0.07 * v, p, 0.05); })); rumble(1.3, 0.3 * v, p, 500, 2600, 22, 0.6, 0.3); vib(osc('sine', 600, 2400, 1.25, 0.05 * v, p, 0.4), 30, 80); },
+  // senzu bean: crunch, crunch, then a healing shimmer
+  senzu(p, v = 1) { noise(0.05, 0.5 * v, null, 'bandpass', 2200, 900, 3); later(110, () => noise(0.06, 0.45 * v, null, 'bandpass', 1800, 700, 3)); [784, 988, 1175, 1568, 1976].forEach((f, i) => later(260 + i * 70, () => osc('sine', f, f * 1.005, 0.4, 0.14 * v))); later(260, () => vib(osc('sine', 300, 900, 0.6, 0.08 * v, null, 0.1), 16, 30)); },
+  // dragon radar: the two-tone sonar ping
+  radarPing(p, v = 1) { osc('sine', 1760, 1760, 0.09, 0.14 * v); later(120, () => osc('sine', 2349, 2349, 0.35, 0.12 * v, null, 0.003)); },
+  // capsule: click, a "poof" of smoke, and the thing is there
+  capsule(p, v = 1) { osc('square', 1800, 1200, 0.03, 0.12 * v, p); later(90, () => { noise(0.35, 0.7 * v, p, 'lowpass', 1800, 200, 0.7, 0.01); osc('sine', 200, 70, 0.2, 0.4 * v, p); }); later(330, () => osc('triangle', 1320, 1760, 0.14, 0.1 * v, p)); },
+  // attack pod falling from orbit: a descending whistle
+  podFall(p, v = 1) { if (throttle('podf', 180)) return; vib(osc('sine', 2400, 500, 1.0, 0.1 * v, p, 0.15), 14, 40); noise(1.0, 0.3 * v, p, 'bandpass', 3000, 600, 2, 0.3); },
+  // flight burst: the whoosh of a fighter kicking off into the air
+  takeoff(p, v = 1) { noise(0.5, 0.6 * v, p, 'bandpass', 300, 3600, 1.4, 0.02); osc('sine', 90, 45, 0.3, 0.5 * v, p); vib(osc('sine', 500, 1500, 0.4, 0.06 * v, p, 0.05), 30, 60); },
   saiyanArrive(p, v = 1) { noise(2.5, 0.9 * v, null, 'lowpass', 300, 3000, 1, 1.5); setTimeout(() => SFX.bigExplosion(null, 0.9), 2400); },
   roarGiant(p, v = 1) { creature(p, 'giant', v); },
 };

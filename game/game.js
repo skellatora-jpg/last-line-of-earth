@@ -913,7 +913,7 @@
     function createBuffer(attribute, bufferType) {
       const array = attribute.array;
       const usage = attribute.usage;
-      const size = array.byteLength;
+      const size2 = array.byteLength;
       const buffer = gl.createBuffer();
       gl.bindBuffer(bufferType, buffer);
       gl.bufferData(bufferType, array, usage);
@@ -947,7 +947,7 @@
         type,
         bytesPerElement: array.BYTES_PER_ELEMENT,
         version: attribute.version,
-        size
+        size: size2
       };
     }
     function updateBuffer(buffer, attribute, bufferType) {
@@ -1342,11 +1342,11 @@
         }
       }
     }
-    function vertexAttribPointer(index, size, type, normalized, stride, offset, integer) {
+    function vertexAttribPointer(index, size2, type, normalized, stride, offset, integer) {
       if (integer === true) {
-        gl.vertexAttribIPointer(index, size, type, stride, offset);
+        gl.vertexAttribIPointer(index, size2, type, stride, offset);
       } else {
-        gl.vertexAttribPointer(index, size, type, normalized, stride, offset);
+        gl.vertexAttribPointer(index, size2, type, normalized, stride, offset);
       }
     }
     function setupVertexAttributes(object, material, program, geometry) {
@@ -1364,7 +1364,7 @@
           }
           if (geometryAttribute !== void 0) {
             const normalized = geometryAttribute.normalized;
-            const size = geometryAttribute.itemSize;
+            const size2 = geometryAttribute.itemSize;
             const attribute = attributes.get(geometryAttribute);
             if (attribute === void 0) continue;
             const buffer = attribute.buffer;
@@ -1391,11 +1391,11 @@
               for (let i = 0; i < programAttribute.locationSize; i++) {
                 vertexAttribPointer(
                   programAttribute.location + i,
-                  size / programAttribute.locationSize,
+                  size2 / programAttribute.locationSize,
                   type,
                   normalized,
                   stride * bytesPerElement,
-                  (offset + size / programAttribute.locationSize * i) * bytesPerElement,
+                  (offset + size2 / programAttribute.locationSize * i) * bytesPerElement,
                   integer
                 );
               }
@@ -1416,11 +1416,11 @@
               for (let i = 0; i < programAttribute.locationSize; i++) {
                 vertexAttribPointer(
                   programAttribute.location + i,
-                  size / programAttribute.locationSize,
+                  size2 / programAttribute.locationSize,
                   type,
                   normalized,
-                  size * bytesPerElement,
-                  size / programAttribute.locationSize * i * bytesPerElement,
+                  size2 * bytesPerElement,
+                  size2 / programAttribute.locationSize * i * bytesPerElement,
                   integer
                 );
               }
@@ -7491,10 +7491,10 @@
       const bindingPointIndex = allocateBindingPointIndex();
       uniformsGroup.__bindingPointIndex = bindingPointIndex;
       const buffer = gl.createBuffer();
-      const size = uniformsGroup.__size;
+      const size2 = uniformsGroup.__size;
       const usage = uniformsGroup.usage;
       gl.bindBuffer(gl.UNIFORM_BUFFER, buffer);
-      gl.bufferData(gl.UNIFORM_BUFFER, size, usage);
+      gl.bufferData(gl.UNIFORM_BUFFER, size2, usage);
       gl.bindBuffer(gl.UNIFORM_BUFFER, null);
       gl.bindBufferBase(gl.UNIFORM_BUFFER, bindingPointIndex, buffer);
       return buffer;
@@ -11101,8 +11101,8 @@
           }
           return this;
         }
-        setFromCenterAndSize(center, size) {
-          const halfSize = _vector$b.copy(size).multiplyScalar(0.5);
+        setFromCenterAndSize(center, size2) {
+          const halfSize = _vector$b.copy(size2).multiplyScalar(0.5);
           this.min.copy(center).sub(halfSize);
           this.max.copy(center).add(halfSize);
           return this;
@@ -13704,15 +13704,15 @@
             }
           } else if (m = /^\#([A-Fa-f\d]+)$/.exec(style)) {
             const hex = m[1];
-            const size = hex.length;
-            if (size === 3) {
+            const size2 = hex.length;
+            if (size2 === 3) {
               return this.setRGB(
                 parseInt(hex.charAt(0), 16) / 15,
                 parseInt(hex.charAt(1), 16) / 15,
                 parseInt(hex.charAt(2), 16) / 15,
                 colorSpace
               );
-            } else if (size === 6) {
+            } else if (size2 === 6) {
               return this.setHex(parseInt(hex, 16), colorSpace);
             } else {
               console.warn("THREE.Color: Invalid hex color " + style);
@@ -15908,10 +15908,10 @@
         }
       };
       WebGLCubeRenderTarget = class extends WebGLRenderTarget {
-        constructor(size = 1, options = {}) {
-          super(size, size, options);
+        constructor(size2 = 1, options = {}) {
+          super(size2, size2, options);
           this.isWebGLCubeRenderTarget = true;
-          const image = { width: size, height: size, depth: 1 };
+          const image = { width: size2, height: size2, depth: 1 };
           const images = [image, image, image, image, image, image];
           this.texture = new CubeTexture(images, options.mapping, options.wrapS, options.wrapT, options.magFilter, options.minFilter, options.format, options.type, options.anisotropy, options.colorSpace);
           this.texture.isRenderTargetTexture = true;
@@ -17285,8 +17285,8 @@
               cubeCamera.up.set(0, upSign[i], 0);
               cubeCamera.lookAt(0, 0, forwardSign[i]);
             }
-            const size = this._cubeSize;
-            _setViewport(cubeUVRenderTarget, col * size, i > 2 ? size : 0, size, size);
+            const size2 = this._cubeSize;
+            _setViewport(cubeUVRenderTarget, col * size2, i > 2 ? size2 : 0, size2, size2);
             renderer.setRenderTarget(cubeUVRenderTarget);
             if (useSolidColor) {
               renderer.render(backgroundBox, cubeCamera);
@@ -17316,8 +17316,8 @@
           const mesh = new Mesh(this._lodPlanes[0], material);
           const uniforms = material.uniforms;
           uniforms["envMap"].value = texture;
-          const size = this._cubeSize;
-          _setViewport(cubeUVRenderTarget, 0, 0, 3 * size, 2 * size);
+          const size2 = this._cubeSize;
+          _setViewport(cubeUVRenderTarget, 0, 0, 3 * size2, 2 * size2);
           renderer.setRenderTarget(cubeUVRenderTarget);
           renderer.render(mesh, _flatCamera);
         }
@@ -20692,12 +20692,12 @@ void main() {
           return new _Skeleton(this.bones, this.boneInverses);
         }
         computeBoneTexture() {
-          let size = Math.sqrt(this.bones.length * 4);
-          size = Math.ceil(size / 4) * 4;
-          size = Math.max(size, 4);
-          const boneMatrices = new Float32Array(size * size * 4);
+          let size2 = Math.sqrt(this.bones.length * 4);
+          size2 = Math.ceil(size2 / 4) * 4;
+          size2 = Math.max(size2, 4);
+          const boneMatrices = new Float32Array(size2 * size2 * 4);
           boneMatrices.set(this.boneMatrices);
-          const boneTexture = new DataTexture(boneMatrices, size, size, RGBAFormat, FloatType);
+          const boneTexture = new DataTexture(boneMatrices, size2, size2, RGBAFormat, FloatType);
           boneTexture.needsUpdate = true;
           this.boneMatrices = boneMatrices;
           this.boneTexture = boneTexture;
@@ -20918,17 +20918,17 @@ void main() {
           this.list = [];
         }
         push(start, count, z, index) {
-          const pool = this.pool;
+          const pool2 = this.pool;
           const list = this.list;
-          if (this.index >= pool.length) {
-            pool.push({
+          if (this.index >= pool2.length) {
+            pool2.push({
               start: -1,
               count: -1,
               z: -1,
               index: -1
             });
           }
-          const item = pool[this.index];
+          const item = pool2[this.index];
           list.push(item);
           this.index++;
           item.start = start;
@@ -20996,25 +20996,25 @@ void main() {
           this._initIndirectTexture();
         }
         _initMatricesTexture() {
-          let size = Math.sqrt(this._maxInstanceCount * 4);
-          size = Math.ceil(size / 4) * 4;
-          size = Math.max(size, 4);
-          const matricesArray = new Float32Array(size * size * 4);
-          const matricesTexture = new DataTexture(matricesArray, size, size, RGBAFormat, FloatType);
+          let size2 = Math.sqrt(this._maxInstanceCount * 4);
+          size2 = Math.ceil(size2 / 4) * 4;
+          size2 = Math.max(size2, 4);
+          const matricesArray = new Float32Array(size2 * size2 * 4);
+          const matricesTexture = new DataTexture(matricesArray, size2, size2, RGBAFormat, FloatType);
           this._matricesTexture = matricesTexture;
         }
         _initIndirectTexture() {
-          let size = Math.sqrt(this._maxInstanceCount);
-          size = Math.ceil(size);
-          const indirectArray = new Uint32Array(size * size);
-          const indirectTexture = new DataTexture(indirectArray, size, size, RedIntegerFormat, UnsignedIntType);
+          let size2 = Math.sqrt(this._maxInstanceCount);
+          size2 = Math.ceil(size2);
+          const indirectArray = new Uint32Array(size2 * size2);
+          const indirectTexture = new DataTexture(indirectArray, size2, size2, RedIntegerFormat, UnsignedIntType);
           this._indirectTexture = indirectTexture;
         }
         _initColorsTexture() {
-          let size = Math.sqrt(this._maxInstanceCount);
-          size = Math.ceil(size);
-          const colorsArray = new Float32Array(size * size * 4).fill(1);
-          const colorsTexture = new DataTexture(colorsArray, size, size, RGBAFormat, FloatType);
+          let size2 = Math.sqrt(this._maxInstanceCount);
+          size2 = Math.ceil(size2);
+          const colorsArray = new Float32Array(size2 * size2 * 4).fill(1);
+          const colorsTexture = new DataTexture(colorsArray, size2, size2, RGBAFormat, FloatType);
           colorsTexture.colorSpace = ColorManagement.workingColorSpace;
           this._colorsTexture = colorsTexture;
         }
@@ -23885,9 +23885,9 @@ void main() {
               const ahole = holes[h];
               vertices = vertices.concat(ahole);
             }
-            function scalePt2(pt, vec, size) {
+            function scalePt2(pt, vec, size2) {
               if (!vec) console.error("THREE.ExtrudeGeometry: vec does not exist");
-              return pt.clone().addScaledVector(vec, size);
+              return pt.clone().addScaledVector(vec, size2);
             }
             const vlen = vertices.length, flen = faces.length;
             function getBevelVec(inPt, inPrev, inNext) {
@@ -29024,11 +29024,11 @@ void main() {
           this.getValue = this._getValue_unbound;
           this.setValue = this._setValue_unbound;
         }
-        static create(root, path, parsedPath) {
-          if (!(root && root.isAnimationObjectGroup)) {
-            return new _PropertyBinding(root, path, parsedPath);
+        static create(root2, path, parsedPath) {
+          if (!(root2 && root2.isAnimationObjectGroup)) {
+            return new _PropertyBinding(root2, path, parsedPath);
           } else {
-            return new _PropertyBinding.Composite(root, path, parsedPath);
+            return new _PropertyBinding.Composite(root2, path, parsedPath);
           }
         }
         /**
@@ -29068,17 +29068,17 @@ void main() {
           }
           return results;
         }
-        static findNode(root, nodeName) {
-          if (nodeName === void 0 || nodeName === "" || nodeName === "." || nodeName === -1 || nodeName === root.name || nodeName === root.uuid) {
-            return root;
+        static findNode(root2, nodeName) {
+          if (nodeName === void 0 || nodeName === "" || nodeName === "." || nodeName === -1 || nodeName === root2.name || nodeName === root2.uuid) {
+            return root2;
           }
-          if (root.skeleton) {
-            const bone = root.skeleton.getBoneByName(nodeName);
+          if (root2.skeleton) {
+            const bone = root2.skeleton.getBoneByName(nodeName);
             if (bone !== void 0) {
               return bone;
             }
           }
-          if (root.children) {
+          if (root2.children) {
             const searchNodeSubtree = function(children) {
               for (let i = 0; i < children.length; i++) {
                 const childNode = children[i];
@@ -29090,7 +29090,7 @@ void main() {
               }
               return null;
             };
-            const subTreeNode = searchNodeSubtree(root.children);
+            const subTreeNode = searchNodeSubtree(root2.children);
             if (subTreeNode) {
               return subTreeNode;
             }
@@ -29797,8 +29797,8 @@ void main() {
               const loopDelta = Math.floor(time / duration);
               time -= duration * loopDelta;
               loopCount += Math.abs(loopDelta);
-              const pending = this.repetitions - loopCount;
-              if (pending <= 0) {
+              const pending2 = this.repetitions - loopCount;
+              if (pending2 <= 0) {
                 if (this.clampWhenFinished) this.paused = true;
                 else this.enabled = false;
                 time = deltaTime > 0 ? duration : 0;
@@ -29809,7 +29809,7 @@ void main() {
                   direction: deltaTime > 0 ? 1 : -1
                 });
               } else {
-                if (pending === 1) {
+                if (pending2 === 1) {
                   const atStart = deltaTime < 0;
                   this._setEndings(atStart, !atStart, pingPong);
                 } else {
@@ -29867,16 +29867,16 @@ void main() {
       };
       _controlInterpolantsResultBuffer = new Float32Array(1);
       AnimationMixer = class extends EventDispatcher {
-        constructor(root) {
+        constructor(root2) {
           super();
-          this._root = root;
+          this._root = root2;
           this._initMemoryManager();
           this._accuIndex = 0;
           this.time = 0;
           this.timeScale = 1;
         }
         _bindAction(action, prototypeAction) {
-          const root = action._localRoot || this._root, tracks = action._clip.tracks, nTracks = tracks.length, bindings = action._propertyBindings, interpolants = action._interpolants, rootUuid = root.uuid, bindingsByRoot = this._bindingsByRootAndName;
+          const root2 = action._localRoot || this._root, tracks = action._clip.tracks, nTracks = tracks.length, bindings = action._propertyBindings, interpolants = action._interpolants, rootUuid = root2.uuid, bindingsByRoot = this._bindingsByRootAndName;
           let bindingsByName = bindingsByRoot[rootUuid];
           if (bindingsByName === void 0) {
             bindingsByName = {};
@@ -29899,7 +29899,7 @@ void main() {
               }
               const path = prototypeAction && prototypeAction._propertyBindings[i].binding.parsedPath;
               binding = new PropertyMixer(
-                PropertyBinding.create(root, trackName, path),
+                PropertyBinding.create(root2, trackName, path),
                 track.ValueTypeName,
                 track.getValueSize()
               );
@@ -30110,8 +30110,8 @@ void main() {
         // object (this method allocates a lot of dynamic memory in case a
         // previously unknown clip/root combination is specified)
         clipAction(clip, optionalRoot, blendMode) {
-          const root = optionalRoot || this._root, rootUuid = root.uuid;
-          let clipObject = typeof clip === "string" ? AnimationClip.findByName(root, clip) : clip;
+          const root2 = optionalRoot || this._root, rootUuid = root2.uuid;
+          let clipObject = typeof clip === "string" ? AnimationClip.findByName(root2, clip) : clip;
           const clipUuid = clipObject !== null ? clipObject.uuid : clip;
           const actionsForClip = this._actionsByClip[clipUuid];
           let prototypeAction = null;
@@ -30139,7 +30139,7 @@ void main() {
         }
         // get an existing action
         existingAction(clip, optionalRoot) {
-          const root = optionalRoot || this._root, rootUuid = root.uuid, clipObject = typeof clip === "string" ? AnimationClip.findByName(root, clip) : clip, clipUuid = clipObject ? clipObject.uuid : clip, actionsForClip = this._actionsByClip[clipUuid];
+          const root2 = optionalRoot || this._root, rootUuid = root2.uuid, clipObject = typeof clip === "string" ? AnimationClip.findByName(root2, clip) : clip, clipUuid = clipObject ? clipObject.uuid : clip, actionsForClip = this._actionsByClip[clipUuid];
           if (actionsForClip !== void 0) {
             return actionsForClip.actionByRoot[rootUuid] || null;
           }
@@ -30199,8 +30199,8 @@ void main() {
           }
         }
         // free all resources specific to a particular root target object
-        uncacheRoot(root) {
-          const rootUuid = root.uuid, actionsByClip = this._actionsByClip;
+        uncacheRoot(root2) {
+          const rootUuid = root2.uuid, actionsByClip = this._actionsByClip;
           for (const clipUuid in actionsByClip) {
             const actionByRoot = actionsByClip[clipUuid].actionByRoot, action = actionByRoot[rootUuid];
             if (action !== void 0) {
@@ -30519,8 +30519,8 @@ void main() {
           }
           return this;
         }
-        setFromCenterAndSize(center, size) {
-          const halfSize = _vector$4.copy(size).multiplyScalar(0.5);
+        setFromCenterAndSize(center, size2) {
+          const halfSize = _vector$4.copy(size2).multiplyScalar(0.5);
           this.min.copy(center).sub(halfSize);
           this.max.copy(center).add(halfSize);
           return this;
@@ -30832,14 +30832,14 @@ void main() {
       _color1 = /* @__PURE__ */ new Color();
       _color2 = /* @__PURE__ */ new Color();
       HemisphereLightHelper = class extends Object3D {
-        constructor(light2, size, color) {
+        constructor(light2, size2, color) {
           super();
           this.light = light2;
           this.matrix = light2.matrixWorld;
           this.matrixAutoUpdate = false;
           this.color = color;
           this.type = "HemisphereLightHelper";
-          const geometry = new OctahedronGeometry(size);
+          const geometry = new OctahedronGeometry(size2);
           geometry.rotateY(Math.PI * 0.5);
           this.material = new MeshBasicMaterial({ wireframe: true, fog: false, toneMapped: false });
           if (this.color === void 0) this.material.vertexColors = true;
@@ -30872,12 +30872,12 @@ void main() {
         }
       };
       GridHelper = class extends LineSegments {
-        constructor(size = 10, divisions = 10, color1 = 4473924, color2 = 8947848) {
+        constructor(size2 = 10, divisions = 10, color1 = 4473924, color2 = 8947848) {
           color1 = new Color(color1);
           color2 = new Color(color2);
           const center = divisions / 2;
-          const step = size / divisions;
-          const halfSize = size / 2;
+          const step = size2 / divisions;
+          const halfSize = size2 / 2;
           const vertices = [], colors = [];
           for (let i = 0, j = 0, k = -halfSize; i <= divisions; i++, k += step) {
             vertices.push(-halfSize, 0, k, halfSize, 0, k);
@@ -30954,30 +30954,30 @@ void main() {
       _v2 = /* @__PURE__ */ new Vector3();
       _v3 = /* @__PURE__ */ new Vector3();
       DirectionalLightHelper = class extends Object3D {
-        constructor(light2, size, color) {
+        constructor(light2, size2, color) {
           super();
           this.light = light2;
           this.matrix = light2.matrixWorld;
           this.matrixAutoUpdate = false;
           this.color = color;
           this.type = "DirectionalLightHelper";
-          if (size === void 0) size = 1;
+          if (size2 === void 0) size2 = 1;
           let geometry = new BufferGeometry();
           geometry.setAttribute("position", new Float32BufferAttribute([
-            -size,
-            size,
+            -size2,
+            size2,
             0,
-            size,
-            size,
+            size2,
+            size2,
             0,
-            size,
-            -size,
+            size2,
+            -size2,
             0,
-            -size,
-            -size,
+            -size2,
+            -size2,
             0,
-            -size,
-            size,
+            -size2,
+            size2,
             0
           ], 3));
           const material = new LineBasicMaterial({ fog: false, toneMapped: false });
@@ -31258,7 +31258,7 @@ void main() {
         }
       };
       PlaneHelper = class extends Line {
-        constructor(plane, size = 1, hex = 16776960) {
+        constructor(plane, size2 = 1, hex = 16776960) {
           const color = hex;
           const positions = [1, -1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0, -1, -1, 0, 1, -1, 0, 1, 1, 0];
           const geometry = new BufferGeometry();
@@ -31267,7 +31267,7 @@ void main() {
           super(geometry, new LineBasicMaterial({ color, toneMapped: false }));
           this.type = "PlaneHelper";
           this.plane = plane;
-          this.size = size;
+          this.size = size2;
           const positions2 = [1, 1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0];
           const geometry2 = new BufferGeometry();
           geometry2.setAttribute("position", new Float32BufferAttribute(positions2, 3));
@@ -31346,26 +31346,26 @@ void main() {
         }
       };
       AxesHelper = class extends LineSegments {
-        constructor(size = 1) {
+        constructor(size2 = 1) {
           const vertices = [
             0,
             0,
             0,
-            size,
+            size2,
             0,
             0,
             0,
             0,
             0,
             0,
-            size,
+            size2,
             0,
             0,
             0,
             0,
             0,
             0,
-            size
+            size2
           ];
           const colors = [
             1,
@@ -31830,9 +31830,9 @@ void main() {
           this.renderer = renderer;
           this._pixelRatio = renderer.getPixelRatio();
           if (renderTarget === void 0) {
-            const size = renderer.getSize(new Vector2());
-            this._width = size.width;
-            this._height = size.height;
+            const size2 = renderer.getSize(new Vector2());
+            this._width = size2.width;
+            this._height = size2.height;
             renderTarget = new WebGLRenderTarget(this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType });
             renderTarget.texture.name = "EffectComposer.rt1";
           } else {
@@ -31910,10 +31910,10 @@ void main() {
         }
         reset(renderTarget) {
           if (renderTarget === void 0) {
-            const size = this.renderer.getSize(new Vector2());
+            const size2 = this.renderer.getSize(new Vector2());
             this._pixelRatio = this.renderer.getPixelRatio();
-            this._width = size.width;
-            this._height = size.height;
+            this._width = size2.width;
+            this._height = size2.height;
             renderTarget = this.renderTarget1.clone();
             renderTarget.setSize(this._width * this._pixelRatio, this._height * this._pixelRatio);
           }
@@ -35497,8 +35497,10 @@ void main() {
           noise(0.1, 0.5 * v, p, "lowpass", 3e3, 300, 0.8);
         },
         flamer(p, v = 1) {
-          if (throttle("fl", 90)) return;
-          rumble(0.22, 0.35 * v, p, 900, 500, 30, 0.5, 0.02);
+          if (throttle("fl", 80)) return;
+          rumble(0.26, 0.42 * v, p, 1500, 600, 36, 0.6, 0.02);
+          noise(0.22, 0.2 * v, p, "bandpass", 2800, 1100, 0.8, 0.02);
+          osc("sine", 70, 55, 0.2, 0.18 * v, p, 0.03);
         },
         teleport(p, v = 1) {
           osc("sine", 3200, 900, 0.06, 0.16 * v, p);
@@ -35636,6 +35638,125 @@ void main() {
         },
         dragonBall(p, v = 1) {
           [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => osc("sine", f, f * 1.01, 0.5, 0.18 * v), i * 120));
+        },
+        // ---- Dragon Ball signatures (synthesised sound-alikes, no sampled audio) ----
+        // aura ignition: the FWOOSH of a power-up — air blast, a rising shriek, a rolling flame rumble
+        aura(p, v = 1) {
+          noise(0.5, 0.7 * v, p, "bandpass", 400, 5200, 0.9, 0.02);
+          vib(osc("sawtooth", 180, 1500, 0.55, 0.14 * v, p, 0.04), 34, 60);
+          osc("sine", 60, 30, 0.9, 0.6 * v, p);
+          rumble(1.6, 0.5 * v, p, 2400, 700, 26, 0.7, 0.05);
+          later(120, () => vib(osc("sine", 900, 2600, 0.5, 0.07 * v, p, 0.05), 50, 120));
+        },
+        // one pulse of a burning aura (called every frame it burns; throttled here)
+        auraPulse(p, v = 1) {
+          if (throttle("aurap", 330)) return;
+          rumble(0.42, 0.22 * v, p, 1600, 900, 30, 0.8, 0.06);
+          vib(osc("sine", 1300, 1700, 0.3, 0.035 * v, p, 0.08), 40, 90);
+        },
+        // flash-step: the sharp double "fwip" of a fighter vanishing
+        vanish(p, v = 1) {
+          if (throttle("van", 60)) return;
+          osc("sine", 4200, 1200, 0.05, 0.16 * v, p);
+          noise(0.06, 0.45 * v, p, "highpass", 9e3, 4e3, 2);
+          later(55, () => {
+            osc("sine", 3e3, 700, 0.07, 0.14 * v, p);
+            noise(0.1, 0.35 * v, p, "bandpass", 5e3, 1200, 2);
+          });
+        },
+        // scouter lock-on: fast rising blips ending in a held tone
+        scouter(p, v = 1) {
+          for (let i = 0; i < 9; i++) later(500 + i * 95, () => osc("square", 1500 + i * 130, 1500 + i * 130, 0.045, 0.07 * v));
+          later(500 + 9 * 95, () => {
+            osc("square", 2900, 2900, 0.32, 0.07 * v);
+            osc("sine", 1450, 1450, 0.32, 0.06 * v);
+          });
+        },
+        // scouter overload: the reading runs off the scale and the lens pops
+        scouterBreak(p, v = 1) {
+          for (let i = 0; i < 12; i++) later(500 + i * 70, () => osc("square", 1500 + i * 220, 1600 + i * 220, 0.04, 0.07 * v));
+          later(1380, () => {
+            noise(0.12, 0.6 * v, null, "highpass", 5e3, 1500, 1.5);
+            osc("sawtooth", 2400, 200, 0.2, 0.14 * v);
+            noise(0.5, 0.2 * v, null, "bandpass", 3e3, 6e3, 5, 0.05);
+          });
+        },
+        // ki sense: the glassy sting when a fighter feels a huge power arrive
+        sense(p, v = 1) {
+          osc("sine", 2637, 2637, 0.9, 0.12 * v, null, 2e-3);
+          osc("sine", 3951, 3940, 0.7, 0.07 * v, null, 2e-3);
+          osc("triangle", 1318, 1318, 0.5, 0.06 * v);
+          noise(0.05, 0.2 * v, null, "highpass", 9e3, 7e3, 3);
+        },
+        // punch flurry: a burst of fast thwacks
+        flurry(p, v = 1) {
+          if (throttle("flur", 300)) return;
+          for (let i = 0; i < 7; i++) later(i * 62 + Math.random() * 14, () => {
+            noise(0.05, (0.5 + Math.random() * 0.3) * v, p, "lowpass", 3800, 300, 1);
+            osc("sine", 150 + Math.random() * 60, 60, 0.06, 0.4 * v, p);
+          });
+        },
+        // heavy anime hit: whip crack and a deep thump (the blow that sends someone through a cliff)
+        smash(p, v = 1) {
+          noise(0.04, 0.8 * v, p, "highpass", 6e3, 2e3, 1);
+          osc("sine", 140, 38, 0.3, 0.9 * v, p);
+          noise(0.22, 0.7 * v, p, "lowpass", 2600, 150, 0.8);
+          later(60, () => rumble(0.5, 0.3 * v, p, 900, 200, 24, 0.6));
+        },
+        // mid-air clash shockwave: hollow boom with an airy ring
+        clash(p, v = 1) {
+          osc("sine", 110, 34, 0.7, 0.8 * v, p);
+          noise(0.5, 0.5 * v, p, "bandpass", 700, 180, 0.7, 5e-3);
+          later(40, () => noise(0.8, 0.22 * v, p, "bandpass", 2600, 5200, 4, 0.05));
+        },
+        // beam struggle: wavering, crackling energy while two beams grind against each other
+        struggle(p, v = 1) {
+          vib(osc("sawtooth", 160, 230, 2.6, 0.14 * v, p, 0.2), 9, 40);
+          rumble(2.6, 0.5 * v, p, 2200, 1400, 34, 0.9, 0.2);
+          for (let i = 0; i < 10; i++) later(200 + i * 230 + Math.random() * 120, () => noise(0.06, 0.3 * v, p, "highpass", 5e3, 9e3, 3));
+        },
+        // wave-attack gather: five swelling pulses, each a step higher, tremolo speeding up
+        kameCharge(p, v = 1) {
+          [0, 1, 2, 3, 4].forEach((i) => later(i * 230, () => {
+            const f = 220 * Math.pow(1.19, i);
+            vib(osc("sawtooth", f, f * 1.12, 0.3, 0.1 * v, p, 0.06), 10 + i * 6, 14);
+            osc("sine", f * 2, f * 2.3, 0.28, 0.07 * v, p, 0.05);
+          }));
+          rumble(1.3, 0.3 * v, p, 500, 2600, 22, 0.6, 0.3);
+          vib(osc("sine", 600, 2400, 1.25, 0.05 * v, p, 0.4), 30, 80);
+        },
+        // senzu bean: crunch, crunch, then a healing shimmer
+        senzu(p, v = 1) {
+          noise(0.05, 0.5 * v, null, "bandpass", 2200, 900, 3);
+          later(110, () => noise(0.06, 0.45 * v, null, "bandpass", 1800, 700, 3));
+          [784, 988, 1175, 1568, 1976].forEach((f, i) => later(260 + i * 70, () => osc("sine", f, f * 1.005, 0.4, 0.14 * v)));
+          later(260, () => vib(osc("sine", 300, 900, 0.6, 0.08 * v, null, 0.1), 16, 30));
+        },
+        // dragon radar: the two-tone sonar ping
+        radarPing(p, v = 1) {
+          osc("sine", 1760, 1760, 0.09, 0.14 * v);
+          later(120, () => osc("sine", 2349, 2349, 0.35, 0.12 * v, null, 3e-3));
+        },
+        // capsule: click, a "poof" of smoke, and the thing is there
+        capsule(p, v = 1) {
+          osc("square", 1800, 1200, 0.03, 0.12 * v, p);
+          later(90, () => {
+            noise(0.35, 0.7 * v, p, "lowpass", 1800, 200, 0.7, 0.01);
+            osc("sine", 200, 70, 0.2, 0.4 * v, p);
+          });
+          later(330, () => osc("triangle", 1320, 1760, 0.14, 0.1 * v, p));
+        },
+        // attack pod falling from orbit: a descending whistle
+        podFall(p, v = 1) {
+          if (throttle("podf", 180)) return;
+          vib(osc("sine", 2400, 500, 1, 0.1 * v, p, 0.15), 14, 40);
+          noise(1, 0.3 * v, p, "bandpass", 3e3, 600, 2, 0.3);
+        },
+        // flight burst: the whoosh of a fighter kicking off into the air
+        takeoff(p, v = 1) {
+          noise(0.5, 0.6 * v, p, "bandpass", 300, 3600, 1.4, 0.02);
+          osc("sine", 90, 45, 0.3, 0.5 * v, p);
+          vib(osc("sine", 500, 1500, 0.4, 0.06 * v, p, 0.05), 30, 60);
         },
         saiyanArrive(p, v = 1) {
           noise(2.5, 0.9 * v, null, "lowpass", 300, 3e3, 1, 1.5);
@@ -36027,7 +36148,7 @@ void main() {
             this.mesh.setMatrixAt(i, new three_module_exports.Matrix4().makeScale(0, 0, 0));
           }
         }
-        spawn(pos, vel, size, color) {
+        spawn(pos, vel, size2, color) {
           const i = this.cursor;
           this.cursor = (this.cursor + 1) % MAXD;
           const d = this.items[i];
@@ -36036,7 +36157,7 @@ void main() {
           d.v.copy(vel);
           d.r.set(rand(0, 6), rand(0, 6), rand(0, 6));
           d.rv.set(rand(-8, 8), rand(-8, 8), rand(-8, 8));
-          d.s = size;
+          d.s = size2;
           this.mesh.setColorAt(i, new three_module_exports.Color(color));
           this.mesh.instanceColor.needsUpdate = true;
         }
@@ -36177,10 +36298,10 @@ void main() {
           Anime.last = G.time;
           Anime.impactT = 0.18;
         },
-        star(pos, color = 16777215, size = 2, life = 0.22) {
+        star(pos, color = 16777215, size2 = 2, life = 0.22) {
           if (G.camera) {
             const d = G.camera.position.distanceTo(pos);
-            size *= clamp2(d / (size * 3), 0.06, 1);
+            size2 *= clamp2(d / (size2 * 3), 0.06, 1);
           }
           const s = this.take("star", () => {
             const s2 = new three_module_exports.Sprite(new three_module_exports.SpriteMaterial({ map: starTex(), transparent: true, blending: three_module_exports.AdditiveBlending, depthWrite: false, depthTest: false }));
@@ -36191,11 +36312,11 @@ void main() {
           m.color.set(color);
           m.opacity = 1;
           s.position.copy(pos);
-          s.scale.setScalar(size * 0.4);
+          s.scale.setScalar(size2 * 0.4);
           m.rotation = Math.random() * 0.6 - 0.3;
           this.addTransient(s, life, (t, k) => {
             const e = k < 0.25 ? k / 0.25 : 1;
-            s.scale.setScalar(size * (0.4 + 0.9 * e));
+            s.scale.setScalar(size2 * (0.4 + 0.9 * e));
             m.opacity = 1 - Math.max(0, (k - 0.3) / 0.7);
           }, () => this.give("star", s));
         },
@@ -36238,14 +36359,14 @@ void main() {
           best.userData.peak = intensity;
           best.intensity = intensity;
         },
-        sparks(pos, n = 10, color = [1, 0.8, 0.3], speed = 10, size = 0.15) {
-          for (let i = 0; i < n; i++) this.add.emit(pos.x, pos.y, pos.z, rand(-1, 1) * speed, rand(-0.3, 1.2) * speed, rand(-1, 1) * speed, rand(0.2, 0.5), size, 0.01, color[0], color[1], color[2], 1, 18, 1);
+        sparks(pos, n = 10, color = [1, 0.8, 0.3], speed = 10, size2 = 0.15) {
+          for (let i = 0; i < n; i++) this.add.emit(pos.x, pos.y, pos.z, rand(-1, 1) * speed, rand(-0.3, 1.2) * speed, rand(-1, 1) * speed, rand(0.2, 0.5), size2, 0.01, color[0], color[1], color[2], 1, 18, 1);
         },
         blood(pos, n = 8, color = [0.6, 0, 0.6]) {
           for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-3, 3), rand(0, 5), rand(-3, 3), rand(0.4, 0.8), 0.25, 0.1, color[0], color[1], color[2], 1, 15, 1);
           if (n >= 6 && pos.y < 3.5 && Math.random() < 0.6) this.splat(pos, color, rand(0.7, 1.5));
         },
-        splat(pos, color, size) {
+        splat(pos, color, size2) {
           if (!this.splatTex) this.splatTex = [0, 1, 2].map((v2) => {
             const N = 24, c = document.createElement("canvas");
             c.width = c.height = N;
@@ -36280,19 +36401,19 @@ void main() {
           const m = this.splatMats[key + "_" + v] || (this.splatMats[key + "_" + v] = new three_module_exports.MeshBasicMaterial({ map: this.splatTex[v], color: new three_module_exports.Color(color[0] * 0.8, color[1] * 0.8, color[2] * 0.8), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
           const d = new three_module_exports.Mesh(this.decalGeo, m);
           d.position.set(pos.x + rand(-0.5, 0.5), 0.035 + Math.random() * 0.01, pos.z + rand(-0.5, 0.5));
-          d.scale.set(size, 1, size);
+          d.scale.set(size2, 1, size2);
           d.rotation.y = (Math.random() * 4 | 0) * Math.PI / 2;
           G.scene.add(d);
           this.decals.push(d);
           if (this.decals.length > 60) G.scene.remove(this.decals.shift());
         },
-        puff(pos, n = 4, col = [0.6, 0.55, 0.5], size = 0.6) {
-          for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.6, 1.2), size * 0.5, size * 2, col[0], col[1], col[2], 0.5, -0.5, 1);
+        puff(pos, n = 4, col = [0.6, 0.55, 0.5], size2 = 0.6) {
+          for (let i = 0; i < n; i++) this.smoke.emit(pos.x, pos.y, pos.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.6, 1.2), size2 * 0.5, size2 * 2, col[0], col[1], col[2], 0.5, -0.5, 1);
         },
-        kiBurst(pos, color = [0.4, 0.8, 1], n = 30, speed = 12, size = 0.4) {
+        kiBurst(pos, color = [0.4, 0.8, 1], n = 30, speed = 12, size2 = 0.4) {
           for (let i = 0; i < n; i++) {
             const v = V3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(speed * rand(0.4, 1));
-            this.add.emit(pos.x, pos.y, pos.z, v.x, v.y, v.z, rand(0.3, 0.7), size, 0.02, color[0], color[1], color[2], 1, 0, 3);
+            this.add.emit(pos.x, pos.y, pos.z, v.x, v.y, v.z, rand(0.3, 0.7), size2, 0.02, color[0], color[1], color[2], 1, 0, 3);
           }
         },
         // flipbook explosion from the drawn frames: fireball -> blast -> smoke -> dust
@@ -36339,7 +36460,7 @@ void main() {
           }
         },
         // small hit burst (projectile impacts)
-        hitSprite(pos, color, size = 0.7) {
+        hitSprite(pos, color, size2 = 0.7) {
           const key = color && color.r > 0.8 && color.g < 0.4 ? "sparkRed" : "burst", tex2 = fxTex(key);
           if (!tex2) return;
           const s = this.take("hs" + key, () => new three_module_exports.Sprite(new three_module_exports.SpriteMaterial({ map: tex2, transparent: true, alphaTest: 0.08, depthWrite: false, toneMapped: false, blending: three_module_exports.AdditiveBlending })));
@@ -36347,9 +36468,9 @@ void main() {
           mat2.opacity = 1;
           s.position.copy(pos);
           mat2.rotation = Math.random() * 6.28;
-          s.scale.set(size, size, 1);
+          s.scale.set(size2, size2, 1);
           this.addTransient(s, 0.12, (t, k) => {
-            s.scale.setScalar(size * (1 + k));
+            s.scale.setScalar(size2 * (1 + k));
             mat2.opacity = 1 - k;
           }, () => this.give("hs" + key, s));
         },
@@ -36407,10 +36528,10 @@ void main() {
             m.material.uniforms.uOpacity.value = 1 - k * k;
           }, () => this.give("ball", m));
         },
-        scorch(pos, size) {
+        scorch(pos, size2) {
           const d = new three_module_exports.Mesh(this.decalGeo, this.scorchMat);
           d.position.set(pos.x, 0.03 + Math.random() * 0.01, pos.z);
-          d.scale.set(size, 1, size);
+          d.scale.set(size2, 1, size2);
           d.rotation.y = rand(0, 6);
           G.scene.add(d);
           this.decals.push(d);
@@ -36764,7 +36885,7 @@ void main() {
     for (let i = 0; i < (wreck ? 60 : 10); i++) p.set(p.r() * w | 0, p.r() * h | 0, wreck ? RUST[p.r() * 4 | 0] : R[1]);
     if (wreck) for (let i = 0; i < 5; i++) p.stain(p.r() * w | 0, p.r() * h * 0.5 | 0, 6 + p.r() * 10 | 0, R, 0);
   }
-  var CACHE, BAYER, Pix, make, pxBrick, pxConcrete, pxMetal, pxRock, pxFacade, pxGround, pxRoad, pxWalk, pxGrass, pxCrate, pxBarrel, pxSandbag, pxGrate, pxDebris, pxTileFloor, carRamp, GLASS, CHROME, RUST, pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxTire, pxRim, pxArmor, pxTracks, pxHull;
+  var CACHE, BAYER, Pix, make, pxBrick, pxConcrete, pxMetal, pxRock, pxFacade, pxGround, pxRoad, pxWalk, pxGrass, pxCrate, pxBarrel, pxSandbag, clearPix, pxStripes, pxCrackDecal, pxOil, pxDirt, pxMarking, pxGrate, pxDebris, pxTileFloor, carRamp, GLASS, CHROME, RUST, pxCarSide, pxCarFront, pxCarBack, pxCarTop, pxTire, pxRim, pxArmor, pxTracks, pxHull;
   var init_pixeltex = __esm({
     "src/pixeltex.js"() {
       init_core();
@@ -36865,8 +36986,8 @@ void main() {
         return p.texture();
       })());
       pxBrick = (hex = "#a0402e", mortar = "#4a3a34") => make("brick" + hex, 128, 128, (p) => {
-        const R = ramp(hex, 7), M = ramp(mortar, 4);
-        p.cluster(0, 0, 128, 128, M, 0, 2, 3);
+        const R = ramp(hex, 7), M13 = ramp(mortar, 4);
+        p.cluster(0, 0, 128, 128, M13, 0, 2, 3);
         for (let r = 0; r < 8; r++) for (let c = -1; c < 4; c++) {
           const off = r % 2 ? 16 : 0, x = c * 32 + off + 1, y = r * 16 + 1, w = 30, h = 14;
           const base = 2 + (p.r() * 3 | 0) - (p.r() < 0.08 ? 1 : 0);
@@ -36876,13 +36997,13 @@ void main() {
           p.bevel(x, y, w, h, R, Math.min(6, base + 2), Math.max(0, base - 2));
           if (p.r() < 0.3) {
             const cx = x + 2 + (p.r() * 24 | 0);
-            p.set(cx, y, M[0]);
-            p.set(cx + 1, y, M[0]);
-            p.set(cx, y + 1, M[1]);
+            p.set(cx, y, M13[0]);
+            p.set(cx + 1, y, M13[0]);
+            p.set(cx, y + 1, M13[1]);
           }
           if (p.r() < 0.06) p.rect(x + 1, y + 1, w - 2, h - 2, R[0]);
         }
-        for (let i = 0; i < 3; i++) p.crack(p.r() * 128 | 0, p.r() * 100 | 0, 10 + p.r() * 18 | 0, M[0], R[5]);
+        for (let i = 0; i < 3; i++) p.crack(p.r() * 128 | 0, p.r() * 100 | 0, 10 + p.r() * 18 | 0, M13[0], R[5]);
       });
       pxConcrete = (hex = "#8c8a84") => make("conc" + hex, 128, 128, (p) => {
         const R = ramp(hex, 7, 0.7);
@@ -36952,9 +37073,9 @@ void main() {
           p.rect(0, f * 64 + 58, 128, 1, R[6]);
           for (let i = 0; i < 4; i++) {
             const x = i * 32 + 6, w = style === 0 ? 26 : 20, h = style === 2 ? 30 : 24, lit = night && p.r() < 0.45;
-            const W3 = lit ? L6 : G2;
+            const W4 = lit ? L6 : G2;
             p.rect(x - 1, y - 1, w + 2, h + 2, R[0]);
-            for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) p.set(x + k, y + j, W3[j < 3 ? 3 : (k + (h - j)) % 11 < 2 ? 4 : 1 + (j > h * 0.6 | 0)]);
+            for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) p.set(x + k, y + j, W4[j < 3 ? 3 : (k + (h - j)) % 11 < 2 ? 4 : 1 + (j > h * 0.6 | 0)]);
             p.rect(x + (w >> 1), y, 1, h, R[1]);
             if (style !== 1) p.rect(x, y + (h >> 1), w, 1, R[1]);
             p.rect(x - 2, y + h + 1, w + 4, 2, R[6]);
@@ -37040,36 +37161,36 @@ void main() {
         }
       });
       pxCrate = () => make("crate", 64, 64, (p) => {
-        const W3 = ramp("#a07040", 6, 0.6), M = ramp("#6a6a72", 5, 0.6);
+        const W4 = ramp("#a07040", 6, 0.6), M13 = ramp("#6a6a72", 5, 0.6);
         for (let i = 0; i < 4; i++) {
-          p.cluster(0, i * 16, 64, 16, W3, 1, 3, 4, 1.2);
-          p.rect(0, i * 16 + 15, 64, 1, W3[0]);
-          p.rect(0, i * 16, 64, 1, W3[4]);
+          p.cluster(0, i * 16, 64, 16, W4, 1, 3, 4, 1.2);
+          p.rect(0, i * 16 + 15, 64, 1, W4[0]);
+          p.rect(0, i * 16, 64, 1, W4[4]);
         }
         for (let k = 0; k < 64; k++) {
           const j = k;
-          p.set(k, j, W3[5]);
-          p.set(k + 1, j, W3[4]);
-          p.set(k + 2, j, W3[0]);
+          p.set(k, j, W4[5]);
+          p.set(k + 1, j, W4[4]);
+          p.set(k + 2, j, W4[0]);
         }
-        p.bevel(0, 0, 64, 64, W3, 0, 0);
-        p.bevel(1, 1, 62, 62, W3, 5, 1);
+        p.bevel(0, 0, 64, 64, W4, 0, 0);
+        p.bevel(1, 1, 62, 62, W4, 5, 1);
         for (const [a, b] of [[2, 2], [56, 2], [2, 56], [56, 56]]) {
-          p.rect(a, b, 6, 6, M[2]);
-          p.bevel(a, b, 6, 6, M, 4, 0);
-          p.rivet(a + 2, b + 2, M, 2);
+          p.rect(a, b, 6, 6, M13[2]);
+          p.bevel(a, b, 6, 6, M13, 4, 0);
+          p.rivet(a + 2, b + 2, M13, 2);
         }
       });
       pxBarrel = (hex = "#b03a2a") => make("barrel" + hex, 64, 64, (p) => {
-        const R = ramp(hex, 6, 0.6), M = ramp("#58585e", 5);
+        const R = ramp(hex, 6, 0.6), M13 = ramp("#58585e", 5);
         for (let x = 0; x < 64; x++) {
           const t = Math.sin(x / 64 * Math.PI * 2) * 0.5 + 0.5;
           for (let y = 0; y < 64; y++) p.set(x, y, R[Math.max(0, Math.min(5, Math.round(1 + t * 3.4 + BAYER[(y & 3) * 4 + (x & 3)])))]);
         }
         for (const y of [6, 30, 56]) {
-          p.rect(0, y, 64, 3, M[2]);
-          p.rect(0, y, 64, 1, M[4]);
-          p.rect(0, y + 2, 64, 1, M[0]);
+          p.rect(0, y, 64, 3, M13[2]);
+          p.rect(0, y, 64, 1, M13[4]);
+          p.rect(0, y + 2, 64, 1, M13[0]);
         }
         for (let i = 0; i < 6; i++) p.stain(p.r() * 64 | 0, p.r() * 40 | 0, 8 + p.r() * 14 | 0, R, 1);
       });
@@ -37083,17 +37204,71 @@ void main() {
           p.set(x + 18, y + 7, R[1]);
         }
       });
+      clearPix = (p) => {
+        for (let i = 0; i < p.w * p.h; i++) p.d[i * 4 + 3] = 0;
+      };
+      pxStripes = () => make("stripes", 64, 16, (p) => {
+        const Y = ramp("#e0b020", 4, 0.5), K = ramp("#202024", 3, 0.4);
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 64; x++) {
+          const band = x + y >> 3 & 1;
+          p.set(x, y, band ? Y[1 + (p.r() < 0.2 ? 1 : 0)] : K[1]);
+          if (p.r() < 0.06) p.set(x, y, [90, 86, 80]);
+        }
+        for (let x = 0; x < 64; x++) {
+          p.set(x, 0, K[0]);
+          p.set(x, 15, K[0]);
+        }
+      });
+      pxCrackDecal = (seed = 0) => make("crackd" + seed, 64, 64, (p) => {
+        clearPix(p);
+        const D2 = [24, 20, 18], L6 = [120, 112, 100];
+        for (let k = 0; k < 4; k++) {
+          let x = 32 + (p.r() * 8 - 4 | 0), y = 32 + (p.r() * 8 - 4 | 0);
+          const dx = p.r() * 2 - 1, dy = p.r() * 2 - 1;
+          for (let i = 0; i < 26; i++) {
+            p.set(x, y, D2);
+            if (p.r() < 0.5) p.set(x + 1, y, L6, 160);
+            x += Math.round(dx + p.r() * 1.4 - 0.7);
+            y += Math.round(dy + p.r() * 1.4 - 0.7);
+            if (x < 1 || y < 1 || x > 62 || y > 62) break;
+          }
+        }
+        for (let i = 0; i < 18; i++) p.set(26 + (p.r() * 12 | 0), 26 + (p.r() * 12 | 0), D2, 200);
+      });
+      pxOil = () => make("oil", 64, 64, (p) => {
+        clearPix(p);
+        const O = ramp("#1a1814", 3, 0.3);
+        for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+          const dx = (x - 32) / 30, dy = (y - 32) / 22, n = Math.sin(x * 0.4) * 0.08 + Math.cos(y * 0.5) * 0.08;
+          const d = dx * dx + dy * dy + n;
+          if (d < 1) p.set(x, y, O[d < 0.5 ? 0 : 1], d > 0.85 ? 150 : 220);
+        }
+        for (let i = 0; i < 10; i++) p.set(20 + (p.r() * 24 | 0), 24 + (p.r() * 16 | 0), [70, 60 + (p.r() * 60 | 0), 110], 200);
+      });
+      pxDirt = (hex = "#5a4a36") => make("dirt" + hex, 64, 64, (p) => {
+        clearPix(p);
+        const R = ramp(hex, 4, 0.5);
+        for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+          const dx = (x - 32) / 31, dy = (y - 32) / 31;
+          const d = dx * dx + dy * dy;
+          if (d < 1 && p.r() < 1.1 - d) p.set(x, y, R[p.r() * 4 | 0], 200);
+        }
+      });
+      pxMarking = (hex = "#e8e4d8") => make("mark" + hex, 64, 8, (p) => {
+        const R = ramp(hex, 3, 0.4);
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 64; x++) p.set(x, y, R[1 + (p.r() < 0.3 ? 1 : 0)], p.r() < 0.12 ? 0 : 230);
+      });
       pxGrate = () => make("grate", 64, 64, (p) => {
-        const M = ramp("#4a4a52", 5, 0.6);
+        const M13 = ramp("#4a4a52", 5, 0.6);
         for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) p.set(x, y, [8, 8, 10]);
         for (let y = 0; y < 64; y += 8) {
-          p.rect(0, y, 64, 3, M[2]);
-          p.rect(0, y, 64, 1, M[4]);
-          p.rect(0, y + 2, 64, 1, M[0]);
+          p.rect(0, y, 64, 3, M13[2]);
+          p.rect(0, y, 64, 1, M13[4]);
+          p.rect(0, y + 2, 64, 1, M13[0]);
         }
-        p.bevel(0, 0, 64, 64, M, 4, 0);
-        p.bevel(1, 1, 62, 62, M, 3, 1);
-        for (const [a, b] of [[3, 3], [59, 3], [3, 59], [59, 59]]) p.rivet(a, b, M, 2);
+        p.bevel(0, 0, 64, 64, M13, 4, 0);
+        p.bevel(1, 1, 62, 62, M13, 3, 1);
+        for (const [a, b] of [[3, 3], [59, 3], [3, 59], [59, 59]]) p.rivet(a, b, M13, 2);
         for (let i = 0; i < 6; i++) p.set(p.r() * 64 | 0, p.r() * 64 | 0, [110, 60, 34]);
       });
       pxDebris = (seed = 0) => make("debris" + seed, 64, 64, (p) => {
@@ -37360,9 +37535,9 @@ void main() {
     }
     return g;
   }
-  function buildCity(W3) {
-    const S = W3.S, night = W3.def.sky === "night", rng2 = W3.rng, R = () => rng2();
-    const root = W3.root;
+  function buildCity(W4) {
+    const S = W4.S, night = W4.def.sky === "night", rng2 = W4.rng, R = () => rng2();
+    const root2 = W4.root;
     const mats2 = [];
     for (let i = 0; i < 9; i++) {
       const style = i % 3;
@@ -37385,17 +37560,17 @@ void main() {
     const add = (mesh, shadow = true) => {
       mesh.castShadow = shadow;
       mesh.receiveShadow = true;
-      root.add(mesh);
+      root2.add(mesh);
       return mesh;
     };
-    W3.fires = W3.fires || [];
+    W4.fires = W4.fires || [];
     const roadT = pxRoad();
     const walkT = pxWalk();
     const roadM = new three_module_exports.MeshStandardMaterial({ map: roadT, roughness: 0.92 }), walkM = new three_module_exports.MeshStandardMaterial({ map: walkT, roughness: 0.9 });
     const lineM = new three_module_exports.MeshBasicMaterial({ color: 15259760 }), zebraM = new three_module_exports.MeshBasicMaterial({ color: 15263968 });
     const ROADS = [];
     for (let k = -S + 30; k < S; k += 40) ROADS.push(k);
-    W3.roads = ROADS;
+    W4.roads = ROADS;
     const roadGeos = [], walkGeos = [], lineGeos = [], zebraGeos = [];
     const plane = (w, d, x, y, z, tile) => {
       const g = new three_module_exports.PlaneGeometry(w, d);
@@ -37432,7 +37607,7 @@ void main() {
           const band = add(new three_module_exports.Mesh(roundedBox(w + 0.5, d + 0.5, 0.5, r + 0.25), ruined ? burnt : white), false);
           band.position.set(x, y, z);
         }
-        W3.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+        W4.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
         if (ruined) B.ruinTop(x, z, w, d, h, r);
         else {
           const cap = R();
@@ -37470,7 +37645,7 @@ void main() {
         }
         const scorch2 = add(new three_module_exports.Mesh(roundedBox(w + 0.05, d + 0.05, 5, r), new three_module_exports.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.55, depthWrite: false })), false);
         scorch2.position.set(x, h - 5, z);
-        W3.fires.push({ p: V3(x + rand(-w, w) * 0.25, h + 1, z + rand(-d, d) * 0.25), s: Math.min(w, d) * 0.35, t: 0 });
+        W4.fires.push({ p: V3(x + rand(-w, w) * 0.25, h + 1, z + rand(-d, d) * 0.25), s: Math.min(w, d) * 0.35, t: 0 });
         for (let i = 0; i < 10; i++) {
           const s = rand(0.6, 2.2);
           const rb = add(new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), i % 3 ? concrete : burnt));
@@ -37495,14 +37670,14 @@ void main() {
           const dm = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(rad, 24, 10, 0, Math.PI * 1.2, 0, Math.PI / 2), burnt));
           dm.position.set(x, h, z);
           dm.rotation.y = rand(0, 6);
-          W3.fires.push({ p: V3(x, h, z), s: rad * 0.5, t: 0 });
+          W4.fires.push({ p: V3(x, h, z), s: rad * 0.5, t: 0 });
         }
         const door = add(new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 2.6, 0.6), new three_module_exports.MeshStandardMaterial({ color: 3359829, roughness: 0.3, metalness: 0.4 })));
         const a = rand(0, 6.28);
         door.position.set(x + Math.cos(a) * rad, 1.3, z + Math.sin(a) * rad);
         door.rotation.y = -a + Math.PI / 2;
         const i = rad * 0.75;
-        W3.addCollider(x - i, 0, z - i, x + i, h + (ruined ? 0 : rad * 0.7), z + i);
+        W4.addCollider(x - i, 0, z - i, x + i, h + (ruined ? 0 : rad * 0.7), z + i);
       },
       pill(x, z, rad, h) {
         const m = pick(mats2);
@@ -37517,7 +37692,7 @@ void main() {
           ring.position.set(x, 4 + k * h / 3, z);
         }
         const i = rad * 0.75;
-        W3.addCollider(x - i, 0, z - i, x + i, h + rad * 2 + 1.5, z + i);
+        W4.addCollider(x - i, 0, z - i, x + i, h + rad * 2 + 1.5, z + i);
       },
       cake(x, z, w, d) {
         let y = 0, ww = w, dd = d;
@@ -37528,8 +37703,8 @@ void main() {
           b.position.set(x, y, z);
           const rim = add(new three_module_exports.Mesh(roundedBox(ww + 0.6, dd + 0.6, 0.5, Math.min(ww, dd) * 0.35 + 0.3), pick(accents)), false);
           rim.position.set(x, y + hh, z);
-          if (i === 0) W3.addCollider(x - ww / 2, 0, z - dd / 2, x + ww / 2, hh, z + dd / 2);
-          else W3.addCollider(x - ww / 2, y, z - dd / 2, x + ww / 2, y + hh, z + dd / 2);
+          if (i === 0) W4.addCollider(x - ww / 2, 0, z - dd / 2, x + ww / 2, hh, z + dd / 2);
+          else W4.addCollider(x - ww / 2, y, z - dd / 2, x + ww / 2, y + hh, z + dd / 2);
           y += hh;
           ww *= 0.72;
           dd *= 0.72;
@@ -37546,18 +37721,18 @@ void main() {
       const sx = x1 - x0 > 20 && R() < 0.7 ? 2 : 1, sz = z1 - z0 > 20 && R() < 0.7 ? 2 : 1;
       for (let a = 0; a < sx; a++) for (let b = 0; b < sz; b++) lots.push({ x0: x0 + (x1 - x0) * a / sx, x1: x0 + (x1 - x0) * (a + 1) / sx, z0: z0 + (z1 - z0) * b / sz, z1: z0 + (z1 - z0) * (b + 1) / sz });
     }
-    const war = W3.def.war ?? 0.6;
+    const war = W4.def.war ?? 0.6;
     for (const L6 of lots) {
       const cx = (L6.x0 + L6.x1) / 2, cz = (L6.z0 + L6.z1) / 2, w = L6.x1 - L6.x0 - 2, d = L6.z1 - L6.z0 - 2;
       const edge = Math.max(Math.abs(cx), Math.abs(cz)) > S - 22;
-      if (W3.def.emptyRects && W3.def.emptyRects.some((r2) => cx > r2[0] && cx < r2[2] && cz > r2[1] && cz < r2[3])) continue;
-      if (!W3.isClear(cx, cz, Math.min(w, d) / 2 - 1)) {
-        if (W3.isClear(cx, cz, 2) && !W3.def.noParks) parkLot(cx, cz, w, d);
+      if (W4.def.emptyRects && W4.def.emptyRects.some((r2) => cx > r2[0] && cx < r2[2] && cz > r2[1] && cz < r2[3])) continue;
+      if (!W4.isClear(cx, cz, Math.min(w, d) / 2 - 1)) {
+        if (W4.isClear(cx, cz, 2) && !W4.def.noParks) parkLot(cx, cz, w, d);
         continue;
       }
       const ruined = !edge && R() < 0.22 * war + 0.05;
       const r = R();
-      if (W3.def.solidLots) {
+      if (W4.def.solidLots) {
         const fw = w + 2, fd = d + 2;
         if (!edge && R() < 0.3) B.cake(cx, cz, fw, fd);
         else B.tower(cx, cz, fw, fd, edge ? rand(30, 55) : rand(14, 40), ruined);
@@ -37567,18 +37742,18 @@ void main() {
       else if (r < 0.2) B.dome(cx, cz, Math.min(w, d) / 2 - 0.5, ruined);
       else if (r < 0.32 && Math.min(w, d) > 9) B.pill(cx, cz, Math.min(w, d) / 2 - 1.2, rand(14, 30));
       else if (r < 0.48) B.cake(cx, cz, w, d);
-      else if (r < 0.58 && ruined && !W3.def.solidLots) {
+      else if (r < 0.58 && ruined && !W4.def.solidLots) {
         for (let i = 0; i < 16; i++) {
           const s = rand(0.8, 2.8);
           const rb = add(new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), i % 3 ? concrete : burnt));
           rb.position.set(cx + rand(-w, w) * 0.45, s * 0.35, cz + rand(-d, d) * 0.45);
           rb.rotation.set(rand(0, 3), rand(0, 3), 0);
-          if (s > 1.8) W3.addCollider(rb.position.x - s * 0.6, 0, rb.position.z - s * 0.6, rb.position.x + s * 0.6, s, rb.position.z + s * 0.6);
+          if (s > 1.8) W4.addCollider(rb.position.x - s * 0.6, 0, rb.position.z - s * 0.6, rb.position.x + s * 0.6, s, rb.position.z + s * 0.6);
         }
         const wall = add(new three_module_exports.Mesh(roundedBox(w * 0.8, 1.2, rand(4, 9), 0.5), pick(mats2)));
         wall.position.set(cx, 0, cz - d * 0.3);
-        W3.addCollider(cx - w * 0.4, 0, cz - d * 0.3 - 0.6, cx + w * 0.4, 9, cz - d * 0.3 + 0.6);
-        W3.fires.push({ p: V3(cx, 1, cz), s: 2.5, t: 0 });
+        W4.addCollider(cx - w * 0.4, 0, cz - d * 0.3 - 0.6, cx + w * 0.4, 9, cz - d * 0.3 + 0.6);
+        W4.fires.push({ p: V3(cx, 1, cz), s: 2.5, t: 0 });
       } else B.tower(cx, cz, Math.min(w, d * 1.4), Math.min(d, w * 1.4), rand(12, 38), ruined);
     }
     function tree(x, z, kind = R() < 0.6 ? "lolly" : "palm") {
@@ -37603,7 +37778,7 @@ void main() {
           leaf.rotation.set(0.5, k / 7 * 6.28, 0, "YXZ");
         }
       }
-      W3.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 3, z + 0.3);
+      W4.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 3, z + 0.3);
     }
     const trunkM = new three_module_exports.MeshStandardMaterial({ color: 8016434, roughness: 1 });
     const leafMs = [4892744, 3838016, 6338640].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.9, side: three_module_exports.DoubleSide }));
@@ -37621,7 +37796,7 @@ void main() {
       add(g, false);
       for (let i = 0; i < Math.floor(w * d / 60); i++) {
         const x = cx + rand(-w, w) * 0.42, z = cz + rand(-d, d) * 0.42;
-        if (W3.isClear(x, z, 1)) tree(x, z);
+        if (W4.isClear(x, z, 1)) tree(x, z);
       }
     }
     const lampM = new three_module_exports.MeshStandardMaterial({ color: 15263976, roughness: 0.4, metalness: 0.3 });
@@ -37629,13 +37804,13 @@ void main() {
     for (const k of ROADS) for (let j = -S + 6; j < S - 6; j += 16) for (const s of [-1, 1]) {
       if (ROADS.some((r) => Math.abs(j - r) < 10)) continue;
       for (const [x, z] of [[j, k + s * 7], [k + s * 7, j]]) {
-        if (!W3.isClear(x, z, 0.6) && Math.hypot(x, z) > 5) continue;
+        if (!W4.isClear(x, z, 0.6) && Math.hypot(x, z) > 5) continue;
         if ((j / 16 | 0) % 2) {
           const pole = add(new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.08, 0.12, 6, 6), lampM));
           pole.position.set(x, 3, z);
           const head = add(new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.4, 10, 8), bulbM), false);
           head.position.set(x, 6.2, z);
-          W3.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
+          W4.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
         } else if (R() < 0.7) tree(x, z, R() < 0.75 ? "lolly" : "palm");
       }
     }
@@ -37644,7 +37819,7 @@ void main() {
       const k = pick(ROADS), along = rand(-S + 8, S - 8), lane = pick([-2.5, 2.5]);
       const horiz = R() < 0.5;
       const x = horiz ? along : k + lane, z = horiz ? k + lane : along;
-      if (!W3.isClear(x, z, 2.5)) continue;
+      if (!W4.isClear(x, z, 2.5)) continue;
       const wreck = R() < 0.35 * war + 0.1;
       const grp = new three_module_exports.Group();
       const cc = wreck ? 2762276 : pick(carColors);
@@ -37671,24 +37846,24 @@ void main() {
       grp.rotation.y = (horiz ? Math.PI / 2 : 0) + (wreck ? rand(-0.6, 0.6) : 0) + (R() < 0.5 ? Math.PI : 0);
       if (wreck) {
         grp.rotation.z = rand(-0.3, 0.3);
-        if (R() < 0.5) W3.fires.push({ p: V3(x, 1.2, z), s: 1.2, t: 0 });
+        if (R() < 0.5) W4.fires.push({ p: V3(x, 1.2, z), s: 1.2, t: 0 });
       }
       grp.traverse((o) => {
         if (o.isMesh) {
           o.castShadow = true;
         }
       });
-      root.add(grp);
+      root2.add(grp);
       const hw = horiz ? 2.1 : 1.1, hd = horiz ? 1.1 : 2.1;
-      const dd = { col: W3.addCollider(x - hw, 0, z - hd, x + hw, 1.8, z + hd), mesh: grp, hp: 70, maxHp: 70, explosive: true, color: 4473924, pos: V3(x, 1, z), size: 3 };
+      const dd = { col: W4.addCollider(x - hw, 0, z - hd, x + hw, 1.8, z + hd), mesh: grp, hp: 70, maxHp: 70, explosive: true, color: 4473924, pos: V3(x, 1, z), size: 3 };
       dd.col.dd = dd;
-      W3.destructibles.push(dd);
+      W4.destructibles.push(dd);
     }
     const ADS = [["HOI-POI", "CAPSULES", "#e83a2a"], ["KAME", "NOODLES", "#f0a020"], ["WORLD", "TOURNAMENT", "#3a6ad8"], ["STAY CALM", "RR SECURITY", "#c01818"], ["ORANGE", "STAR CITY", "#ff7a1a"], ["DINO", "CAFE", "#30a060"]];
     for (let i = 0; i < 10; i++) {
       const L6 = pick(lots);
       const x = (L6.x0 + L6.x1) / 2, z = L6.z0 - 0.5;
-      if (!W3.isClear(x, z + 3, 2)) continue;
+      if (!W4.isClear(x, z + 3, 2)) continue;
       const ad = pick(ADS);
       const t = canvasTex(256, 128, (c, w, h2) => {
         c.fillStyle = ad[2];
@@ -37718,27 +37893,27 @@ void main() {
     const nCraters = Math.round(4 + war * 10);
     for (let i = 0; i < nCraters; i++) {
       const x = rand(-S + 10, S - 10), z = rand(-S + 10, S - 10), r = rand(3, 6);
-      if (!W3.isClear(x, z, r * 0.6) && !onRoad(x, z)) continue;
-      crater(W3, x, z, r, root);
+      if (!W4.isClear(x, z, r * 0.6) && !onRoad(x, z)) continue;
+      crater(W4, x, z, r, root2);
       if (R() < 0.6) {
         const pod = podMesh(podM, podWin);
         pod.position.set(x, r * 0.15, z);
         pod.rotation.set(rand(-0.5, 0.5), rand(0, 6), rand(-0.5, 0.5));
-        root.add(pod);
-        W3.addCollider(x - 1.1, 0, z - 1.1, x + 1.1, 2, z + 1.1);
-        if (R() < 0.4) W3.fires.push({ p: V3(x, 1.5, z), s: 0.8, t: 0, smokeOnly: true });
+        root2.add(pod);
+        W4.addCollider(x - 1.1, 0, z - 1.1, x + 1.1, 2, z + 1.1);
+        if (R() < 0.4) W4.fires.push({ p: V3(x, 1.5, z), s: 0.8, t: 0, smokeOnly: true });
       }
     }
     if (war > 0.5) {
       const k = pick(ROADS.filter((r) => Math.abs(r) > 20) || ROADS);
       const x = rand(-S * 0.5, S * 0.5);
-      if (W3.isClear(x, k, 6)) {
+      if (W4.isClear(x, k, 6)) {
         const L6 = 26, wd = 7;
         const t = add(new three_module_exports.Mesh(roundedBox(wd, wd, L6, 2), pick(mats2)));
         t.rotation.z = Math.PI / 2 - 0.12;
         t.position.set(x + L6 / 2, 0.5, k);
-        W3.addCollider(x, 0, k - wd / 2, x + L6, wd * 0.9, k + wd / 2);
-        W3.fires.push({ p: V3(x + L6 * 0.8, wd, k), s: 2.5, t: 0 });
+        W4.addCollider(x, 0, k - wd / 2, x + L6, wd * 0.9, k + wd / 2);
+        W4.fires.push({ p: V3(x + L6 * 0.8, wd, k), s: 2.5, t: 0 });
       }
     }
     const skyGeos = {};
@@ -37763,7 +37938,7 @@ void main() {
       g.translate(x, 0, z);
       const key = i % 6;
       (skyGeos[key] = skyGeos[key] || []).push(g.index ? g.toNonIndexed() : g);
-      if (R() < 0.2 * war) W3.fires.push({ p: V3(x, 30 + rand(0, 30), z), s: 6, t: 0, far: true });
+      if (R() < 0.2 * war) W4.fires.push({ p: V3(x, 30 + rand(0, 30), z), s: 6, t: 0, far: true });
     }
     for (const [k, gs] of Object.entries(skyGeos)) {
       gs.forEach((g) => {
@@ -37773,7 +37948,7 @@ void main() {
       const m = mergeGeometries(gs);
       m.computeVertexNormals();
       const mesh = new three_module_exports.Mesh(m, mats2[+k]);
-      root.add(mesh);
+      root2.add(mesh);
     }
   }
   function podMesh(podM, podWin) {
@@ -37795,11 +37970,11 @@ void main() {
     });
     return g;
   }
-  function crater(W3, x, z, r, root) {
+  function crater(W4, x, z, r, root2) {
     const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(r * 2.6, r * 2.6), new three_module_exports.MeshBasicMaterial({ map: craterTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, 0.06, z);
-    root.add(m);
+    root2.add(m);
     const rimM = new three_module_exports.MeshStandardMaterial({ color: 5919306, roughness: 1, flatShading: true });
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * 6.28 + rand(-0.2, 0.2), s = rand(0.5, 1.2);
@@ -37807,13 +37982,13 @@ void main() {
       rb.position.set(x + Math.cos(a) * r, s * 0.3, z + Math.sin(a) * r);
       rb.rotation.set(rand(0, 3), rand(0, 3), 0);
       rb.castShadow = true;
-      root.add(rb);
+      root2.add(rb);
     }
   }
-  function updateFires(W3) {
-    if (!W3.fires || !W3.fires.length) return;
+  function updateFires(W4) {
+    if (!W4.fires || !W4.fires.length) return;
     const cam = G.camera.position, dt = G.dt;
-    for (const f of W3.fires) {
+    for (const f of W4.fires) {
       const d = cam.distanceTo(f.p);
       if (!f.far && d > 140) continue;
       f.t -= dt;
@@ -37851,8 +38026,8 @@ void main() {
   function carMats(hex, wreck) {
     const k = hex + wreck;
     if (MATS[k]) return MATS[k];
-    const M = (t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: wreck ? 1 : 0.45, metalness: wreck ? 0.1 : 0.35 });
-    const side = M(pxCarSide(hex, wreck)), front = M(pxCarFront(hex, wreck)), back = M(pxCarBack(hex, wreck)), top = M(pxCarTop(hex, wreck)), under = new three_module_exports.MeshStandardMaterial({ color: 1315862, roughness: 1 });
+    const M13 = (t) => new three_module_exports.MeshStandardMaterial({ map: t, roughness: wreck ? 1 : 0.45, metalness: wreck ? 0.1 : 0.35 });
+    const side = M13(pxCarSide(hex, wreck)), front = M13(pxCarFront(hex, wreck)), back = M13(pxCarBack(hex, wreck)), top = M13(pxCarTop(hex, wreck)), under = new three_module_exports.MeshStandardMaterial({ color: 1315862, roughness: 1 });
     return MATS[k] = { body: [side, side, top, under, front, back], tire: new three_module_exports.MeshStandardMaterial({ map: pxTire(), roughness: 1 }), rim: new three_module_exports.MeshStandardMaterial({ map: pxRim(), roughness: 0.6, metalness: 0.4 }) };
   }
   function buildCar(color, wreck = false) {
@@ -37959,17 +38134,17 @@ void main() {
     return list;
   }
   function queueCliff(...args) {
-    const W3 = G.world;
-    (W3._cliffQ || (W3._cliffQ = [])).push(args);
-    if (W3._cliffQ.length === 1) Tasks.run((function* () {
+    const W4 = G.world;
+    (W4._cliffQ || (W4._cliffQ = [])).push(args);
+    if (W4._cliffQ.length === 1) Tasks.run((function* () {
       yield 0.05;
-      if (G.world !== W3) return;
-      for (const a of W3._cliffQ) dressCliff(...a);
-      W3._cliffQ = [];
+      if (G.world !== W4) return;
+      for (const a of W4._cliffQ) dressCliff(...a);
+      W4._cliffQ = [];
     })());
   }
   function dressCliff(x0, z0, x1, z1, h, baseMat) {
-    const W3 = G.world, mats2 = rockMaterials(baseMat);
+    const W4 = G.world, mats2 = rockMaterials(baseMat);
     const minX = Math.min(x0, x1), maxX = Math.max(x0, x1), minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
     const faces = [
       { n: [1, 0], at: maxX, a: minZ, b: maxZ },
@@ -37982,23 +38157,23 @@ void main() {
       if (len < 4) continue;
       const pt = (t, off) => nx ? [f.at + nx * off, t] : [t, f.at + nz * off];
       const mid = pt((f.a + f.b) / 2, 2.5);
-      if (Math.abs(mid[0]) > W3.S - 1 || Math.abs(mid[1]) > W3.S - 1) continue;
-      if (W3.solidAt(V3(mid[0], 1, mid[1]))) continue;
+      if (Math.abs(mid[0]) > W4.S - 1 || Math.abs(mid[1]) > W4.S - 1) continue;
+      if (W4.solidAt(V3(mid[0], 1, mid[1]))) continue;
       const far = pt((f.a + f.b) / 2, 9);
-      if (W3.solidAt(V3(far[0], 1, far[1]))) continue;
+      if (W4.solidAt(V3(far[0], 1, far[1]))) continue;
       for (let t = f.a + rand(1.5, 3); t < f.b - 2; t += rand(4, 7.5)) {
         const w = Math.min(rand(3, 6.5), (f.b - t) * 2 - 1), dep = rand(1, 2.4), hh = h * rand(0.45, 1.08);
         if (w < 2) continue;
         const [cx, cz] = pt(t, dep / 2 - 0.5), [px2, pz2] = pt(t, dep + 0.3);
-        if (W3.solidAt(V3(px2, 1, pz2))) continue;
+        if (W4.solidAt(V3(px2, 1, pz2))) continue;
         const m = new three_module_exports.Mesh(rockGeo(nx ? dep : w, hh, nx ? w : dep, 0.32, t), pick(mats2));
         m.position.set(cx, hh / 2, cz);
         m.rotation.y = rand(-0.08, 0.08);
         m.castShadow = m.receiveShadow = true;
-        W3.root.add(m);
+        W4.root.add(m);
         const e = f.at + (nx || nz) * (dep - 0.4), hw = w / 2 - 0.4;
-        if (nx) W3.addCollider(Math.min(f.at, e), 0, t - hw, Math.max(f.at, e), hh * 0.9, t + hw);
-        else W3.addCollider(t - hw, 0, Math.min(f.at, e), t + hw, hh * 0.9, Math.max(f.at, e));
+        if (nx) W4.addCollider(Math.min(f.at, e), 0, t - hw, Math.max(f.at, e), hh * 0.9, t + hw);
+        else W4.addCollider(t - hw, 0, Math.min(f.at, e), t + hw, hh * 0.9, Math.max(f.at, e));
       }
       for (const yk of [0.32, 0.58, 0.82]) {
         for (let t = f.a + rand(0, 4); t < f.b - 3; t += rand(7, 14)) {
@@ -38007,19 +38182,19 @@ void main() {
           const [cx, cz] = pt(t + w / 2, 0.25);
           const m = new three_module_exports.Mesh(rockGeo(nx ? 0.9 : w, rand(0.5, 1.1), nx ? w : 0.9, 0.22, t * 3 + yk), pick(mats2));
           m.position.set(cx, h * yk + rand(-0.6, 0.6), cz);
-          W3.root.add(m);
+          W4.root.add(m);
         }
       }
       for (let t = f.a + 1; t < f.b - 1; t += rand(2.5, 5)) {
         const off = rand(0.4, 3.2), [x, z] = pt(t, off);
-        if (W3.solidAt(V3(x, 0.5, z))) continue;
+        if (W4.solidAt(V3(x, 0.5, z))) continue;
         const r = Math.random();
         if (r < 0.5) {
           const s = rand(0.25, 0.7);
           const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), pick(mats2));
           m.position.set(x, s * 0.35, z);
           m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-          W3.root.add(m);
+          W4.root.add(m);
         } else if (r < 0.85) brush(x, z, rand(0.6, 1.2));
         else if (r < 0.93) deadTree(x, z, rand(2.2, 4));
       }
@@ -38046,16 +38221,16 @@ void main() {
     return brushTex = new three_module_exports.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, side: three_module_exports.DoubleSide, roughness: 1 });
   }
   function brush(x, z, s = 1) {
-    const W3 = G.world, m = brushMat();
+    const W4 = G.world, m = brushMat();
     for (let k = 0; k < 2; k++) {
       const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1.4 * s, 1.05 * s), m);
       p.position.set(x, 0.5 * s, z);
       p.rotation.y = k * Math.PI / 2 + rand(0, 1);
-      W3.root.add(p);
+      W4.root.add(p);
     }
   }
   function deadTree(x, z, h = 3) {
-    const W3 = G.world, g = new three_module_exports.Group();
+    const W4 = G.world, g = new three_module_exports.Group();
     const trunk = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.1, 0.2, h, 5), barkM);
     trunk.position.y = h / 2;
     trunk.rotation.z = rand(-0.12, 0.12);
@@ -38070,11 +38245,11 @@ void main() {
     }
     g.position.set(x, 0, z);
     g.rotation.y = rand(0, 6);
-    W3.root.add(g);
-    W3.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2);
+    W4.root.add(g);
+    W4.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, h, z + 0.2);
   }
   function lampPost(x, z, facing = 0, lit = true) {
-    const W3 = G.world, g = new three_module_exports.Group();
+    const W4 = G.world, g = new three_module_exports.Group();
     const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.09, 0.13, 6, 6), metalM);
     p.position.y = 3;
     g.add(p);
@@ -38094,28 +38269,28 @@ void main() {
     }
     g.position.set(x, 0, z);
     g.rotation.y = facing;
-    W3.root.add(g);
-    W3.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
+    W4.root.add(g);
+    W4.addCollider(x - 0.15, 0, z - 0.15, x + 0.15, 6, z + 0.15);
   }
   function fireBarrel(x, z, light2 = true) {
-    const W3 = G.world;
+    const W4 = G.world;
     const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.42, 0.42, 1, 10, 1, true), new three_module_exports.MeshStandardMaterial({ color: 5913130, roughness: 0.7, metalness: 0.4, side: three_module_exports.DoubleSide }));
     b.position.set(x, 0.5, z);
-    W3.root.add(b);
+    W4.root.add(b);
     const glow = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(0.38, 10), new three_module_exports.MeshBasicMaterial({ color: 16747056 }));
     glow.rotation.x = -Math.PI / 2;
     glow.position.set(x, 0.92, z);
-    W3.root.add(glow);
-    W3.addCollider(x - 0.45, 0, z - 0.45, x + 0.45, 1, z + 0.45);
-    W3.fires.push({ p: V3(x, 1.1, z), s: 0.5, t: 0 });
+    W4.root.add(glow);
+    W4.addCollider(x - 0.45, 0, z - 0.45, x + 0.45, 1, z + 0.45);
+    W4.fires.push({ p: V3(x, 1.1, z), s: 0.5, t: 0 });
     if (!light2) return;
     const l = new three_module_exports.PointLight(16744496, 7, 12, 1.8);
     l.position.set(x, 1.8, z);
-    W3.root.add(l);
-    (W3.flicker || (W3.flicker = [])).push(l);
+    W4.root.add(l);
+    (W4.flicker || (W4.flicker = [])).push(l);
   }
   function jersey(x, z, rotY = 0, n = 1) {
-    const W3 = G.world;
+    const W4 = G.world;
     for (let i = 0; i < n; i++) {
       const ox = Math.cos(rotY) * i * 2.1, oz = -Math.sin(rotY) * i * 2.1;
       const s = new three_module_exports.Shape();
@@ -38132,26 +38307,26 @@ void main() {
       m.position.set(x + ox, 0, z + oz);
       m.rotation.y = rotY + Math.PI / 2 + rand(-0.06, 0.06);
       m.castShadow = true;
-      W3.root.add(m);
+      W4.root.add(m);
       const stripe = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(2, 0.12), new three_module_exports.MeshBasicMaterial({ color: 13647920, side: three_module_exports.DoubleSide }));
       stripe.position.copy(m.position).setY(0.7);
       stripe.rotation.y = m.rotation.y + Math.PI / 2;
       stripe.scale.x = 0.98;
-      W3.root.add(stripe);
-      W3.addCollider(x + ox - 1.05, 0, z + oz - 1.05, x + ox + 1.05, 0.85, z + oz + 1.05);
+      W4.root.add(stripe);
+      W4.addCollider(x + ox - 1.05, 0, z + oz - 1.05, x + ox + 1.05, 0.85, z + oz + 1.05);
     }
   }
   function telephoneLine(x, z0, z1, step = 22) {
-    const W3 = G.world, tops = [];
+    const W4 = G.world, tops = [];
     for (let z = z0; z <= z1; z += step) {
       const lean = rand(-0.05, 0.05), p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.12, 0.16, 8, 6), poleM);
       p.position.set(x, 4, z);
       p.rotation.z = lean;
-      W3.root.add(p);
+      W4.root.add(p);
       const bar = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.2, 0.12, 0.12), poleM);
       bar.position.set(x - lean * 7.5, 7.4, z);
-      W3.root.add(bar);
-      W3.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, 8, z + 0.2);
+      W4.root.add(bar);
+      W4.addCollider(x - 0.2, 0, z - 0.2, x + 0.2, 8, z + 0.2);
       tops.push([x - lean * 7.5, z]);
     }
     for (let i = 0; i < tops.length - 1; i++) for (const dx of [-0.9, 0, 0.9]) {
@@ -38160,11 +38335,11 @@ void main() {
         const t = k / 10;
         pts4.push(new three_module_exports.Vector3(ax + (bx - ax) * t + dx, 7.5 - Math.sin(t * Math.PI) * 1.1, az + (bz - az) * t));
       }
-      W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), wireM));
+      W4.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), wireM));
     }
   }
   function tent(x, z, rotY = 0) {
-    const W3 = G.world, g = new three_module_exports.Group();
+    const W4 = G.world, g = new three_module_exports.Group();
     const s = new three_module_exports.Shape();
     s.moveTo(-2, 0);
     s.lineTo(2, 0);
@@ -38178,48 +38353,48 @@ void main() {
     g.add(flap);
     g.position.set(x, 0, z);
     g.rotation.y = rotY;
-    W3.root.add(g);
+    W4.root.add(g);
     const c = Math.abs(Math.cos(rotY)) > 0.5;
-    W3.addCollider(x - (c ? 2 : 2), 0, z - (c ? 2 : 2), x + 2, 2.2, z + 2);
+    W4.addCollider(x - (c ? 2 : 2), 0, z - (c ? 2 : 2), x + 2, 2.2, z + 2);
   }
   function crateStack(x, z) {
-    const W3 = G.world, m = new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 });
-    W3.addBox(x, 0, z, 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
-    W3.addBox(x + 1.25, 0, z + rand(-0.2, 0.2), 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
-    if (Math.random() < 0.6) W3.addBox(x + 0.6, 1.2, z, 1.1, 1.1, 1.1, m, { hp: 25, debrisColor: 9071162 });
+    const W4 = G.world, m = new three_module_exports.MeshStandardMaterial({ map: pxCrate(), roughness: 0.9 });
+    W4.addBox(x, 0, z, 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    W4.addBox(x + 1.25, 0, z + rand(-0.2, 0.2), 1.2, 1.2, 1.2, m, { hp: 30, debrisColor: 9071162 });
+    if (Math.random() < 0.6) W4.addBox(x + 0.6, 1.2, z, 1.1, 1.1, 1.1, m, { hp: 25, debrisColor: 9071162 });
   }
   function roadDebris(x0, z0, x1, z1, n = 30) {
-    const W3 = G.world, dark = new three_module_exports.MeshBasicMaterial({ color: 1579034, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+    const W4 = G.world, dark = new three_module_exports.MeshBasicMaterial({ color: 1579034, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
     for (let i = 0; i < n; i++) {
       const x = rand(x0, x1), z = rand(z0, z1), r = Math.random();
       const g = r < 0.5 ? new three_module_exports.PlaneGeometry(0.25, rand(3, 9)) : new three_module_exports.CircleGeometry(rand(0.4, 1.1), 7);
       const m = new three_module_exports.Mesh(g, dark);
       m.rotation.set(-Math.PI / 2, 0, r < 0.5 ? rand(-0.3, 0.3) : rand(0, 6));
       m.position.set(x, 0.04, z);
-      W3.root.add(m);
+      W4.root.add(m);
     }
   }
-  function flickerLights(W3, t) {
-    if (W3.flicker) for (const [i, l] of W3.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
+  function flickerLights(W4, t) {
+    if (W4.flicker) for (const [i, l] of W4.flicker.entries()) l.intensity = 6 + Math.sin(t * 17 + i * 3) * 1.4 + Math.sin(t * 29 + i) * 1.1;
   }
   function barbedWire(x0, z0, x1, z1) {
-    const W3 = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px2 = -uz, pz2 = ux;
+    const W4 = G.world, dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len, px2 = -uz, pz2 = ux;
     const loops = Math.max(3, Math.round(len / 0.9)), pts4 = [];
     for (let k = 0; k <= loops * 14; k++) {
       const t = k / (loops * 14), a = t * loops * 6.283, r = 0.42 + Math.sin(t * 23) * 0.04, along = t * len + Math.sin(a) * 0.12;
       pts4.push(new three_module_exports.Vector3(x0 + ux * along + px2 * Math.cos(a) * r, 0.45 + Math.sin(a) * r + Math.sin(t * 9) * 0.05, z0 + uz * along + pz2 * Math.cos(a) * r));
     }
-    W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), barbM));
-    for (const h of [0.95, 0.15]) W3.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints([new three_module_exports.Vector3(x0, h, z0), new three_module_exports.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new three_module_exports.Vector3(x1, h, z1)]), barbM));
+    W4.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints(pts4), barbM));
+    for (const h of [0.95, 0.15]) W4.root.add(new three_module_exports.Line(new three_module_exports.BufferGeometry().setFromPoints([new three_module_exports.Vector3(x0, h, z0), new three_module_exports.Vector3((x0 + x1) / 2, h - 0.08, (z0 + z1) / 2), new three_module_exports.Vector3(x1, h, z1)]), barbM));
     for (let s = 0; s <= len + 0.01; s += Math.max(2.4, len / Math.ceil(len / 3))) {
       const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.07, 1.15, 0.07), rustM);
       p.position.set(x0 + ux * s, 0.55, z0 + uz * s);
       p.rotation.set(rand(-0.12, 0.12), 0, rand(-0.12, 0.12));
-      W3.root.add(p);
+      W4.root.add(p);
     }
   }
   function tankTrap(x, z) {
-    const W3 = G.world, g = new three_module_exports.Group();
+    const W4 = G.world, g = new three_module_exports.Group();
     for (let i = 0; i < 3; i++) {
       const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.16, 1.9, 0.16), rustM);
       b.rotation.set(i === 0 ? 0.95 : 0, i * 2.094, i === 0 ? 0 : 0.95);
@@ -38231,8 +38406,8 @@ void main() {
     g.children[0].rotation.set(0.6, 0.8, 0.6);
     g.position.set(x, 0.75, z);
     g.rotation.y = rand(0, 6.28);
-    W3.root.add(g);
-    W3.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
+    W4.root.add(g);
+    W4.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 1.3, z + 0.6);
   }
   function scorchMap() {
     if (scorchTex) return scorchTex;
@@ -38313,7 +38488,7 @@ void main() {
     return _bagMat || (_bagMat = new three_module_exports.MeshStandardMaterial({ map: bagTex(), roughness: 1, color: 16777215 }));
   }
   function sandbagWall(x, z, len, axis, rows = 5, deep = 2) {
-    const W3 = G.world, perRow = Math.ceil(len / 0.84) + 1, list = [];
+    const W4 = G.world, perRow = Math.ceil(len / 0.84) + 1, list = [];
     for (let r = 0; r < rows; r++) for (let d = 0; d < deep - (r === rows - 1 ? 1 : 0); d++) for (let i = 0; i < perRow; i++) {
       const t = -len / 2 + (i + (r % 2 ? 0.5 : 0)) * 0.84;
       if (t > len / 2 - 0.2) continue;
@@ -38332,23 +38507,23 @@ void main() {
     });
     m.castShadow = true;
     m.receiveShadow = true;
-    W3.root.add(m);
+    W4.root.add(m);
     return m;
   }
   function sandbagArc(x, z, r, a0, a1) {
-    const W3 = G.world, n = Math.round((a1 - a0) * r / 0.75);
+    const W4 = G.world, n = Math.round((a1 - a0) * r / 0.75);
     for (let row = 0; row < 3; row++) for (let i = 0; i <= n - row % 2; i++) {
       const a = a0 + (i + row % 2 * 0.5) / n * (a1 - a0), bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
       const b = new three_module_exports.Mesh(sandbagGeo(), sandbagMat());
       b.position.set(bx, row * 0.245, bz);
       b.rotation.y = -a + Math.PI / 2;
       b.castShadow = true;
-      W3.root.add(b);
-      if (row === 0) W3.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
+      W4.root.add(b);
+      if (row === 0) W4.addCollider(bx - 0.4, 0, bz - 0.4, bx + 0.4, 0.75, bz + 0.4);
     }
   }
   function rubbleWall(x, z, len, axis, h, natural = false) {
-    const W3 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
+    const W4 = G.world, ax = axis === "x", at = (t, o2) => ax ? [x + t, z + o2] : [x + o2, z + t];
     const [cc, dc] = natural ? [10119754, 5913130] : pick([[9341570, 3814706], [9341570, 3814706], [10510410, 4860450], [12630184, 6971992], [6446680, 2235932]]);
     const concM = new three_module_exports.MeshStandardMaterial({ color: cc, roughness: 0.95, flatShading: true }), darkM = new three_module_exports.MeshStandardMaterial({ color: dc, roughness: 1, flatShading: true });
     const chunks = [], slabs = [];
@@ -38386,32 +38561,32 @@ void main() {
       });
       m.castShadow = true;
       m.receiveShadow = true;
-      W3.root.add(m);
+      W4.root.add(m);
     };
     mk(lightC.filter((_, k) => k % 3 !== 0), concM);
     mk(lightC.filter((_, k) => k % 3 === 0), darkM);
     const slabGeo = new three_module_exports.BoxGeometry(1, 1, 1), sm = new three_module_exports.InstancedMesh(slabGeo, concM, slabs.length);
-    slabs.forEach(([t, y, off, w, th, d, flat2], k) => {
+    slabs.forEach(([t, y, off, w, th, d, flat3], k) => {
       const [px2, pz2] = at(t, off);
       o.position.set(px2, y, pz2);
-      o.rotation.set(flat2 ? rand(-0.15, 0.15) : rand(-0.6, 0.6), rand(0, 3), flat2 ? rand(-0.15, 0.15) : rand(-0.9, 0.9));
+      o.rotation.set(flat3 ? rand(-0.15, 0.15) : rand(-0.6, 0.6), rand(0, 3), flat3 ? rand(-0.15, 0.15) : rand(-0.9, 0.9));
       o.scale.set(w, th, d);
       o.updateMatrix();
       sm.setMatrixAt(k, o.matrix);
     });
     sm.castShadow = true;
-    W3.root.add(sm);
+    W4.root.add(sm);
     for (let k = 0; k < Math.round(len / 2.5); k++) {
       const [px2, pz2] = at(rand(-len / 2, len / 2), rand(-0.6, 0.6));
       const r = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.03, 0.03, rand(1.2, 2.4), 4), rebarM);
       r.position.set(px2, rand(h * 0.4, h * 0.8), pz2);
       r.rotation.set(rand(-1, 1), rand(0, 3), rand(-1, 1));
-      W3.root.add(r);
+      W4.root.add(r);
     }
     const dust = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(ax ? len + 4 : 9, ax ? 9 : len + 4), new three_module_exports.MeshBasicMaterial({ color: 6972508, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     dust.rotation.x = -Math.PI / 2;
     dust.position.set(x, 0.03, z);
-    W3.root.add(dust);
+    W4.root.add(dust);
     if (!natural) rubbleJunk(x, z, len, axis, h, at);
   }
   function iBeam(l, m) {
@@ -38429,7 +38604,7 @@ void main() {
     return g;
   }
   function rubbleJunk(x, z, len, axis, h, at) {
-    const W3 = G.world;
+    const W4 = G.world;
     at = at || ((t, o) => axis === "x" ? [x + t, z + o] : [x + o, z + t]);
     const yaw = axis === "x" ? 0 : Math.PI / 2;
     for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) {
@@ -38437,7 +38612,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2 + 1, len / 2 - 1), rand(-1.5, 1.5));
       b.position.set(px2, rand(h * 0.3, h * 0.75), pz2);
       b.rotation.set(rand(-0.7, 0.7), yaw + rand(-1.2, 1.2), rand(-0.5, 0.5));
-      W3.root.add(b);
+      W4.root.add(b);
     }
     for (let k = 0; k < Math.round(len / 5); k++) {
       const p = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.14, 0.14, rand(1.6, 3.2), 8), pipeM);
@@ -38445,7 +38620,7 @@ void main() {
       p.position.set(px2, rand(0.3, h * 0.5), pz2);
       p.rotation.set(rand(0.6, 1.5), rand(0, 3), rand(-0.4, 0.4));
       p.castShadow = true;
-      W3.root.add(p);
+      W4.root.add(p);
     }
     for (let k = 0; k < Math.round(len / 6); k++) {
       const g = new three_module_exports.Group(), fw = rand(1.2, 1.8), fh = rand(1.4, 2);
@@ -38462,7 +38637,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(0.8, 2.4));
       g.position.set(px2, rand(0.4, h * 0.5), pz2);
       g.rotation.set(rand(-1.2, -0.3), rand(0, 6), rand(-0.4, 0.4));
-      W3.root.add(g);
+      W4.root.add(g);
     }
     for (let k = 0; k < Math.round(len / 7); k++) {
       const a = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.1, 0.8, 0.7), acM);
@@ -38470,7 +38645,7 @@ void main() {
       a.position.set(px2, 0.4, pz2);
       a.rotation.set(rand(-0.3, 0.3), rand(0, 3), rand(-0.5, 0.5));
       a.castShadow = true;
-      W3.root.add(a);
+      W4.root.add(a);
       const gr = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.28, 0.28, 0.05, 12), steelM2);
       gr.rotation.z = Math.PI / 2;
       gr.position.set(0.56, 0, 0);
@@ -38481,7 +38656,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.2, 3.4));
       t.position.set(px2, 0.2, pz2);
       t.rotation.set(Math.PI / 2 + rand(-0.3, 0.3), 0, rand(0, 3));
-      W3.root.add(t);
+      W4.root.add(t);
     }
     if (len > 9 && Math.random() < 0.6) {
       const g = new three_module_exports.Group();
@@ -38495,7 +38670,7 @@ void main() {
       const [px2, pz2] = at(rand(-len / 2, len / 2), (Math.random() < 0.5 ? -1 : 1) * rand(1.5, 3));
       g.position.set(px2, 0.1, pz2);
       g.rotation.set(rand(1.1, 1.4), rand(0, 6), 0);
-      W3.root.add(g);
+      W4.root.add(g);
     }
   }
   function sandTex() {
@@ -38527,25 +38702,25 @@ void main() {
   function sandMat() {
     return _sandMat || (_sandMat = new three_module_exports.MeshStandardMaterial({ map: sandTex(), roughness: 1 }));
   }
-  function sandFloor(size, pads = []) {
-    const W3 = G.world, m = sandMat().clone();
+  function sandFloor(size2, pads = []) {
+    const W4 = G.world, m = sandMat().clone();
     m.map = sandTex();
-    m.map.repeat.set(size / 5, size / 5);
-    const g = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(size, size), m);
+    m.map.repeat.set(size2 / 5, size2 / 5);
+    const g = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(size2, size2), m);
     g.rotation.x = -Math.PI / 2;
     g.position.y = 0.012;
     g.receiveShadow = true;
-    W3.root.add(g);
+    W4.root.add(g);
     for (const [x0, z0, x1, z1] of pads) {
-      const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(x1 - x0, z1 - z0), W3.concMat || new three_module_exports.MeshStandardMaterial({ color: 9078400, roughness: 0.9 }));
+      const p = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(x1 - x0, z1 - z0), W4.concMat || new three_module_exports.MeshStandardMaterial({ color: 9078400, roughness: 0.9 }));
       p.rotation.x = -Math.PI / 2;
       p.position.set((x0 + x1) / 2, 0.02, (z0 + z1) / 2);
       p.receiveShadow = true;
-      W3.root.add(p);
+      W4.root.add(p);
     }
   }
   function dune(x, z, rx, rz, h) {
-    const W3 = G.world, prof = (d) => d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
+    const W4 = G.world, prof = (d) => d >= 1 ? 0 : (Math.cos(d * Math.PI) + 1) / 2;
     const seg = Math.max(12, Math.min(40, Math.round(Math.max(rx, rz) / 1.6)));
     const g = new three_module_exports.PlaneGeometry(rx * 2, rz * 2, seg, seg);
     g.rotateX(-Math.PI / 2);
@@ -38563,12 +38738,12 @@ void main() {
     m.position.set(x, 0, z);
     m.receiveShadow = true;
     m.castShadow = h > 3;
-    W3.root.add(m);
-    const STEP = 0.45;
-    for (let k = 1; k * STEP <= h + 0.01; k++) {
-      const d = Math.acos(Math.max(-1, Math.min(1, 2 * (k * STEP - STEP * 0.5) / h - 1))) / Math.PI, s = 0.8 * d;
+    W4.root.add(m);
+    const STEP2 = 0.45;
+    for (let k = 1; k * STEP2 <= h + 0.01; k++) {
+      const d = Math.acos(Math.max(-1, Math.min(1, 2 * (k * STEP2 - STEP2 * 0.5) / h - 1))) / Math.PI, s = 0.8 * d;
       if (s < 0.04) break;
-      const c = W3.addCollider(x - rx * s, (k - 1) * STEP - (k === 1 ? 1 : 0), z - rz * s, x + rx * s, k * STEP, z + rz * s);
+      const c = W4.addCollider(x - rx * s, (k - 1) * STEP2 - (k === 1 ? 1 : 0), z - rz * s, x + rx * s, k * STEP2, z + rz * s);
       c.terrain = true;
     }
     return m;
@@ -38673,8 +38848,8 @@ void main() {
     for (; o; o = o.parent) if (!o.visible) return false;
     return true;
   }
-  function onWall(W3, kind, w, h, yMin, yMax, minWallH, floor = false) {
-    const C = W3.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
+  function onWall(W4, kind, w, h, yMin, yMax, minWallH, floor = false) {
+    const C = W4.colliders.filter((c) => !c.noDecor && !c.dd && c.min.y < 0.5 && c.max.y - c.min.y >= minWallH);
     for (let tries = 0; tries < 12 && C.length; tries++) {
       const c = pick(C), face = Math.random() * 4 | 0, nx = [1, -1, 0, 0][face], nz = [0, 0, 1, -1][face];
       const len = nx ? c.max.z - c.min.z : c.max.x - c.min.x;
@@ -38683,9 +38858,9 @@ void main() {
       const x = nx ? nx > 0 ? c.max.x + 0.03 : c.min.x - 0.03 : cx + along, z = nz ? nz > 0 ? c.max.z + 0.03 : c.min.z - 0.03 : cz + along;
       const y = rand(yMin, Math.min(yMax, c.max.y - h / 2 - 0.1));
       if (y < h / 2) continue;
-      if (Math.abs(x) > W3.S - 2 || Math.abs(z) > W3.S - 2) continue;
-      if (W3.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
-      if (floor && (W3.solidAt(V3(x + nx * 1.6, 0.5, z + nz * 1.6)) || W3.solidAt(V3(x + nx * 4.5, 0.5, z + nz * 4.5)) || [-1.4, 1.4].some((s) => W3.solidAt(V3(x + nx * 1 + nz * s, 0.5, z + nz * 1 + nx * s))))) continue;
+      if (Math.abs(x) > W4.S - 2 || Math.abs(z) > W4.S - 2) continue;
+      if (W4.solidAt(V3(x + nx * 0.4, y, z + nz * 0.4))) continue;
+      if (floor && (W4.solidAt(V3(x + nx * 1.6, 0.5, z + nz * 1.6)) || W4.solidAt(V3(x + nx * 4.5, 0.5, z + nz * 4.5)) || [-1.4, 1.4].some((s) => W4.solidAt(V3(x + nx * 1 + nz * s, 0.5, z + nz * 1 + nx * s))))) continue;
       RC.set(V3(x + nx * 4, y, z + nz * 4), V3(-nx, 0, -nz));
       RC.far = 8;
       RC.camera = G.camera;
@@ -38694,19 +38869,19 @@ void main() {
       const fn = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
       if (fn.x * nx + fn.z * nz < 0.85) continue;
       const sx = hit.point.x + nx * 0.03, sz = hit.point.z + nz * 0.03;
-      if (Math.abs(sx) > W3.S - 2 || Math.abs(sz) > W3.S - 2) continue;
+      if (Math.abs(sx) > W4.S - 2 || Math.abs(sz) > W4.S - 2) continue;
       if (typeof kind === "function") return kind(sx, y, sz, Math.atan2(nx, nz), c, nx, nz);
       const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, h), mat(kind === "graffiti" ? "graffiti" + (Math.random() * 5 | 0) : kind, kind === "vending"));
       m.position.set(sx, y, sz);
       m.userData.decor = true;
       m.rotation.y = Math.atan2(nx, nz);
       m.rotation.z = kind === "graffiti" ? 0 : rand(-0.04, 0.04);
-      W3.root.add(m);
+      W4.root.add(m);
       return m;
     }
     return null;
   }
-  function vending(W3, x, z, ry) {
+  function vending(W4, x, z, ry) {
     const g = new three_module_exports.Group();
     const body = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, 2, 0.8), new three_module_exports.MeshStandardMaterial({ color: 11542560, roughness: 0.5, metalness: 0.3 }));
     body.position.y = 1;
@@ -38719,10 +38894,10 @@ void main() {
     g.add(l);
     g.position.set(x, 0, z);
     g.rotation.y = ry;
-    W3.root.add(g);
-    W3.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
+    W4.root.add(g);
+    W4.addCollider(x - 0.6, 0, z - 0.6, x + 0.6, 2, z + 0.6);
   }
-  function capsule(W3, x, z) {
+  function capsule(W4, x, z) {
     const g = new three_module_exports.Group(), cm = pick(capM.slice(1));
     const a = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.11, 0.14, 4, 8), capM[0]);
     a.position.x = -0.08;
@@ -38734,7 +38909,7 @@ void main() {
     g.add(b);
     g.position.set(x, 0.12, z);
     g.rotation.y = rand(0, 6.28);
-    W3.root.add(g);
+    W4.root.add(g);
   }
   function floorMats() {
     if (FM) return FM;
@@ -38751,41 +38926,41 @@ void main() {
       rubble: new three_module_exports.MeshStandardMaterial({ color: 9077880, roughness: 1, flatShading: true })
     };
   }
-  function decalAt(W3, m, x, z, s, round) {
+  function decalAt(W4, m, x, z, s, round) {
     const g = round ? new three_module_exports.CircleGeometry(s / 2, 9) : new three_module_exports.PlaneGeometry(s, s);
     const d = new three_module_exports.Mesh(g, m);
     d.rotation.set(-Math.PI / 2, 0, rand(0, 6.28));
     d.position.set(x, 0.025, z);
     d.userData.decor = true;
-    W3.root.add(d);
+    W4.root.add(d);
   }
-  function dressFloor(W3, K = 1) {
-    const F = FLOOR[W3.theme];
+  function dressFloor(W4, K = 1) {
+    const F = FLOOR[W4.theme];
     if (!F) return;
-    const M = floorMats(), S = W3.S, k = (W3.def.bare ? 1 : 0.4) * K;
-    for (const [kind, n] of Object.entries(F.hug)) for (let i = 0; i < Math.round(n * k); i++) onWall(W3, HUG[kind](W3), 2.6, 1, 0.6, 0.6, 1.5, true);
+    const M13 = floorMats(), S = W4.S, k = (W4.def.bare ? 1 : 0.4) * K;
+    for (const [kind, n] of Object.entries(F.hug)) for (let i = 0; i < Math.round(n * k); i++) onWall(W4, HUG[kind](W4), 2.6, 1, 0.6, 0.6, 1.5, true);
     for (let i = 0; i < F.decals * k; i++) {
       const x = rand(-S + 4, S - 4), z = rand(-S + 4, S - 4);
-      if (W3.solidAt(V3(x, 0.3, z))) continue;
+      if (W4.solidAt(V3(x, 0.3, z))) continue;
       const r = Math.random();
-      if (r < 0.55) decalAt(W3, pick(M.debris), x, z, rand(1.4, 2.6));
-      else if (r < 0.75 && W3.theme !== "wasteland") decalAt(W3, M.grate, x, z, rand(2, 3));
-      else decalAt(W3, M.stain, x, z, rand(0.8, 2.4), true);
+      if (r < 0.55) decalAt(W4, pick(M13.debris), x, z, rand(1.4, 2.6));
+      else if (r < 0.75 && W4.theme !== "wasteland") decalAt(W4, M13.grate, x, z, rand(2, 3));
+      else decalAt(W4, M13.stain, x, z, rand(0.8, 2.4), true);
     }
     for (let i = 0; i < F.rubble * k; i++) {
       const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
-      if (!W3.isClear(x, z, 1.8, 3)) continue;
+      if (!W4.isClear(x, z, 1.8, 3)) continue;
       for (let j = 0, n = randi(4, 8); j < n; j++) {
         const s = rand(0.2, 0.65);
-        const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
+        const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M13.rubble);
         m.position.set(x + rand(-1.4, 1.4), s * 0.35, z + rand(-1.4, 1.4));
         m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-        W3.root.add(m);
+        W4.root.add(m);
       }
     }
   }
-  function trimWalls(W3) {
-    const T = TRIM[W3.theme];
+  function trimWalls(W4) {
+    const T = TRIM[W4.theme];
     let total = 0;
     const geoA = [], geoB = [];
     const box = (arr, cx, y, cz, w, h, d) => {
@@ -38793,7 +38968,7 @@ void main() {
       g.translate(cx, y, cz);
       arr.push(g);
     };
-    for (const c of W3.colliders) {
+    for (const c of W4.colliders) {
       if (c.noDecor || c.dd || c.min.y > 0.5) continue;
       const H = c.max.y - c.min.y;
       if (H < 3) continue;
@@ -38804,7 +38979,7 @@ void main() {
         const out2 = (t) => nx ? [at + nx * 0.8, t] : [t, at + nz * 0.8];
         const exposed = (t) => {
           const [x, z] = out2(t);
-          return Math.abs(x) < W3.S - 1 && Math.abs(z) < W3.S - 1 && !W3.solidAt(V3(x, 1, z));
+          return Math.abs(x) < W4.S - 1 && Math.abs(z) < W4.S - 1 && !W4.solidAt(V3(x, 1, z));
         };
         if (!exposed(a + len / 2) && !exposed(a + len * 0.2) && !exposed(a + len * 0.8)) continue;
         total += len;
@@ -38827,26 +39002,26 @@ void main() {
     }
     if (!T) return total;
     const mA = new three_module_exports.MeshStandardMaterial({ color: T[0], roughness: 0.8, metalness: 0.2 });
-    const mB = W3.theme === "ship" ? new three_module_exports.MeshBasicMaterial({ color: T[1] }) : new three_module_exports.MeshStandardMaterial({ color: T[1], roughness: 0.9 });
+    const mB = W4.theme === "ship" ? new three_module_exports.MeshBasicMaterial({ color: T[1] }) : new three_module_exports.MeshStandardMaterial({ color: T[1], roughness: 0.9 });
     for (const [arr, m] of [[geoA, mA], [geoB, mB]]) if (arr.length) {
       const mesh = new three_module_exports.Mesh(mergeGeometries(arr), m);
       mesh.castShadow = mesh.receiveShadow = true;
-      W3.root.add(mesh);
+      W4.root.add(mesh);
     }
     return total;
   }
-  function floodlights(W3, n) {
-    const S = W3.S, poleM2 = new three_module_exports.MeshStandardMaterial({ color: 4868688, roughness: 0.6, metalness: 0.5 }), headM = new three_module_exports.MeshBasicMaterial({ color: 16773328 });
+  function floodlights(W4, n) {
+    const S = W4.S, poleM2 = new three_module_exports.MeshStandardMaterial({ color: 4868688, roughness: 0.6, metalness: 0.5 }), headM = new three_module_exports.MeshBasicMaterial({ color: 16773328 });
     const placed = [];
     for (let i = 0; i < 400 && placed.length < n; i++) {
       const x = rand(-S + 10, S - 10), z = rand(-S + 10, S - 10);
-      if (!W3.isClear(x, z, 2.5, 12) || placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 30)) continue;
+      if (!W4.isClear(x, z, 2.5, 12) || placed.some((p) => Math.hypot(p[0] - x, p[1] - z) < 30)) continue;
       let open = 0;
-      for (let a = 0; a < 8; a++) if (!W3.solidAt(V3(x + Math.cos(a * 0.785) * 10, 1, z + Math.sin(a * 0.785) * 10))) open++;
+      for (let a = 0; a < 8; a++) if (!W4.solidAt(V3(x + Math.cos(a * 0.785) * 10, 1, z + Math.sin(a * 0.785) * 10))) open++;
       if (open < 6) continue;
       let walls = 0;
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const h = W3.raycast(V3(x, 1.5, z), V3(dx, 0, dz), 35);
+        const h = W4.raycast(V3(x, 1.5, z), V3(dx, 0, dz), 35);
         if (h && h.col && Math.abs(h.point.x) < S - 3 && Math.abs(h.point.z) < S - 3) walls++;
       }
       if (walls < 3) continue;
@@ -38872,43 +39047,43 @@ void main() {
       g.add(l);
       g.position.set(x, 0, z);
       g.rotation.y = rand(0, 6.28);
-      W3.root.add(g);
-      W3.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 10, z + 0.3);
+      W4.root.add(g);
+      W4.addCollider(x - 0.3, 0, z - 0.3, x + 0.3, 10, z + 0.3);
       placed.push([x, z]);
     }
   }
-  function dressProps(W3) {
-    const T = THEMES[W3.theme];
-    if (!T || W3.def.noDecor) return;
-    const K = Math.min(3.5, Math.max(0.7, trimWalls(W3) / 450));
+  function dressProps(W4) {
+    const T = THEMES[W4.theme];
+    if (!T || W4.def.noDecor) return;
+    const K = Math.min(3.5, Math.max(0.7, trimWalls(W4) / 450));
     G.scene.updateMatrixWorld(true);
     for (const [k, n] of T.wall) for (let i = 0; i < n * K; i++) {
       const [w, h] = SIZE[k];
-      onWall(W3, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
+      onWall(W4, k, w, h, k === "graffiti" ? 1.2 : 1.4, k === "graffiti" ? 2.2 : 2, 2.4);
     }
-    for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W3, k, 1.2, 3.2, 4, 7, 6);
-    dressFloor(W3, K);
-    const dark = ["night", "storm"].includes(W3.def.sky) && ["base", "harbor", "wasteland"].includes(W3.theme);
-    if (dark) floodlights(W3, 5);
-    const F = FIXTURES[W3.theme];
+    for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W4, k, 1.2, 3.2, 4, 7, 6);
+    dressFloor(W4, K);
+    const dark = ["night", "storm"].includes(W4.def.sky) && ["base", "harbor", "wasteland"].includes(W4.theme);
+    if (dark) floodlights(W4, 5);
+    const F = FIXTURES[W4.theme];
     if (F) {
-      for (let i = 0; i < F.pipe * K; i++) onWall(W3, FIX.pipe(W3), 0.7, 1, 1.2, 1.3, 3.5);
-      for (let i = 0; i < F.vent * K; i++) onWall(W3, FIX.vent(W3), 1.4, 0.8, 0.6, 2.6, 2.4);
+      for (let i = 0; i < F.pipe * K; i++) onWall(W4, FIX.pipe(W4), 0.7, 1, 1.2, 1.3, 3.5);
+      for (let i = 0; i < F.vent * K; i++) onWall(W4, FIX.vent(W4), 1.4, 0.8, 0.6, 2.6, 2.4);
       const [lc, ln, lit0] = F.lamp, lit = dark ? lit0 + 4 : lit0;
-      for (let i = 0; i < ln * K; i++) onWall(W3, FIX.lamp(W3, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
+      for (let i = 0; i < ln * K; i++) onWall(W4, FIX.lamp(W4, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
     }
-    const S = W3.S;
+    const S = W4.S;
     for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {
       const x = rand(-S + 8, S - 8), z = rand(-S + 8, S - 8);
-      if (!W3.isClear(x, z, 2.5, 3)) continue;
-      vending(W3, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
+      if (!W4.isClear(x, z, 2.5, 3)) continue;
+      vending(W4, x, z, (Math.random() * 4 | 0) * Math.PI / 2);
       placed++;
     }
     for (let i = 0; i < T.capsules; i++) {
       const x = rand(-S + 6, S - 6), z = rand(-S + 6, S - 6);
-      if (W3.isClear(x, z, 0.5, 1)) capsule(W3, x, z);
+      if (W4.isClear(x, z, 0.5, 1)) capsule(W4, x, z);
     }
-    W3.gridDirty = true;
+    W4.gridDirty = true;
   }
   var TEX, RC, txt, ART, mats, art, mat, capM, pipeM2, ventM, deco, FIX, FIXTURES, FM, HUG, FLOOR, TRIM, THEMES, SIZE;
   var init_props = __esm({
@@ -38919,8 +39094,8 @@ void main() {
       init_BufferGeometryUtils();
       TEX = {};
       RC = new three_module_exports.Raycaster();
-      txt = (x, s, X, Y, size, col, align = "center") => {
-        x.font = `bold ${size}px monospace`;
+      txt = (x, s, X, Y, size2, col, align = "center") => {
+        x.font = `bold ${size2}px monospace`;
         x.textAlign = align;
         x.textBaseline = "middle";
         x.fillStyle = col;
@@ -39122,16 +39297,16 @@ void main() {
       capM = [16777215, 14696512, 3178720, 15777824].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.2 }));
       pipeM2 = new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.5, metalness: 0.6 });
       ventM = new three_module_exports.MeshStandardMaterial({ color: 3816e3, roughness: 0.6, metalness: 0.5 });
-      deco = (W3, o) => {
+      deco = (W4, o) => {
         o.userData.decor = true;
         o.traverse((k) => {
           k.userData.decor = true;
         });
-        W3.root.add(o);
+        W4.root.add(o);
         return o;
       };
       FIX = {
-        pipe: (W3) => (x, y, z, ry, c) => {
+        pipe: (W4) => (x, y, z, ry, c) => {
           const g = new three_module_exports.Group(), top = c.max.y - 0.2, r = rand(0.08, 0.16), col = pick([6972512, 9058858, 3824234]);
           const m = col === 6972512 ? pipeM2 : new three_module_exports.MeshStandardMaterial({ color: col, roughness: 0.5, metalness: 0.5 });
           for (const dx of Math.random() < 0.5 ? [0] : [-0.18, 0.18]) {
@@ -39146,9 +39321,9 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W3, g);
+          deco(W4, g);
         },
-        vent: (W3) => (x, y, z, ry) => {
+        vent: (W4) => (x, y, z, ry) => {
           const g = new three_module_exports.Group();
           const f = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.7, 0.12), ventM);
           g.add(f);
@@ -39160,9 +39335,9 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W3, g);
+          deco(W4, g);
         },
-        lamp: (W3, color, lit) => (x, y, z, ry) => {
+        lamp: (W4, color, lit) => (x, y, z, ry) => {
           const g = new three_module_exports.Group();
           const cage = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.45, 0.3, 0.3), ventM);
           cage.position.z = 0.15;
@@ -39177,59 +39352,59 @@ void main() {
           }
           g.position.set(x, y, z);
           g.rotation.y = ry;
-          deco(W3, g);
+          deco(W4, g);
         }
       };
       FIXTURES = { base: { pipe: 14, vent: 10, lamp: [16760944, 10, 6] }, harbor: { pipe: 10, vent: 6, lamp: [16756832, 8, 5] }, ship: { pipe: 10, vent: 12, lamp: [12615935, 10, 4] }, city: { pipe: 6, vent: 8, lamp: [16765072, 6, 3] } };
       FM = null;
       HUG = {
-        crates: (W3) => (x, y, z, ry, c, nx, nz) => {
-          const M = floorMats(), px2 = x + nx * 0.75, pz2 = z + nz * 0.75;
-          W3.addBox(px2, 0, pz2, 1.2, 1.2, 1.2, M.crate, { hp: 30, debrisColor: 9071162 });
-          if (Math.random() < 0.6) W3.addBox(px2 + nz * 1.25, 0, pz2 + nx * 1.25, 1.1, 1.1, 1.1, M.crate, { hp: 25, debrisColor: 9071162 });
-          if (Math.random() < 0.5) W3.addBox(px2, 1.2, pz2, 1, 1, 1, M.crate, { hp: 20, debrisColor: 9071162 });
+        crates: (W4) => (x, y, z, ry, c, nx, nz) => {
+          const M13 = floorMats(), px2 = x + nx * 0.75, pz2 = z + nz * 0.75;
+          W4.addBox(px2, 0, pz2, 1.2, 1.2, 1.2, M13.crate, { hp: 30, debrisColor: 9071162 });
+          if (Math.random() < 0.6) W4.addBox(px2 + nz * 1.25, 0, pz2 + nx * 1.25, 1.1, 1.1, 1.1, M13.crate, { hp: 25, debrisColor: 9071162 });
+          if (Math.random() < 0.5) W4.addBox(px2, 1.2, pz2, 1, 1, 1, M13.crate, { hp: 20, debrisColor: 9071162 });
         },
-        barrels: (W3) => (x, y, z, ry, c, nx, nz) => {
-          const M = floorMats();
+        barrels: (W4) => (x, y, z, ry, c, nx, nz) => {
+          const M13 = floorMats();
           for (let k = 0, n = randi(2, 4); k < n; k++) {
             const bx = x + nx * rand(0.5, 1.1) + nz * (k - 1) * 0.95, bz = z + nz * rand(0.5, 1.1) + nx * (k - 1) * 0.95, mi = randi(0, 2);
-            const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.45, 0.45, 1.2, 12), [M.barrels[mi], M.lid, M.lid]);
+            const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.45, 0.45, 1.2, 12), [M13.barrels[mi], M13.lid, M13.lid]);
             b.position.set(bx, 0.6, bz);
             b.castShadow = true;
-            W3.root.add(b);
-            const dd = { col: W3.addCollider(bx - 0.45, 0, bz - 0.45, bx + 0.45, 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, 0.6, bz), size: 1.2 };
+            W4.root.add(b);
+            const dd = { col: W4.addCollider(bx - 0.45, 0, bz - 0.45, bx + 0.45, 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, 0.6, bz), size: 1.2 };
             dd.col.dd = dd;
-            W3.destructibles.push(dd);
+            W4.destructibles.push(dd);
           }
         },
-        pallet: (W3) => (x, y, z, ry, c, nx, nz) => {
-          const M = floorMats(), g = new three_module_exports.Group();
-          const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 0.18, 1.2), M.pallet);
+        pallet: (W4) => (x, y, z, ry, c, nx, nz) => {
+          const M13 = floorMats(), g = new three_module_exports.Group();
+          const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 0.18, 1.2), M13.pallet);
           p.position.y = 0.09;
           g.add(p);
           for (let k = 0; k < randi(2, 5); k++) {
-            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.7, 0.3, 0.45), M.bag);
+            const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.7, 0.3, 0.45), M13.bag);
             s.position.set(rand(-0.4, 0.4), 0.33 + (k > 2 ? 0.3 : 0), rand(-0.3, 0.3));
             s.rotation.y = rand(-0.3, 0.3);
             g.add(s);
           }
           g.position.set(x + nx * 0.8, 0, z + nz * 0.8);
           g.rotation.y = ry;
-          W3.root.add(g);
-          W3.addCollider(x + nx * 0.8 - 0.8, 0, z + nz * 0.8 - 0.8, x + nx * 0.8 + 0.8, 0.8, z + nz * 0.8 + 0.8);
+          W4.root.add(g);
+          W4.addCollider(x + nx * 0.8 - 0.8, 0, z + nz * 0.8 - 0.8, x + nx * 0.8 + 0.8, 0.8, z + nz * 0.8 + 0.8);
         },
-        nature: (W3) => (x, y, z, ry, c, nx, nz) => {
+        nature: (W4) => (x, y, z, ry, c, nx, nz) => {
           const r = Math.random();
           if (r < 0.55) brush(x + nx * rand(0.6, 2), z + nz * rand(0.6, 2), rand(0.7, 1.3));
           else if (r < 0.8) deadTree(x + nx * 1.4, z + nz * 1.4, rand(2.5, 4));
           else {
-            const M = floorMats();
+            const M13 = floorMats();
             for (let k = 0; k < 5; k++) {
               const s = rand(0.2, 0.6);
-              const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M.rubble);
+              const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), M13.rubble);
               m.position.set(x + nx * rand(0.4, 2) + nz * rand(-1, 1), s * 0.35, z + nz * rand(0.4, 2) + nx * rand(-1, 1));
               m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-              W3.root.add(m);
+              W4.root.add(m);
             }
           }
         }
@@ -39626,16 +39801,16 @@ void main() {
           this.buildBounds();
           if (!def.noPerimeter) this.buildPerimeter();
           if (def.extra) def.extra(this);
-          Tasks.run((function* (W3) {
+          Tasks.run((function* (W4) {
             yield 0.15;
             let last = -1, still = 0;
             for (let t = 0; t < 900 && still < 8; t++) {
               yield 0.1;
-              if ((G.state === "play" || G.state === "cutscene") && W3.colliders.length === last) still++;
+              if ((G.state === "play" || G.state === "cutscene") && W4.colliders.length === last) still++;
               else still = 0;
-              last = W3.colliders.length;
+              last = W4.colliders.length;
             }
-            if (G.world === W3) dressProps(W3);
+            if (G.world === W4) dressProps(W4);
           })(this));
           this.ambientTask = Tasks.run(this.ambientWar());
         }
@@ -39862,7 +40037,7 @@ void main() {
           this.terrainDone = true;
           const N = { wasteland: 14, ruins: 11, base: 8, harbor: 6 }[this.theme] || 0;
           if (!N || this.def.terrain === false) return;
-          const S = this.S, STEP = 0.45, rng2 = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng2() * (b - a);
+          const S = this.S, STEP2 = 0.45, rng2 = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng2() * (b - a);
           const tex2 = rockTex(this.theme === "base" || this.theme === "harbor" ? [150, 146, 136] : void 0);
           const side = new three_module_exports.MeshStandardMaterial({ map: tex2, roughness: 0.95 });
           const topT = groundTex(this.theme).clone();
@@ -39916,8 +40091,8 @@ void main() {
             if (!free(x, z, rx, rz, edge)) continue;
             const added = [], meshes = [];
             for (let i = 0; i < steps; i++) {
-              const r = baseR - i * run, y0 = i * STEP, y1 = y0 + STEP, ex = rot ? 1 : elong, ez = rot ? elong : 1;
-              const g = man ? new three_module_exports.BoxGeometry(2 * r * ex, STEP, 2 * r * ez) : new three_module_exports.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP, 10, 1);
+              const r = baseR - i * run, y0 = i * STEP2, y1 = y0 + STEP2, ex = rot ? 1 : elong, ez = rot ? elong : 1;
+              const g = man ? new three_module_exports.BoxGeometry(2 * r * ex, STEP2, 2 * r * ez) : new three_module_exports.CylinderGeometry(r * (i === steps - 1 ? 0.97 : 0.93), r, STEP2, 10, 1);
               if (!man) g.scale(ex, 1, ez);
               const uv = g.attributes.uv;
               if (man) {
@@ -39928,7 +40103,7 @@ void main() {
                 }
               } else for (let k2 = 0; k2 < uv.count; k2++) uv.setXY(k2, uv.getX(k2) * Math.max(2, Math.round(r * 1.2)), uv.getY(k2) * 0.25 + i * 0.25);
               const m = new three_module_exports.Mesh(g, man ? [side, side, i === steps - 1 ? deck2 : top, side, side, side] : [side, top, side]);
-              m.position.set(x, y0 + STEP / 2, z);
+              m.position.set(x, y0 + STEP2 / 2, z);
               m.rotation.y = man ? 0 : i * 0.31;
               m.castShadow = true;
               m.receiveShadow = true;
@@ -40169,7 +40344,7 @@ void main() {
           const ang = rand(0, Math.PI * 2), rr = rand(170, 380);
           const c = at ? at.clone() : V3(Math.cos(ang) * rr, rand(60, 150), Math.sin(ang) * rr);
           const ca = pick([[1, 0.85, 0.2], [0.3, 0.7, 1], [0.8, 0.3, 1], [1, 0.3, 0.3]]), cb = pick([[0.6, 0.2, 1], [1, 0.45, 0.15], [0.3, 1, 0.5], [0.9, 0.9, 1]]);
-          const world = this;
+          const world2 = this;
           const S = clamp2(c.distanceTo(G.camera.position) / 150, 0.9, 2.6);
           const E = (x, y, z, vx, vy, vz, life, s0, s1, r, g, b, al, gr = 0, dr = 0) => FX.add.emit(x, y, z, vx * S, vy * S, vz * S, life, s0 * S, s1 * S, r, g, b, al, gr, dr);
           Tasks.run((function* () {
@@ -40182,6 +40357,7 @@ void main() {
               const d = dist();
               SFX.play("distantBoom", null, Math.min(1, v * 220 / Math.max(120, d)));
             };
+            const far = (n, v) => SFX.play(n, null, Math.min(1, v * 200 / Math.max(120, dist())));
             const last = F.map((f) => f.p.clone());
             const draw = () => {
               F.forEach((f, i) => {
@@ -40210,6 +40386,7 @@ void main() {
               }
               for (let i = 0; i < 26; i++) E(m.x, m.y, m.z, rand(-60, 60), rand(-60, 60), rand(-60, 60), rand(0.25, 0.6), 2.2, 0.2, 1, rand(0.8, 1), 0.6, 1, 0, 2);
               boom(0.55 * big);
+              far("clash", 0.6 * big);
             };
             const bolt = (from, to, col) => Tasks.run((function* () {
               const a = from.clone(), b = to.clone().add(V3(rand(-4, 4), rand(-4, 4), rand(-4, 4))), dur2 = rand(0.35, 0.6);
@@ -40257,6 +40434,7 @@ void main() {
                   yield null;
                 }
                 clash(m, 1.1);
+                far("flurry", 0.7);
                 const ax = F[1].p.clone().sub(F[0].p).normalize();
                 const lock = rand(0.3, 0.8);
                 t2 = 0;
@@ -40320,6 +40498,7 @@ void main() {
               } else {
                 const [a, b] = Math.random() < 0.5 ? F : [F[1], F[0]];
                 E(a.p.x, a.p.y, a.p.z, 0, 0, 0, 0.2, 10, 1, 1, 1, 1, 1);
+                far("vanish", 0.6);
                 a.hidden = 1;
                 let t2 = 0;
                 while (t2 < 0.25) {
@@ -40355,9 +40534,10 @@ void main() {
             if (finale) {
               const ax = F[1].p.clone().sub(F[0].p).normalize();
               const m = F[0].p.clone().lerp(F[1].p, 0.5);
-              world.beamClash(m.clone().addScaledVector(ax, -50), m.clone().addScaledVector(ax, 50), 3.5, ca, cb);
+              world2.beamClash(m.clone().addScaledVector(ax, -50), m.clone().addScaledVector(ax, 50), 3.5, ca, cb);
               return;
             }
+            far("takeoff", 0.7);
             const away = [V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize(), V3(rand(-1, 1), rand(0.2, 1), rand(-1, 1)).normalize()];
             let t = 0;
             while (t < 0.8) {
@@ -40374,9 +40554,14 @@ void main() {
           const hb = FX.beam(b, mid, 4, new three_module_exports.Color(...cb).getHex(), dur);
           if (loud) SFX.play("beam", null, 0.6);
           Tasks.run((function* () {
-            let t = 0;
+            let t = 0, st = 0;
             while (t < dur) {
               t += G.dt;
+              st -= G.dt;
+              if (st <= 0) {
+                st = 2.4;
+                SFX.play("struggle", null, loud ? 0.8 : 0.3);
+              }
               const push = Math.sin(t * 1.3) * 0.15;
               const m = a.clone().lerp(b, 0.5 + push);
               ha.to.copy(m);
@@ -40402,7 +40587,7 @@ void main() {
           G.scene.add(ship);
           const d = { obj: ship };
           this.dynamic.push(d);
-          const world = this;
+          const world2 = this;
           Tasks.run((function* () {
             const dur = from.distanceTo(to) / (opts.speed || 70);
             let t = 0;
@@ -40417,7 +40602,7 @@ void main() {
               yield null;
             }
             G.scene.remove(ship);
-            world.dynamic.splice(world.dynamic.indexOf(d), 1);
+            world2.dynamic.splice(world2.dynamic.indexOf(d), 1);
           })());
           return ship;
         }
@@ -40430,7 +40615,7 @@ void main() {
           G.scene.add(ship);
           const d = { obj: ship };
           this.dynamic.push(d);
-          const world = this;
+          const world2 = this;
           SFX.play("jump", hover, 0.5);
           Tasks.run((function* () {
             let t = 0;
@@ -40464,7 +40649,7 @@ void main() {
               yield null;
             }
             G.scene.remove(ship);
-            world.dynamic.splice(world.dynamic.indexOf(d), 1);
+            world2.dynamic.splice(world2.dynamic.indexOf(d), 1);
           })());
           function trail() {
             const e = ship.userData.engines;
@@ -40480,7 +40665,7 @@ void main() {
         shipCrash(at, faction = "ff", o = {}) {
           const ship = makeDropship(faction);
           const from = o.from || V3(at.x + rand(-160, 160), 110, at.z - 220);
-          const world = this;
+          const world2 = this;
           ship.position.copy(from);
           G.scene.add(ship);
           SFX.play("distantBoom", at, 0.6);
@@ -40514,10 +40699,10 @@ void main() {
                 if (m.material.emissive) m.material.emissive.setHex(1115392);
               }
             });
-            world.root.attach(ship);
-            world.addCollider(at.x - 4, 0, at.z - 4, at.x + 4, 3.5, at.z + 4);
-            world.gridDirty = true;
-            world.fires.push({ p: V3(at.x, 3, at.z), s: 2.6, t: 0 }, { p: V3(at.x + 2.5, 2, at.z - 1.5), s: 1.4, t: 0 });
+            world2.root.attach(ship);
+            world2.addCollider(at.x - 4, 0, at.z - 4, at.x + 4, 3.5, at.z + 4);
+            world2.gridDirty = true;
+            world2.fires.push({ p: V3(at.x, 3, at.z), s: 2.6, t: 0 }, { p: V3(at.x + 2.5, 2, at.z - 1.5), s: 1.4, t: 0 });
             o.onImpact && o.onImpact(ship);
           })());
         }
@@ -40561,11 +40746,11 @@ void main() {
             };
           };
           const land = fbm(4, 6, 1), dry = fbm(3, 4, 2), cloud = fbm(5, 6, 3), swirl = fbm(2, 3, 4);
-          const W3 = 1024, H = 512;
-          const earthT = canvasTex(W3, H, (x) => {
-            const img = x.createImageData(W3, H), d = img.data;
-            for (let j = 0; j < H; j++) for (let i = 0; i < W3; i++) {
-              const u = i / W3, v = j / H, n = land(u, v), k = (j * W3 + i) * 4;
+          const W4 = 1024, H = 512;
+          const earthT = canvasTex(W4, H, (x) => {
+            const img = x.createImageData(W4, H), d = img.data;
+            for (let j = 0; j < H; j++) for (let i = 0; i < W4; i++) {
+              const u = i / W4, v = j / H, n = land(u, v), k = (j * W4 + i) * 4;
               let r, gg, b;
               if (n < 0.54) {
                 const t = Math.min(1, (0.54 - n) * 5);
@@ -40593,10 +40778,10 @@ void main() {
             }
             x.putImageData(img, 0, 0);
           });
-          const cloudT = canvasTex(W3, H, (x) => {
-            const img = x.createImageData(W3, H), d = img.data;
-            for (let j = 0; j < H; j++) for (let i = 0; i < W3; i++) {
-              const u = i / W3, v = j / H, w2 = swirl(u, v) * 0.25, c = cloud(u + w2, v + w2 * 0.6), k = (j * W3 + i) * 4;
+          const cloudT = canvasTex(W4, H, (x) => {
+            const img = x.createImageData(W4, H), d = img.data;
+            for (let j = 0; j < H; j++) for (let i = 0; i < W4; i++) {
+              const u = i / W4, v = j / H, w2 = swirl(u, v) * 0.25, c = cloud(u + w2, v + w2 * 0.6), k = (j * W4 + i) * 4;
               d[k] = d[k + 1] = d[k + 2] = 255;
               d[k + 3] = Math.max(0, Math.min(235, (c - 0.57) * 1500));
             }
@@ -41065,7 +41250,7 @@ void main() {
           return pr;
         },
         update(dt) {
-          const W3 = G.world;
+          const W4 = G.world;
           let n = 0;
           const P2 = G.player;
           let sn = 0;
@@ -41102,7 +41287,7 @@ void main() {
             if (pr.gravity) pr.v.y -= pr.gravity * dt;
             const prev = pr.p.clone();
             pr.p.addScaledVector(pr.v, dt);
-            if (!pr.noWorld && (pr.p.y < 0 || W3.solidAt(pr.p))) {
+            if (!pr.noWorld && (pr.p.y < 0 || W4.solidAt(pr.p))) {
               this.impact(pr, prev, null);
               continue;
             }
@@ -41464,8 +41649,8 @@ void main() {
     return ATLAS[type] || ATLAS.ffSoldier;
   }
   function pickSprite(base) {
-    const pool = Object.keys(ATLAS).filter((k) => k === base || k.startsWith(base + "_") && /^\d+$/.test(k.slice(base.length + 1)));
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : base;
+    const pool2 = Object.keys(ATLAS).filter((k) => k === base || k.startsWith(base + "_") && /^\d+$/.test(k.slice(base.length + 1)));
+    return pool2.length ? pool2[Math.floor(Math.random() * pool2.length)] : base;
   }
   function lookOf(key) {
     return LOOKS[key] || LOOKS[key.replace(/_\d+$/, "")] || {};
@@ -41765,6 +41950,23 @@ void main() {
           if (this.T.ai === "heavy") v.multiplyScalar(0.3);
           this.knockV.add(v);
         }
+        // set alight: keeps taking fire damage for a few seconds (flamethrower)
+        ignite(dps, secs, src) {
+          this.burnT = Math.max(this.burnT || 0, secs);
+          this.burnDps = dps;
+          this.burnSrc = src;
+        }
+        burnTick(dt) {
+          this.burnT -= dt;
+          this.burnAcc = (this.burnAcc || 0) + dt;
+          const c = this.center(), r = this.radius;
+          if (Math.random() < dt * 34) FX.add.emit(c.x + rand(-r, r), this.pos.y + rand(0.15, 0.95) * this.height, c.z + rand(-r, r), rand(-0.5, 0.5), rand(1.6, 3.2), rand(-0.5, 0.5), rand(0.3, 0.5), 0.55, 0.05, 1, rand(0.45, 0.8), 0.1, 1, -2, 1);
+          if (Math.random() < dt * 5) FX.puff(c.clone().setY(this.pos.y + this.height), 1, [0.18, 0.17, 0.16], 0.9);
+          if (this.burnAcc >= 0.25) {
+            this.burnAcc = 0;
+            this.damage(this.burnDps * 0.25, c, null, this.burnSrc, "fire");
+          }
+        }
         damage(dmg, point, dir, src, kind = "bullet", head = false) {
           if (this.dead) return;
           if (this.invuln) {
@@ -41902,23 +42104,23 @@ void main() {
           return best;
         }
         blink(tp) {
-          const W3 = G.world, [rmin, rmax] = this.T.range || [6, 16];
+          const W4 = G.world, [rmin, rmax] = this.T.range || [6, 16];
           const base = Math.atan2(this.pos.x - tp.x, this.pos.z - tp.z);
           for (let i = 0; i < 8; i++) {
             const a = base + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.7), r = rand(rmin, Math.min(rmax, rmin + 10));
             const x = tp.x + Math.sin(a) * r, z = tp.z + Math.cos(a) * r;
-            if (Math.abs(x) > W3.S - 3 || Math.abs(z) > W3.S - 3 || Math.hypot(x - this.pos.x, z - this.pos.z) > 16) continue;
-            const gy = W3.groundHeightAt(x, z, this.pos.y + 4);
+            if (Math.abs(x) > W4.S - 3 || Math.abs(z) > W4.S - 3 || Math.hypot(x - this.pos.x, z - this.pos.z) > 16) continue;
+            const gy = W4.groundHeightAt(x, z, this.pos.y + 4);
             if (Math.abs(gy - this.pos.y) > 4) continue;
             const dest = V3(x, gy, z);
             const c = dest.clone();
             c.y += this.height * 0.6;
-            if (W3.pointInSolid(V3(x, gy + 0.9, z)) || W3.pointInSolid(V3(x, gy + 1.7, z))) continue;
-            if (!W3.lineOfSight(this.center(), c) || !W3.lineOfSight(c, tp)) continue;
+            if (W4.pointInSolid(V3(x, gy + 0.9, z)) || W4.pointInSolid(V3(x, gy + 1.7, z))) continue;
+            if (!W4.lineOfSight(this.center(), c) || !W4.lineOfSight(c, tp)) continue;
             this.afterimage();
             FX.kiBurst(this.center(), [0.8, 0.9, 1], 10, 6, 0.25);
             FX.zip(this.center(), this.height * 1.6);
-            SFX.play("teleport", this.pos, 0.5);
+            SFX.play("vanish", this.pos, 0.6);
             this.pos.copy(dest);
             this.vel.set(0, 0, 0);
             FX.kiBurst(this.center(), [0.8, 0.9, 1], 8, 4, 0.2);
@@ -41954,12 +42156,12 @@ void main() {
           requestAnimationFrame(step);
         }
         reFollow() {
-          const W3 = G.world, f = this.follow;
+          const W4 = G.world, f = this.follow;
           if (!f) return;
           for (let i = 0; i < 12; i++) {
             const o = V3(rand(-5, 5), 0, rand(-5, 5));
             if (o.length() < 2.5) continue;
-            if (W3.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) {
+            if (W4.isClear(f.pos.x + o.x, f.pos.z + o.z, 0.5, 3)) {
               this.followOffset = o;
               return;
             }
@@ -41975,10 +42177,14 @@ void main() {
         }
         update(dt) {
           if (this.removed) return;
-          const W3 = G.world;
+          const W4 = G.world;
           if (this.dead) {
             this.updateDeath(dt);
             return;
+          }
+          if (this.burnT > 0) {
+            this.burnTick(dt);
+            if (this.dead) return;
           }
           this.animT += dt;
           this.thinkT -= dt;
@@ -41995,7 +42201,7 @@ void main() {
               this.alertPlayed = true;
               creature(this.pos, this.T.vox, 0.8, this.T.ai === "rusher" ? "roar" : "alert");
             }
-            this.los = this.target ? W3.lineOfSight(this.center(), this.targetPos(this.target)) : false;
+            this.los = this.target ? W4.lineOfSight(this.center(), this.targetPos(this.target)) : false;
           }
           const ai = this.T.ai;
           let wish = V3();
@@ -42081,7 +42287,7 @@ void main() {
               this.facing = Math.atan2(d.x, d.z);
             }
             if (d.length() > 60) {
-              this.pos.copy(W3.randomOpenPoint(this.follow.pos.x, this.follow.pos.z, 4, 10));
+              this.pos.copy(W4.randomOpenPoint(this.follow.pos.x, this.follow.pos.z, 4, 10));
             }
           } else if (this.goal) {
             const d = V3(this.goal.x - this.pos.x, 0, this.goal.z - this.pos.z);
@@ -42151,7 +42357,7 @@ void main() {
           } else this.vel.y -= 24 * dt;
           const before = this.pos.clone();
           this.pos.addScaledVector(this.vel, dt);
-          const res = W3.collide(this.pos, this.vel, this.radius, this.height);
+          const res = W4.collide(this.pos, this.vel, this.radius, this.height);
           this.grounded = res.ground || this.pos.y <= 1e-3;
           if (res.wall && wish.lengthSq() > 0.1) {
             if (res.wallNormal && !(this.slideT > 0)) {
@@ -42344,14 +42550,14 @@ void main() {
     return p.distanceTo(a.clone().addScaledVector(ab, t));
   }
   function pickAttack(list, last) {
-    const pool = list.filter((a) => a !== last || list.length === 1);
-    let tot = pool.reduce((s, a) => s + (a.w || 1), 0);
+    const pool2 = list.filter((a) => a !== last || list.length === 1);
+    let tot = pool2.reduce((s, a) => s + (a.w || 1), 0);
     let r = Math.random() * tot;
-    for (const a of pool) {
+    for (const a of pool2) {
       r -= a.w || 1;
       if (r <= 0) return a;
     }
-    return pool[0];
+    return pool2[0];
   }
   var UP, D, toPlayer, flatToPlayer, Patterns;
   var init_bullethell = __esm({
@@ -42776,7 +42982,7 @@ void main() {
         },
         // ---- DEATHBALL: a long charge overhead, then a huge slow orb that drifts at the player and bursts into a shell
         *deathball(boss, o = {}) {
-          const charge = o.charge || 1.6, size = o.size || 2.2;
+          const charge = o.charge || 1.6, size2 = o.size || 2.2;
           boss.setAnim && boss.setAnim("charge");
           FX.chargeUp(() => boss.muzzle().add(V3(0, 2, 0)), charge, [1, 0.3, 0.5], 5);
           SFX.play("beamWarn", boss.pos, 1);
@@ -42785,7 +42991,7 @@ void main() {
           boss.setAnim && boss.setAnim("beam");
           const m = boss.muzzle().add(V3(0, 2, 0));
           const burst = Math.round((o.burst || 40) * Math.sqrt(D()));
-          const pr = Proj.spawn({ pos: m, vel: toPlayer(m).multiplyScalar(o.speed || 9), team: boss.team || "ff", dmg: (o.dmg || 45) * (G.difficultyDmg || 1), radius: size, size, color: o.color ?? 16728192, life: o.life || 5, owner: boss, kind: "boss", explode: 7, homing: 0.5, stretch: 0 });
+          const pr = Proj.spawn({ pos: m, vel: toPlayer(m).multiplyScalar(o.speed || 9), team: boss.team || "ff", dmg: (o.dmg || 45) * (G.difficultyDmg || 1), radius: size2, size: size2, color: o.color ?? 16728192, life: o.life || 5, owner: boss, kind: "boss", explode: 7, homing: 0.5, stretch: 0 });
           const pop = (at) => {
             for (let i = 0; i < burst; i++) {
               const y = 1 - (i + 0.5) / burst * 2, rr = Math.sqrt(1 - y * y), th = i * 2.39996;
@@ -42981,30 +43187,69 @@ void main() {
         updateHUD() {
           const P2 = G.player;
           if (!P2) return;
-          $("hpbar").style.width = P2.hp / P2.maxHp * 100 + "%";
-          $("hptext").textContent = Math.ceil(P2.hp);
-          $("shbar").style.width = Math.min(100, P2.shield / P2.maxShield * 100) + "%";
-          $("shbar").classList.toggle("over", P2.shield > P2.maxShield);
-          $("kibar").style.width = P2.ki / P2.maxKi * 100 + "%";
-          $("ultbar").style.width = P2.ult + "%";
-          $("ultwrap").style.display = G.save.flags.ultimate ? "" : "none";
-          $("ultwrap").classList.toggle("ready", P2.ult >= 100);
+          const C = this._hc || (this._hc = { el: {} }), E = (id) => C.el[id] || (C.el[id] = $(id));
+          const wd = (id, v) => {
+            v = Math.round(v * 5) / 5 + "%";
+            if (C["w" + id] !== v) {
+              C["w" + id] = v;
+              E(id).style.width = v;
+            }
+          };
+          const tx2 = (id, v) => {
+            if (C["t" + id] !== v) {
+              C["t" + id] = v;
+              E(id).textContent = v;
+            }
+          };
+          const cl = (id, name, on) => {
+            on = !!on;
+            if (C[id + "." + name] !== on) {
+              C[id + "." + name] = on;
+              E(id).classList.toggle(name, on);
+            }
+          };
+          wd("hpbar", P2.hp / P2.maxHp * 100);
+          tx2("hptext", Math.ceil(P2.hp));
+          wd("shbar", Math.min(100, P2.shield / P2.maxShield * 100));
+          cl("shbar", "over", P2.shield > P2.maxShield);
+          wd("kibar", P2.ki / P2.maxKi * 100);
+          wd("ultbar", P2.ult);
+          {
+            const d = G.save.flags.ultimate ? "" : "none";
+            if (C.ultD !== d) {
+              C.ultD = d;
+              E("ultwrap").style.display = d;
+            }
+          }
+          cl("ultwrap", "ready", P2.ult >= 100);
           let pips = "";
           for (let i = 0; i < P2.maxDash; i++) pips += `<i class="${i < P2.dashes ? "on" : ""}"></i>`;
-          $("dashes").innerHTML = pips;
-          const W3 = P2.weaponDef ? P2.weaponDef() : this.weaponDefs[P2.cur];
-          $("wname").textContent = W3.name;
-          $("ammo").textContent = W3.ammo ? Math.floor(P2.ammo[W3.ammo] || 0) : "\u221E";
-          $("charge").style.width = P2.charge > 0 ? Math.min(100, P2.charge / (W3.charge || 1.5) * 100) + "%" : "0%";
+          if (C.pips !== pips) {
+            C.pips = pips;
+            E("dashes").innerHTML = pips;
+          }
+          const W4 = P2.weaponDef ? P2.weaponDef() : this.weaponDefs[P2.cur];
+          tx2("wname", W4.name);
+          tx2("ammo", W4.ammo ? Math.floor(P2.ammo[W4.ammo] || 0) : "\u221E");
+          wd("charge", P2.charge > 0 ? Math.min(100, P2.charge / (W4.charge || 1.5) * 100) : 0);
           const sk = P2.cur + "|" + P2.weapons.length;
           if (sk !== this._sk && !P2.weaponDef) {
             this._sk = sk;
             $("slots").innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map((w) => `<i class="${w === P2.cur ? "on" : P2.weapons.includes(w) ? "own" : ""}">${this.weaponDefs[w].slot % 10}</i>`).join("");
           }
-          this.hud.classList.toggle("low", P2.hp / P2.maxHp < 0.3);
-          this.hud.classList.toggle("kifull", P2.ki >= P2.maxKi);
-          $("lvl").textContent = "LV " + G.save.level;
-          $("xpbar").style.width = G.save.xp / this.xpFor(G.save.level) * 100 + "%";
+          {
+            const low = P2.hp / P2.maxHp < 0.3, full = P2.ki >= P2.maxKi;
+            if (C.low !== low) {
+              C.low = low;
+              this.hud.classList.toggle("low", low);
+            }
+            if (C.full !== full) {
+              C.full = full;
+              this.hud.classList.toggle("kifull", full);
+            }
+          }
+          tx2("lvl", "LV " + G.save.level);
+          wd("xpbar", G.save.xp / this.xpFor(G.save.level) * 100);
           if (this.hitT > 0) {
             this.hitT -= G.dt;
             this.hitm.style.opacity = Math.min(1, this.hitT * 8);
@@ -43018,7 +43263,7 @@ void main() {
             if (d.t <= 0) d.e.remove();
           }
           this.dirs = (this.dirs || []).filter((d) => d.t > 0);
-          this.updateFrame(P2, W3);
+          this.updateFrame(P2, W4);
           this.updateMarkers();
           this.updateBoss();
           this.updateMap();
@@ -43026,7 +43271,7 @@ void main() {
           if (this.remT > 0) this.updateRemind();
         },
         // ---------- hand-drawn HUD frame: live read-outs over the art ----------
-        updateFrame(P2, W3) {
+        updateFrame(P2, W4) {
           const f = this.hf || (this.hf = this.initFrame());
           if (!f) return;
           const set = (k, v) => {
@@ -43073,13 +43318,13 @@ void main() {
           f.rageW.classList.toggle("ready", P2.ult >= 100);
           set("hp", Math.max(0, Math.ceil(P2.hp / P2.maxHp * 100)) + "%");
           set("armor", Math.ceil(P2.shield / P2.maxShield * 100) + "%");
-          set("ammo", W3.ammo ? W3.mag ? P2.mag[P2.cur] + " / " + Math.floor(P2.ammo[W3.ammo] || 0) : Math.floor(P2.ammo[W3.ammo] || 0) : "\u221E");
-          const cat = !W3.ammo ? "ki" : W3.ammo === "rockets" ? "rockets" : W3.ammo === "rifle" || W3.ammo === "shells" ? "bullets" : "plasma";
+          set("ammo", W4.ammo ? W4.mag ? P2.mag[P2.cur] + " / " + Math.floor(P2.ammo[W4.ammo] || 0) : Math.floor(P2.ammo[W4.ammo] || 0) : "\u221E");
+          const cat = !W4.ammo ? "ki" : W4.ammo === "rockets" ? "rockets" : W4.ammo === "rifle" || W4.ammo === "shells" ? "bullets" : "plasma";
           if (f.last.cat !== cat) {
             f.last.cat = cat;
             for (const k in f.cats) f.cats[k].classList.toggle("on", k === cat);
           }
-          set("wname", W3.name.toUpperCase());
+          set("wname", W4.name.toUpperCase());
           if (f.last.wicon !== P2.cur) {
             f.last.wicon = P2.cur;
             f.wicon.style.backgroundImage = !P2.weaponDef && UI_URLS["wside_" + P2.cur] ? `url(${UI_URLS["wside_" + P2.cur]})` : "none";
@@ -43110,15 +43355,15 @@ void main() {
           f.face.classList.toggle("hit", f.hitT > 0.3);
         },
         initFrame() {
-          const root = $("hudframe");
-          if (!root || !UI_URLS.hud_frame) return null;
-          root.style.backgroundImage = `url(${UI_URLS.hud_frame})`;
+          const root2 = $("hudframe");
+          if (!root2 || !UI_URLS.hud_frame) return null;
+          root2.style.backgroundImage = `url(${UI_URLS.hud_frame})`;
           const g = (id) => $("hf-" + id);
           const radar = g("radar");
           const mw = $("minimap");
           if (mw) radar.appendChild(mw);
           return {
-            root,
+            root: root2,
             last: {},
             stage: g("stage"),
             score: g("score"),
@@ -43143,7 +43388,7 @@ void main() {
         },
         // ---------- minimap: player-up radar. Static geometry is pre-rendered once per level, actors/markers drawn live ----------
         buildMapBase() {
-          const W3 = G.world, S = W3.S, ppm = 2, n = Math.ceil(S * 2 * ppm);
+          const W4 = G.world, S = W4.S, ppm = 2, n = Math.ceil(S * 2 * ppm);
           const b = this.mapBase || (this.mapBase = document.createElement("canvas"));
           b.width = b.height = n;
           const x = b.getContext("2d");
@@ -43163,11 +43408,11 @@ void main() {
             x.fillStyle = col;
             x.fillRect((c.min.x + S) * ppm, (c.min.z + S) * ppm, Math.max(1.5, (c.max.x - c.min.x) * ppm), Math.max(1.5, (c.max.z - c.min.z) * ppm));
           };
-          for (const c of W3.colliders) {
+          for (const c of W4.colliders) {
             if (c.max.y > 150 || c.min.y > 2.5 || !c.terrain) continue;
             draw(c, c.max.y > 2 ? "#6b4a30" : "#4c3626");
           }
-          for (const c of W3.colliders) {
+          for (const c of W4.colliders) {
             if (c.max.y > 150 || c.min.y > 2.5 || c.terrain) continue;
             const h = c.max.y - c.min.y;
             if (h < 0.5) continue;
@@ -43176,16 +43421,16 @@ void main() {
           x.strokeStyle = "#ff7a1a";
           x.lineWidth = 3;
           x.strokeRect(1.5, 1.5, n - 3, n - 3);
-          this.mapW = W3;
-          this.mapN = W3.colliders.length;
+          this.mapW = W4;
+          this.mapN = W4.colliders.length;
           this.mapT = G.time + 1;
         },
         updateMap() {
           const c = this.mapC || (this.mapC = $("minimap"));
           if (!c || !G.world || !G.player) return;
           if ((this.mapF = (this.mapF || 0) + 1) % 2) return;
-          const W3 = G.world, P2 = G.player, S = W3.S;
-          if (this.mapW !== W3 || this.mapN !== W3.colliders.length && G.time > this.mapT) this.buildMapBase();
+          const W4 = G.world, P2 = G.player, S = W4.S;
+          if (this.mapW !== W4 || this.mapN !== W4.colliders.length && G.time > this.mapT) this.buildMapBase();
           const x = c.getContext("2d"), N = c.width, H = N / 2, R = 46, k = H / R, yaw = P2.yaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
           x.imageSmoothingEnabled = false;
           x.fillStyle = "#0b0a12";
@@ -43370,7 +43615,8 @@ void main() {
             if (k < 1) requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
-          SFX.play("teleport");
+          SFX.play("sense");
+          SFX.play(typeof target === "string" ? "scouterBreak" : "scouter");
           setTimeout(() => SFX.play("distantBoom"), 380);
           const prev = G.timeScale;
           if (prev === 1) G.timeScale = 0.12;
@@ -43464,7 +43710,13 @@ void main() {
             for (let k = 0; k < 6 && placed.some((q) => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
             placed.push([x, y]);
             m.e.style.transform = `translate(${x}px,${y}px)`;
-            m.e.querySelector("em").textContent = Math.round(G.camera.position.distanceTo(p)) + "m";
+            {
+              const em = m.em || (m.em = m.e.querySelector("em")), dtx = Math.round(G.camera.position.distanceTo(p)) + "m";
+              if (m.lastD !== dtx) {
+                m.lastD = dtx;
+                em.textContent = dtx;
+              }
+            }
           }
         },
         // ---------- Boss bar ----------
@@ -44062,9 +44314,9 @@ void main() {
           this.phase = -1;
           this.attacking = false;
           this.lastAttack = null;
-          const M = MODELS[def.model](def);
-          Object.assign(this, { model: M, group: M.group, sprite: M.sprite || null });
-          this.hitboxes = M.hitboxes.map((h) => ({ ...h, world: () => {
+          const M13 = MODELS[def.model](def);
+          Object.assign(this, { model: M13, group: M13.group, sprite: M13.sprite || null });
+          this.hitboxes = M13.hitboxes.map((h) => ({ ...h, world: () => {
             const p = h.obj ? h.obj.getWorldPosition(V3()) : this.pos.clone();
             if (h.off) {
               if (h.obj) p.add(h.off.clone().applyQuaternion(h.obj.getWorldQuaternion(new three_module_exports.Quaternion())));
@@ -44136,6 +44388,7 @@ void main() {
           if (i > 0) {
             FX.sphereBlast(this.center(), 8, 16777215, 0.6);
             SFX.play("bigExplosion", this.pos, 0.6);
+            SFX.play("aura", this.pos, 1);
             creature(this.pos, this.vox, 1.2, "roar");
             shout(this.def.sprite || "boss", "laugh", this.pos, 1.3);
             UI.toast(ph.title || `PHASE ${i + 1}`, "#ff60ff", 1.5);
@@ -44162,10 +44415,10 @@ void main() {
             FX.sparks(point || hb.world(), 6, [1, 0.6, 1], 8);
             if (hb.part.hp <= 0) {
               hb.part.dead = true;
-              const pm = this.partMarks && this.partMarks.find((m) => m.h === hb);
-              if (pm) {
-                pm.mk.remove();
-                pm.dead = true;
+              const pm2 = this.partMarks && this.partMarks.find((m) => m.h === hb);
+              if (pm2) {
+                pm2.mk.remove();
+                pm2.dead = true;
               }
               FX.explosion(hb.world(), 5);
               if (hb.obj) hb.obj.visible = false;
@@ -44272,7 +44525,7 @@ void main() {
             const want = this.def.faceMove && Math.hypot(this.vel.x, this.vel.z) > 2 ? Math.atan2(this.vel.x, this.vel.z) : Math.atan2(P2.pos.x - this.pos.x, P2.pos.z - this.pos.z);
             this.facing += angleWrap(want - this.facing) * Math.min(1, dt * (this.def.turn || 3));
           }
-          const M = this.model;
+          const M13 = this.model;
           if (this.sprite) {
             let f = FRAMES.idle[0];
             if (this.dead) f = FRAMES.death[Math.min(5, Math.floor(this.animT * 6))];
@@ -44298,37 +44551,38 @@ void main() {
             this.sprite.update(this.pos, this.facing, f, dt, 1);
             if (this.flashT > 0) this.sprite.mat.color.setRGB(3, 3, 3);
             if (this.hover || this.pos.y > 1) this.sprite.shadow.position.y = -this.pos.y + 0.05;
+            if (!this.dead && (this.anim === "power" || this.anim === "charge")) SFX.play("auraPulse", this.pos, 1);
             if (!this.dead && (this.anim === "power" || this.anim === "charge" || this.def.aura)) FX.aura(this.center(), this.def.auraColor || [0.9, 0.3, 1], this.def.scale > 3 ? 3 : 1.2);
           } else {
             this.group.rotation.y = this.facing;
-            if (M.turrets) {
-              M.turrets.forEach((t) => {
+            if (M13.turrets) {
+              M13.turrets.forEach((t) => {
                 if (P2) {
-                  const wp = t.getWorldPosition(V3());
+                  const wp2 = t.getWorldPosition(V3());
                   t.lookAt(P2.center());
                 }
               });
               this.group.rotation.y = G.time * 0.1;
             }
-            if (M.core) M.core.material.uniforms && (M.core.material.uniforms.uTime.value = G.time);
-            if (M.rings) M.rings.forEach((r, i) => {
+            if (M13.core) M13.core.material.uniforms && (M13.core.material.uniforms.uTime.value = G.time);
+            if (M13.rings) M13.rings.forEach((r, i) => {
               r.rotation.x = G.time * (0.4 + i * 0.3);
               r.rotation.y = G.time * (0.3 - i * 0.2);
             });
-            if (M.mech) {
+            if (M13.mech) {
               const sp = Math.hypot(this.vel.x, this.vel.z);
               const ph = G.time * sp * 0.6;
-              M.legs.forEach((l, i) => {
+              M13.legs.forEach((l, i) => {
                 l.leg.rotation.x = Math.sin(ph + i * Math.PI) * 0.4 * Math.min(1, sp / 4);
                 l.shin.rotation.x = Math.max(0, -Math.sin(ph + i * Math.PI)) * 0.5 * Math.min(1, sp / 4);
               });
-              M.hip.position.y = 3.2 * (this.def.mechScale || 1) + Math.abs(Math.sin(ph)) * 0.15;
+              M13.hip.position.y = 3.2 * (this.def.mechScale || 1) + Math.abs(Math.sin(ph)) * 0.15;
               if (sp > 1 && Math.sin(ph) > 0.97) {
                 SFX.play("thud", this.pos, 0.5);
                 G.shake = Math.max(G.shake, 0.08);
               }
             }
-            if (M.cannons) M.cannons.forEach((c) => {
+            if (M13.cannons) M13.cannons.forEach((c) => {
               if (P2) c.lookAt(P2.center());
             });
             if (this.flashT > 0) this.group.traverse((o) => {
@@ -44967,19 +45221,19 @@ void main() {
       init_spriteAssets();
       WEAPONS = {
         blaster: { name: "Ki Gauntlet", slot: 1, single: true, ammo: null, rate: 7, dmg: 11, kind: "proj", speed: 75, color: 5294335, spread: 0.01, homing: 1.5, sfx: "kiShot", desc: "Captured Frieza Force wrist emitter. Infinite, fast, light homing." },
-        rifle: { name: "RR-9 Service Rifle", slot: 2, ammo: "rifle", mag: 30, reload: 1.4, rate: 11, dmg: 14, kind: "hitscan", spread: 0.012, sfx: "rifle", tracer: 16767120, desc: "Red Ribbon issue automatic. Accurate, reliable, headshots x2." },
-        scatter: { name: "Brakk Double-Barrel", slot: 3, ammo: "shells", mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 10, pellets: 11, kind: "hitscan", spread: 0.075, sfx: "scatter", tracer: 16755296, desc: "Brutal close-range pellet cannon." },
-        plasma: { name: "Plasma Launcher", slot: 4, ammo: "cells", mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 85, kind: "proj", speed: 48, color: 12607743, explode: 4.5, sfx: "plasma", desc: "Frieza Force siege launcher. Explosive bolts." },
-        rail: { name: "CC Ki-Rail", slot: 5, ammo: "rail", mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 150, kind: "rail", charge: 0.5, sfx: "rail", desc: "Capsule Corp charge rifle. Hold to charge, pierces everything." },
-        cannon: { name: "RR Charge Cannon", slot: 6, ammo: "cells", ammoCost: 3, mag: 6, reload: 2, single: true, rate: 0.7, dmg: 90, kind: "chargeOrb", speed: 34, color: 16732224, sfx: "cannon", desc: "Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb." },
-        smg: { name: "Hornet SMG", slot: 7, ammo: "rifle", mag: 40, reload: 1.3, rate: 15, dmg: 9, kind: "hitscan", spread: 0.028, sfx: "smg", tracer: 16767120, desc: "Compact bullet hose. Shares rifle ammo." },
-        rocket: { name: "RR Bazooka", slot: 8, ammo: "rockets", mag: 1, reload: 1.5, rate: 1.2, dmg: 150, kind: "proj", speed: 42, color: 16748608, explode: 6, size: 0.3, sfx: "rocket", single: true, desc: "One rocket, one very bad day for whoever it hits." },
-        minigun: { name: "Thunder Minigun", slot: 9, ammo: "rifle", mag: 120, reload: 2.4, rate: 21, dmg: 8, kind: "hitscan", spread: 0.045, spin: 0.35, sfx: "minigun", tracer: 16769184, desc: "Spins up, then shreds. Shares rifle ammo." },
-        flamer: { name: "Dragon Breath Flamer", slot: 10, ammo: "fuel", mag: 60, reload: 2, rate: 14, dmg: 6, pellets: 2, kind: "proj", speed: 24, life: 0.45, size: 0.32, color: 16740384, spread: 0.08, sfx: "flamer", desc: "Short-range fire stream. Burns through crowds." }
+        rifle: { name: "RR-9 Service Rifle", slot: 2, ammo: "rifle", mag: 30, reload: 1.4, rate: 10, dmg: 16, kind: "hitscan", spread: 0.012, sfx: "rifle", tracer: 16767120, desc: "Red Ribbon issue automatic. Accurate, reliable, headshots x2." },
+        scatter: { name: "Brakk Double-Barrel", slot: 3, ammo: "shells", mag: 2, reload: 1.3, single: true, rate: 1.35, dmg: 13, pellets: 11, kind: "hitscan", spread: 0.075, sfx: "scatter", tracer: 16755296, desc: "Brutal close-range pellet cannon." },
+        plasma: { name: "Plasma Launcher", slot: 4, ammo: "cells", mag: 4, reload: 1.8, single: true, rate: 1.5, dmg: 110, kind: "proj", speed: 48, color: 12607743, explode: 4.5, sfx: "plasma", desc: "Frieza Force siege launcher. Explosive bolts." },
+        rail: { name: "CC Ki-Rail", slot: 5, ammo: "rail", mag: 5, reload: 1.8, single: true, rate: 1.1, dmg: 220, kind: "rail", charge: 0.5, sfx: "rail", desc: "Capsule Corp charge rifle. Hold to charge, pierces everything." },
+        cannon: { name: "RR Charge Cannon", slot: 6, ammo: "cells", ammoCost: 3, mag: 6, reload: 2, single: true, rate: 0.7, dmg: 112, kind: "chargeOrb", speed: 34, color: 16732224, sfx: "cannon", desc: "Red Ribbon heavy energy cannon. Hold to grow a massive plasma orb." },
+        smg: { name: "Hornet SMG", slot: 7, ammo: "rifle", mag: 40, reload: 1.3, rate: 18, dmg: 9, kind: "hitscan", spread: 0.03, sfx: "smg", tracer: 16767120, desc: "Compact bullet hose. Shares rifle ammo." },
+        rocket: { name: "RR Bazooka", slot: 8, ammo: "rockets", mag: 1, reload: 1.5, rate: 1.2, dmg: 240, kind: "proj", speed: 42, color: 16748608, explode: 6.5, size: 0.3, sfx: "rocket", single: true, desc: "One rocket, one very bad day for whoever it hits." },
+        minigun: { name: "Thunder Minigun", slot: 9, ammo: "rifle", mag: 120, reload: 2.4, rate: 24, dmg: 11, kind: "hitscan", spread: 0.045, spin: 0.35, sfx: "minigun", tracer: 16769184, desc: "Spins up, then shreds. Shares rifle ammo." },
+        flamer: { name: "Dragon Breath Flamer", slot: 10, ammo: "fuel", mag: 80, reload: 2.2, rate: 15, dmg: 8, kind: "flame", range: 13, cone: 0.2, burn: 14, burnT: 3.5, sfx: "flamer", desc: "Throws a cone of burning fuel. Short range, hits everything in the cone, and whatever it touches keeps burning. Weak against machines." }
       };
-      slotKey = (W3) => "Digit" + W3.slot % 10;
-      AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 240 };
-      AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 40 };
+      slotKey = (W4) => "Digit" + W4.slot % 10;
+      AMMO_MAX = { rifle: 300, shells: 48, cells: 40, rail: 24, rockets: 12, fuel: 320 };
+      AMMO_PICK = { rifle: 60, shells: 10, cells: 8, rail: 5, rockets: 2, fuel: 60 };
       VM_Z = -0.5;
       VM_PX = 58e-4;
       VM_FLOOR = 0.19;
@@ -45134,20 +45388,20 @@ void main() {
               this.ki = this.maxKi;
               this.fuel = this.maxFuel;
               G.healFlash = 1;
-              SFX.play("pickupBig");
+              SFX.play("senzu");
               UI.toast("SENZU BEAN \u2014 fully restored!", "#70ff40");
               G.stats.senzu++;
               break;
             case "weapon": {
-              const id = p.data, W3 = WEAPONS[id];
-              if (!W3) break;
-              if (W3.ammo) this.ammo[W3.ammo] = Math.min(AMMO_MAX[W3.ammo] * this.ammoMult(), (this.ammo[W3.ammo] || 0) + (W3.mag || 10) * 2);
+              const id = p.data, W4 = WEAPONS[id];
+              if (!W4) break;
+              if (W4.ammo) this.ammo[W4.ammo] = Math.min(AMMO_MAX[W4.ammo] * this.ammoMult(), (this.ammo[W4.ammo] || 0) + (W4.mag || 10) * 2);
               if (!this.weapons.includes(id)) {
                 Progress.unlockWeapon(id);
-                UI.toast("NEW WEAPON \u2014 " + W3.name.toUpperCase() + "  [" + W3.slot % 10 + "]", "#ffe080", 2.2);
+                UI.toast("NEW WEAPON \u2014 " + W4.name.toUpperCase() + "  [" + W4.slot % 10 + "]", "#ffe080", 2.2);
                 SFX.play("pickupBig");
               } else {
-                UI.toast("+" + W3.name.toUpperCase() + " AMMO", "#ffcc40");
+                UI.toast("+" + W4.name.toUpperCase() + " AMMO", "#ffcc40");
                 SFX.play("pickup");
               }
               break;
@@ -45181,7 +45435,9 @@ void main() {
               break;
             }
             case "radar": {
-              SFX.play("dragonBall");
+              SFX.play("radarPing");
+              setTimeout(() => SFX.play("radarPing"), 700);
+              setTimeout(() => SFX.play("radarPing"), 1400);
               const hid = Pickups.list.filter((q) => q.type === "dragonball" || q.type === "intel");
               if (!hid.length) {
                 UI.toast("DRAGON RADAR \u2014 nothing on this map", "#60ff80");
@@ -45388,9 +45644,9 @@ void main() {
           if (this.grounded && !this.grapple) {
             if (this.jumpBuf > 0 && this.coyote > 0) this.jump();
             else if (this.sliding) {
-              const fr = 1.2;
-              this.vel.x *= Math.exp(-fr * dt);
-              this.vel.z *= Math.exp(-fr * dt);
+              const fr2 = 1.2;
+              this.vel.x *= Math.exp(-fr2 * dt);
+              this.vel.z *= Math.exp(-fr2 * dt);
               this.vel.addScaledVector(wish, 6 * dt);
             } else if (this.dashT <= 0) {
               const k = Math.min(1, 14 * dt);
@@ -45535,7 +45791,7 @@ void main() {
           if (Input.hit("KeyG")) this.kiGrenade();
           if (Input.hit("KeyX") && this.skill("kiai") > 0) this.kiai();
           if (Input.hit("KeyV")) this.ultimate();
-          const W3 = WEAPONS[this.cur];
+          const W4 = WEAPONS[this.cur];
           if (this.swapT > 0) return;
           const fire = Input.mouse[0] && G.state === "play";
           if (this.reloadT > 0) {
@@ -45547,27 +45803,27 @@ void main() {
             this.startReload();
             if (this.reloadT > 0) return;
           }
-          const hasAmmo = () => !W3.ammo || (W3.mag ? this.mag[this.cur] : this.ammo[W3.ammo] || 0) >= (W3.ammoCost || 1);
-          if (fire && W3.mag && !hasAmmo() && (this.ammo[W3.ammo] || 0) > 0) {
+          const hasAmmo = () => !W4.ammo || (W4.mag ? this.mag[this.cur] : this.ammo[W4.ammo] || 0) >= (W4.ammoCost || 1);
+          if (fire && W4.mag && !hasAmmo() && (this.ammo[W4.ammo] || 0) > 0) {
             this.startReload();
             return;
           }
-          if (W3.spin) {
+          if (W4.spin) {
             this.spinT = fire && hasAmmo() ? this.spinT + dt : Math.max(0, this.spinT - dt * 2);
-            if (this.spinT < W3.spin) return;
+            if (this.spinT < W4.spin) return;
           }
-          if (W3.kind === "rail" || W3.kind === "chargeOrb") {
+          if (W4.kind === "rail" || W4.kind === "chargeOrb") {
             if (fire && hasAmmo() && this.fireT <= 0) {
               if (this.charge === 0) SFX.play("railCharge");
               this.charge += dt;
               const c = this.muzzleWorld();
-              if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W3.kind === "rail" ? 0.3 : 1, W3.kind === "rail" ? 0.9 : 0.8, W3.kind === "rail" ? 1 : 0.3, 1);
+              if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W4.kind === "rail" ? 0.3 : 1, W4.kind === "rail" ? 0.9 : 0.8, W4.kind === "rail" ? 1 : 0.3, 1);
             } else if (!fire && this.charge > 0) {
-              if (W3.kind === "rail" && this.charge >= W3.charge) this.fireRail(W3);
-              else if (W3.kind === "chargeOrb") this.fireOrb(W3, Math.min(1.5, this.charge));
+              if (W4.kind === "rail" && this.charge >= W4.charge) this.fireRail(W4);
+              else if (W4.kind === "chargeOrb") this.fireOrb(W4, Math.min(1.5, this.charge));
               this.charge = 0;
             }
-            if (this.vms.rail.userData.coil) this.vms.rail.userData.coil.material.color.setHSL(0.52, 1, 0.3 + Math.min(1, this.charge / W3.charge) * 0.5);
+            if (this.vms.rail.userData.coil) this.vms.rail.userData.coil.material.color.setHSL(0.52, 1, 0.3 + Math.min(1, this.charge / W4.charge) * 0.5);
             return;
           }
           if (fire && this.fireT <= 0) {
@@ -45578,25 +45834,25 @@ void main() {
               }
               return;
             }
-            this.fireT = 1 / (W3.rate * (1 + 0.05 * this.skill("marksman")));
-            if (W3.mag) this.mag[this.cur] -= W3.ammoCost || 1;
-            else if (W3.ammo) this.ammo[W3.ammo] -= W3.ammoCost || 1;
-            this.fireWeapon(W3);
+            this.fireT = 1 / (W4.rate * (1 + 0.05 * this.skill("marksman")));
+            if (W4.mag) this.mag[this.cur] -= W4.ammoCost || 1;
+            else if (W4.ammo) this.ammo[W4.ammo] -= W4.ammoCost || 1;
+            this.fireWeapon(W4);
           }
         }
         startReload() {
-          const W3 = WEAPONS[this.cur];
-          if (!W3.mag || this.reloadT > 0 || this.mag[this.cur] >= W3.mag || !(this.ammo[W3.ammo] > 0)) return;
-          this.reloadDur = this.reloadT = W3.reload / (1 + 0.1 * this.skill("marksman"));
+          const W4 = WEAPONS[this.cur];
+          if (!W4.mag || this.reloadT > 0 || this.mag[this.cur] >= W4.mag || !(this.ammo[W4.ammo] > 0)) return;
+          this.reloadDur = this.reloadT = W4.reload / (1 + 0.1 * this.skill("marksman"));
           this.charge = 0;
           this.spinT = 0;
           SFX.play("reload");
         }
         finishReload() {
-          const W3 = WEAPONS[this.cur];
-          const n = Math.min(W3.mag - this.mag[this.cur], Math.floor(this.ammo[W3.ammo] || 0));
+          const W4 = WEAPONS[this.cur];
+          const n = Math.min(W4.mag - this.mag[this.cur], Math.floor(this.ammo[W4.ammo] || 0));
           this.mag[this.cur] += n;
-          this.ammo[W3.ammo] -= n;
+          this.ammo[W4.ammo] -= n;
           this.reloadT = 0;
           SFX.play("reloadDone");
         }
@@ -45606,9 +45862,9 @@ void main() {
             const p = 1 - this.reloadT / this.reloadDur;
             return [2, 3, 4, 5, 6, 7][Math.min(5, Math.floor(p * 6))];
           }
-          const W3 = WEAPONS[this.cur], since = G.time - this.lastShot;
-          if (since < (W3.single ? 0.09 : Math.min(0.06, 0.5 / W3.rate))) return 1;
-          if (W3.single && since < 0.3 && W3.mag) return 2;
+          const W4 = WEAPONS[this.cur], since = G.time - this.lastShot;
+          if (since < (W4.single ? 0.09 : Math.min(0.06, 0.5 / W4.rate))) return 1;
+          if (W4.single && since < 0.3 && W4.mag) return 2;
           return 0;
         }
         muzzleWorld() {
@@ -45618,17 +45874,73 @@ void main() {
         dmgMult() {
           return (1 + 0.1 * this.skill("marksman")) * (G.wishDamage || 1);
         }
-        fireWeapon(W3) {
+        fireWeapon(W4) {
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
           const moving = Math.hypot(this.vel.x, this.vel.z) > 10 || !this.grounded;
-          SFX.play(W3.sfx);
-          this.muzzleFlash();
+          SFX.play(W4.sfx);
+          if (W4.kind === "flame") {
+            this.vmLight.color.set(16744496);
+            this.vmLight.intensity = 5 + Math.random() * 2;
+          } else this.muzzleFlash();
           G.stats.shots++;
           this.lastShot = G.time;
-          if (W3.kind === "hitscan") {
-            const n = W3.pellets || 1;
-            const spr = W3.spread * (moving && n === 1 ? 1.8 : 1);
+          if (W4.kind === "flame") {
+            for (let i = 0; i < 11; i++) {
+              const d = f.clone();
+              d.x += rand(-W4.cone, W4.cone) * 0.6;
+              d.y += rand(-W4.cone, W4.cone) * 0.45;
+              d.z += rand(-W4.cone, W4.cone) * 0.6;
+              d.normalize();
+              const sp = rand(19, 28), hot = Math.random();
+              const vx = d.x * sp + this.vel.x * 0.6, vy = d.y * sp + this.vel.y * 0.3, vz = d.z * sp + this.vel.z * 0.6, life = rand(0.5, 0.78);
+              if (i < 8) FX.smoke.emit(muzzle.x, muzzle.y, muzzle.z, vx, vy, vz, life, 0.4, rand(3, 5.2), 1, 0.3 + hot * 0.34, 0.02 + hot * 0.06, 0.9, -4, 0.9);
+              else FX.add.emit(muzzle.x, muzzle.y, muzzle.z, vx, vy, vz, life * 0.8, 0.3, rand(1.8, 3), 0.9, 0.36 + hot * 0.2, 0.03, 0.35, -4, 0.9);
+            }
+            {
+              const d = f.clone(), sp = rand(34, 40);
+              FX.add.emit(muzzle.x, muzzle.y, muzzle.z, d.x * sp, d.y * sp, d.z * sp, 0.12, 0.22, 0.5, 1, 0.8, 0.35, 0.55, 0, 1);
+            }
+            if (Math.random() < 0.5) {
+              const e = muzzle.clone().addScaledVector(f, rand(8, 12));
+              FX.smoke.emit(e.x, e.y + 0.4, e.z, f.x * 3 + rand(-1, 1), rand(1.5, 3), f.z * 3 + rand(-1, 1), rand(0.7, 1.2), 0.8, 2.6, 0.16, 0.15, 0.14, 0.45, -0.6, 1);
+            }
+            this.flameN = (this.flameN || 0) + 1;
+            if (this.flameN % 3 === 0) FX.flash(o.clone().addScaledVector(f, 5), 16742944, 9, 0.14, 16);
+            const seen = /* @__PURE__ */ new Set();
+            let any = false;
+            for (let i = 0; i < 7; i++) {
+              const d = f.clone();
+              if (i) {
+                d.x += rand(-W4.cone, W4.cone);
+                d.y += rand(-W4.cone, W4.cone) * 0.6;
+                d.z += rand(-W4.cone, W4.cone);
+                d.normalize();
+              }
+              const h = Combat.hitscan(o, d, W4.range, "player", null);
+              const key = h.actor || h.boss || h.structure || h.col && h.col.dd;
+              if (!key) {
+                if (h.col && Math.random() < 0.5) {
+                  FX.add.emit(h.point.x, h.point.y, h.point.z, rand(-1.5, 1.5), rand(1, 3), rand(-1.5, 1.5), rand(0.3, 0.5), 0.6, 0.1, 1, rand(0.4, 0.7), 0.1, 1, -2, 1);
+                  if (h.point.y < 0.4 && Math.random() < 0.15) FX.scorch(h.point, rand(1.2, 2));
+                }
+                continue;
+              }
+              if (seen.has(key)) continue;
+              seen.add(key);
+              any = true;
+              const mech = h.actor && /rrRobot|rrTank|rrDrone|rrHeli/.test(h.actor.type);
+              const dmg = W4.dmg * this.dmgMult() * (1 - 0.45 * h.t / W4.range) * (mech ? 0.4 : 1);
+              h.head = false;
+              Combat.applyHit(h, dmg, d, "player", this, "fire");
+              if (h.actor && !mech && h.actor.ignite) h.actor.ignite(W4.burn * this.dmgMult(), W4.burnT, this);
+            }
+            if (any) G.stats.hits++;
+            this.recoil += 4e-3;
+            this.kick = 0.015;
+          } else if (W4.kind === "hitscan") {
+            const n = W4.pellets || 1;
+            const spr = W4.spread * (moving && n === 1 ? 1.8 : 1);
             for (let i = 0; i < n; i++) {
               const d = f.clone();
               d.x += rand(-spr, spr);
@@ -45636,32 +45948,32 @@ void main() {
               d.z += rand(-spr, spr);
               d.normalize();
               const h = Combat.hitscan(o, d, 300, "player", null);
-              const r = Combat.applyHit(h, W3.dmg * this.dmgMult(), d, "player", this, "bullet");
-              if (i < 4 || Math.random() < 0.4) FX.tracer(muzzle, h.point, W3.tracer, n > 1 ? 0.02 : 0.025, 0.05);
+              const r = Combat.applyHit(h, W4.dmg * this.dmgMult(), d, "player", this, "bullet");
+              if (i < 4 || Math.random() < 0.4) FX.tracer(muzzle, h.point, W4.tracer, n > 1 ? 0.02 : 0.025, 0.05);
               if (r === "head" || r === "body") G.stats.hits++;
             }
             this.recoil += n > 1 ? 0.12 : 0.025;
             this.kick = n > 1 ? 0.12 : 0.04;
             this.pitch += n > 1 ? 0.02 : 4e-3;
-          } else if (W3.kind === "proj") {
+          } else if (W4.kind === "proj") {
             const tgt = Combat.hitscan(o, f, 200, "player", null).point;
-            for (let i = 0; i < (W3.pellets || 1); i++) {
+            for (let i = 0; i < (W4.pellets || 1); i++) {
               const d = tgt.clone().sub(muzzle).normalize();
-              if (W3.spread) {
-                d.x += rand(-W3.spread, W3.spread);
-                d.y += rand(-W3.spread, W3.spread);
-                d.z += rand(-W3.spread, W3.spread);
+              if (W4.spread) {
+                d.x += rand(-W4.spread, W4.spread);
+                d.y += rand(-W4.spread, W4.spread);
+                d.z += rand(-W4.spread, W4.spread);
                 d.normalize();
               }
-              Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W3.speed), team: "player", dmg: W3.dmg * this.dmgMult(), radius: W3.explode ? 0.4 : 0.3, size: W3.size || (W3.explode ? 0.35 : 0.14), color: W3.color, explode: W3.explode || 0, homing: W3.homing || 0, owner: this, kind: W3.explode ? "explosive" : "ki", life: W3.life || 3, isRocket: W3 === WEAPONS.rocket });
+              Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W4.speed), team: "player", dmg: W4.dmg * this.dmgMult(), radius: W4.explode ? 0.4 : 0.3, size: W4.size || (W4.explode ? 0.35 : 0.14), color: W4.color, explode: W4.explode || 0, homing: W4.homing || 0, owner: this, kind: W4.explode ? "explosive" : "ki", life: W4.life || 3, isRocket: W4 === WEAPONS.rocket });
             }
-            this.recoil += W3.explode ? 0.1 : 0.015;
-            this.kick = W3.explode ? 0.12 : 0.03;
+            this.recoil += W4.explode ? 0.1 : 0.015;
+            this.kick = W4.explode ? 0.12 : 0.03;
           }
         }
-        fireRail(W3) {
-          if (W3.mag) this.mag[this.cur] -= 1;
-          this.fireT = 1 / W3.rate;
+        fireRail(W4) {
+          if (W4.mag) this.mag[this.cur] -= 1;
+          this.fireT = 1 / W4.rate;
           this.lastShot = G.time;
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
@@ -45679,7 +45991,7 @@ void main() {
             const p = o.clone().addScaledVector(f, t);
             if (p.distanceTo(c) < a.radius + 0.5) {
               const head = p.distanceTo(a.headPos()) < a.headR + 0.15;
-              a.damage(W3.dmg * this.dmgMult() * (head ? 1.5 : 1), p, f, this, "beam", head);
+              a.damage(W4.dmg * this.dmgMult() * (head ? 1.5 : 1), p, f, this, "beam", head);
               G.stats.hits++;
             }
           }
@@ -45690,12 +46002,12 @@ void main() {
               const t = c.clone().sub(o).dot(f);
               if (t < 0 || t > maxT) continue;
               if (o.clone().addScaledVector(f, t).distanceTo(c) < h.r) {
-                b.damage(W3.dmg * this.dmgMult() * h.mult, c, h);
+                b.damage(W4.dmg * this.dmgMult() * h.mult, c, h);
                 break;
               }
             }
           }
-          if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, W3.dmg, wh.point);
+          if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, W4.dmg, wh.point);
           FX.tracer(muzzle, end, 4251903, 0.09, 0.35);
           FX.tracer(muzzle, end, 16777215, 0.03, 0.2);
           FX.kiBurst(end, [0.4, 0.9, 1], 20, 8, 0.3);
@@ -45705,18 +46017,18 @@ void main() {
           this.pitch += 0.03;
           G.shake = Math.max(G.shake, 0.12);
         }
-        fireOrb(W3, c) {
-          const cost = W3.ammoCost || 1;
+        fireOrb(W4, c) {
+          const cost = W4.ammoCost || 1;
           if (this.mag[this.cur] < cost) return;
           this.mag[this.cur] -= cost;
-          this.fireT = 1 / W3.rate;
+          this.fireT = 1 / W4.rate;
           this.lastShot = G.time;
           const k = 0.4 + c / 1.5 * 1.6;
           const o = this.eyePos(), f = this.forward();
           const muzzle = this.muzzleWorld();
           const tgt = Combat.hitscan(o, f, 200, "player", null).point;
           const d = tgt.clone().sub(muzzle).normalize();
-          Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W3.speed), team: "player", dmg: W3.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W3.color, explode: 2.5 + k * 2.5, owner: this, kind: "explosive", life: 4, pierce: k > 1.6 ? 3 : 0 });
+          Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W4.speed), team: "player", dmg: W4.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W4.color, explode: 2.5 + k * 2.5, owner: this, kind: "explosive", life: 4, pierce: k > 1.6 ? 3 : 0 });
           SFX.play("plasma");
           this.muzzleFlash();
           this.recoil += 0.1 * k;
@@ -45751,6 +46063,7 @@ void main() {
           if (best) {
             if (best.stagger) {
               best.damage(9999, best.center(), f, this, "melee");
+              SFX.play("smash");
               this.iframes = 0.6;
               FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5);
               G.shake = 0.4;
@@ -45802,6 +46115,7 @@ void main() {
           FX.sphereBlast(c, r, 9490687, 0.4);
           FX.shockwave(this.pos, r, 9490687, 0.4);
           SFX.play("thud");
+          SFX.play("clash", null, 0.8);
           creature(this.pos, "ally", 0.6, "roar");
           for (const a of G.actors) if (!a.dead && hostile("player", a.team) && a.center().distanceTo(c) < r) {
             a.knock(a.center().sub(c).setY(0.5).normalize().multiplyScalar(16));
@@ -45822,6 +46136,8 @@ void main() {
           UI.toast("\u2014 LAST LINE \u2014", "#ffe060", 1.5);
           Tasks.run((function* () {
             FX.chargeUp(() => self2.muzzleWorld(), 0.6, [0.5, 0.8, 1], 1.5);
+            SFX.play("aura");
+            SFX.play("kameCharge", null, 0.8);
             shout("kenji", "charge");
             yield 0.6;
             const from = self2.muzzleWorld();
@@ -46028,8 +46344,8 @@ void main() {
           const g = new three_module_exports.Group();
           this.cockpit = g;
           this.vmRoot.add(g);
-          const M = (c, e = 0) => new three_module_exports.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, fog: false, toneMapped: false, transparent: e > 0, opacity: e || 1 });
-          const frame = M(1841694), panel = M(2762274), trim = M(6953492);
+          const M13 = (c, e = 0) => new three_module_exports.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, fog: false, toneMapped: false, transparent: e > 0, opacity: e || 1 });
+          const frame = M13(1841694), panel = M13(2762274), trim = M13(6953492);
           const add = (geo, mat2, x, y, z, rz = 0) => {
             const m = new three_module_exports.Mesh(geo, mat2);
             m.position.set(x, y, z);
@@ -46041,15 +46357,15 @@ void main() {
           add(new three_module_exports.BoxGeometry(3.2, 0.3, 0.05), panel, 0, -0.33, -0.62);
           add(new three_module_exports.BoxGeometry(1, 0.05, 0.05), frame, 0, -0.165, -0.6);
           add(new three_module_exports.BoxGeometry(3.2, 0.015, 0.05), trim, 0, -0.182, -0.61);
-          this.mfdL = add(new three_module_exports.PlaneGeometry(0.2, 0.13), M(1063456), -0.3, -0.235, -0.59);
-          this.mfdR = add(new three_module_exports.PlaneGeometry(0.2, 0.13), M(1063456), 0.3, -0.235, -0.59);
-          this.lamps = [-0.1, -0.03, 0.04, 0.11].map((x, i) => add(new three_module_exports.PlaneGeometry(0.035, 0.025), M(i === 3 ? 16724e3 : 16756784), x, -0.205, -0.59));
+          this.mfdL = add(new three_module_exports.PlaneGeometry(0.2, 0.13), M13(1063456), -0.3, -0.235, -0.59);
+          this.mfdR = add(new three_module_exports.PlaneGeometry(0.2, 0.13), M13(1063456), 0.3, -0.235, -0.59);
+          this.lamps = [-0.1, -0.03, 0.04, 0.11].map((x, i) => add(new three_module_exports.PlaneGeometry(0.035, 0.025), M13(i === 3 ? 16724e3 : 16756784), x, -0.205, -0.59));
           add(new three_module_exports.BoxGeometry(0.05, 1.4, 0.05), frame, -0.76, 0.1, -0.6, -0.38);
           add(new three_module_exports.BoxGeometry(0.05, 1.4, 0.05), frame, 0.76, 0.1, -0.6, 0.38);
           add(new three_module_exports.BoxGeometry(3.2, 0.05, 0.05), frame, 0, 0.45, -0.62);
-          this.altBar = add(new three_module_exports.PlaneGeometry(0.16, 0.02), M(6356864), -0.3, -0.235, -0.585);
-          this.heatBar = add(new three_module_exports.PlaneGeometry(0.16, 0.02), M(16752704), 0.3, -0.235, -0.585);
-          const ring = add(new three_module_exports.RingGeometry(0.035, 0.038, 32), M(6356864, 0.7), 0, 0, -0.6);
+          this.altBar = add(new three_module_exports.PlaneGeometry(0.16, 0.02), M13(6356864), -0.3, -0.235, -0.585);
+          this.heatBar = add(new three_module_exports.PlaneGeometry(0.16, 0.02), M13(16752704), 0.3, -0.235, -0.585);
+          const ring = add(new three_module_exports.RingGeometry(0.035, 0.038, 32), M13(6356864, 0.7), 0, 0, -0.6);
           this.sight = ring;
         }
         movement(dt) {
@@ -46383,13 +46699,14 @@ void main() {
             return;
           }
           this.rage = Math.max(0, this.rage - dt);
+          if (this.rage > 0) SFX.play("auraPulse", null, 0.7);
           const o = this.eyePos(), f = this.forward();
           if (this.act === null && Input.mousePressed[2]) {
             if (this.ki < 40) UI.toast("NOT ENOUGH KI", "#40b0ff", 0.6);
             else {
               this.act = "kame";
               this.kame = 0;
-              SFX.play("charge");
+              SFX.play("kameCharge");
               shout("okran", "charge");
             }
           }
@@ -46455,7 +46772,8 @@ void main() {
               G.stats.ults++;
               UI.shout("RAAAAGH!", "#ffd040");
               UI.toast("\u2014 SAIYAN RAGE \u2014", "#ffe060", 1.4);
-              SFX.play("charge");
+              SFX.play("aura");
+              SFX.play("charge", null, 0.6);
               FX.sphereBlast(this.center(), 12, 16769152, 0.5);
               shout("okran", "charge");
               this.invuln = true;
@@ -46554,7 +46872,7 @@ void main() {
             FX.zip(this.center(), 2.5);
             this.pos.addScaledVector(to.normalize(), dist - 2.2);
             this.iframes = 0.3;
-            SFX.play("teleport", null, 0.5);
+            SFX.play("vanish", null, 0.6);
           }
           if (best) {
             const fin = best.stagger;
@@ -46564,6 +46882,7 @@ void main() {
             FX.star(best.center(), 16773312, 3, 0.2);
             G.shake = 0.3;
             if (fin) {
+              SFX.play("smash");
               UI.toast("FINISHER", "#ffb040", 0.6);
               G.stats.finishers++;
             }
@@ -46617,10 +46936,10 @@ void main() {
           this.fovKick = damp2(this.fovKick, 0, 5, dt);
           cam.fov = damp2(cam.fov, (S.fov || 95) + this.fovKick + Math.min(12, Math.max(0, this.vel.length() - 18) * 0.5), 6, dt);
           cam.updateProjectionMatrix();
-          const [strip, fr] = this.handFrame();
+          const [strip, fr2] = this.handFrame();
           for (const h of HANDS) this.hands[h].visible = h === strip;
           const vm = this.hands[strip];
-          vm.userData.setFrame(fr);
+          vm.userData.setFrame(fr2);
           const half = Math.tan(cam.fov * Math.PI / 360) * -VM_Z, scr = half * 2;
           const sc = scr * 0.62;
           vm.scale.setScalar(sc);
@@ -46729,6 +47048,247 @@ void main() {
     }
   });
 
+  // src/dress.js
+  var DM, dmat, decalMat, MATS2, M, W, flat, Dress;
+  var init_dress = __esm({
+    "src/dress.js"() {
+      init_core();
+      init_fx();
+      init_props();
+      init_pixeltex();
+      DM = {};
+      dmat = (k, make2) => DM[k] || (DM[k] = make2());
+      decalMat = (map) => new three_module_exports.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, roughness: 1 });
+      MATS2 = {
+        crack: () => [0, 1, 2].map((i) => decalMat(pxCrackDecal(i))),
+        oil: () => decalMat(pxOil()),
+        dirt: () => decalMat(pxDirt()),
+        sand: () => decalMat(pxDirt("#a08860")),
+        mud: () => decalMat(pxDirt("#3a3020")),
+        scorch: () => new three_module_exports.MeshBasicMaterial({ map: FX.scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+        stripes: () => {
+          const t = pxStripes().clone();
+          t.needsUpdate = true;
+          t.wrapS = t.wrapT = three_module_exports.RepeatWrapping;
+          return new three_module_exports.MeshStandardMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.7 });
+        },
+        mark: () => new three_module_exports.MeshStandardMaterial({ map: pxMarking(), transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.8 }),
+        pipe: () => new three_module_exports.MeshStandardMaterial({ color: 6972512, roughness: 0.45, metalness: 0.6 }),
+        pipeR: () => new three_module_exports.MeshStandardMaterial({ color: 9058858, roughness: 0.5, metalness: 0.5 }),
+        pipeB: () => new three_module_exports.MeshStandardMaterial({ color: 3824250, roughness: 0.5, metalness: 0.5 }),
+        panel: () => new three_module_exports.MeshStandardMaterial({ map: pxMetal([70, 66, 80]), roughness: 0.6, metalness: 0.4 }),
+        cable: () => new three_module_exports.MeshStandardMaterial({ color: 1579036, roughness: 0.8 })
+      };
+      M = (k) => dmat(k, MATS2[k]);
+      W = () => G.world;
+      flat = (mat2, x, z, w, d, y = 0.03, ry = rand(0, 6.28)) => {
+        const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, d), mat2);
+        m.rotation.set(-Math.PI / 2, 0, ry);
+        m.position.set(x, y + 2e-3 + Math.random() * 6e-3, z);
+        m.userData.decor = true;
+        W().root.add(m);
+        return m;
+      };
+      Dress = {
+        // one floor decal: kind = scorch | crack | oil | dirt | sand | mud | debris | grate | stain
+        decal(kind, x, z, s = 2, y = 0) {
+          if (kind === "debris" || kind === "grate" || kind === "stain") {
+            const F = floorMats();
+            return flat(kind === "debris" ? pick(F.debris) : F[kind], x, z, s, s, y);
+          }
+          const m = M(kind);
+          return flat(Array.isArray(m) ? pick(m) : m, x, z, s, s, y);
+        },
+        // hazard-stripe band from (x0,z0) to (x1,z1), w wide
+        stripes(x0, z0, x1, z1, w = 0.5, y = 0) {
+          const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+          const mat2 = M("stripes").clone();
+          mat2.map = mat2.map.clone();
+          mat2.map.repeat.set(Math.max(1, len / 4), 1);
+          mat2.map.needsUpdate = true;
+          return flat(mat2, (x0 + x1) / 2, (z0 + z1) / 2, len, w, y, -Math.atan2(dz, dx));
+        },
+        // painted floor line (lane markings, parking bays)
+        line(x0, z0, x1, z1, w = 0.18, y = 0) {
+          const dx = x1 - x0, dz = z1 - z0;
+          return flat(M("mark"), (x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(dx, dz), w, y, -Math.atan2(dz, dx));
+        },
+        // scatter over a rectangle: { scorch, crack, oil, dirt, sand, mud, debris, grate, stain, rubble, crates, barrels, y }
+        area(x0, z0, x1, z1, o = {}) {
+          const w = W(), y = o.y || 0;
+          for (const k of ["scorch", "crack", "oil", "dirt", "sand", "mud", "debris", "grate", "stain"]) for (let i = 0; i < (o[k] || 0); i++) {
+            const x = rand(x0, x1), z = rand(z0, z1);
+            if (w.solidAt(V3(x, y + 0.3, z))) continue;
+            this.decal(k, x, z, k === "scorch" ? rand(2.5, 5) : k === "dirt" || k === "sand" || k === "mud" ? rand(3, 6) : k === "grate" ? rand(2, 3) : rand(1.4, 2.8), y);
+          }
+          for (let i = 0; i < (o.rubble || 0); i++) {
+            const x = rand(x0, x1), z = rand(z0, z1);
+            if (w.isClear(x, z, 1.6, 3)) this.rubble(x, z, y);
+          }
+          for (let i = 0; i < (o.crates || 0); i++) {
+            const x = rand(x0, x1), z = rand(z0, z1);
+            if (w.isClear(x, z, 2.2, 4)) this.crates(x, z, randi(2, 4), y);
+          }
+          for (let i = 0; i < (o.barrels || 0); i++) {
+            const x = rand(x0, x1), z = rand(z0, z1);
+            if (w.isClear(x, z, 1.8, 4)) this.barrels(x, z, randi(2, 4), y);
+          }
+        },
+        rubble(x, z, y = 0, n = randi(4, 8)) {
+          const F = floorMats();
+          for (let j = 0; j < n; j++) {
+            const s = rand(0.2, 0.6);
+            const m = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), F.rubble);
+            m.position.set(x + rand(-1.3, 1.3), y + s * 0.35, z + rand(-1.3, 1.3));
+            m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+            m.castShadow = true;
+            W().root.add(m);
+          }
+        },
+        // stack of destructible crates (cover that breaks)
+        crates(x, z, n = 3, y = 0, ry = (Math.random() * 4 | 0) * Math.PI / 2) {
+          const F = floorMats(), c = Math.cos(ry), s = Math.sin(ry), spots = [[0, 0, 0, 1.2], [1.25, 0, 0.05, 1.1], [0.1, 1.2, 0, 1], [-0.1, 0, 1.25, 1.15], [1.2, 1.1, 0.1, 0.9]];
+          for (let i = 0; i < Math.min(n, spots.length); i++) {
+            const [a, h, b, sz] = spots[i];
+            W().addBox(x + a * c - b * s, y + h, z + a * s + b * c, sz, sz, sz, F.crate, { hp: 30, debrisColor: 9071162 });
+          }
+        },
+        // cluster of barrels: red ones explode
+        barrels(x, z, n = 3, y = 0, explosive = null) {
+          const F = floorMats();
+          const w = W();
+          for (let k = 0; k < n; k++) {
+            const a = k / n * 6.28 + rand(-0.3, 0.3), r = n > 1 ? 0.6 : 0, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, mi = explosive === null ? randi(0, 2) : explosive ? 0 : randi(1, 2);
+            const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.45, 0.45, 1.2, 12), [F.barrels[mi], F.lid, F.lid]);
+            b.position.set(bx, y + 0.6, bz);
+            b.castShadow = true;
+            w.root.add(b);
+            const dd = { col: w.addCollider(bx - 0.45, y, bz - 0.45, bx + 0.45, y + 1.2, bz + 0.45), mesh: b, hp: 25, maxHp: 25, explosive: mi === 0, color: 8930355, pos: V3(bx, y + 0.6, bz), size: 1.2 };
+            dd.col.dd = dd;
+            w.destructibles.push(dd);
+          }
+        },
+        // straight pipe run (visual) between two points, optional brackets every 3 m
+        pipe(a, b, r = 0.15, kind = "pipe") {
+          const d = b.clone().sub(a), len = d.length();
+          const m = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(r, r, len, 8), M(kind));
+          m.position.copy(a).addScaledVector(d, 0.5);
+          m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().normalize());
+          m.userData.decor = true;
+          W().root.add(m);
+          for (let t = 1.5; t < len; t += 3) {
+            const f = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(r * 1.25, r * 0.3, 4, 8), M("pipe"));
+            f.position.copy(a).addScaledVector(d, t / len);
+            f.quaternion.copy(m.quaternion);
+            f.rotateX(Math.PI / 2);
+            W().root.add(f);
+          }
+          return m;
+        },
+        // bundle of parallel pipes along a wall: from (x0,z0) to (x1,z1) at height y, offset by `out` from the wall line
+        pipes(x0, z0, x1, z1, y = 3, n = 3, kinds = ["pipe", "pipeR", "pipeB"]) {
+          const dx = x1 - x0, dz = z1 - z0, L6 = Math.hypot(dx, dz), nx = -dz / L6, nz = dx / L6;
+          for (let i = 0; i < n; i++) {
+            const o = (i - (n - 1) / 2) * 0.42;
+            this.pipe(V3(x0, y + i * 0.38, z0), V3(x1, y + i * 0.38, z1), 0.1 + i % 2 * 0.06, kinds[i % kinds.length]);
+          }
+        },
+        // floor cable from a to b with slight sag sideways
+        cable(x0, z0, x1, z1, y = 0) {
+          const pts4 = [];
+          for (let i = 0; i <= 8; i++) {
+            const t = i / 8;
+            pts4.push(V3(x0 + (x1 - x0) * t + Math.sin(t * 9) * 0.25, y + 0.06, z0 + (z1 - z0) * t + Math.cos(t * 7) * 0.25));
+          }
+          const m = new three_module_exports.Mesh(new three_module_exports.TubeGeometry(new three_module_exports.CatmullRomCurve3(pts4), 24, 0.06, 5), M("cable"));
+          m.userData.decor = true;
+          W().root.add(m);
+        },
+        // computer console with a glowing screen, facing ry (0 = screen faces +z)
+        console(x, z, ry = 0, color = 4247807, y = 0) {
+          const g = new three_module_exports.Group();
+          const base = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 1, 0.8), M("panel"));
+          base.position.y = 0.5;
+          g.add(base);
+          const top = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.6, 0.9, 0.2), M("panel"));
+          top.position.set(0, 1.35, -0.25);
+          top.rotation.x = -0.25;
+          g.add(top);
+          const scr = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1.35, 0.65), new three_module_exports.MeshBasicMaterial({ color }));
+          scr.position.set(0, 1.36, -0.13);
+          scr.rotation.x = -0.25;
+          g.add(scr);
+          for (let i = 0; i < 6; i++) {
+            const k = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.12, 0.04, 0.12), new three_module_exports.MeshBasicMaterial({ color: pick([16728112, 4259696, 16764992]) }));
+            k.position.set(-0.6 + i * 0.24, 1.02, 0.15);
+            g.add(k);
+          }
+          g.position.set(x, y, z);
+          g.rotation.y = ry;
+          W().root.add(g);
+          const c = Math.abs(Math.cos(ry)) > 0.5;
+          W().addCollider(x - (c ? 0.8 : 0.45), y, z - (c ? 0.45 : 0.8), x + (c ? 0.8 : 0.45), y + 1.2, z + (c ? 0.45 : 0.8));
+          return g;
+        },
+        // persistent small fire with flicker light and smoke (burning wreckage)
+        fire(x, y, z, s = 1, smoke = true) {
+          const l = new three_module_exports.PointLight(16747056, 5 * s, 10 * s, 1.6);
+          l.position.set(x, y + 0.8, z);
+          W().root.add(l);
+          const w = W();
+          Tasks.run((function* () {
+            while (G.world === w) {
+              l.intensity = (4 + Math.random() * 3) * s;
+              for (let i = 0; i < 2; i++) FX.add.emit(x + rand(-0.4, 0.4) * s, y + 0.2, z + rand(-0.4, 0.4) * s, rand(-0.3, 0.3), rand(1.5, 3) * s, rand(-0.3, 0.3), rand(0.4, 0.8), 0.5 * s, 0.1, 1, rand(0.4, 0.7), 0.1, 1, -1, 1);
+              if (smoke && Math.random() < 0.5) FX.puff(V3(x, y + 1.6 * s, z), 1, [0.2, 0.19, 0.18], 1.2 * s);
+              yield 0.08;
+            }
+          })());
+          this.decal("scorch", x, z, 2.5 * s, y);
+        },
+        // aftermath of a fight: scorch + casings + a dropped helmet and rifle (no bodies)
+        aftermath(x, z, y = 0, r = 3) {
+          this.decal("scorch", x + rand(-r, r) * 0.4, z + rand(-r, r) * 0.4, rand(2.5, 4), y);
+          for (let i = 0; i < 3; i++) this.decal("debris", x + rand(-r, r), z + rand(-r, r), rand(1.4, 2.2), y);
+          const hm = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.17, 8, 5, 0, 6.28, 0, 1.6), new three_module_exports.MeshStandardMaterial({ color: 4872762, roughness: 0.8 }));
+          hm.position.set(x + rand(-r, r), y + 0.04, z + rand(-r, r));
+          hm.rotation.set(rand(0.2, 1.4), rand(0, 6), 0);
+          W().root.add(hm);
+          const gun = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.9, 0.08, 0.12), new three_module_exports.MeshStandardMaterial({ color: 2763310, roughness: 0.6, metalness: 0.4 }));
+          gun.position.set(x + rand(-r, r), y + 0.05, z + rand(-r, r));
+          gun.rotation.y = rand(0, 6);
+          W().root.add(gun);
+        },
+        // a torn, sparking panel (looping sparks + flicker)
+        sparks(x, y, z, color = 16760944) {
+          const w = W();
+          const l = new three_module_exports.PointLight(color, 0, 8, 1.6);
+          l.position.set(x, y, z);
+          w.root.add(l);
+          Tasks.run((function* () {
+            while (G.world === w) {
+              yield rand(0.6, 2.4);
+              l.intensity = 6;
+              FX.sparks(V3(x, y, z), 12, [1, 0.8, 0.4], 6);
+              yield 0.08;
+              l.intensity = 0;
+            }
+          })());
+        },
+        // short wall-mounted lamp that lights a spot (cheap compared to big point lights)
+        lamp(x, y, z, color = 16767136, i = 5, r = 12) {
+          const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.4, 0.2, 0.4), new three_module_exports.MeshBasicMaterial({ color }));
+          b.position.set(x, y, z);
+          W().root.add(b);
+          const l = new three_module_exports.PointLight(color, i, r, 1.5);
+          l.position.set(x, y - 0.4, z);
+          W().root.add(l);
+          return l;
+        }
+      };
+    }
+  });
+
   // src/level.js
   var KEYC, crackTex, Level;
   var init_level = __esm({
@@ -46744,6 +47304,7 @@ void main() {
       init_core();
       init_terrainkit();
       init_combat();
+      init_dress();
       KEYC = { red: 16724016, blue: 3838207, yellow: 16764976 };
       crackTex = () => canvasTex(128, 128, (x, w, h) => {
         noiseFill(x, w, h, [150, 142, 130], 16);
@@ -46781,7 +47342,7 @@ void main() {
         // A barricade that stops short of the wall beside it is not a barricade. Once the level exists, close any gap of a few
         // metres between each end and the nearest solid thing (kerbs, pavements, the slot beside a building).
         fitBlocks() {
-          const W3 = G.world;
+          const W4 = G.world;
           let n = 0;
           for (const b of (this.blocks || []).slice()) {
             if (b.style === "sandbag" || b.h < 3) continue;
@@ -46790,7 +47351,7 @@ void main() {
               const ex = b.x + ax * sd * (b.len / 2 + 0.05), ez = b.z + az * sd * (b.len / 2 + 0.05);
               let t = 99;
               for (const y of [0.8, 1.8]) for (const off of [-0.9, 0, 0.9]) {
-                const hit = W3.raycast(V3(ex + az * off, y, ez + ax * off), V3(ax * sd, 0, az * sd), 12);
+                const hit = W4.raycast(V3(ex + az * off, y, ez + ax * off), V3(ax * sd, 0, az * sd), 12);
                 t = Math.min(t, hit ? hit.t : 99);
               }
               if (t < 0.35 || t > 9) continue;
@@ -46801,7 +47362,7 @@ void main() {
           }
           this.fitted = true;
           this.fitCount = n;
-          W3.gridDirty = true;
+          W4.gridDirty = true;
         },
         update(dt) {
           const P2 = G.player;
@@ -46853,7 +47414,7 @@ void main() {
         },
         // sliding door / gate. axis 'x' = door spans along X (blocks movement in Z)
         door(x, z, width, height, axis, opts = {}) {
-          const W3 = G.world, thick = 0.8;
+          const W4 = G.world, thick = 0.8;
           const col = opts.key ? KEYC[opts.key] : 9079440;
           const hex = "#" + col.toString(16).padStart(6, "0");
           const leafTex = canvasTex(64, 64, (c2, w, h) => {
@@ -46909,7 +47470,7 @@ void main() {
           const gw = axis === "x" ? width : thick, gd = axis === "x" ? thick : width;
           const mesh = new three_module_exports.Group();
           mesh.position.set(x, height / 2, z);
-          W3.root.add(mesh);
+          W4.root.add(mesh);
           const leaves = Math.max(2, Math.round(width / Math.max(3, height * 0.7))), lw = width / leaves;
           for (let i = 0; i < leaves; i++) {
             const o = -width / 2 + lw * (i + 0.5);
@@ -46932,7 +47493,7 @@ void main() {
           }
           thr.rotation.x = -Math.PI / 2;
           thr.position.set(x, 0.03, z);
-          W3.root.add(thr);
+          W4.root.add(thr);
           const fm = new three_module_exports.MeshStandardMaterial({ color: 2763312, metalness: 0.7, roughness: 0.4 });
           const strip = new three_module_exports.MeshBasicMaterial({ color: col });
           const lampMat = new three_module_exports.MeshBasicMaterial({ color: opts.startOpen ? 4259696 : 16724e3 });
@@ -46941,26 +47502,26 @@ void main() {
             const post = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1, height + 1.5, 1.2), fm);
             post.position.set(px2, (height + 1.5) / 2, pz2);
             post.castShadow = true;
-            W3.root.add(post);
+            W4.root.add(post);
             const st = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.05, height + 1.2, 0.2), strip);
             st.position.set(px2, (height + 1.2) / 2, pz2);
             if (axis !== "x") st.rotation.y = Math.PI / 2;
-            W3.root.add(st);
-            W3.addCollider(px2 - 0.5, 0, pz2 - 0.6, px2 + 0.5, height + 1.5, pz2 + 0.6);
+            W4.root.add(st);
+            W4.addCollider(px2 - 0.5, 0, pz2 - 0.6, px2 + 0.5, height + 1.5, pz2 + 0.6);
             for (const f of [-1, 1]) {
               const lamp = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.34, 0.34, 0.34), lampMat);
               lamp.position.set(px2 + (axis === "x" ? 0 : f * 0.62), Math.min(height - 0.4, 2.6), pz2 + (axis === "x" ? f * 0.62 : 0));
-              W3.root.add(lamp);
+              W4.root.add(lamp);
             }
           }
           const lintel = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? width + 2 : 1.2, 1, axis === "x" ? 1.2 : width + 2), fm);
           lintel.position.set(x, height + 1, z);
-          W3.root.add(lintel);
-          const c = W3.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
+          W4.root.add(lintel);
+          const c = W4.addCollider(x - gw / 2, 0, z - gd / 2, x + gw / 2, height, z + gd / 2);
           c.noDecor = true;
           let openK = 0, warnT = 0;
           if (opts.startOpen) {
-            W3.colliders.splice(W3.colliders.indexOf(c), 1);
+            W4.colliders.splice(W4.colliders.indexOf(c), 1);
             openK = 1;
             mesh.position.y = height * 1.5 - 0.3;
           }
@@ -46984,7 +47545,7 @@ void main() {
           });
           fieldMat.map.magFilter = three_module_exports.NearestFilter;
           const addField = (cx, cz, len) => {
-            const y0 = height + 1.5, up = W3.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22);
+            const y0 = height + 1.5, up = W4.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22);
             if (fh < 0.8) return;
             const g = new three_module_exports.PlaneGeometry(len, fh);
             const uv = g.attributes.uv;
@@ -46992,33 +47553,33 @@ void main() {
             const m = new three_module_exports.Mesh(g, fieldMat);
             m.position.set(cx, y0 + fh / 2, cz);
             if (!ax) m.rotation.y = Math.PI / 2;
-            W3.root.add(m);
+            W4.root.add(m);
             const fc = { min: V3(cx - (ax ? len / 2 : 0.4), y0, cz - (ax ? 0.4 : len / 2)), max: V3(cx + (ax ? len / 2 : 0.4), y0 + fh, cz + (ax ? 0.4 : len / 2)), field: true };
             fields.push({ m, fc });
             if (!d.open) {
-              W3.colliders.push(fc);
-              W3.gridDirty = true;
+              W4.colliders.push(fc);
+              W4.gridDirty = true;
             } else m.visible = false;
           };
           const setFields = (on) => {
             for (const f of fields) {
               f.m.visible = on;
-              const i = W3.colliders.indexOf(f.fc);
-              if (on && i < 0) W3.colliders.push(f.fc);
-              if (!on && i >= 0) W3.colliders.splice(i, 1);
+              const i = W4.colliders.indexOf(f.fc);
+              if (on && i < 0) W4.colliders.push(f.fc);
+              if (!on && i >= 0) W4.colliders.splice(i, 1);
             }
-            W3.gridDirty = true;
+            W4.gridDirty = true;
           };
           const bypass = () => {
-            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W3.colliders.includes(cc));
-            for (const cc of added) W3.colliders.push(cc);
-            W3.gridDirty = true;
+            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W4.colliders.includes(cc));
+            for (const cc of added) W4.colliders.push(cc);
+            W4.gridDirty = true;
             const p = V3(), s1 = (px2, pz2) => {
-              if (Math.abs(px2) > W3.S || Math.abs(pz2) > W3.S) return true;
+              if (Math.abs(px2) > W4.S || Math.abs(pz2) > W4.S) return true;
               p.set(px2, 0.7, pz2);
-              if (W3.solidAt(p)) return true;
+              if (W4.solidAt(p)) return true;
               p.y = 1.6;
-              return !!W3.solidAt(p);
+              return !!W4.solidAt(p);
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const A = [Math.round(x + az * 3), Math.round(z + ax * 3)], B = [Math.round(x - az * 3), Math.round(z - ax * 3)];
@@ -47042,20 +47603,20 @@ void main() {
               path = [];
               for (let i = found; i >= 0; i = seen.get(q[i][0] * 4096 + q[i][1])) path.push(q[i]);
             }
-            for (const cc of added) W3.colliders.splice(W3.colliders.indexOf(cc), 1);
-            W3.gridDirty = true;
+            for (const cc of added) W4.colliders.splice(W4.colliders.indexOf(cc), 1);
+            W4.gridDirty = true;
             return path;
           };
           const guard = () => {
-            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W3.colliders.includes(cc));
-            for (const cc of added) W3.colliders.push(cc);
-            W3.gridDirty = true;
+            const doors = Level.items.filter((i) => i.isDoor), added = doors.map((o) => o.col).filter((cc) => !W4.colliders.includes(cc));
+            for (const cc of added) W4.colliders.push(cc);
+            W4.gridDirty = true;
             const p = V3(), s1 = (px2, pz2) => {
-              if (Math.abs(px2) > W3.S || Math.abs(pz2) > W3.S) return true;
+              if (Math.abs(px2) > W4.S || Math.abs(pz2) > W4.S) return true;
               p.set(px2, 0.7, pz2);
-              if (W3.solidAt(p)) return true;
+              if (W4.solidAt(p)) return true;
               p.y = 1.6;
-              return !!W3.solidAt(p);
+              return !!W4.solidAt(p);
             };
             const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
             const flood = (sx, sz) => {
@@ -47072,10 +47633,10 @@ void main() {
               return seen;
             };
             const A = flood(Math.round(x + az * 3), Math.round(z + ax * 3)), B = flood(Math.round(x - az * 3), Math.round(z - ax * 3));
-            for (const cc of added) W3.colliders.splice(W3.colliders.indexOf(cc), 1);
-            W3.gridDirty = true;
+            for (const cc of added) W4.colliders.splice(W4.colliders.indexOf(cc), 1);
+            W4.gridDirty = true;
             if (A.size < 4 || B.size < 4) return;
-            const list = W3.colliders.filter((o) => !o.field && !o.terrain && o !== c && o.max.y < 30 && o.max.y > 1.4 && o.min.y < 1 && o.max.x - o.min.x < 90 && o.max.z - o.min.z < 90);
+            const list = W4.colliders.filter((o) => !o.field && !o.terrain && o !== c && o.max.y < 30 && o.max.y > 1.4 && o.min.y < 1 && o.max.x - o.min.x < 90 && o.max.z - o.min.z < 90);
             for (const o of list) {
               const x0 = Math.floor(o.min.x) - 1, x1 = Math.ceil(o.max.x) + 1, z0 = Math.floor(o.min.z) - 1, z1 = Math.ceil(o.max.z) + 1;
               let hA = false, hB = false;
@@ -47090,24 +47651,24 @@ void main() {
                 if (B.has(k)) hB = true;
               }
               if (!hA || !hB) continue;
-              const cx = (o.min.x + o.max.x) / 2, cz = (o.min.z + o.max.z) / 2, y0 = o.max.y, up = W3.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 50), top = Math.min(46, up ? y0 + up.t - 0.05 : 46), fh = top - y0;
+              const cx = (o.min.x + o.max.x) / 2, cz = (o.min.z + o.max.z) / 2, y0 = o.max.y, up = W4.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 50), top = Math.min(46, up ? y0 + up.t - 0.05 : 46), fh = top - y0;
               if (fh < 1.5) continue;
               p.set(cx, y0 + 1, cz);
-              W3.gridDirty = true;
-              const ab = W3.solidAt(p);
+              W4.gridDirty = true;
+              const ab = W4.solidAt(p);
               if (ab && ab.field) continue;
               const sx = o.max.x - o.min.x, sz = o.max.z - o.min.z, m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(sx, fh, sz), fieldMat);
               const g = m.geometry, uv = g.attributes.uv, nrm = g.attributes.normal;
               for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (Math.abs(nrm.getX(i)) > 0.5 ? sz : sx) / 2, uv.getY(i) * fh / 2);
               m.position.set(cx, y0 + fh / 2, cz);
-              W3.root.add(m);
+              W4.root.add(m);
               const fc = { min: V3(o.min.x, y0, o.min.z), max: V3(o.max.x, top, o.max.z), field: true };
               fields.push({ m, fc });
-              if (!d.open) W3.colliders.push(fc);
+              if (!d.open) W4.colliders.push(fc);
               else m.visible = false;
               d.guards = (d.guards || 0) + 1;
             }
-            W3.gridDirty = true;
+            W4.gridDirty = true;
           };
           const seal = () => {
             if (opts.noSeal) return;
@@ -47130,14 +47691,14 @@ void main() {
                   best = along;
                 }
               }
-              if (best === null || bd > 1.5 || Math.abs(best - mid) > W3.S * 2) {
+              if (best === null || bd > 1.5 || Math.abs(best - mid) > W4.S * 2) {
                 console.warn("door still bypassable", x, z);
                 return;
               }
               const o = V3(ax ? best : line, 1.2, ax ? line : best);
               let lo = best, hi = best;
               for (const sd of [-1, 1]) {
-                const hit = W3.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4;
+                const hit = W4.raycast(o, V3(ax * sd, 0, az * sd), 60), t = Math.min(hit ? hit.t : 60, 60) + 0.4;
                 if (sd < 0) lo = best - t;
                 else hi = best + t;
               }
@@ -47146,15 +47707,15 @@ void main() {
                 else hi = mid - width / 2 - 0.98;
               }
               const len = hi - lo, cc = (lo + hi) / 2, cx = ax ? cc : line, cz = ax ? line : cc;
-              W3.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
+              W4.addBox(cx, 0, cz, ax ? len : 0.8, wh, ax ? 0.8 : len, wm, { tile: 4 });
               const cap = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(ax ? len : 1, 0.3, ax ? 1 : len), fm);
               cap.position.set(cx, wh + 0.15, cz);
-              W3.root.add(cap);
+              W4.root.add(cap);
               const band = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(ax ? len : 0.86, 0.5, ax ? 0.86 : len), strip);
               band.position.set(cx, wh - 0.6, cz);
-              W3.root.add(band);
+              W4.root.add(band);
               addField(cx, cz, len);
-              W3.gridDirty = true;
+              W4.gridDirty = true;
               d.wings = (d.wings || 0) + 1;
             }
             if (bypass()) console.warn("door still bypassable", x, z);
@@ -47182,8 +47743,8 @@ void main() {
               this.locked = true;
               openK = 0;
               mesh.position.y = height / 2;
-              W3.colliders.push(c);
-              W3.gridDirty = true;
+              W4.colliders.push(c);
+              W4.gridDirty = true;
               SFX.play("clang", mesh.position, 1);
               G.shake = Math.max(G.shake, 0.3);
               FX.puff(mesh.position.clone().setY(0.3), 8, [0.5, 0.5, 0.5], 1.5);
@@ -47195,9 +47756,9 @@ void main() {
               this.open = true;
               SFX.play("clang", mesh.position, 0.8);
               SFX.play("objective");
-              const i = W3.colliders.indexOf(c);
-              if (i >= 0) W3.colliders.splice(i, 1);
-              W3.gridDirty = true;
+              const i = W4.colliders.indexOf(c);
+              if (i >= 0) W4.colliders.splice(i, 1);
+              W4.gridDirty = true;
               opts.onOpen && opts.onOpen();
             },
             update(dt, P2) {
@@ -47228,10 +47789,10 @@ void main() {
         },
         // destructible wall hiding something; any damage type breaks it
         breakWall(x, y, z, w, h, d, onBreak) {
-          const W3 = G.world;
+          const W4 = G.world;
           const m = new three_module_exports.MeshStandardMaterial({ map: crackTex(), roughness: 0.95 });
-          W3.addBox(x, y, z, w, h, d, m, { hp: 45, debrisColor: 10129536, tile: 3 });
-          const dd = W3.destructibles[W3.destructibles.length - 1];
+          W4.addBox(x, y, z, w, h, d, m, { hp: 45, debrisColor: 10129536, tile: 3 });
+          const dd = W4.destructibles[W4.destructibles.length - 1];
           dd.onDestroy = () => {
             FX.puff(dd.pos, 12, [0.6, 0.55, 0.5], 2);
             onBreak && onBreak();
@@ -47266,7 +47827,7 @@ void main() {
         },
         // enterable interior: walls with openings, ceiling, interior lights. openings: [{side:'n'|'s'|'e'|'w', at:offset, w, h}]
         room(cx, cz, w, d, h, openings = [], opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const Y = opts.y || 0;
           const wallM = opts.wallMat || new three_module_exports.MeshStandardMaterial({ map: pxConcrete("#" + new three_module_exports.Color(opts.color || 13156528).getHexString()), roughness: 0.85 });
           const floorM = new three_module_exports.MeshStandardMaterial({ map: pxTileFloor().clone(), roughness: 0.7 });
@@ -47276,7 +47837,7 @@ void main() {
           fl.rotation.x = -Math.PI / 2;
           fl.position.set(cx, Y + 0.08, cz);
           fl.receiveShadow = true;
-          W3.root.add(fl);
+          W4.root.add(fl);
           const T = 0.6;
           const sides = { n: { z: cz - d / 2, len: w, axis: "x" }, s: { z: cz + d / 2, len: w, axis: "x" }, w: { x: cx - w / 2, len: d, axis: "z" }, e: { x: cx + w / 2, len: d, axis: "z" } };
           for (const [k, s] of Object.entries(sides)) {
@@ -47292,21 +47853,21 @@ void main() {
             for (const [a, b, y0, y1] of segs) {
               if (b - a < 0.05 || y1 - y0 < 0.05) continue;
               const L6 = b - a, mid = (a + b) / 2;
-              if (s.axis === "x") W3.addBox(cx + mid, Y + y0, s.z, L6, y1 - y0, T, wallM, { tile: 4 });
-              else W3.addBox(s.x, Y + y0, cz + mid, T, y1 - y0, L6, wallM, { tile: 4 });
+              if (s.axis === "x") W4.addBox(cx + mid, Y + y0, s.z, L6, y1 - y0, T, wallM, { tile: 4 });
+              else W4.addBox(s.x, Y + y0, cz + mid, T, y1 - y0, L6, wallM, { tile: 4 });
             }
           }
-          const roof = opts.noRoof ? null : W3.addBox(cx, Y + h, cz, w + T, 0.6, d + T, opts.roofMat || wallM, { tile: 4 });
+          const roof = opts.noRoof ? null : W4.addBox(cx, Y + h, cz, w + T, 0.6, d + T, opts.roofMat || wallM, { tile: 4 });
           const lightM = new three_module_exports.MeshBasicMaterial({ color: 16774877 });
           for (let i = 0; i < Math.max(1, Math.round(w * d / 120)); i++) {
             const lx = cx + rand(-w, w) * 0.3, lz = cz + rand(-d, d) * 0.3;
             const p = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(2.4, 0.12, 0.5), lightM);
             p.position.set(lx, Y + h - 0.08, lz);
-            W3.root.add(p);
+            W4.root.add(p);
             if (i < 2 && !opts.dark) {
               const l = new three_module_exports.PointLight(opts.light || 16773328, opts.lightI || 10, Math.max(w, d) * 0.9, 1.4);
               l.position.set(lx, Y + h - 0.6, lz);
-              W3.root.add(l);
+              W4.root.add(l);
               if (opts.flicker) Level.items.push({ done: false, update() {
                 l.intensity = Math.random() < 0.06 ? 0.5 : (opts.lightI || 10) * (0.8 + Math.random() * 0.2);
               } });
@@ -47316,13 +47877,13 @@ void main() {
         },
         // hidden monster closet: a panel hides enemies until open() is called (or the player trips the trigger)
         closet(x, z, axis, types, n, opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const pw = opts.w || 4, ph = opts.h || 3.5;
           const m = new three_module_exports.MeshStandardMaterial({ color: opts.color || 14209216, roughness: 0.8 });
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(axis === "x" ? pw : 0.5, ph, axis === "x" ? 0.5 : pw), m);
           mesh.position.set(x, ph / 2, z);
-          W3.root.add(mesh);
-          const c = W3.addCollider(x - (axis === "x" ? pw / 2 : 0.25), 0, z - (axis === "x" ? 0.25 : pw / 2), x + (axis === "x" ? pw / 2 : 0.25), ph, z + (axis === "x" ? 0.25 : pw / 2));
+          W4.root.add(mesh);
+          const c = W4.addCollider(x - (axis === "x" ? pw / 2 : 0.25), 0, z - (axis === "x" ? 0.25 : pw / 2), x + (axis === "x" ? pw / 2 : 0.25), ph, z + (axis === "x" ? 0.25 : pw / 2));
           c.noDecor = true;
           const behind = V3(x + (axis === "x" ? 0 : (opts.dir || 1) * 2), 0, z + (axis === "x" ? (opts.dir || 1) * 2 : 0));
           const it = {
@@ -47332,13 +47893,13 @@ void main() {
               if (this.opened) return;
               this.opened = true;
               this.done = true;
-              const i = W3.colliders.indexOf(c);
-              if (i >= 0) W3.colliders.splice(i, 1);
-              W3.gridDirty = true;
+              const i = W4.colliders.indexOf(c);
+              if (i >= 0) W4.colliders.splice(i, 1);
+              W4.gridDirty = true;
               FX.explosion(mesh.position.clone(), 2.5, { silent: true });
               FX.puff(mesh.position, 10, [0.6, 0.55, 0.5], 1.5);
               SFX.play("debris", mesh.position);
-              W3.root.remove(mesh);
+              W4.root.remove(mesh);
               for (let k = 0; k < n; k++) {
                 const a = spawn(Array.isArray(types) ? types[k % types.length] : types, behind.clone().add(V3(rand(-1.2, 1.2), 0, rand(-1.2, 1.2))));
                 a.alertNow && a.alertNow();
@@ -47353,7 +47914,7 @@ void main() {
         },
         // barricade line (jersey barriers, sandbags, wrecks) — shapes the route; low ones can be jetted over
         blockade(x, z, len, axis, h = 4.5, style = "rubble", fill2 = false) {
-          const W3 = G.world;
+          const W4 = G.world;
           if (!fill2) (this.blocks = this.blocks || []).push({ x, z, len, axis, h, style });
           const conc = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 0.95 }), burnt = new three_module_exports.MeshStandardMaterial({ color: 2893862, roughness: 1, flatShading: true });
           const sand = new three_module_exports.MeshStandardMaterial({ color: 11573352, roughness: 1 });
@@ -47369,28 +47930,28 @@ void main() {
               rb.position.set(px2 + rand(-0.6, 0.6), l * 1.3 + s * 0.4, pz2 + rand(-0.6, 0.6));
               rb.rotation.set(rand(0, 3), rand(0, 3), 0);
               rb.castShadow = true;
-              W3.root.add(rb);
+              W4.root.add(rb);
             }
           }
           const hh = style === "sandbag" ? 1.5 : h, hw = style === "sandbag" ? 0.6 : 1.2;
-          if (axis === "x") W3.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
-          else W3.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
+          if (axis === "x") W4.addCollider(x - len / 2, 0, z - hw, x + len / 2, hh, z + hw);
+          else W4.addCollider(x - hw, 0, z - len / 2, x + hw, hh, z + len / 2);
         },
         // a barricade that can be blown open later in the mission: everything it builds is recorded so open() takes away exactly
         // that (and nothing else). It is not auto-fitted, so give it a length that runs into the buildings either side.
         gate(x, z, len, axis, h = 6, style = "rubble") {
-          const W3 = G.world, m0 = W3.root.children.length, c0 = W3.colliders.length;
+          const W4 = G.world, m0 = W4.root.children.length, c0 = W4.colliders.length;
           this.blockade(x, z, len, axis, h, style, true);
-          const meshes = W3.root.children.slice(m0), cols = W3.colliders.slice(c0);
+          const meshes = W4.root.children.slice(m0), cols = W4.colliders.slice(c0);
           return { open: false, pos: V3(x, 0, z), openUp(fx = true) {
             if (this.open) return;
             this.open = true;
             cols.forEach((o) => {
-              const i = W3.colliders.indexOf(o);
-              if (i >= 0) W3.colliders.splice(i, 1);
+              const i = W4.colliders.indexOf(o);
+              if (i >= 0) W4.colliders.splice(i, 1);
             });
-            meshes.forEach((m) => W3.root.remove(m));
-            W3.gridDirty = true;
+            meshes.forEach((m) => W4.root.remove(m));
+            W4.gridDirty = true;
             if (!fx) return;
             FX.explosion(V3(x, 1.5, z), 8);
             SFX.play("bigExplosion", V3(x, 1, z));
@@ -47399,34 +47960,35 @@ void main() {
             for (let k = 0; k < 8; k++) {
               const r = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(0.4, 0.9), 0), this._rubM || (this._rubM = new three_module_exports.MeshStandardMaterial({ color: 9341570, roughness: 1 })));
               r.position.set(x + (axis === "x" ? rand(-len / 2, len / 2) : rand(-3, 3)), 0.3, z + (axis === "z" ? rand(-len / 2, len / 2) : rand(-3, 3)));
-              W3.root.add(r);
+              W4.root.add(r);
             }
           } };
         },
         // simple steps up to a ledge (accessible route; grapple/jet are faster)
         stairs(x, z, dirX, dirZ, height, width = 3) {
-          const W3 = G.world;
+          const W4 = G.world;
           const m = new three_module_exports.MeshStandardMaterial({ color: 10131086, roughness: 0.9 });
           const steps = Math.ceil(height / 0.5);
           for (let i = 0; i < steps; i++) {
             const px2 = x + dirX * i * 0.8, pz2 = z + dirZ * i * 0.8;
-            W3.addBox(px2, 0, pz2, dirX ? 0.8 : width, (i + 1) * 0.5, dirZ ? 0.8 : width, m, { tile: 2 });
+            W4.addBox(px2, 0, pz2, dirX ? 0.8 : width, (i + 1) * 0.5, dirZ ? 0.8 : width, m, { tile: 2 });
           }
         },
         // Saiyan-style attack pod: streaks in from the sky, craters, cracks open, an enemy climbs out
         podDrop(at, type, opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const from = at.clone().add(V3(rand(-40, 40), 120, rand(-40, 40)));
           if (!opts.noTele) FX.teleCircle(at, 2.2, 1, 16724064);
           const podM = Level._podM || (Level._podM = new three_module_exports.MeshStandardMaterial({ color: 15790320, roughness: 0.3, metalness: 0.4 }));
           const winM = Level._winM || (Level._winM = new three_module_exports.MeshBasicMaterial({ color: 12591200 }));
           const pod = podMesh(podM, winM);
           pod.position.copy(from);
-          W3.root.add(pod);
+          W4.root.add(pod);
           const dur = opts.dur || 1;
           return Tasks.run((function* () {
             let t = 0;
             SFX.play("distantBoom", at, 0.5);
+            SFX.play("podFall", at, 0.9);
             while (t < dur) {
               t += G.dt;
               const k = Math.min(1, t / dur);
@@ -47440,7 +48002,7 @@ void main() {
             FX.explosion(at.clone().setY(0.8), 4, { color: [1, 0.6, 0.3] });
             FX.shockwave && FX.shockwave(at, 8, 16755302, 0.5);
             G.shake = Math.max(G.shake, 0.4 / Math.max(1, G.camera.position.distanceTo(at) / 15));
-            crater(W3, at.x, at.z, 3, W3.root);
+            crater(W4, at.x, at.z, 3, W4.root);
             if (opts.radius !== 0 && G.combat !== void 0) {
             }
             if (type) {
@@ -47472,10 +48034,10 @@ void main() {
         },
         // canyon / cliff wall: rock box + boulder silhouette on top
         cliff(x0, z0, x1, z1, h, opts = {}) {
-          const W3 = G.world, m = this.rock();
+          const W4 = G.world, m = this.rock();
           this.box(x0, z0, x1, z1, h, m, { tile: 6 });
           if (!opts.plain) queueCliff(x0, z0, x1, z1, h, m);
-          const bm = W3.boulderMat || m;
+          const bm = W4.boulderMat || m;
           const len = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
           const n = Math.ceil(len / 5);
           for (let i = 0; i < n; i++) {
@@ -47486,7 +48048,7 @@ void main() {
             b.position.set(x + rand(-1, 1), h + rand(-1, s * 0.6), z + rand(-1, 1));
             b.rotation.set(rand(0, 3), rand(0, 3), 0);
             b.castShadow = true;
-            W3.root.add(b);
+            W4.root.add(b);
           }
           if (!opts.noBase) for (let i = 0; i < n; i++) {
             const t = rand(0, 1);
@@ -47495,7 +48057,7 @@ void main() {
             const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), bm);
             b.position.set(x, s * 0.4, z);
             b.rotation.set(rand(0, 3), rand(0, 3), 0);
-            W3.root.add(b);
+            W4.root.add(b);
           }
         },
         // spawn a group at explicit points (no random placement through walls)
@@ -47505,11 +48067,11 @@ void main() {
         // walk an actor along waypoints (no navmesh: authored routes)
         walk(a, pts4, done) {
           let i = 0, best = 1e9, t = 0, tries = 0, backing = false;
-          const W3 = { done: false };
+          const W4 = { done: false };
           const next = () => {
             backing = false;
             if (i >= pts4.length) {
-              W3.done = true;
+              W4.done = true;
               done && done(a);
               return;
             }
@@ -47518,9 +48080,9 @@ void main() {
             best = 1e9;
             t = 0;
           };
-          W3.update = (dt) => {
+          W4.update = (dt) => {
             if (a.dead || a.removed || !a.goal) {
-              W3.done = a.dead || a.removed;
+              W4.done = a.dead || a.removed;
               return;
             }
             const d = Math.hypot(a.pos.x - a.goal.x, a.pos.z - a.goal.z);
@@ -47550,19 +48112,19 @@ void main() {
           };
           a.follow = null;
           next();
-          this.items.push(W3);
+          this.items.push(W4);
         },
         // moving platform / lift: carries the player because collide() snaps onto tops that rise < step per frame
         lift(x, z, w, d, y0, y1, opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const m = opts.mat || this.metal([120, 118, 130]);
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, 0.5, d), m);
           mesh.castShadow = mesh.receiveShadow = true;
-          W3.root.add(mesh);
+          W4.root.add(mesh);
           const stripe = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w + 0.05, 0.12, d + 0.05), new three_module_exports.MeshBasicMaterial({ color: opts.color || 16760864 }));
           mesh.add(stripe);
           stripe.position.y = 0.2;
-          const c = W3.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
+          const c = W4.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2);
           c.noDecor = true;
           let y = y0, target = y0, waitT = 0;
           const it = {
@@ -47605,7 +48167,7 @@ void main() {
                   P2.pos.y = Math.max(P2.pos.y, y);
                   if (P2.vel.y < 0) P2.vel.y = 0;
                 }
-                if (Math.abs(target - y) < 0.01) W3.gridDirty = true;
+                if (Math.abs(target - y) < 0.01) W4.gridDirty = true;
               }
               mesh.position.set(x, y - 0.25, z);
             }
@@ -47616,16 +48178,16 @@ void main() {
         },
         // damaging floor: acid / fire / electric. Toggleable (electric floors pulse)
         hazard(x, z, w, d, dps, opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const col = opts.color || (opts.type === "fire" ? 16736288 : opts.type === "electric" ? 6340863 : 6356800);
           const m = new three_module_exports.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false });
           const pl = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(w, d), m);
           pl.rotation.x = -Math.PI / 2;
           pl.position.set(x, (opts.y || 0) + 0.06, z);
-          W3.root.add(pl);
+          W4.root.add(pl);
           const light2 = new three_module_exports.PointLight(col, 4, Math.max(w, d));
           light2.position.set(x, (opts.y || 0) + 1.5, z);
-          W3.root.add(light2);
+          W4.root.add(light2);
           let tick = 0;
           const it = { done: false, on: true, mesh: pl, update(dt, P2) {
             if (opts.pulse) {
@@ -47659,13 +48221,13 @@ void main() {
         },
         // building that collapses into the street (shrinking arena): telegraph shake, sink + dust, leaves a rubble block
         collapse(x, z, w, d, h, opts = {}) {
-          const W3 = G.world;
+          const W4 = G.world;
           const m = opts.mat || new three_module_exports.MeshStandardMaterial({ color: 14209216, roughness: 0.8 });
           const mesh = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(w, h, d), m);
           mesh.position.set(x, h / 2, z);
           mesh.castShadow = mesh.receiveShadow = true;
-          W3.root.add(mesh);
-          const c = W3.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
+          W4.root.add(mesh);
+          const c = W4.addCollider(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2);
           c.noDecor = true;
           return { mesh, *fall(dir = V3(0, 0, 1)) {
             SFX.play("distantBoom", mesh.position, 1);
@@ -47697,16 +48259,16 @@ void main() {
               P2.pos.x += (P2.pos.x > fx ? 1 : -1) * (fw / 2 + 1) * (dir.x ? 0 : 1);
               P2.pos.z += (P2.pos.z > fz ? 1 : -1) * (fd / 2 + 1) * (dir.z ? 0 : 1);
             }
-            const i = W3.colliders.indexOf(c);
-            if (i >= 0) W3.colliders.splice(i, 1);
-            W3.addCollider(fx - fw / 2, 0, fz - fd / 2, fx + fw / 2, Math.min(w, d) * 0.9, fz + fd / 2);
-            crater(W3, fx, fz, Math.max(fw, fd) * 0.4, W3.root);
-            W3.fires.push({ p: V3(fx, 2, fz), s: 3, t: 0 });
+            const i = W4.colliders.indexOf(c);
+            if (i >= 0) W4.colliders.splice(i, 1);
+            W4.addCollider(fx - fw / 2, 0, fz - fd / 2, fx + fw / 2, Math.min(w, d) * 0.9, fz + fd / 2);
+            crater(W4, fx, fz, Math.max(fw, fd) * 0.4, W4.root);
+            W4.fires.push({ p: V3(fx, 2, fz), s: 3, t: 0 });
           } };
         },
         // rotating alarm beacons; on(true/false)
         alarm(points) {
-          const W3 = G.world;
+          const W4 = G.world;
           const lights = points.map((p) => {
             const g = new three_module_exports.Group();
             const l = new three_module_exports.SpotLight(16719888, 0, 30, 0.5, 0.5);
@@ -47719,7 +48281,7 @@ void main() {
             const bulb = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.3, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 6295568 }));
             g.add(bulb);
             g.position.copy(p);
-            W3.root.add(g);
+            W4.root.add(g);
             return { g, l, bulb };
           });
           const it = {
@@ -47742,7 +48304,7 @@ void main() {
           return it;
         },
         // simple sign / landmark label floating text sprite
-        sign(text, pos, color = "#ffd040", size = 1) {
+        sign(text, pos, color = "#ffd040", size2 = 1) {
           const t = canvasTex(256, 64, (x, w, h) => {
             x.fillStyle = "rgba(10,10,20,0.85)";
             x.fillRect(0, 0, w, h);
@@ -47755,11 +48317,12 @@ void main() {
             x.textBaseline = "middle";
             x.fillText(text, w / 2, h / 2 + 2);
           });
-          const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(4 * size, 1 * size), new three_module_exports.MeshBasicMaterial({ map: t, side: three_module_exports.DoubleSide }));
+          const m = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(4 * size2, 1 * size2), new three_module_exports.MeshBasicMaterial({ map: t, side: three_module_exports.DoubleSide }));
           m.position.copy(pos);
           G.world.root.add(m);
           return m;
         },
+        dress: Dress,
         pickups(list) {
           for (const [k, x, y, z, data] of list) Pickups.spawn(k, V3(x, y, z), { life: 1e9, vel: V3(), data });
         },
@@ -47807,14 +48370,351 @@ void main() {
     }
   });
 
+  // src/lights.js
+  var KMAX, KMIN, STEP, HIDE, pool, cand, store, fr, pm, sph, wp, cpv, size, lastWorld, scene0, LightPool;
+  var init_lights = __esm({
+    "src/lights.js"() {
+      init_core();
+      KMAX = 64;
+      KMIN = 8;
+      STEP = 8;
+      HIDE = 31;
+      pool = [];
+      cand = [];
+      store = [];
+      fr = new three_module_exports.Frustum();
+      pm = new three_module_exports.Matrix4();
+      sph = new three_module_exports.Sphere();
+      wp = new three_module_exports.Vector3();
+      cpv = new three_module_exports.Vector3();
+      size = KMIN;
+      lastWorld = null;
+      scene0 = null;
+      LightPool = {
+        stats: { lights: 0, relevant: 0, size: KMIN },
+        init(scene) {
+          scene0 = scene;
+          for (let i = 0; i < KMAX; i++) {
+            const l = new three_module_exports.PointLight(16777215, 0, 1, 1.5);
+            l.userData.pool = true;
+            l.visible = i < size;
+            scene.add(l);
+            pool.push(l);
+          }
+        },
+        update(camera) {
+          if (!scene0) return;
+          if (G.world !== lastWorld) {
+            lastWorld = G.world;
+            size = KMIN;
+            for (let i = 0; i < KMAX; i++) pool[i].visible = i < size;
+          }
+          camera.updateMatrixWorld();
+          pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+          fr.setFromProjectionMatrix(pm);
+          const cp = camera.getWorldPosition(cpv);
+          let n = 0, total = 0;
+          scene0.traverseVisible((o) => {
+            if (!o.isPointLight || o.userData.pool || o.castShadow) return;
+            if (!o.userData.pooled) {
+              o.userData.pooled = true;
+              o.layers.set(HIDE);
+            }
+            total++;
+            if (o.intensity <= 1e-3) return;
+            o.getWorldPosition(wp);
+            const range = o.distance > 0 ? o.distance : Infinity, d = wp.distanceTo(cp);
+            if (range !== Infinity) {
+              if (d - range > 320) return;
+              sph.center.copy(wp);
+              sph.radius = range;
+              if (!fr.intersectsSphere(sph)) return;
+            }
+            const c = store[n] || (store[n] = { p: new three_module_exports.Vector3(), o: null, s: 0 });
+            c.p.copy(wp);
+            c.o = o;
+            c.s = range === Infinity ? -1e9 : d - range;
+            cand[n++] = c;
+          });
+          cand.length = n;
+          if (n > size) cand.sort((a, b) => a.s - b.s);
+          if (n > size && size < KMAX) {
+            size = Math.min(KMAX, Math.ceil(n / STEP) * STEP);
+            for (let i = 0; i < KMAX; i++) pool[i].visible = i < size;
+          }
+          for (let i = 0; i < size; i++) {
+            const l = pool[i], c = cand[i];
+            if (c) {
+              const o = c.o;
+              l.position.copy(c.p);
+              l.color.copy(o.color);
+              l.intensity = o.intensity;
+              l.distance = o.distance;
+              l.decay = o.decay;
+            } else if (l.intensity !== 0) l.intensity = 0;
+          }
+          this.stats.lights = total;
+          this.stats.relevant = n;
+          this.stats.size = size;
+        }
+      };
+    }
+  });
+
+  // src/batch.js
+  function eligible(m) {
+    if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || m.isBatchedMesh || m.userData.batch || m.userData.noBatch) return false;
+    const mat2 = m.material, g = m.geometry;
+    if (!mat2 || Array.isArray(mat2) || mat2.transparent || !mat2.visible || mat2.isShaderMaterial) return false;
+    if (!g || !g.attributes.position || g.attributes.position.isInterleavedBufferAttribute || Object.keys(g.morphAttributes).length || g.drawRange.count !== Infinity) return false;
+    if (m.renderOrder !== 0 || m.layers.mask !== 1 || m.customDepthMaterial || m.onBeforeRender !== noBR || m.frustumCulled === false) return false;
+    if (g.attributes.position.count > 2e4) return false;
+    return true;
+  }
+  function dissolve(b, culprit) {
+    for (const r of b.src) {
+      r.batch = null;
+      r.since = clock;
+      if (r.m.layers.mask === 1 << HIDE2) r.m.layers.mask = r.mask;
+    }
+    if (culprit) {
+      culprit.moves = (culprit.moves || 0) + 1;
+      if (culprit.moves >= 2) culprit.dyn = true;
+    }
+    holder.remove(b.mesh);
+    b.mesh.geometry.dispose();
+    b.dead = true;
+    Batch.stats.dissolved++;
+  }
+  function build(key, list) {
+    const m0 = list[0].m, geos = [];
+    let verts = 0;
+    for (const r of list) {
+      const g = r.m.geometry.clone();
+      g.applyMatrix4(r.m.matrixWorld);
+      geos.push(g);
+      verts += g.attributes.position.count;
+    }
+    let merged = null;
+    try {
+      merged = mergeGeometries(geos, false);
+    } catch (e) {
+      merged = null;
+    }
+    for (const g of geos) g.dispose();
+    if (!merged) {
+      for (const r of list) r.dyn = true;
+      return;
+    }
+    const mesh = new three_module_exports.Mesh(merged, m0.material);
+    mesh.castShadow = m0.castShadow;
+    mesh.receiveShadow = m0.receiveShadow;
+    mesh.matrixAutoUpdate = false;
+    mesh.userData.batch = true;
+    if (m0.userData.decor) mesh.userData.decor = true;
+    holder.add(mesh);
+    const b = { mesh, src: list, dead: false };
+    batches.push(b);
+    for (const r of list) {
+      r.batch = b;
+      r.mask = r.m.layers.mask;
+      r.mat = r.m.material;
+      r.geo = r.m.geometry;
+      snap(r.m, r.e);
+      r.m.layers.set(HIDE2);
+    }
+    Batch.stats.merged += list.length;
+    Batch.stats.batches++;
+  }
+  var HIDE2, CELL, STILL, SCAN, BUDGET, MIN, MAXV, recs, noBR, world, root, holder, batches, nextScan, clock, pending, ddSet, OFF, snap, same, live, inDestructible, sig, Batch;
+  var init_batch = __esm({
+    "src/batch.js"() {
+      init_core();
+      init_BufferGeometryUtils();
+      HIDE2 = 30;
+      CELL = 48;
+      STILL = 1.2;
+      SCAN = 0.5;
+      BUDGET = 320;
+      MIN = 2;
+      MAXV = 4e5;
+      recs = /* @__PURE__ */ new WeakMap();
+      noBR = three_module_exports.Object3D.prototype.onBeforeRender;
+      world = null;
+      root = null;
+      holder = null;
+      batches = [];
+      nextScan = 0;
+      clock = 0;
+      pending = null;
+      ddSet = /* @__PURE__ */ new Set();
+      OFF = /[?&]nobatch=1/.test(location.search);
+      snap = (m, e) => {
+        const w = m.matrixWorld.elements;
+        e[0] = w[0];
+        e[1] = w[5];
+        e[2] = w[10];
+        e[3] = w[12];
+        e[4] = w[13];
+        e[5] = w[14];
+        e[6] = w[1];
+        e[7] = w[8];
+      };
+      same = (m, e) => {
+        const w = m.matrixWorld.elements;
+        return e[0] === w[0] && e[1] === w[5] && e[2] === w[10] && e[3] === w[12] && e[4] === w[13] && e[5] === w[14] && e[6] === w[1] && e[7] === w[8];
+      };
+      live = (m) => {
+        for (let o = m; o !== root; o = o.parent) if (!o || !o.visible) return false;
+        return true;
+      };
+      inDestructible = (m) => {
+        for (let o = m; o && o !== root; o = o.parent) if (ddSet.has(o)) return true;
+        return false;
+      };
+      sig = (g) => {
+        let s = g.index ? "i" : "n";
+        for (const k of Object.keys(g.attributes).sort()) {
+          const a = g.attributes[k];
+          s += "|" + k + a.itemSize + a.array.constructor.name[0] + (a.normalized ? "n" : "");
+        }
+        return s;
+      };
+      Batch = {
+        enabled: !OFF,
+        stats: { merged: 0, batches: 0, dissolved: 0 },
+        reset() {
+          if (holder) {
+            for (const b of batches) if (!b.dead) {
+              for (const r of b.src) if (r.m.layers.mask === 1 << HIDE2) r.m.layers.mask = r.mask;
+              b.mesh.geometry.dispose();
+            }
+            G.scene.remove(holder);
+          }
+          batches = [];
+          pending = null;
+          holder = null;
+          world = G.world;
+          root = world && world.root && world.root.parent === G.scene ? world.root : null;
+          this.stats = { merged: 0, batches: 0, dissolved: 0 };
+          if (root) {
+            holder = new three_module_exports.Group();
+            holder.matrixAutoUpdate = false;
+            G.scene.add(holder);
+            nextScan = clock + 2.5;
+          }
+        },
+        update(dt) {
+          clock += Math.min(dt, 0.1);
+          {
+            const wr = G.world ? G.world.root : null, attached = !!wr && wr.parent === G.scene;
+            if (G.world !== world || (root ? !attached : attached)) this.reset();
+          }
+          if (!root || !holder) return;
+          if (!this.enabled) {
+            if (batches.length) {
+              for (const b of batches) if (!b.dead) dissolve(b);
+              batches = [];
+            }
+            return;
+          }
+          let dirty = false;
+          for (const b of batches) {
+            if (b.dead) {
+              dirty = true;
+              continue;
+            }
+            for (const r of b.src) {
+              const m = r.m;
+              if (m.material !== r.mat || m.geometry !== r.geo || !live(m) || !same(m, r.e)) {
+                dissolve(b, r);
+                dirty = true;
+                break;
+              }
+            }
+          }
+          if (dirty) batches = batches.filter((b) => !b.dead);
+          if (pending) {
+            let n = 0;
+            while (pending.length && n < BUDGET) {
+              const [key, list] = pending.pop();
+              if (list.every((r) => !r.batch && !r.dyn && live(r.m) && same(r.m, r.e))) {
+                build(key, list);
+                n += list.length;
+              }
+            }
+            if (!pending.length) pending = null;
+            return;
+          }
+          if (clock < nextScan) return;
+          nextScan = clock + SCAN;
+          ddSet = /* @__PURE__ */ new Set();
+          for (const d of world.destructibles || []) if (d.mesh) ddSet.add(d.mesh);
+          const groups = /* @__PURE__ */ new Map();
+          root.traverseVisible((m) => {
+            if (!m.isMesh) return;
+            let r = recs.get(m);
+            if (!r) {
+              if (!eligible(m)) {
+                recs.set(m, { dyn: true });
+                return;
+              }
+              r = { m, e: new Float64Array(8), since: clock, moves: 0, batch: null, dyn: false };
+              snap(m, r.e);
+              recs.set(m, r);
+              return;
+            }
+            if (r.dyn || r.batch) return;
+            if (!same(m, r.e)) {
+              snap(m, r.e);
+              r.since = clock;
+              if (++r.moves > 6) r.dyn = true;
+              return;
+            }
+            if (clock - r.since < STILL) return;
+            if (!eligible(m) || inDestructible(m) || m.matrixWorld.determinant() <= 0) {
+              r.dyn = true;
+              return;
+            }
+            const g = m.geometry;
+            if (!g.boundingSphere) g.computeBoundingSphere();
+            const w = m.matrixWorld.elements, c = g.boundingSphere.center;
+            const cx = w[0] * c.x + w[4] * c.y + w[8] * c.z + w[12], cz = w[2] * c.x + w[6] * c.y + w[10] * c.z + w[14];
+            const key = m.material.uuid + (m.castShadow ? "c" : "") + (m.receiveShadow ? "r" : "") + (m.userData.decor ? "d" : "") + sig(g) + "@" + Math.floor(cx / CELL) + "," + Math.floor(cz / CELL);
+            let l = groups.get(key);
+            if (!l) groups.set(key, l = []);
+            l.push(r);
+          });
+          const work = [];
+          for (const [key, list] of groups) {
+            if (list.length < MIN) continue;
+            let v = 0, part = [];
+            for (const r of list) {
+              const n = r.m.geometry.attributes.position.count;
+              if (v + n > MAXV && part.length >= MIN) {
+                work.push([key, part]);
+                part = [];
+                v = 0;
+              }
+              part.push(r);
+              v += n;
+            }
+            if (part.length >= MIN) work.push([key, part]);
+          }
+          if (work.length) pending = work;
+        }
+      };
+    }
+  });
+
   // src/m1.js
   function layout() {
-    const W3 = G.world, L6 = Level;
+    const W4 = G.world, L6 = Level;
     const conc = new three_module_exports.MeshStandardMaterial({ color: 9078912, roughness: 0.9 }), olive = new three_module_exports.MeshStandardMaterial({ color: 4872754, roughness: 0.7 }), red = new three_module_exports.MeshStandardMaterial({ color: 11541012, roughness: 0.6 });
     L6.blockade(-8, 86, 10, "x", 2, "sandbag");
     L6.blockade(8, 86, 10, "x", 2, "sandbag");
-    W3.addBox(-8, 0, 96, 5, 9, 5, olive, { tile: 4 });
-    W3.addBox(-8, 9, 96, 6.5, 0.5, 6.5, conc);
+    W4.addBox(-8, 0, 96, 5, 9, 5, olive, { tile: 4 });
+    W4.addBox(-8, 9, 96, 6.5, 0.5, 6.5, conc);
     const tank = new three_module_exports.Group();
     const hull = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(3.6, 1.4, 6), olive);
     hull.position.y = 1.1;
@@ -47839,8 +48739,8 @@ void main() {
     tank.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W3.root.add(tank);
-    W3.addCollider(5, 0, 95, 9, 2.8, 101);
+    W4.root.add(tank);
+    W4.addCollider(5, 0, 95, 9, 2.8, 101);
     L6.blockade(-21, 90, 40, "z", 5);
     L6.blockade(21, 90, 40, "z", 5);
     const towerG = new three_module_exports.Group();
@@ -47874,11 +48774,11 @@ void main() {
     towerG.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W3.root.add(towerG);
-    const towerCol = W3.addCollider(-17, 0, 43, -9, 30, 51);
+    W4.root.add(towerG);
+    const towerCol = W4.addCollider(-17, 0, 43, -9, 30, 51);
     L6.sign("CAPSULE CORP. EAST", V3(-8.8, 5, 47), "#ffffff", 0.8).rotation.y = Math.PI / 2;
     const collapseTower = () => Tasks.run((function* () {
-      W3.addCollider(-9, 0, 47, 9, 7, 49);
+      W4.addCollider(-9, 0, 47, 9, 7, 49);
       FX.explosion(V3(-10, 2, 47), 6);
       SFX.play("bigExplosion", V3(-10, 2, 47));
       G.shake = 0.9;
@@ -47896,9 +48796,9 @@ void main() {
         if (Math.random() < 0.5) FX.debris.spawn(V3(-13 + rand(-2, 6), rand(4, 20) * (1 - k), 47 + rand(-3, 3)), V3(rand(-3, 6), rand(0, 4), rand(-3, 3)), rand(0.3, 0.9), 15260872);
         yield null;
       }
-      const i = W3.colliders.indexOf(towerCol);
-      if (i >= 0) W3.colliders.splice(i, 1);
-      W3.gridDirty = true;
+      const i = W4.colliders.indexOf(towerCol);
+      if (i >= 0) W4.colliders.splice(i, 1);
+      W4.gridDirty = true;
       G.shake = 1.6;
       SFX.play("bigExplosion", V3(0, 2, 42));
       FX.explosion(V3(8, 2, 40), 8);
@@ -47906,25 +48806,25 @@ void main() {
       L6.blockade(0, 48, 18, "x", 7);
       L6.blockade(0, 32, 18, "x", 7);
       L6.blockade(-11, 40, 18, "z", 7);
-      W3.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
+      W4.fires.push({ p: V3(-6, 6, 44), s: 2.5, t: 0 }, { p: V3(6, 4, 46), s: 1.5, t: 0 });
     })());
     L6.room(20, 60, 23, 23, 6, [{ side: "w", at: 0, w: 4 }, { side: "n", at: -1, w: 4 }], { color: 15787208, light: 16774368 });
     const shelfM = new three_module_exports.MeshStandardMaterial({ color: 13647920, roughness: 0.6 }), goods = [15777840, 4235488, 5292128, 15757456].map((c) => new three_module_exports.MeshStandardMaterial({ color: c }));
     for (let r = 0; r < 3; r++) {
       const z = 54 + r * 4;
-      W3.addBox(22, 0, z, 10, 1.8, 1, shelfM, { tile: 2 });
+      W4.addBox(22, 0, z, 10, 1.8, 1, shelfM, { tile: 2 });
       for (let k = 0; k < 8; k++) {
         const b = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.8, 0.5, 0.5), pick(goods));
         b.position.set(18 + k * 1.1, 1.95, z);
-        W3.root.add(b);
+        W4.root.add(b);
       }
     }
-    W3.addBox(12.5, 0, 52, 1.2, 1.1, 4, conc, { tile: 2 });
-    W3.addBox(10.4, 0, 66, 3.2, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W3.addBox(19.5, 0, 66, 7, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W3.addBox(28.75, 0, 66, 5.5, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W3.addBox(14, 3.5, 66, 4, 2.5, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
-    W3.addBox(24.5, 3, 66, 3, 3, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W4.addBox(12.5, 0, 52, 1.2, 1.1, 4, conc, { tile: 2 });
+    W4.addBox(10.4, 0, 66, 3.2, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W4.addBox(19.5, 0, 66, 7, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W4.addBox(28.75, 0, 66, 5.5, 6, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W4.addBox(14, 3.5, 66, 4, 2.5, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
+    W4.addBox(24.5, 3, 66, 3, 3, 0.6, new three_module_exports.MeshStandardMaterial({ color: 15787208 }), { tile: 4 });
     L6.breakWall(24.5, 0, 66, 3, 3, 0.6);
     const closet = L6.closet(14, 66, "x", ["saibaman"], 4, { dir: 1, w: 4, h: 3.5, color: 15787208 });
     L6.secret(V3(24, 0, 69), 2.5, () => {
@@ -47932,9 +48832,9 @@ void main() {
     });
     L6.blockade(54, 40, 18, "z", 6);
     L6.blockade(40, 56, 18, "x", 6);
-    W3.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 });
-    W3.addBox(54, 7, 32, 10, 0.4, 10, red);
-    for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W3.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
+    W4.addBox(54, 0, 32, 9, 7, 9, conc, { tile: 4 });
+    W4.addBox(54, 7, 32, 10, 0.4, 10, red);
+    for (const [x, z] of [[50, 28], [58, 28], [50, 36], [58, 36]]) W4.addBox(x, 7.4, z, 0.3, 1.2, 0.3, conc, { collide: false });
     L6.stairs(38.6, 33, 1, 0, 7, 3);
     for (let i = 0; i < 3; i++) {
       const sh = new three_module_exports.Group();
@@ -47948,12 +48848,12 @@ void main() {
       p2.position.x = 2.8;
       sh.add(p2);
       sh.position.set(28 + i * 8, 0, 50);
-      W3.root.add(sh);
+      W4.root.add(sh);
     }
-    W3.addBox(28, 0, 30, 4, 3.2, 0.5, conc, { tile: 2 });
-    W3.addBox(26.25, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
-    W3.addBox(29.75, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
-    W3.addBox(28, 3.2, 32, 4, 0.4, 4.5, red);
+    W4.addBox(28, 0, 30, 4, 3.2, 0.5, conc, { tile: 2 });
+    W4.addBox(26.25, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
+    W4.addBox(29.75, 0, 32, 0.5, 3.2, 4, conc, { tile: 2 });
+    W4.addBox(28, 3.2, 32, 4, 0.4, 4.5, red);
     L6.breakWall(28, 0, 34, 3, 3.2, 0.5);
     L6.secret(V3(28, 0, 32), 1.6, () => {
       Pickups.spawn("intel", V3(28, 1, 31.5), { life: 1e9, data: "ff_orders", vel: V3() });
@@ -47967,18 +48867,18 @@ void main() {
       tr.scale.set(1.3, 1.5, 1.6);
       tr.position.set(30, 0, z);
       tr.rotation.y = Math.PI / 2 + z * 0.08;
-      W3.root.add(tr);
-      W3.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
-      W3.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
+      W4.root.add(tr);
+      W4.addCollider(26.5, 0, z - 2, 33.5, 2.6, z + 2);
+      W4.fires.push({ p: V3(30, 2.6, z), s: 2.2, t: 0 });
     }
     L6.blockade(52, -40, 18, "z", 7);
     L6.blockade(40, -52, 18, "x", 7);
     L6.blockade(-12, -40, 18, "z", 7);
     L6.blockade(0, -52, 18, "x", 7);
     const busM = new three_module_exports.MeshStandardMaterial({ color: 15249440, roughness: 0.6 }), glass = new three_module_exports.MeshStandardMaterial({ color: 1714744, roughness: 0.2, metalness: 0.4 });
-    W3.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
-    W3.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
-    W3.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
+    W4.addBox(36.6, 0.4, -38, 2.8, 3, 10, busM, { tile: 2 });
+    W4.addBox(36.6, 2, -38, 2.95, 0.9, 9, glass, { collide: false });
+    W4.fires.push({ p: V3(36.6, 3.6, -42), s: 1.2, t: 0 });
     const westGate = L6.gate(-30, 0, 21, "z", 7);
     const whiteT = pxConcrete("#ecebe4").clone();
     whiteT.repeat.set(0.25, 0.25);
@@ -47987,12 +48887,12 @@ void main() {
     const ring = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(6, 0.6, 8, 40), white);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(0, 0.6, 6);
-    W3.root.add(ring);
+    W4.root.add(ring);
     const water = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(5.6, 40), new three_module_exports.MeshStandardMaterial({ color: 3836624, roughness: 0.05, metalness: 0.5 }));
     water.rotation.x = -Math.PI / 2;
     water.position.set(0, 0.5, 6);
-    W3.root.add(water);
-    W3.addBox(0, 0, 6, 2.4, 3.5, 2.4, white, { tile: 2 });
+    W4.root.add(water);
+    W4.addBox(0, 0, 6, 2.4, 3.5, 2.4, white, { tile: 2 });
     const statue = new three_module_exports.Group();
     const sm = new three_module_exports.MeshStandardMaterial({ color: 12099696, roughness: 0.4, metalness: 0.6 });
     const torso = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(0.7, 1.4, 4, 10), sm);
@@ -48023,7 +48923,7 @@ void main() {
     statue.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W3.root.add(statue);
+    W4.root.add(statue);
     const tower2 = new three_module_exports.Group();
     const tm = new three_module_exports.MeshStandardMaterial({ color: 16052454, roughness: 0.4 }), tg = new three_module_exports.MeshStandardMaterial({ color: 5937880, metalness: 0.5, roughness: 0.15, emissive: 662064 });
     const shaft = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(4, 52, 6, 24), tm);
@@ -48048,8 +48948,8 @@ void main() {
     tower2.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    W3.root.add(tower2);
-    W3.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
+    W4.root.add(tower2);
+    W4.addCollider(-17.5, 0, -17.5, -10.5, 60, -10.5);
     L6.secret(V3(-8, 9.5, 96), 3, () => {
       Pickups.spawn("armor", V3(-8, 10.5, 95), { life: 1e9, vel: V3() });
       Pickups.spawn("ammo", V3(-7, 10.5, 97), { life: 1e9, vel: V3() });
@@ -48058,35 +48958,35 @@ void main() {
     return { gate, closet, collapseTower, westGate, west: layoutWest() };
   }
   function layoutWest() {
-    const W3 = G.world, L6 = Level;
+    const W4 = G.world, L6 = Level;
     L6.blockade(-40, 12, 19, "x", 6);
     L6.blockade(-52, 0, 19, "z", 6);
     L6.blockade(-40, -52, 19, "x", 6);
     L6.blockade(-80, -28, 19, "x", 6);
     const shM = new three_module_exports.MeshStandardMaterial({ color: 3836632, roughness: 0.5 }), conc = L6.mat(10131086);
-    W3.addBox(-34.5, 3, -20, 2.4, 0.25, 7, shM, { collide: false });
-    for (const z of [-23, -17]) W3.addBox(-35.4, 0, z, 0.2, 3, 0.2, conc, { collide: false });
-    W3.addBox(-35.5, 0, -20, 0.3, 2.2, 6.6, L6.mat(6982304, { plain: true, transparent: true, opacity: 0.55 }));
+    W4.addBox(-34.5, 3, -20, 2.4, 0.25, 7, shM, { collide: false });
+    for (const z of [-23, -17]) W4.addBox(-35.4, 0, z, 0.2, 3, 0.2, conc, { collide: false });
+    W4.addBox(-35.5, 0, -20, 0.3, 2.2, 6.6, L6.mat(6982304, { plain: true, transparent: true, opacity: 0.55 }));
     const tramM = L6.mat(2762276, { plain: true });
-    W3.addBox(-41, 0, -6, 11, 3.2, 3, tramM);
-    W3.fires.push({ p: V3(-38, 3.4, -6), s: 1.4, t: 0, smokeOnly: true });
-    W3.addBox(-41, 1.8, -7.6, 10, 0.9, 0.1, L6.mat(1053720, { plain: true }), { collide: false });
+    W4.addBox(-41, 0, -6, 11, 3.2, 3, tramM);
+    W4.fires.push({ p: V3(-38, 3.4, -6), s: 1.4, t: 0, smokeOnly: true });
+    W4.addBox(-41, 1.8, -7.6, 10, 0.9, 0.1, L6.mat(1053720, { plain: true }), { collide: false });
     L6.sign("LOTUS CROSSING", V3(-31.8, 4.5, -2), "#ffd070", 0.9).rotation.y = -Math.PI / 2;
     L6.blockade(-63, -36, 7, "z", 2, "sandbag");
     L6.blockade(-63, -46, 5, "z", 2, "sandbag");
     L6.blockade(-58, -41, 4, "x", 2, "sandbag");
     const tankM = new three_module_exports.MeshStandardMaterial({ color: 13156528, metalness: 0.5, roughness: 0.4 });
-    W3.addBox(-68, 0, -34, 7, 3, 2.6, tankM, { hp: 60, explosive: true, debrisColor: 13156528 });
-    const tanker = W3.destructibles[W3.destructibles.length - 1];
+    W4.addBox(-68, 0, -34, 7, 3, 2.6, tankM, { hp: 60, explosive: true, debrisColor: 13156528 });
+    const tanker = W4.destructibles[W4.destructibles.length - 1];
     L6.sign("FLAMMABLE", V3(-68, 2.2, -32.65), "#ff6020", 0.7);
-    W3.addBox(-104, 0, -44, 4, 3, 4, L6.mat(12599344));
+    W4.addBox(-104, 0, -44, 4, 3, 4, L6.mat(12599344));
     L6.breakWall(-104, 0, -41.8, 3, 2.6, 0.5);
     L6.secret(V3(-104, 0, -40.5), 1.8, () => L6.pickups([["bigArmor", -104, 1, -40], ["ammo", -102.5, 1, -40]]));
     const gravel = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(62, 62), new three_module_exports.MeshStandardMaterial({ color: 5920076, roughness: 1 }));
     gravel.rotation.x = -Math.PI / 2;
     gravel.position.set(-79.5, 0.025, -79.5);
     gravel.receiveShadow = true;
-    W3.root.add(gravel);
+    W4.root.add(gravel);
     L6.box(-50, -110, -48.5, -48.5, 8, L6.brick());
     L6.sign("WEST METRO \u2014 FREIGHT & PASSENGER", V3(-80, 5.5, -48.3), "#ffd040", 1.1);
     const slM = new three_module_exports.MeshStandardMaterial({ color: 4864554, roughness: 1 }), railM = new three_module_exports.MeshStandardMaterial({ color: 10132122, metalness: 0.8, roughness: 0.3 });
@@ -48098,26 +48998,26 @@ void main() {
         im.setMatrixAt(i, o.matrix);
       }
       im.receiveShadow = true;
-      W3.root.add(im);
-      for (const dz of [-0.75, 0.75]) W3.addBox(-80, 0.14, tz + dz, 60, 0.12, 0.12, railM, { collide: false });
+      W4.root.add(im);
+      for (const dz of [-0.75, 0.75]) W4.addBox(-80, 0.14, tz + dz, 60, 0.12, 0.12, railM, { collide: false });
     }
     const portM = L6.mat(6972508);
-    W3.addBox(-109, 0, -89, 2, 9, 2, portM);
-    W3.addBox(-109, 0, -79.5, 2, 9, 2, portM);
-    W3.addBox(-109, 6.5, -84.25, 2, 2.5, 11.5, portM);
+    W4.addBox(-109, 0, -89, 2, 9, 2, portM);
+    W4.addBox(-109, 0, -79.5, 2, 9, 2, portM);
+    W4.addBox(-109, 6.5, -84.25, 2, 2.5, 11.5, portM);
     const dark = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(8.4, 6.5), new three_module_exports.MeshBasicMaterial({ color: 328966 }));
     dark.rotation.y = Math.PI / 2;
     dark.position.set(-109.9, 3.25, -84.25);
-    W3.root.add(dark);
-    W3.addBox(-79, 0, -90.2, 46, 0.45, 4.6, L6.mat(12104872), { tile: 4 });
+    W4.root.add(dark);
+    W4.addBox(-79, 0, -90.2, 46, 0.45, 4.6, L6.mat(12104872), { tile: 4 });
     const edge = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(46, 0.4), new three_module_exports.MeshBasicMaterial({ color: 14729280 }));
     edge.rotation.x = -Math.PI / 2;
     edge.position.set(-79, 0.47, -88.1);
-    W3.root.add(edge);
-    for (let x = -98; x <= -60; x += 9.5) W3.addBox(x, 0.45, -91, 0.4, 4, 0.4, L6.metal([150, 150, 160]));
-    W3.addBox(-79, 4.45, -90.6, 46, 0.3, 4, L6.mat(9087176, { plain: true, emissive: 1713200 }), { collide: false });
+    W4.root.add(edge);
+    for (let x = -98; x <= -60; x += 9.5) W4.addBox(x, 0.45, -91, 0.4, 4, 0.4, L6.metal([150, 150, 160]));
+    W4.addBox(-79, 4.45, -90.6, 46, 0.3, 4, L6.mat(9087176, { plain: true, emissive: 1713200 }), { collide: false });
     const train = new three_module_exports.Group();
-    W3.root.add(train);
+    W4.root.add(train);
     const bodyM = new three_module_exports.MeshStandardMaterial({ color: 15262936, roughness: 0.5, metalness: 0.2 }), stripe = new three_module_exports.MeshStandardMaterial({ color: 2779856, roughness: 0.4 }), winM = new three_module_exports.MeshStandardMaterial({ color: 1714746, roughness: 0.15, metalness: 0.5, emissive: 3155984 }), red = new three_module_exports.MeshStandardMaterial({ color: 12595232, roughness: 0.5 });
     const cars = [-97, -85, -73, -61];
     cars.forEach((cx, i) => {
@@ -48153,28 +49053,28 @@ void main() {
     train.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
-    const trainCol = W3.addCollider(-104.5, 0, -85.6, -55.5, 4, -82.4);
+    const trainCol = W4.addCollider(-104.5, 0, -85.6, -55.5, 4, -82.4);
     const boxM = L6.mat(9062954);
-    W3.addBox(-90, 0, -97.5, 11, 3.4, 3, boxM).rotation.y = 0.08;
-    W3.addBox(-66, 0, -97, 10, 1.2, 2.8, L6.metal([120, 110, 100]));
-    for (const [x, z] of [[-68, -97], [-64, -97.5]]) W3.addBox(x, 1.2, z, 1.6, 1.6, 1.6, L6.mat(8022602));
+    W4.addBox(-90, 0, -97.5, 11, 3.4, 3, boxM).rotation.y = 0.08;
+    W4.addBox(-66, 0, -97, 10, 1.2, 2.8, L6.metal([120, 110, 100]));
+    for (const [x, z] of [[-68, -97], [-64, -97.5]]) W4.addBox(x, 1.2, z, 1.6, 1.6, 1.6, L6.mat(8022602));
     L6.room(-98, -60, 12, 10, 4, [{ side: "e", at: 0, w: 3 }], { color: 13154456, light: 16769184, lightI: 5 });
-    W3.addBox(-102.5, 0, -60, 1.2, 1.2, 4, L6.metal([90, 100, 90]));
+    W4.addBox(-102.5, 0, -60, 1.2, 1.2, 4, L6.metal([90, 100, 90]));
     L6.sign("SIGNAL BOX 4", V3(-91.9, 3.2, -60), "#ffffff", 0.7).rotation.y = Math.PI / 2;
     const cc = [11546656, 2775728, 2787914, 13672480, 9079434];
-    for (const [x, z, r, st] of [[-66, -58, 0, 2], [-58, -66, 1, 1], [-70, -70, 0, 1], [-56, -56, 1, 2], [-94, -72, 0, 1]]) for (let k = 0; k < st; k++) W3.addBox(x, k * 2.6, z, r ? 2.5 : 6, 2.6, r ? 6 : 2.5, L6.mat(pick(cc), { metalness: 0.3, roughness: 0.6 }));
+    for (const [x, z, r, st] of [[-66, -58, 0, 2], [-58, -66, 1, 1], [-70, -70, 0, 1], [-56, -56, 1, 2], [-94, -72, 0, 1]]) for (let k = 0; k < st; k++) W4.addBox(x, k * 2.6, z, r ? 2.5 : 6, 2.6, r ? 6 : 2.5, L6.mat(pick(cc), { metalness: 0.3, roughness: 0.6 }));
     for (const [x, z] of [[-75, -64], [-86, -77], [-60, -78]]) L6.blockade(x, z, 4, "x", 2, "sandbag");
     L6.pickups([["ammo", -78, 1, -66], ["health", -82, 1, -66], ["ammo", -79, 0.95, -91], ["health", -70, 0.95, -91]]);
     for (const [x, z] of [[-74, -50], [-100, -50], [-52, -100]]) {
       const l = new three_module_exports.PointLight(16767136, 4, 22);
       l.position.set(x, 6, z);
-      W3.root.add(l);
-      W3.addBox(x, 0, z, 0.3, 6, 0.3, L6.metal([140, 140, 140]), { collide: false });
+      W4.root.add(l);
+      W4.addBox(x, 0, z, 0.3, 6, 0.3, L6.metal([140, 140, 140]), { collide: false });
     }
     return { tanker, train, trainCol, lamp, cars, depart() {
-      const i = W3.colliders.indexOf(trainCol);
-      if (i >= 0) W3.colliders.splice(i, 1);
-      W3.gridDirty = true;
+      const i = W4.colliders.indexOf(trainCol);
+      if (i >= 0) W4.colliders.splice(i, 1);
+      W4.gridDirty = true;
     } };
   }
   function* podRain(n, center, spread) {
@@ -48387,7 +49287,11 @@ void main() {
           yield 6;
           yield* c.waitClear(80, 1);
           c.objective("Open the RR security gate", "Use the RED keycard");
-          yield () => lay.gate.open;
+          {
+            const gm = UI.marker(() => V3(lay.gate.x, 2, lay.gate.z), "RR GATE", "#ff4040");
+            yield () => lay.gate.open;
+            gm.remove();
+          }
           c.radio("voss", "Gate's open. Brandt can file a complaint.");
           c.objective("Head for Central Plaza", "Through the gate");
           yield* c.reach(V3(40, 0, 5), 7, "GATE");
@@ -48713,9 +49617,9 @@ void main() {
 
   // src/battlefront.js
   function blocked(a, b) {
-    const W3 = G.world;
+    const W4 = G.world;
     _d2.subVectors(b, a);
-    for (const c of W3.colliders) {
+    for (const c of W4.colliders) {
       if (c.max.y < 1.5 || c.min.y > 30) continue;
       let t0 = 0, t1 = 1, ok = true;
       for (const ax of ["x", "y", "z"]) {
@@ -48741,7 +49645,7 @@ void main() {
     return false;
   }
   function battlefront(cfg = {}) {
-    const I = cfg.I ?? 1, dir = cfg.dir ?? -1, W3 = G.world, S = W3.S - 6;
+    const I = cfg.I ?? 1, dir = cfg.dir ?? -1, W4 = G.world, S = W4.S - 6;
     const inMap = (p) => Math.abs(p.x) < S && Math.abs(p.z) < S;
     const P2 = () => G.player.pos;
     const allyPt = () => {
@@ -48794,7 +49698,7 @@ void main() {
           const p = enemyPt();
           p.z += dir * 30;
           p.y = 0;
-          if (inMap(p)) W3.dropship(p, "ff", null);
+          if (inMap(p)) W4.dropship(p, "ff", null);
         }
         if ((tReinf -= dt) <= 0) {
           tReinf = 6;
@@ -48802,14 +49706,14 @@ void main() {
           if (!bossOn || cfg.duringBoss) {
             const na = extras.filter((a) => a.team === "ally").length, ne = extras.length - na;
             if (cfg.allies && na < (cfg.nAllies ?? 4)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W3.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
+              const p = P2(), q = W4.randomOpenPoint(p.x + rand(-14, 14), p.z - dir * rand(14, 24), 0.5, 6);
               if (!inMap(q) || !far(q, 10)) continue;
               const a = spawn(pick(cfg.allies), q, { team: "ally", follow: G.player, followOffset: V3(rand(-12, 12), 0, rand(-6, 10)) });
               a.extra = true;
               extras.push(a);
             }
             if (cfg.enemies && ne < (cfg.nEnemies ?? 5)) for (let i = 0; i < 2; i++) {
-              const p = P2(), q = W3.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
+              const p = P2(), q = W4.randomOpenPoint(p.x + rand(-40, 40), p.z + dir * rand(50, 75), 0.5, 8);
               if (!inMap(q) || !far(q, 40)) continue;
               const e = spawn(pick(cfg.enemies), q, { goal: V3(p.x + rand(-15, 15), 0, p.z + dir * rand(8, 20)) });
               e.extra = true;
@@ -48835,16 +49739,16 @@ void main() {
       })());
     }
     function airStrike() {
-      const p = P2(), z = p.z + dir * rand(55, 85), x0 = -W3.S - 140, x1 = W3.S + 140, y = rand(26, 36), flip = Math.random() < 0.5;
+      const p = P2(), z = p.z + dir * rand(55, 85), x0 = -W4.S - 140, x1 = W4.S + 140, y = rand(26, 36), flip = Math.random() < 0.5;
       const from = V3(flip ? x1 : x0, y, z), to = V3(flip ? x0 : x1, y, z), speed = 95;
-      W3.flyover({ faction: "gp", from, to, y, speed });
-      W3.flyover({ faction: "gp", from: from.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), to: to.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), y, speed });
+      W4.flyover({ faction: "gp", from, to, y, speed });
+      W4.flyover({ faction: "gp", from: from.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), to: to.clone().add(V3(flip ? 14 : -14, 3, dir * 8)), y, speed });
       SFX.play("dash", null, 0.5);
       const dur = from.distanceTo(to) / speed;
       for (let k = 0; k < 9; k++) {
         const x = -S + 2 * S * (k + rand(0, 0.6)) / 9, frac = (flip ? x1 - x : x - x0) / (x1 - x0);
         setTimeout(() => {
-          if (G.world !== W3) return;
+          if (G.world !== W4) return;
           const q = V3(x, 0.4, z + rand(-6, 6));
           if (!inMap(q) || !far(q, 25)) return;
           FX.explosion(q, rand(3.5, 5), { color: [1, 0.55, 0.2] });
@@ -48878,14 +49782,14 @@ void main() {
     return m;
   }
   function tankWreck(x, z, rot = 0) {
-    const W3 = G.world;
+    const W4 = G.world;
     const g = buildTank(true);
     g.position.set(x, 0, z);
     g.rotation.y = rot;
-    W3.root.add(g);
-    W3.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 });
+    W4.root.add(g);
+    W4.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 });
     const r = Math.abs(Math.sin(rot)) > 0.7;
-    W3.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3));
+    W4.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3));
   }
   function dball(n, pos) {
     if (G.save.dragonBalls.includes(n)) return;
@@ -48893,19 +49797,19 @@ void main() {
     p.magnet = false;
   }
   function tower(x, z, h = 8) {
-    const W3 = G.world, m = L.mat(4872754), c = L.mat(9078912);
-    W3.addBox(x, 0, z, 3, h, 3, m);
-    W3.addBox(x, h, z, 5, 0.4, 5, c);
-    for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W3.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false });
+    const W4 = G.world, m = L.mat(4872754), c = L.mat(9078912);
+    W4.addBox(x, 0, z, 3, h, 3, m);
+    W4.addBox(x, h, z, 5, 0.4, 5, c);
+    for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W4.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false });
   }
   function layoutM2() {
-    const W3 = G.world;
+    const W4 = G.world;
     road(-7, -140, 7, 140);
     for (let z = -136; z < 140; z += 9) {
       const l = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(0.35, 4), new three_module_exports.MeshBasicMaterial({ color: 14205008 }));
       l.rotation.x = -Math.PI / 2;
       l.position.set(0, 0.05, z);
-      W3.root.add(l);
+      W4.root.add(l);
     }
     L.cliff(-44, -140, -22, -24, 22);
     L.cliff(-44, -16, -22, 28, 22);
@@ -48915,37 +49819,37 @@ void main() {
     const archM = L.rock().clone();
     archM.color = new three_module_exports.Color(15779984);
     archM.emissive = new three_module_exports.Color(3809296);
-    const arch = [W3.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W3.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W3.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
+    const arch = [W4.addBox(-9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W4.addBox(9.5, 0, -121, 3, 12, 4, archM, { tile: 6 }), W4.addBox(0, 12, -121, 27, 3.5, 5, archM, { tile: 6 })];
     const archL = new three_module_exports.PointLight(16756848, 6, 30);
     archL.position.set(0, 8, -112);
-    W3.root.add(archL);
+    W4.root.add(archL);
     arch.push(archL);
     for (let i = 0; i < 7; i++) {
       const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(1.5, 2.6), 0), archM);
       b.position.set(-12 + i * 4, 15.4 + rand(-0.3, 0.6), -121 + rand(-1, 1));
       b.rotation.set(rand(0, 3), rand(0, 3), 0);
-      W3.root.add(b);
+      W4.root.add(b);
       arch.push(b);
     }
     const kilo = buildCar(4872754, true);
     kilo.scale.set(1.3, 1.5, 1.8);
     kilo.position.set(4, 0, -108);
     kilo.rotation.y = 0.5;
-    W3.root.add(kilo);
-    W3.addCollider(2, 0, -111, 6, 2.2, -105);
-    W3.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
-    W3.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(6974048));
+    W4.root.add(kilo);
+    W4.addCollider(2, 0, -111, 6, 2.2, -105);
+    W4.fires.push({ p: V3(4, 2.4, -108), s: 1.2, t: 0, smokeOnly: true });
+    W4.addBox(-5, 0, -134, 4, 1.2, 1.2, L.mat(6974048));
     tankWreck(-8, -96, 0.9);
     tankWreck(9, -78, -1.3);
     L.blockade(-9, -70, 7, "x", 2, "sandbag");
     L.blockade(10, -66, 6, "x", 2, "sandbag");
     const blowArch = () => {
       for (const m of arch) {
-        W3.root.remove(m);
-        const i = W3.colliders.findIndex((c) => c.mesh === m);
-        if (i >= 0) W3.colliders.splice(i, 1);
+        W4.root.remove(m);
+        const i = W4.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W4.colliders.splice(i, 1);
       }
-      W3.gridDirty = true;
+      W4.gridDirty = true;
       L.blockade(0, -121, 26, "x", 9, "rock");
       for (let i = 0; i < 40; i++) FX.debris.spawn(V3(rand(-12, 12), rand(4, 14), -121 + rand(-2, 2)), V3(rand(-8, 8), rand(2, 12), rand(-6, 10)), rand(0.4, 1.4), 8022618);
     };
@@ -48953,7 +49857,7 @@ void main() {
     L.box(-34, -24, -22, -16, 14, L.rock(), { y: 8 });
     const caveL = new three_module_exports.PointLight(16752704, 8, 14);
     caveL.position.set(-28, 3, -20);
-    W3.root.add(caveL);
+    W4.root.add(caveL);
     L.breakWall(-22.4, 0, -20, 1, 8, 8);
     L.cliff(22, -140, 64, -4, 22);
     L.cliff(22, 4, 64, 140, 22);
@@ -48962,8 +49866,8 @@ void main() {
     let sealed = false;
     for (const z of [-2, 2]) {
       const tm = new three_module_exports.MeshStandardMaterial({ color: 13148208, metalness: 0.4, roughness: 0.5 });
-      W3.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 13148208 });
-      const dd = W3.destructibles[W3.destructibles.length - 1];
+      W4.addBox(27, 0, z, 2.4, 3.2, 2.4, tm, { hp: 50, explosive: true, debrisColor: 13148208 });
+      const dd = W4.destructibles[W4.destructibles.length - 1];
       tanks.push(dd);
       dd.onDestroy = () => {
         if (sealed) return;
@@ -48994,13 +49898,13 @@ void main() {
       const car = buildCar(pick([10040098, 3364249, 7829367]), true);
       car.position.set(x, 0, z);
       car.rotation.y = rand(-0.5, 0.5);
-      W3.root.add(car);
-      W3.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.6, z + 2.4);
+      W4.root.add(car);
+      W4.addCollider(x - 1.4, 0, z - 2.4, x + 1.4, 1.6, z + 2.4);
     }
     const conc = L.mat(10525328);
-    for (const x of [-12, 12]) W3.addBox(x, 0, 51, 2, 7, 2, conc);
-    W3.addBox(0, 7, 51, 44, 0.8, 10, conc);
-    for (const z of [46.2, 55.8]) W3.addBox(0, 7.8, z, 44, 1, 0.3, conc);
+    for (const x of [-12, 12]) W4.addBox(x, 0, 51, 2, 7, 2, conc);
+    W4.addBox(0, 7, 51, 44, 0.8, 10, conc);
+    for (const z of [46.2, 55.8]) W4.addBox(0, 7.8, z, 44, 1, 0.3, conc);
     L.stairs(18, 66, 0, -1, 7, 3);
     L.stairs(-18, 66, 0, -1, 7, 3);
     L.sign("HIGHWAY 9 \u2014 EAST CITY 40km", V3(0, 10, 55.9), "#40d070", 1.6);
@@ -49038,14 +49942,14 @@ void main() {
     lampPost(8.2, -88, -Math.PI / 2, true);
     for (let i = 0; i < 52; i++) {
       const x = rand(9, 20) * (Math.random() < 0.5 ? -1 : 1), z = rand(-112, 135);
-      if (W3.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
+      if (W4.isClear(x, z, 1.2)) brush(x, z, rand(0.7, 1.3));
     }
-    for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W3.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
+    for (const [x, z] of [[-18, 44], [19, -8], [-19, -70], [19, 96]]) if (W4.isClear(x, z, 1)) deadTree(x, z, rand(3, 4.5));
     const haulGate = L.gate(-23, 34, 13, "z", 9, "rock");
     return { tanks, sealed: () => sealed, blowArch, haulGate, west: layoutHayate() };
   }
   function layoutHayate() {
-    const W3 = G.world;
+    const W4 = G.world;
     L.cliff(-140, -46, -44, -40, 22);
     L.cliff(-140, 86, -44, 92, 22);
     L.cliff(-72, 40, -44, 86, 20);
@@ -49055,65 +49959,90 @@ void main() {
     for (const [x, z, s] of [[-50, 31, 1.4], [-57, 37, 1.2], [-66, 32, 1.6]]) {
       const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(s, 0), L.rock());
       b.position.set(x, s * 0.5, z);
-      W3.root.add(b);
-      W3.addCollider(x - s * 0.7, 0, z - s * 0.7, x + s * 0.7, s * 1.2, z + s * 0.7);
+      W4.root.add(b);
+      W4.addCollider(x - s * 0.7, 0, z - s * 0.7, x + s * 0.7, s * 1.2, z + s * 0.7);
     }
     road(-140, 29, -44, 39, 5917242);
     L.sign("HAYATE STATION  2 km", V3(-36, 4, 40.2), "#ffd070", 0.9);
     const wood = L.mat(9071178), wood2 = L.mat(6967352), tin = L.metal([150, 140, 120]);
     L.room(-88, 52, 12, 10, 4, [{ side: "s", at: 0, w: 3 }], { color: 11569760, light: 16760960, lightI: 5 });
-    W3.addBox(-91, 0, 55, 3, 1, 1.6, wood2);
-    W3.addBox(-84.5, 0, 55.5, 1, 2, 3, tin);
+    W4.addBox(-91, 0, 55, 3, 1, 1.6, wood2);
+    W4.addBox(-84.5, 0, 55.5, 1, 2, 3, tin);
     L.sign("HAYATE MINING CO.", V3(-88, 4.6, 46.9), "#ffe0a0", 0.9);
     L.room(-90, 16, 12, 10, 4, [{ side: "n", at: 0, w: 3 }], { color: 12622448, light: 16765072, lightI: 5 });
-    for (let i = 0; i < 3; i++) W3.addBox(-94 + i * 4, 0, 13, 2.6, 1.6, 1, wood2);
+    for (let i = 0; i < 3; i++) W4.addBox(-94 + i * 4, 0, 13, 2.6, 1.6, 1, wood2);
     L.sign("GENERAL STORE", V3(-90, 4.6, 21.1), "#ffe0a0", 0.8).rotation.y = Math.PI;
     for (const [x, z, w, d] of [[-106, 50, 10, 8], [-110, 16, 10, 8], [-76, 18, 6, 8]]) {
-      W3.addBox(x, 0, z, w, 5, d, wood, { tile: 3 });
-      W3.addBox(x, 5, z, w + 1, 0.4, d + 1, tin);
+      W4.addBox(x, 0, z, w, 5, d, wood, { tile: 3 });
+      W4.addBox(x, 5, z, w + 1, 0.4, d + 1, tin);
     }
-    for (const [dx, dz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) W3.addBox(-122 + dx, 0, 52 + dz, 0.3, 7, 0.3, wood2);
+    for (const [dx, dz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) W4.addBox(-122 + dx, 0, 52 + dz, 0.3, 7, 0.3, wood2);
     const tank = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(2.6, 2.6, 3.4, 14), wood);
     tank.position.set(-122, 8.7, 52);
     tank.castShadow = true;
-    W3.root.add(tank);
-    W3.addCollider(-124.6, 7, 49.4, -119.4, 10.4, 54.6);
+    W4.root.add(tank);
+    W4.addCollider(-124.6, 7, 49.4, -119.4, 10.4, 54.6);
     L.box(-136, 70, -92, 86, 16, L.rock(), { tile: 6 });
-    for (const x of [-113, -107]) W3.addBox(x, 0, 69.5, 0.8, 5, 0.8, wood2);
-    W3.addBox(-110, 5, 69.5, 7.6, 0.8, 0.8, wood2);
+    for (const x of [-113, -107]) W4.addBox(x, 0, 69.5, 0.8, 5, 0.8, wood2);
+    W4.addBox(-110, 5, 69.5, 7.6, 0.8, 0.8, wood2);
     const adit = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(5.2, 5), new three_module_exports.MeshBasicMaterial({ color: 394500 }));
     adit.position.set(-110, 2.5, 69.9 - 0.05);
     adit.rotation.y = Math.PI;
-    W3.root.add(adit);
-    for (let i = 0; i < 2; i++) for (const dz of [-0.6, 0.6]) W3.addBox(-110 + dz, 0.1, 62 - i * 0, 0.1, 0.1, 14, tin, { collide: false });
+    W4.root.add(adit);
+    for (let i = 0; i < 2; i++) for (const dz of [-0.6, 0.6]) W4.addBox(-110 + dz, 0.1, 62 - i * 0, 0.1, 0.1, 14, tin, { collide: false });
     L.secret(V3(-110, 0, 68), 2.2, () => L.pickups([["senzu", -110, 1, 68.5], ["ammo", -109, 1, 67], ["ki", -111, 1, 67]]));
+    {
+      const D2 = L.dress, shelf = L.mat(5914672), metalC = L.metal([110, 115, 105]);
+      W4.addBox(-95.2, 0, 17.5, 0.9, 2.6, 5, shelf);
+      W4.addBox(-84.8, 0, 17.5, 0.9, 2.6, 5, shelf);
+      for (const x of [-95.2, -84.8]) for (const y of [0.9, 1.7]) for (let k = 0; k < 4; k++) W4.addBox(x, y, 15.6 + k * 1.25, 0.5, 0.45, 0.6, L.mat(pick([12599344, 3832528, 14729280, 4235360]), { plain: true }), { collide: false });
+      D2.crates(-94.6, 20, 2);
+      D2.barrels(-86, 20, 2, 0, false);
+      D2.decal("dirt", -90, 18, 4);
+      W4.addBox(-93.3, 0, 49, 0.9, 1.8, 1.2, metalC);
+      W4.addBox(-93.3, 0, 50.4, 0.9, 1.8, 1.2, metalC);
+      W4.addBox(-88, 1.1, 56.75, 3.2, 1.6, 0.1, L.mat(2767402, { plain: true }), { collide: false });
+      L.sign("SHIFT 3: ADIT 2", V3(-88, 2.1, 56.6), "#e8e4d0", 0.5).rotation.y = Math.PI;
+      W4.addBox(-91, 1, 55, 0.5, 0.35, 0.35, L.metal([60, 60, 60]), { collide: false });
+      W4.addBox(-90.6, 0, 53.4, 0.6, 0.9, 0.6, shelf);
+      D2.decal("dirt", -88, 50, 4);
+      D2.area(-104, 22, -74, 46, { dirt: 12, debris: 4, mud: 3 });
+      D2.area(-136, 24, -104, 44, { dirt: 8, oil: 4 });
+      D2.barrels(-98, 24.5, 3, 0, null);
+      D2.crates(-80, 44, 3);
+      D2.crates(-102, 45, 2);
+      D2.barrels(-117, 45, 2, 0, false);
+      D2.aftermath(-58, 34);
+      D2.aftermath(-80, 34);
+      D2.aftermath(-95, 30);
+    }
     const trucks = [];
     for (const [x, col] of [[-104, 4876938], [-114, 9067066], [-124, 6978122]]) {
       const t = buildCar(col);
       t.scale.set(1.4, 1.6, 2);
       t.rotation.y = -Math.PI / 2;
       t.position.set(x, 0, 32);
-      W3.root.add(t);
-      trucks.push({ g: t, col: W3.addCollider(x - 4.4, 0, 30.4, x + 4.4, 2.6, 33.6) });
+      W4.root.add(t);
+      trucks.push({ g: t, col: W4.addCollider(x - 4.4, 0, 30.4, x + 4.4, 2.6, 33.6) });
     }
     const portM = L.mat(6969930);
-    W3.addBox(-138.5, 0, 28, 3, 8, 2, portM);
-    W3.addBox(-138.5, 0, 40, 3, 8, 2, portM);
-    W3.addBox(-138.5, 6, 34, 3, 2.4, 14, portM);
+    W4.addBox(-138.5, 0, 28, 3, 8, 2, portM);
+    W4.addBox(-138.5, 0, 40, 3, 8, 2, portM);
+    W4.addBox(-138.5, 6, 34, 3, 2.4, 14, portM);
     const tun = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(10, 6), new three_module_exports.MeshBasicMaterial({ color: 328707 }));
     tun.rotation.y = Math.PI / 2;
     tun.position.set(-139.9, 3, 34);
-    W3.root.add(tun);
+    W4.root.add(tun);
     const fuelM = new three_module_exports.MeshStandardMaterial({ color: 13148208, metalness: 0.4, roughness: 0.5 });
     for (const z of [10, 16]) {
       const c = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(2, 2, 6, 14), fuelM);
       c.rotation.z = Math.PI / 2;
       c.position.set(-128, 2.4, z);
       c.castShadow = true;
-      W3.root.add(c);
-      W3.addCollider(-131, 0, z - 2, -125, 4.4, z + 2);
+      W4.root.add(c);
+      W4.addCollider(-131, 0, z - 2, -125, 4.4, z + 2);
     }
-    W3.addBox(-124, 0, 22, 1.2, 1.8, 1, L.metal([170, 60, 40]));
+    W4.addBox(-124, 0, 22, 1.2, 1.8, 1, L.metal([170, 60, 40]));
     L.sign("FUEL", V3(-124, 2.4, 22.6), "#ffb020", 0.6);
     L.box(-136, -40, -90, -12, 7, L.rock(), { tile: 6 });
     L.stairs(-100, -1, 0, -1, 7, 4);
@@ -49122,31 +50051,31 @@ void main() {
     for (const [x, z, r] of [[-80, 0, 0.6], [-96, 6, 2.1], [-120, 2, 1.2]]) tankWreck(x, z, r);
     for (let i = 0; i < 26; i++) {
       const x = rand(-136, -74), z = rand(-10, 84);
-      if (W3.isClear(x, z, 1.4)) brush(x, z, rand(0.7, 1.2));
+      if (W4.isClear(x, z, 1.4)) brush(x, z, rand(0.7, 1.2));
     }
     for (const [x, z] of [[-100, 26], [-120, 42], [-80, 44], [-96, 40]]) lampPost(x, z, 0, true);
     for (const [x, z] of [[-98, 24], [-116, 24], [-84, 44]]) crateStack(x, z);
     L.pickups([["ammo", -88, 1, 50], ["health", -90, 1, 50], ["armor", -90, 1, 14]]);
     return { trucks, depart() {
       trucks.forEach((t) => {
-        const i = W3.colliders.indexOf(t.col);
-        if (i >= 0) W3.colliders.splice(i, 1);
+        const i = W4.colliders.indexOf(t.col);
+        if (i >= 0) W4.colliders.splice(i, 1);
       });
-      W3.gridDirty = true;
+      W4.gridDirty = true;
     } };
   }
   function apartments() {
-    const W3 = G.world, m = L.mat(15259840);
+    const W4 = G.world, m = L.mat(15259840);
     L.room(-20, 60, 20, 20, 5, [{ side: "e", at: 0, w: 3.5 }], { color: 15259840, flicker: true, lightI: 6 });
-    W3.addBox(-26, 0, 54, 6, 1.2, 1.2, L.mat(6965808));
-    W3.addBox(-14, 0, 66, 1.2, 1.6, 4, L.mat(8425632));
+    W4.addBox(-26, 0, 54, 6, 1.2, 1.2, L.mat(6965808));
+    W4.addBox(-14, 0, 66, 1.2, 1.6, 4, L.mat(8425632));
     const up = L.room(-20, 60, 20, 20, 4.5, [{ side: "s", at: 4, w: 3, h: 3 }, { side: "n", at: 0, w: 3, h: 3 }], { color: 14207152, y: 5.6, flicker: true, lightI: 6 });
     L.stairs(-28, 72.5, 1, 0, 5.6, 2);
-    W3.addBox(-16, 0, 72.5, 4.5, 5.6, 2.6, m);
-    W3.addBox(-26, 5.6, 56, 1.2, 1, 4, L.mat(6971520));
-    W3.addBox(-12, 5.6, 54, 3, 0.9, 1.6, L.mat(7360576));
+    W4.addBox(-16, 0, 72.5, 4.5, 5.6, 2.6, m);
+    W4.addBox(-26, 5.6, 56, 1.2, 1, 4, L.mat(6971520));
+    W4.addBox(-12, 5.6, 54, 3, 0.9, 1.6, L.mat(7360576));
     L.breakWall(-20, 5.6, 50, 3, 3, 0.6);
-    W3.addBox(-20, 5.6, 48.6, 5, 0.3, 2.2, m);
+    W4.addBox(-20, 5.6, 48.6, 5, 0.3, 2.2, m);
     L.secret(V3(-20, 5.9, 48.8), 1.6, () => {
       Pickups.spawn("intel", V3(-20, 6.6, 48.6), { life: 1e9, data: "rr_memo_1", vel: V3() });
       Pickups.spawn("armor", V3(-21.5, 6.6, 48.6), { life: 1e9, vel: V3() });
@@ -49160,12 +50089,12 @@ void main() {
     return { inside: V3(-24, 5.6, 60), door: V3(-16, 0, 72.8), path: pts([-16, 66.5], [-16, 72.8], [-29.5, 73], [-30, 78], [-2, 78], [-2, 60], [18, 60]), guards: pts([-22, 56], [-16, 64]) };
   }
   function clinic() {
-    const W3 = G.world, wm = L.mat(13689056);
+    const W4 = G.world, wm = L.mat(13689056);
     L.room(20, 20, 22, 22, 5, [{ side: "s", at: -6, w: 4 }], { color: 13689056, flicker: true, lightI: 4 });
     L.box(9, 23.7, 27, 24.3, 5, wm);
     L.box(26.7, 14, 27.3, 24, 5, wm);
     for (let i = 0; i < 4; i++) {
-      W3.addBox(12 + i * 4, 0, 19, 2, 0.8, 3.6, L.mat(15790320));
+      W4.addBox(12 + i * 4, 0, 19, 2, 0.8, 3.6, L.mat(15790320));
     }
     L.closet(27, 19, "z", ["saibaman", "ffSoldier"], 3, { dir: -1, h: 3.5, color: 13689056, triggerPos: V3(29, 0, 18), triggerR: 3.5 });
     L.closet(20, 23.9, "x", ["saibaman"], 2, { dir: -1, h: 3.5, color: 13689056, triggerPos: V3(28.5, 0, 12), triggerR: 3 });
@@ -49177,7 +50106,7 @@ void main() {
     return { inside: V3(16, 0, 14), door: V3(14, 0, 33), path: pts([18, 12], [29, 11.5], [29, 27], [14, 28], [14, 34], [2, 38], [2, 60], [18, 60]), guards: pts([14, 27], [29, 20], [12, 12]) };
   }
   function temple() {
-    const W3 = G.world, wall = L.mat(13154464), red = L.mat(11545114), roof = L.mat(2771514);
+    const W4 = G.world, wall = L.mat(13154464), red = L.mat(11545114), roof = L.mat(2771514);
     L.box(-31, 8.7, -29, 9.3, 4, wall);
     L.box(-27, 8.7, -9, 9.3, 4, wall);
     L.box(-31.3, 9, -30.7, 31, 4, wall);
@@ -49190,15 +50119,15 @@ void main() {
       r.rotation.y = Math.PI / 4;
       r.position.set(-20, 5.2 + k * 1.6, 17);
       r.castShadow = true;
-      W3.root.add(r);
+      W4.root.add(r);
     }
-    for (const x of [-24, -16]) W3.addBox(x, 0, 30.5, 0.8, 6, 0.8, red);
-    W3.addBox(-20, 6, 30.5, 10, 0.6, 1, red);
+    for (const x of [-24, -16]) W4.addBox(x, 0, 30.5, 0.8, 6, 0.8, red);
+    W4.addBox(-20, 6, 30.5, 10, 0.6, 1, red);
     for (const [x, z] of [[-27, 26], [-13, 26], [-27, 12], [-13, 12]]) {
       const l = new three_module_exports.PointLight(16744512, 4, 10);
       l.position.set(x, 2, z);
-      W3.root.add(l);
-      W3.addBox(x, 0, z, 0.6, 1.6, 0.6, red);
+      W4.root.add(l);
+      W4.addBox(x, 0, z, 0.6, 1.6, 0.6, red);
     }
     L.box(-30.5, 4.5, -25.5, 5, 4, wall);
     L.box(-31, 4.5, -30.5, 8.7, 4, wall);
@@ -49212,26 +50141,26 @@ void main() {
     return { inside: V3(-20, 0, 17), door: V3(-20, 0, 33), path: pts([-20, 24], [-20, 34], [-2, 36], [-2, 60], [18, 60]), court: V3(-20, 0, 25) };
   }
   function metro() {
-    const W3 = G.world, tile = L.mat(13160648);
+    const W4 = G.world, tile = L.mat(13160648);
     L.room(-20, -60, 20, 20, 5, [{ side: "s", at: 0, w: 4 }], { color: 12108988, flicker: true, lightI: 3 });
-    for (let i = 0; i < 5; i++) W3.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
-    W3.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180]));
-    W3.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(1052692, { plain: true }), { collide: false });
-    for (let k = 0; k < 4; k++) W3.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(14729280, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
-    W3.addBox(-27, 0, -64, 1.2, 2.2, 4, tile);
-    W3.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
+    for (let i = 0; i < 5; i++) W4.addBox(-26 + i * 3, 0, -54, 0.5, 1.1, 1.6, L.metal([170, 170, 180]));
+    W4.addBox(-14, 0, -54, 4, 1.1, 0.5, L.metal([170, 170, 180]));
+    W4.addBox(-20, 0, -67.5, 12, 0.4, 3.4, L.mat(1052692, { plain: true }), { collide: false });
+    for (let k = 0; k < 4; k++) W4.addBox(-20, 0, -66 - k * 0.5, 12, 0.3, 0.2, L.mat(14729280, { plain: true }), { collide: false, y: 0.4 - k * 0.1 });
+    W4.addBox(-27, 0, -64, 1.2, 2.2, 4, tile);
+    W4.addBox(-13, 0, -64, 1.2, 2.2, 4, tile);
     L.closet(-10.6, -58, "z", ["saibaman", "saibaman", "ffSoldier"], 3, { dir: -1, h: 3.5, color: 12108988, triggerPos: V3(-18, 0, -60), triggerR: 3.5 });
     L.sign("METRO", V3(-20, 4.2, -49.6), "#ffd040", 1.3);
     const busM = L.mat(14196768, { plain: true });
-    const bus = [W3.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W3.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false }), W3.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false })];
+    const bus = [W4.addBox(0, 0, 4, 12.5, 3.4, 2.6, busM), W4.addBox(0, 1.6, 2.65, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false }), W4.addBox(0, 1.6, 5.35, 12, 1, 0.1, L.mat(2240576, { plain: true }), { collide: false })];
     L.sign("QUARANTINE", V3(0, 4, 5.4), "#ff6040", 1);
     const openBus = () => {
       for (const m of bus) {
-        W3.root.remove(m);
-        const i = W3.colliders.findIndex((c) => c.mesh === m);
-        if (i >= 0) W3.colliders.splice(i, 1);
+        W4.root.remove(m);
+        const i = W4.colliders.findIndex((c) => c.mesh === m);
+        if (i >= 0) W4.colliders.splice(i, 1);
       }
-      W3.gridDirty = true;
+      W4.gridDirty = true;
       FX.explosion(V3(0, 2, 4), 7);
       SFX.play("bigExplosion", V3(0, 2, 4));
       G.shake = 0.8;
@@ -49241,30 +50170,30 @@ void main() {
     return { inside: V3(-20, 0, -63), door: V3(-20, 0, -50), path: pts([-20, -56], [-20, -46], [-18, -40], [0, -38], [0, -2], [1, 12], [2, 38], [2, 60], [18, 60]), guards: pts([-24, -58], [-16, -60], [-20, -46]), openBus };
   }
   function kameQuay() {
-    const W3 = G.world;
+    const W4 = G.world;
     const awn = [12595240, 14721056, 2783952, 3186784, 13652112].map((c) => L.mat(c, { plain: true, side: three_module_exports.DoubleSide })), wood = L.mat(6965808);
     for (let x = 50; x <= 76; x += 6.5) for (const sd of [-1, 1]) {
       if (x === 63 && sd === 1) continue;
       const z = 40 + sd * 6.2;
-      W3.addBox(x, 0, z, 4, 1, 2, wood, { tile: 2 });
-      W3.addBox(x, 2.6, z - sd * 0.4, 4.6, 0.15, 3, pick(awn), { collide: false });
-      for (const dx of [-2, 2]) W3.addBox(x + dx, 0, z + sd * 0.9, 0.15, 2.6, 0.15, wood, { collide: false });
+      W4.addBox(x, 0, z, 4, 1, 2, wood, { tile: 2 });
+      W4.addBox(x, 2.6, z - sd * 0.4, 4.6, 0.15, 3, pick(awn), { collide: false });
+      for (const dx of [-2, 2]) W4.addBox(x + dx, 0, z + sd * 0.9, 0.15, 2.6, 0.15, wood, { collide: false });
     }
     const lanM = [16732208, 16756800].map((c) => new three_module_exports.MeshBasicMaterial({ color: c }));
     for (let x = 48; x <= 80; x += 2.4) {
       const l = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.28, 8, 6), lanM[(x / 2.4 | 0) % 2]);
       l.position.set(x, 4.6 + Math.sin(x) * 0.25, 40);
-      W3.root.add(l);
+      W4.root.add(l);
     }
     for (const x of [52, 66, 78]) {
       const pl = new three_module_exports.PointLight(16748624, 5, 18);
       pl.position.set(x, 4, 40);
-      W3.root.add(pl);
+      W4.root.add(pl);
     }
     L.sign("UME STREET NIGHT MARKET", V3(46, 6, 40), "#ff9050", 1.2).rotation.y = -Math.PI / 2;
     L.blockade(76, 4, 6, "x", 2, "sandbag");
     L.blockade(84, 4, 6, "x", 2, "sandbag");
-    W3.addBox(80, 0, -2, 2, 1, 1.4, L.metal([150, 40, 30]));
+    W4.addBox(80, 0, -2, 2, 1, 1.4, L.metal([150, 40, 30]));
     L.sign("RR SECURITY \u2014 CHECKPOINT 9", V3(80, 3.2, 6.6), "#ff5040", 0.7);
     const brick = L.brick();
     L.box(87.4, -50, 88.6, 35, 6, brick);
@@ -49275,16 +50204,37 @@ void main() {
     ap.rotation.x = -Math.PI / 2;
     ap.position.set(93.8, 0.03, 20);
     ap.receiveShadow = true;
-    W3.root.add(ap);
+    W4.root.add(ap);
     const water = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(14, 140), new three_module_exports.MeshStandardMaterial({ color: 662058, roughness: 0.1, metalness: 0.6 }));
     water.rotation.x = -Math.PI / 2;
     water.position.set(106, 0.02, 20);
-    W3.root.add(water);
-    W3.addBox(99, 0, 20, 0.4, 1.1, 138, L.metal([120, 120, 110]));
+    W4.root.add(water);
+    W4.addBox(99, 0, 20, 0.4, 1.1, 138, L.metal([120, 120, 110]));
     const bollards = [V3(98, 0, 12), V3(98, 0, 28)];
-    for (const b of bollards) W3.addBox(b.x, 0, b.z, 0.8, 0.9, 0.8, L.mat(2763306, { plain: true }));
+    for (const b of bollards) W4.addBox(b.x, 0, b.z, 0.8, 0.9, 0.8, L.mat(2763306, { plain: true }));
+    {
+      const D2 = L.dress;
+      D2.area(89, -30, 98.5, 68, { oil: 5, crack: 8, debris: 4, stain: 4 });
+      D2.stripes(98.6, -30, 98.6, 68, 0.4);
+      D2.crates(91, 0, 3);
+      D2.crates(92, 56, 3);
+      D2.crates(90.5, -22, 2);
+      D2.barrels(96.5, -6, 3, 0, false);
+      D2.barrels(91, 30, 2, 0, false);
+      D2.barrels(96.6, 50, 3, 0, false);
+      const rope = new three_module_exports.MeshStandardMaterial({ color: 11573866, roughness: 1 });
+      for (const [x, z] of [[97.2, 14.5], [97.2, 30.5], [95, -14]]) {
+        const r = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.45, 0.14, 5, 12), rope);
+        r.rotation.x = Math.PI / 2;
+        r.position.set(x, 0.14, z);
+        W4.root.add(r);
+      }
+      for (const z of [-20, 4, 26, 60]) D2.lamp(89.1, 4.6, z, 16769200, 6, 16);
+      D2.lamp(98.6, 2.6, 20, 16773312, 6, 10);
+      D2.area(46, 30, 82, 50, { debris: 6, stain: 6, crack: 4 });
+    }
     const ferry = new three_module_exports.Group();
-    W3.root.add(ferry);
+    W4.root.add(ferry);
     const hullM = new three_module_exports.MeshStandardMaterial({ color: 15262940, roughness: 0.6 }), hullR = new three_module_exports.MeshStandardMaterial({ color: 10496544, roughness: 0.6 }), deckM = new three_module_exports.MeshStandardMaterial({ color: 6969928, roughness: 0.9 });
     const hull = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(7, 2.4, 24), hullM);
     hull.position.set(104, 0.4, 20);
@@ -49311,24 +50261,24 @@ void main() {
     fl.position.set(104, 6, 20);
     ferry.add(fl);
     for (const z of [-30, -6, 18, 42, 66]) {
-      W3.addBox(97.6, 0, z, 0.25, 7, 0.25, L.metal([120, 120, 120]), { collide: false });
+      W4.addBox(97.6, 0, z, 0.25, 7, 0.25, L.metal([120, 120, 120]), { collide: false });
       const lm = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.35, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 16760944 }));
       lm.position.set(97.2, 7, z);
-      W3.root.add(lm);
+      W4.root.add(lm);
       const pl = new three_module_exports.PointLight(16756832, 9, 26);
       pl.position.set(96.5, 6.5, z);
-      W3.root.add(pl);
+      W4.root.add(pl);
     }
-    const plank = W3.addBox(99.8, 0, 20, 1.6, 0.2, 2.2, wood, { collide: false });
+    const plank = W4.addBox(99.8, 0, 20, 1.6, 0.2, 2.2, wood, { collide: false });
     L.sign("KAME MARU", V3(100.45, 1.3, 20), "#ffffff", 0.8).rotation.y = -Math.PI / 2;
     const craneM = L.metal([200, 150, 40]);
-    W3.addBox(96, 0, 66, 1.2, 12, 1.2, craneM);
-    W3.addBox(93.5, 12, 66, 7, 0.8, 1, craneM, { collide: false });
+    W4.addBox(96, 0, 66, 1.2, 12, 1.2, craneM);
+    W4.addBox(93.5, 12, 66, 7, 0.8, 1, craneM, { collide: false });
     const box = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(9, 2.6, 2.6), L.mat(2775728, { plain: true }));
     box.position.set(93.5, 9, 71);
     box.castShadow = true;
-    W3.root.add(box);
-    W3.addBox(96, 0, 63, 1.6, 2.2, 1.6, L.metal([90, 90, 100]));
+    W4.root.add(box);
+    W4.addBox(96, 0, 63, 1.6, 2.2, 1.6, L.metal([90, 90, 100]));
     L.pickups([["ammo", 92, 1, 30], ["health", 92, 1, 33], ["armor", 92, 1, 10]]);
     return { gate, ferry, bollards, box, dropBox() {
       Tasks.run((function* () {
@@ -49341,21 +50291,21 @@ void main() {
         FX.puff(V3(93.5, 0.5, 71), 20, [0.5, 0.5, 0.5], 3);
         SFX.play("clang");
         G.shake = 0.7;
-        W3.addCollider(88.6, 0, 69.7, 99, 2.6, 72.3);
-        W3.gridDirty = true;
+        W4.addCollider(88.6, 0, 69.7, 99, 2.6, 72.3);
+        W4.gridDirty = true;
       })());
     } };
   }
   function evacPlaza() {
-    const W3 = G.world;
+    const W4 = G.world;
     const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(7, 32), new three_module_exports.MeshStandardMaterial({ color: 4212816, roughness: 0.8 }));
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(20, 0.05, 60);
-    W3.root.add(pad);
+    W4.root.add(pad);
     const ring = new three_module_exports.Mesh(new three_module_exports.RingGeometry(6.2, 6.8, 32), new three_module_exports.MeshBasicMaterial({ color: 16764992 }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(20, 0.07, 60);
-    W3.root.add(ring);
+    W4.root.add(ring);
     L.blockade(12, 50, 6, "x", 2, "sandbag");
     L.blockade(28, 50, 6, "x", 2, "sandbag");
     L.blockade(10, 66, 6, "z", 2, "sandbag");
@@ -49363,12 +50313,12 @@ void main() {
       const t = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(2.6, 2.4, 4), L.mat(5925434));
       t.rotation.y = Math.PI / 4;
       t.position.set(x, 1.2, z);
-      W3.root.add(t);
+      W4.root.add(t);
     }
     L.pickups([["ammo", 18, 1, 66], ["health", 22, 1, 66], ["ammo", 24, 1, 54], ["weapon", 20, 1, 60, "smg"]]);
   }
   function layoutM4() {
-    const W3 = G.world, brick = L.brick(), red = L.mat(10493976), conc = L.metal();
+    const W4 = G.world, brick = L.brick(), red = L.mat(10493976), conc = L.metal();
     const seg = (x0, z0, x1, z1) => L.box(x0, z0, x1, z1, 7, brick);
     seg(-30, -30.8, -6, -29.2);
     seg(6, -30.8, 30, -29.2);
@@ -49379,8 +50329,8 @@ void main() {
     seg(29.2, -30, 30.8, -6);
     seg(29.2, 6, 30.8, 30);
     for (const [x, z] of [[-30, -30], [30, -30], [-30, 30], [30, 30]]) {
-      W3.addBox(x, 0, z, 3, 8, 3, conc);
-      W3.addBox(x, 8, z, 3.4, 0.6, 3.4, red);
+      W4.addBox(x, 0, z, 3, 8, 3, conc);
+      W4.addBox(x, 8, z, 3.4, 0.6, 3.4, red);
     }
     const gates = { N: L.door(0, -30, 10, 6, "x", { scripted: true }), E: L.door(30, 0, 10, 6, "z", { scripted: true }), W: L.door(-30, 0, 10, 6, "z", { scripted: true }), S: L.door(0, 30, 10, 6, "x", { scripted: true, startOpen: true }) };
     for (const [k, p] of [["N", V3(0, 8.8, -31.2)], ["E", V3(31.2, 8.8, 0)], ["W", V3(-31.2, 8.8, 0)]]) {
@@ -49394,7 +50344,7 @@ void main() {
     L.box(11.7, 53, 12.3, 55.7, 7, brick);
     L.breakWall(12, 0, 51.5, 0.6, 3.2, 3);
     L.box(11.7, 50, 12.3, 53, 3.8, brick, { y: 3.2 });
-    for (let i = 0; i < 4; i++) W3.addBox(-14 + i * 7, 0, 54, 4, 1, 1.6, L.mat(5267520));
+    for (let i = 0; i < 4; i++) W4.addBox(-14 + i * 7, 0, 54, 4, 1, 1.6, L.mat(5267520));
     L.secret(V3(15, 0, 52), 2.5, () => {
       Pickups.spawn("intel", V3(15, 1, 53), { life: 1e9, data: "rr_memo_2", vel: V3() });
       Pickups.spawn("armor", V3(16, 1, 51), { life: 1e9, vel: V3() });
@@ -49404,33 +50354,52 @@ void main() {
     });
     for (const [x, z, a] of [[-10, -14, "x"], [10, -14, "x"], [-16, 0, "z"], [16, 0, "z"], [-10, 14, "x"], [10, 14, "x"]]) L.blockade(x, z, 6, a, 2, "sandbag");
     for (const [x, z] of [[-22, -22], [22, -22]]) {
-      W3.addBox(x, 0, z, 5, 6, 5, conc);
-      W3.addBox(x, 6, z, 6, 0.4, 6, red);
+      W4.addBox(x, 0, z, 5, 6, 5, conc);
+      W4.addBox(x, 6, z, 6, 0.4, 6, red);
       L.stairs(x, z + 12.6, 0, -1, 6.4, 2.4);
     }
     L.pickups([["ammo", -3, 1, 10], ["ammo", 3, 1, 10], ["health", 0, 1, 12], ["weapon", 0, 1, 8, "rocket"]]);
     const drain = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(5, 0.2, 5), new three_module_exports.MeshStandardMaterial({ color: 1118481, metalness: 0.8 }));
     drain.position.set(-80, 0.1, -70);
-    W3.root.add(drain);
-    for (let i = 0; i < 5; i++) W3.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
+    W4.root.add(drain);
+    for (let i = 0; i < 5; i++) W4.addBox(-82 + i, 0.15, -70, 0.2, 0.15, 5, conc, { collide: false });
     for (const [x, z, l, a] of [[-60, 20, 14, "x"], [-50, -40, 12, "z"], [-70, -30, 10, "x"]]) L.blockade(x, z, l, a, 2, "sandbag");
     const oc = L.mat(10130570);
     for (const [x, z, sx] of [[62, -24, 1], [72, -24, 1], [83, -24, 1], [62, 4, 1], [80, 4, 1], [86, -18, 0], [86, -6, 0], [86, 2, 0], [58, -20, 0], [58, 0, 0]]) {
       const h = rand(2.2, 4.5);
-      W3.addBox(x, 0, z, sx ? 7 : 1.2, h, sx ? 1.2 : 7, oc, { tile: 3 });
+      W4.addBox(x, 0, z, sx ? 7 : 1.2, h, sx ? 1.2 : 7, oc, { tile: 3 });
     }
-    W3.addBox(72, 0, -10, 3, 5, 3, conc);
-    W3.addBox(72, 5, -10, 5, 0.4, 5, red);
+    W4.addBox(72, 0, -10, 3, 5, 3, conc);
+    W4.addBox(72, 5, -10, 5, 0.4, 5, red);
     const dishM = new three_module_exports.MeshStandardMaterial({ color: 14210252, side: three_module_exports.DoubleSide });
     const dish = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), dishM);
     dish.position.set(66, 1.2, 2);
     dish.rotation.set(1.9, 0, 0.6);
-    W3.root.add(dish);
-    W3.addCollider(63, 0, -1, 69, 2.6, 5);
+    W4.root.add(dish);
+    W4.addCollider(63, 0, -1, 69, 2.6, 5);
     for (const [x, z, a] of [[62, -18, "z"], [80, 0, "x"], [82, -18, "z"]]) L.blockade(x, z, 5, a, 2, "sandbag");
-    W3.fires.push({ p: V3(78, 1, -2), s: 1.2, t: 0, smokeOnly: true });
+    W4.fires.push({ p: V3(78, 1, -2), s: 1.2, t: 0, smokeOnly: true });
+    {
+      const D2 = L.dress;
+      D2.area(56, -26, 88, 6, { scorch: 10, sand: 6, debris: 8 });
+      for (const [x, z] of [[68, -17], [77, -6], [64, -5], [80, -14]]) D2.rubble(x, z);
+      D2.crates(78.5, -19.5, 3);
+      D2.crates(67.5, -1, 2);
+      D2.barrels(83.5, -12, 3, 0, null);
+      D2.barrels(61, -9, 2, 0, true);
+      const jeep = buildCar(6974016, true);
+      jeep.rotation.y = 0.7;
+      jeep.position.set(52, 0, -18);
+      W4.root.add(jeep);
+      W4.addCollider(49.8, 0, -20.2, 54.2, 1.6, -15.8);
+      D2.fire(52, 1.2, -18, 0.9, true);
+      for (const [x, z] of [[50, -6], [50, 2], [53, 8]]) tankTrap(x, z);
+      barbedWire(54, -30, 54, -22);
+      D2.aftermath(66, -14);
+      D2.aftermath(76, 0);
+    }
     L.sign("RR RADAR OUTPOST 3 \u2014 ABANDONED", V3(56.6, 2.6, -10), "#ffd040", 0.7).rotation.y = -Math.PI / 2;
-    sandFloor(W3.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
+    sandFloor(W4.S * 2.4, [[-30, -30, 30, 30], [-18, 30, 18, 56]]);
     duneField(0, 0, 46, 108, 28, [[72, -10, 24], [44, -4, 10], [0, 0, 38], [0, 50, 24], [0, -46, 9], [46, 0, 9], [-46, 0, 9], [-60, 20, 10], [-50, -40, 10], [-70, -30, 9], [-68, -46, 12], [-80, -70, 10], [-42, -22, 8], [-60, -58, 8]], 404);
     return { gates };
   }
@@ -49450,7 +50419,7 @@ void main() {
     })());
   }
   function layoutM5() {
-    const W3 = G.world, wall = L.brick(), conc = L.metal([110, 108, 100]), H = 12;
+    const W4 = G.world, wall = L.brick(), conc = L.metal([110, 108, 100]), H = 12;
     const w = (x0, z0, x1, z1) => L.box(x0, z0, x1, z1, H, wall);
     w(50, 87, 71, 88);
     w(78, 87, 101, 88);
@@ -49461,11 +50430,11 @@ void main() {
     w(50, 13, 51, 88);
     w(35, 13, 51, 14);
     for (const [x, z] of [[46, 74], [40, 58], [45, 40]]) {
-      W3.addBox(x, 0, z, 3, 3.4, 10, L.mat(8007712, { roughness: 0.7 }));
+      W4.addBox(x, 0, z, 3, 3.4, 10, L.mat(8007712, { roughness: 0.7 }));
     }
     L.room(20, 20, 32, 20, 8, [{ side: "e", at: 0, w: 8, h: 6 }, { side: "w", at: 0, w: 8, h: 6 }], { wallMat: wall, light: 16769216, lightI: 7 });
     L.box(19.7, 10, 20.3, 30, 6.7, conc, { y: 1.3 });
-    W3.addBox(20, 0, 20, 0.2, 0.2, 20, conc, { collide: false });
+    W4.addBox(20, 0, 20, 0.2, 0.2, 20, conc, { collide: false });
     L.sign("CLEARANCE 1.3m \u2014 SLIDE", V3(20.4, 3.6, 20), "#ffd020", 0.9).rotation.y = Math.PI / 2;
     const zap = L.hazard(12, 20, 10, 20, 30, { type: "electric", pulse: 2.2 });
     w(-13, -60, -12, -46);
@@ -49479,7 +50448,7 @@ void main() {
     w(-56, -61, -12, -60);
     w(-71, -20, -12, -19);
     w(-71, -60, -70, -20);
-    for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W3.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+    for (const [x, z] of [[-30, -40], [-45, -30], [-52, -48]]) W4.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
     w(-71, -101, -70, -87);
     w(-71, -75, -70, -60);
     w(-50, -101, -49, -61);
@@ -49488,24 +50457,24 @@ void main() {
     w(-106, -102, -71, -101);
     w(-106, -101, -105, -40);
     w(-106, -41, -71, -40);
-    for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W3.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
+    for (const [x, z] of [[-84, -90], [-96, -70], [-82, -56], [-92, -50], [-78, -72]]) W4.addBox(x, 0, z, 4, 2.2, 1.4, conc, { hp: 150 });
     for (const [x, z] of [[-90, -86], [-88, -52]]) {
-      W3.addBox(x, 0, z, 7, 1.2, 7, L.mat(6974042));
+      W4.addBox(x, 0, z, 7, 1.2, 7, L.mat(6974042));
       L.blockade(x, z - 5, 8, "x", 2, "sandbag");
     }
     const yardLamp = new three_module_exports.PointLight(16736320, 5, 40);
     yardLamp.position.set(-88, 10, -70);
-    W3.root.add(yardLamp);
+    W4.root.add(yardLamp);
     const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(7, 32), new three_module_exports.MeshStandardMaterial({ color: 4212816 }));
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(-60, 0.05, -90);
-    W3.root.add(pad);
+    W4.root.add(pad);
     const shut = [L.door(52, 95, 14, 8, "z", { scripted: true, startOpen: true }), L.door(36, 20, 8, 6, "z", { scripted: true, startOpen: true }), L.door(-4, -8, 16, 8, "x", { scripted: true, startOpen: true })];
     const gate = L.door(-60, -60, 8, 8, "x", { scripted: true });
     L.secret(V3(46, 3.4, 74), 2.5, () => {
       L.pickups([["armor", 46, 4.4, 73], ["ammo", 46, 4.4, 76], ["weapon", 47.5, 4.4, 74.5, "minigun"]]);
     });
-    W3.addBox(30, 6, 26, 8, 0.4, 3, conc);
+    W4.addBox(30, 6, 26, 8, 0.4, 3, conc);
     L.secret(V3(30, 6.4, 26), 2.5, () => {
       L.pickups([["ki", 29, 7.4, 26], ["health", 31, 7.4, 26]]);
     });
@@ -49974,9 +50943,9 @@ void main() {
           c.objective("Hold the evac plaza until the shuttle lands");
           c.radio("voss", "Contacts \u2014 north road AND west street!");
           const assault = Tasks.run((function* () {
-            const W3 = [[V3(0, 0, 14), ["ffSoldier", "saibaman", "ffSoldier"]], [V3(-30, 0, 40), ["ffSoldier", "ffHeavy"]], [V3(0, 0, 18), ["saibaman", "saibaman", "ffElite"]], [V3(-28, 0, 80), ["ffSoldier", "ffSoldier", "ffHeavy"]]];
+            const W4 = [[V3(0, 0, 14), ["ffSoldier", "saibaman", "ffSoldier"]], [V3(-30, 0, 40), ["ffSoldier", "ffHeavy"]], [V3(0, 0, 18), ["saibaman", "saibaman", "ffElite"]], [V3(-28, 0, 80), ["ffSoldier", "ffSoldier", "ffHeavy"]]];
             for (let i = 0; ; i++) {
-              const [p, t] = W3[i % W3.length];
+              const [p, t] = W4[i % W4.length];
               L.group(t, [0, 1, 2, 3].map((k) => p.clone().add(V3(k % 2 * 3 - 1.5, 0, Math.floor(k / 2) * 3)))).forEach((a) => a.alertNow());
               yield 11;
             }
@@ -50145,13 +51114,13 @@ void main() {
             yield* c2.say("voss", "The relay is the only reason this base still matters. Towers in the corners give you a view of all three gates. Use them.");
           });
           {
-            const W3 = G.world;
-            W3.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80]));
+            const W4 = G.world;
+            W4.addBox(-10, 0, 51, 4, 2.4, 2.4, L.metal([90, 110, 80]));
             const lamp = new three_module_exports.PointLight(6356864, 3, 8);
             lamp.position.set(-10, 3, 49);
-            W3.root.add(lamp);
-            W3.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120]));
-            W3.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120]));
+            W4.root.add(lamp);
+            W4.addBox(0, 0, 3.4, 2.4, 1.2, 0.8, L.metal([80, 90, 120]));
+            W4.addBox(-22, 6.4, -24, 1.6, 1.4, 0.6, L.metal([80, 90, 120]));
           }
           c.objective("Bring the relay online", "Generator in the HQ, then the relay console, then align the dish on the NW tower");
           c.radio("voss", "Place has been running on batteries for a day. Kick the generator first \u2014 HQ, back room.");
@@ -50522,18 +51491,18 @@ void main() {
     return door;
   }
   function layoutM6() {
-    const W3 = G.world;
+    const W4 = G.world;
     const southGate = L2.door(0, 4, 12, 6, "x", { scripted: true });
     for (const x of [-7, 7]) {
-      W3.addBox(x, 0, 4, 1.6, 7.4, 1.6, ffWall());
+      W4.addBox(x, 0, 4, 1.6, 7.4, 1.6, ffWall());
       const b = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.4, 8, 6), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
       b.position.set(x, 7.8, 4);
-      W3.root.add(b);
+      W4.root.add(b);
     }
-    W3.addBox(6.6, 0, 6.2, 0.8, 1.4, 0.5, L2.metal([80, 60, 110]));
+    W4.addBox(6.6, 0, 6.2, 0.8, 1.4, 0.5, L2.metal([80, 60, 110]));
     const panelL = new three_module_exports.PointLight(12607743, 2, 5);
     panelL.position.set(6.6, 1.8, 6.6);
-    W3.root.add(panelL);
+    W4.root.add(panelL);
     compound(-20, -20, { side: "e", w: 6 });
     const cages = [];
     for (const [cx, cz] of [[-26, -26], [-26, -14], [-16, -27]]) {
@@ -50541,18 +51510,18 @@ void main() {
       const g = [];
       for (let i = 0; i <= 8; i++) {
         const t = -2 + i * 0.5;
-        for (const [x, z] of [[cx + t, cz - 2], [cx + t, cz + 2], [cx - 2, cz + t]]) W3.addBox(x, 0, z, 0.12, 3, 0.12, bar, { collide: false });
-        g.push(W3.addBox(cx + 2, 0, cz + t, 0.12, 3, 0.12, bar, { collide: false }));
+        for (const [x, z] of [[cx + t, cz - 2], [cx + t, cz + 2], [cx - 2, cz + t]]) W4.addBox(x, 0, z, 0.12, 3, 0.12, bar, { collide: false });
+        g.push(W4.addBox(cx + 2, 0, cz + t, 0.12, 3, 0.12, bar, { collide: false }));
       }
-      W3.addBox(cx, 3, cz, 4.3, 0.15, 4.3, bar);
-      W3.addCollider(cx - 2.1, 0, cz - 2.1, cx + 2.1, 3, cz + 2.1);
-      const col = W3.colliders[W3.colliders.length - 1];
+      W4.addBox(cx, 3, cz, 4.3, 0.15, 4.3, bar);
+      W4.addCollider(cx - 2.1, 0, cz - 2.1, cx + 2.1, 3, cz + 2.1);
+      const col = W4.colliders[W4.colliders.length - 1];
       cages.push({ x: cx, z: cz, door: g, col });
     }
-    for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W3.addBox(x, 0, z, 2.4, 1.6, 2.4, L2.metal([100, 90, 110]), { hp: 120 });
+    for (const [x, z] of [[-12, -12], [-12, -24], [-20, -10]]) W4.addBox(x, 0, z, 2.4, 1.6, 2.4, L2.metal([100, 90, 110]), { hp: 120 });
     const lampC = new three_module_exports.PointLight(16736511, 4, 26);
     lampC.position.set(-20, 8, -20);
-    W3.root.add(lampC);
+    W4.root.add(lampC);
     L2.sign("DETENTION", V3(-8, 6.8, -20), "#c060ff", 1).rotation.y = Math.PI / 2;
     L2.blockade(-37, 40, 12, "z", 7);
     L2.blockade(37, 40, 12, "z", 7);
@@ -50567,20 +51536,20 @@ void main() {
       L2.pickups([["senzu", -34, 1, 58], ["ammo", -34, 1, 62], ["radar", -32, 1, 60]]);
     });
     const blue = compound(-20, 20, { side: "s", w: 6, key: "blue" });
-    W3.addBox(-13, 0, 13, 6, 4, 6, L2.metal([120, 110, 140]));
+    W4.addBox(-13, 0, 13, 6, 4, 6, L2.metal([120, 110, 140]));
     L2.stairs(-21.4, 13, 1, 0, 4, 2.4);
-    W3.addBox(-28, 0, 12, 3, 9, 3, ffWall());
-    W3.addBox(-28, 9, 12, 5, 0.4, 5, L2.mat(4202592));
+    W4.addBox(-28, 0, 12, 3, 9, 3, ffWall());
+    W4.addBox(-28, 9, 12, 5, 0.4, 5, L2.mat(4202592));
     L2.secret(V3(-28, 9.4, 12), 2.2, () => {
       L2.pickups([["armor", -28, 10.4, 12], ["ki", -27, 10.4, 13]]);
     });
     const yellow = compound(20, 20, { side: "s", w: 6, key: "yellow" });
-    for (const [x, z] of [[14, 14], [26, 24]]) W3.addBox(x, 0, z, 3, 2, 3, L2.metal([100, 90, 110]), { hp: 120 });
+    for (const [x, z] of [[14, 14], [26, 24]]) W4.addBox(x, 0, z, 3, 2, 3, L2.metal([100, 90, 110]), { hp: 120 });
     for (const [x, z] of [[14, 54], [26, 54], [14, 66]]) {
       const t = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(3, 3, 6), L2.mat(6965898));
       t.position.set(x, 1.5, z);
-      W3.root.add(t);
-      W3.addCollider(x - 1.8, 0, z - 1.8, x + 1.8, 2.4, z + 1.8);
+      W4.root.add(t);
+      W4.addCollider(x - 1.8, 0, z - 1.8, x + 1.8, 2.4, z + 1.8);
     }
     L2.box(26, 64, 30, 64.5, 3, ffWall());
     L2.box(26, 67.5, 30, 68, 3, ffWall());
@@ -50597,33 +51566,46 @@ void main() {
     }
     L2.sign("OCCUPATION ZONE 7 \u2014 CURFEW", V3(0, 5, 47), "#c060ff", 1.4);
     const openCage = (cg) => {
-      for (const m of cg.door) W3.root.remove(m);
-      const i = W3.colliders.indexOf(cg.col);
-      if (i >= 0) W3.colliders.splice(i, 1);
-      W3.gridDirty = true;
+      for (const m of cg.door) W4.root.remove(m);
+      const i = W4.colliders.indexOf(cg.col);
+      if (i >= 0) W4.colliders.splice(i, 1);
+      W4.gridDirty = true;
       FX.sparks(V3(cg.x + 2, 1.5, cg.z), 20, [1, 0.8, 0.4], 6);
       SFX.play("clang", V3(cg.x + 2, 1, cg.z));
     };
     const hov = L2.mat(5913210, { metalness: 0.5, roughness: 0.4 });
     for (const [x, z] of [[76, 20], [84, 14], [84, 30]]) {
-      W3.addBox(x, 0.6, z, 3.4, 2.2, 7, hov);
+      W4.addBox(x, 0.6, z, 3.4, 2.2, 7, hov);
       const g = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(3, 0.2, 6.4), new three_module_exports.MeshBasicMaterial({ color: 12607743 }));
       g.position.set(x, 0.4, z);
-      W3.root.add(g);
+      W4.root.add(g);
     }
     for (const [x, z, a] of [[74, 8, "x"], [86, 36, "x"]]) L2.blockade(x, z, 5, a, 2, "sandbag");
     L2.sign("MOTOR POOL 7", V3(71.8, 4, 20), "#c060ff", 0.8).rotation.y = Math.PI / 2;
     const tw = L2.mat(14210248);
-    W3.addBox(62, 0, -22, 12, 6, 12, tw, { tile: 4 });
+    W4.addBox(62, 0, -22, 12, 6, 12, tw, { tile: 4 });
     L2.stairs(47.2, -22, 1, 0, 6, 3);
-    for (const [x, z] of [[56.3, -16.3], [67.7, -16.3], [56.3, -27.7], [67.7, -27.7]]) W3.addBox(x, 6, z, 0.4, 1.1, 0.4, tw, { collide: false });
-    W3.addBox(65, 6, -25, 0.7, 20, 0.7, L2.metal([170, 50, 40]));
-    for (let k = 0; k < 4; k++) W3.addBox(65, 9 + k * 4.5, -25, 2.4 - k * 0.4, 0.2, 0.2, L2.metal([200, 200, 200]), { collide: false });
+    for (const [x, z] of [[56.3, -16.3], [67.7, -16.3], [56.3, -27.7], [67.7, -27.7]]) W4.addBox(x, 6, z, 0.4, 1.1, 0.4, tw, { collide: false });
+    W4.addBox(65, 6, -25, 0.7, 20, 0.7, L2.metal([170, 50, 40]));
+    for (let k = 0; k < 4; k++) W4.addBox(65, 9 + k * 4.5, -25, 2.4 - k * 0.4, 0.2, 0.2, L2.metal([200, 200, 200]), { collide: false });
     const beacon = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(0.6, 10, 8), new three_module_exports.MeshBasicMaterial({ color: 16719888 }));
     beacon.position.set(65, 26.4, -25);
-    W3.root.add(beacon);
-    W3.addBox(60, 6, -19, 2, 1.2, 1, L2.metal([80, 90, 120]));
-    for (const [x, z, a] of [[58, -26, "x"], [66, -18, "z"]]) L2.blockade(x, z, 3.5, a, 2, "sandbag");
+    W4.root.add(beacon);
+    W4.addBox(60, 6, -19, 2, 1.2, 1, L2.metal([80, 90, 120]));
+    {
+      const D2 = L2.dress, acM2 = L2.metal([170, 170, 165]), bag = L2.mat(10127968);
+      for (const [x, z] of [[58.6, -25.6], [65.6, -18.4]]) {
+        W4.addBox(x, 6, z, 2.2, 1.3, 1.6, acM2);
+        D2.pipe(V3(x, 7.35, z), V3(x, 7.35, z - 1.8 * Math.sign(z + 22)), 0.12);
+      }
+      W4.addBox(62.5, 6, -26.6, 1.2, 1.8, 1.2, L2.metal([90, 90, 100]));
+      W4.addBox(63.5, 6, -16.9, 3.6, 0.9, 0.7, bag);
+      W4.addBox(67.2, 6, -22.5, 0.7, 0.9, 3.4, bag);
+      W4.addBox(60.2, 6, -27.2, 3, 0.9, 0.7, bag);
+      D2.area(56.6, -27.4, 67.4, -16.6, { y: 6, debris: 4, stain: 3, grate: 2 });
+      D2.cable(60, -18.4, 65, -24.4, 6);
+      D2.lamp(56.5, 7.6, -16.5, 16769200, 5, 12);
+    }
     L2.sign("ECB \u2014 EAST CITY BROADCASTING", V3(55.9, 4, -22), "#40c0ff", 0.9).rotation.y = -Math.PI / 2;
     L2.pickups([["ammo", 62, 7, -21], ["health", 62, 7, -23], ["ammo", 80, 1, 4]]);
     const ym = ffWall();
@@ -50633,30 +51615,30 @@ void main() {
     L2.box(70.7, -31.5, 71.5, -23.5, 5, ym);
     L2.box(70.7, -16.5, 71.5, -8.5, 5, ym);
     const towerGate = L2.door(71.1, -20, 7, 5, "z", { scripted: true });
-    W3.addBox(68, 5, -20, 6, 0.3, 9, L2.metal([90, 80, 110]));
+    W4.addBox(68, 5, -20, 6, 0.3, 9, L2.metal([90, 80, 110]));
     L2.stairs(68, -10.2, 0, -1, 5, 2);
-    W3.addBox(53, 0, -12.5, 5, 3, 4, L2.metal([110, 100, 130]));
+    W4.addBox(53, 0, -12.5, 5, 3, 4, L2.metal([110, 100, 130]));
     return { blue, yellow, southGate, cages, openCage, towerGate };
   }
   function mesa(x0, z0, x1, z1, h) {
     L2.cliff(x0, z0, x1, z0 + 0.01, h, { noBase: true });
     L2.box(x0, z0, x1, z1, h, L2.rock(), { tile: 6 });
   }
-  function dressBattlefield(W3) {
+  function dressBattlefield(W4) {
     for (const [zw, gaps] of [[20.5, [-36, -8, 8, 36]], [72.5, [-30, 0, 30]], [46, [-44, -14, 18, 46]]]) {
       let x = -78;
       for (const g of gaps.concat([78])) {
         const e = g - 3.5;
         if (e - x > 3) for (let s = x; s < e - 0.5; s += 7) {
           const s1 = Math.min(e, s + 7);
-          if (W3.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6));
+          if (W4.isClear((s + s1) / 2, zw, 1.2, 2)) barbedWire(s, zw + rand(-0.6, 0.6), s1, zw + rand(-0.6, 0.6));
         }
         x = g + 3.5;
       }
     }
     for (let i = 0, n = 0; i < 80 && n < 22; i++) {
       const x = rand(-70, 70), z = rand(26, 68);
-      if (W3.isClear(x, z, 2.2, 20)) {
+      if (W4.isClear(x, z, 2.2, 20)) {
         tankTrap(x, z);
         n++;
       }
@@ -50667,17 +51649,17 @@ void main() {
     }
     for (let i = 0, n = 0; i < 40 && n < 7; i++) {
       const x = rand(-55, 55), z = rand(28, 66), r = rand(2.6, 3.4);
-      if (!W3.isClear(x, z, r + 1, 20)) continue;
-      crater(W3, x, z, r, W3.root);
+      if (!W4.isClear(x, z, r + 1, 20)) continue;
+      crater(W4, x, z, r, W4.root);
       scorch(x, z, r * 1.4);
       const a = Math.atan2(14 - z, 0) + rand(-0.4, 0.4);
       sandbagArc(x, z, r * 0.9, a - 1.1, a + 1.1);
-      if (Math.random() < 0.6) W3.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true });
+      if (Math.random() < 0.6) W4.fires.push({ p: V3(x, 0.4, z), s: 0.8, t: 0, smokeOnly: true });
       n++;
     }
     for (let i = 0, n = 0; i < 30 && n < 9; i++) {
       const x = rand(-80, 80), z = rand(-10, 80);
-      if (W3.isClear(x, z, 1.5, 20)) {
+      if (W4.isClear(x, z, 1.5, 20)) {
         deadTree(x, z, rand(2.4, 4));
         n++;
       }
@@ -50685,20 +51667,20 @@ void main() {
     for (const [x, z, l] of [[-6, 84, 1], [8, 86, 0], [-38, 80, 1], [40, 80, 0]]) fireBarrel(x, z, !!l);
   }
   function layoutM7() {
-    const W3 = G.world;
+    const W4 = G.world;
     for (const x of [-48, -24, 24, 48]) L2.blockade(x, 78, 16, "x", 2, "sandbag");
     for (const x of [-50, -16, 16, 50]) L2.blockade(x, 14, 22, "x", 2, "sandbag");
     for (const x of [-30, 30]) {
       L2.room(x, 4, 12, 8, 3.4, [{ side: "s", at: 0, w: 5 }], { color: 6972496, lightI: 5 });
     }
-    for (let i = 0; i < 14; i++) crater(W3, rand(-60, 60), rand(24, 70), rand(2, 4), W3.root);
+    for (let i = 0; i < 14; i++) crater(W4, rand(-60, 60), rand(24, 70), rand(2, 4), W4.root);
     for (const [x, z] of [[-40, 50], [10, 40], [40, 60], [-12, 30], [55, 30]]) {
       const m = buildTank(true);
       m.position.set(x, 0, z);
       m.rotation.y = rand(0, 3);
-      W3.root.add(m);
-      W3.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5);
-      W3.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
+      W4.root.add(m);
+      W4.addCollider(x - 2.5, 0, z - 2.5, x + 2.5, 1.6, z + 2.5);
+      W4.fires.push({ p: V3(x, 2, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.5 });
     }
     for (const [x, z] of [[-20, 58], [24, 50], [-50, 36], [0, 22]]) L2.blockade(x, z, 10, "x", 1.2, "rubble");
     const earth = new three_module_exports.MeshStandardMaterial({ color: 6967864, roughness: 1 }), plank = L2.mat(5915696);
@@ -50716,24 +51698,24 @@ void main() {
     berm(-3, -27, -2.2, -23.4);
     berm(2.2, -27, 3, -19.8);
     berm(2.2, -19.8, 3, -12.2);
-    for (const [x, z, a] of [[0, -4, 1], [-6, -10, 0], [-12, -16, 1], [-6, -22, 0], [-4, -16, 0]]) W3.addBox(x, 0.02, z, a ? 4.2 : 3, 0.06, a ? 3 : 4.2, plank, { collide: false });
-    W3.addBox(-6, 0, -14, 3, 1, 1.4, L2.metal([90, 80, 70]));
-    W3.addBox(0, 0, -17.5, 1.4, 1.6, 1.4, L2.mat(6969914));
+    for (const [x, z, a] of [[0, -4, 1], [-6, -10, 0], [-12, -16, 1], [-6, -22, 0], [-4, -16, 0]]) W4.addBox(x, 0.02, z, a ? 4.2 : 3, 0.06, a ? 3 : 4.2, plank, { collide: false });
+    W4.addBox(-6, 0, -14, 3, 1, 1.4, L2.metal([90, 80, 70]));
+    W4.addBox(0, 0, -17.5, 1.4, 1.6, 1.4, L2.mat(6969914));
     const dl = new three_module_exports.PointLight(16756832, 3, 10);
     dl.position.set(-4, 2, -16);
-    W3.root.add(dl);
+    W4.root.add(dl);
     L2.room(0, -32, 14, 10, 3.4, [{ side: "s", at: 0, w: 4 }], { color: 6972496, light: 16736320, lightI: 4 });
     const bunkerDoor = L2.door(0, -27, 4, 3.2, "x", { key: "red" });
-    W3.addBox(-4, 0, -35, 4, 1, 2, L2.mat(5917242));
-    W3.addBox(4, 0, -34.5, 1.2, 1.4, 3, L2.metal([70, 70, 90]));
+    W4.addBox(-4, 0, -35, 4, 1, 2, L2.mat(5917242));
+    W4.addBox(4, 0, -34.5, 1.2, 1.4, 3, L2.metal([70, 70, 90]));
     L2.sign("FIRE CONTROL", V3(0, 3.8, -26.6), "#ff5040", 0.7);
-    dressBattlefield(W3);
+    dressBattlefield(W4);
     mesa(62, -38, 78, -22, 14);
     L2.stairs(39.6, -30, 1, 0, 14.5, 3);
     mesa(-78, -28, -62, -12, 14);
     const lift = L2.lift(-60, -20, 4, 4, 0, 14, { color: 4243711 });
     mesa(-8, -93, 8, -77, 16);
-    for (const [x, z, y] of [[-6, -74.5, 4], [4, -74.5, 8.5], [-3, -74.5, 12.5]]) W3.addBox(x, y - 0.5, z, 4, 0.5, 5, L2.rock());
+    for (const [x, z, y] of [[-6, -74.5, 4], [4, -74.5, 8.5], [-3, -74.5, 12.5]]) W4.addBox(x, y - 0.5, z, 4, 0.5, 5, L2.rock());
     L2.sign("RELAY LIFT", V3(-57.5, 3, -20), "#40c0ff", 0.8).rotation.y = Math.PI / 2;
     L2.cliff(-100, -110, -88, 110, 20);
     L2.cliff(88, -110, 100, 110, 20);
@@ -50741,7 +51723,7 @@ void main() {
     L2.secret(V3(76, 14, -36), 2.5, () => {
       L2.pickups([["armor", 76, 15, -36], ["ki", 75, 15, -35]]);
     });
-    W3.addBox(-88, 8, 0, 4, 0.5, 8, L2.rock());
+    W4.addBox(-88, 8, 0, 4, 0.5, 8, L2.rock());
     L2.secret(V3(-87, 8.5, 0), 3, () => {
       L2.pickups([["senzu", -87, 9.5, -1], ["ammo", -87, 9.5, 1]]);
     });
@@ -50751,37 +51733,37 @@ void main() {
     return { lift, bunkerDoor };
   }
   function crane(x, z) {
-    const W3 = G.world, m = L2.mat(13672480, { metalness: 0.4, roughness: 0.5 }), H = 18;
-    for (const dx of [-4, 4]) for (const dz of [-3, 3]) W3.addBox(x + dx, 0, z + dz, 1, H, 1, m);
-    W3.addBox(x, H, z, 10, 0.6, 8, m);
-    W3.addBox(x, H, z - 18, 3, 0.5, 28, m);
-    for (const s of [-1, 1]) W3.addBox(x + s * 1.4, H + 0.5, z - 18, 0.15, 1, 28, m, { collide: false });
-    W3.addBox(x, H + 0.6, z + 3, 4, 3, 3, L2.mat(3166320));
+    const W4 = G.world, m = L2.mat(13672480, { metalness: 0.4, roughness: 0.5 }), H = 18;
+    for (const dx of [-4, 4]) for (const dz of [-3, 3]) W4.addBox(x + dx, 0, z + dz, 1, H, 1, m);
+    W4.addBox(x, H, z, 10, 0.6, 8, m);
+    W4.addBox(x, H, z - 18, 3, 0.5, 28, m);
+    for (const s of [-1, 1]) W4.addBox(x + s * 1.4, H + 0.5, z - 18, 0.15, 1, 28, m, { collide: false });
+    W4.addBox(x, H + 0.6, z + 3, 4, 3, 3, L2.mat(3166320));
     const lift = L2.lift(x + 6.6, z, 3, 3, 0, H + 0.6, { color: 4259712 });
-    W3.addBox(x + 6.6, 0, z + 2, 3.4, H, 0.5, m, { collide: false });
+    W4.addBox(x + 6.6, 0, z + 2, 3.4, H, 0.5, m, { collide: false });
     L2.pickups([["ammo", x - 3, H + 1.5, z - 2], ["health", x + 3, H + 1.5, z - 2], ["weapon", x, H + 1.5, z - 3, "smg"]]);
     return lift;
   }
   function layoutM8() {
-    const W3 = G.world, wood = L2.mat(6965802, { roughness: 1 });
-    W3.addBox(0, -0.4, -40.5, 220, 0.6, 1, L2.mat(9079432), { collide: false });
+    const W4 = G.world, wood = L2.mat(6965802, { roughness: 1 });
+    W4.addBox(0, -0.4, -40.5, 220, 0.6, 1, L2.mat(9079432), { collide: false });
     const safe = [];
     for (const x of [-50, 0, 50]) {
-      W3.addBox(x, 0, -66, 8, 0.4, 52, wood, { tile: 3 });
+      W4.addBox(x, 0, -66, 8, 0.4, 52, wood, { tile: 3 });
       safe.push([x - 4.2, -92.2, x + 4.2, -39]);
-      for (let z = -45; z > -92; z -= 8) for (const s of [-1, 1]) W3.addBox(x + s * 3.6, -2, z, 0.5, 3, 0.5, wood, { collide: false });
+      for (let z = -45; z > -92; z -= 8) for (const s of [-1, 1]) W4.addBox(x + s * 3.6, -2, z, 0.5, 3, 0.5, wood, { collide: false });
     }
     L2.water(-40, safe);
-    W3.addBox(57, 0, -80, 4, 1.2, 10, L2.mat(15263976));
-    W3.addBox(57, 1.2, -78, 3, 2, 4, L2.mat(3166320));
+    W4.addBox(57, 0, -80, 4, 1.2, 10, L2.mat(15263976));
+    W4.addBox(57, 1.2, -78, 3, 2, 4, L2.mat(3166320));
     safe.push([54.8, -85, 59.2, -75]);
     L2.secret(V3(57, 3.2, -78), 2, () => {
       L2.pickups([["ki", 57, 4.2, -78], ["armor", 57, 4.2, -77]]);
     });
-    const cm = W3.containerMats;
+    const cm = W4.containerMats;
     const C = (x, z, rot, stack = 1, hp = 0) => {
       const w = rot ? 6 : 2.6, d = rot ? 2.6 : 6;
-      for (let s = 0; s < stack; s++) W3.addBox(x, s * 2.6, z, w, 2.6, d, pick(cm), { tile: 3, hp: hp && s === stack - 1 ? hp : 0, debrisColor: 8930355 });
+      for (let s = 0; s < stack; s++) W4.addBox(x, s * 2.6, z, w, 2.6, d, pick(cm), { tile: 3, hp: hp && s === stack - 1 ? hp : 0, debrisColor: 8930355 });
     };
     const rows = [[-30, 1], [-18, 0], [-6, 1], [6, 0]];
     for (const [z, off] of rows) for (let x = -80 + off * 6; x <= 80; x += 12) {
@@ -50789,17 +51771,17 @@ void main() {
       C(x, z, true, 1 + (x / 12 + z & 1) + (Math.random() < 0.25 ? 1 : 0), Math.random() < 0.2 ? 250 : 0);
     }
     for (const [x, z] of [[-40, -12], [24, -24], [44, 0], [-12, -24]]) C(x, z, false, 2);
-    W3.addBox(-60, 0, 30, 6, 2.6, 0.3, cm[0]);
-    W3.addBox(-60, 0, 32.6, 6, 2.6, 0.3, cm[0]);
-    W3.addBox(-63, 0, 31.3, 0.3, 2.6, 2.9, cm[0]);
-    W3.addBox(-60, 2.6, 31.3, 6.2, 0.3, 2.9, cm[0]);
+    W4.addBox(-60, 0, 30, 6, 2.6, 0.3, cm[0]);
+    W4.addBox(-60, 0, 32.6, 6, 2.6, 0.3, cm[0]);
+    W4.addBox(-63, 0, 31.3, 0.3, 2.6, 2.9, cm[0]);
+    W4.addBox(-60, 2.6, 31.3, 6.2, 0.3, 2.9, cm[0]);
     L2.breakWall(-57, 0, 31.3, 0.4, 2.6, 2.5);
     L2.secret(V3(-60, 0, 31.3), 1.6, () => {
       L2.pickups([["armor", -61, 1, 31.3], ["senzu", -59, 1, 31.3]]);
     });
     const lifts = [crane(-28, -36), crane(28, -36)];
     L2.room(0, 70, 30, 14, 7, [{ side: "n", at: 0, w: 8, h: 5 }, { side: "s", at: -8, w: 3.4 }], { color: 8028296, lightI: 7 });
-    W3.addBox(0, 7.6, 70, 6, 0.4, 4, L2.mat(5592405), { collide: false });
+    W4.addBox(0, 7.6, 70, 6, 0.4, 4, L2.mat(5592405), { collide: false });
     L2.secret(V3(10, 7.6, 70), 3, () => {
       L2.pickups([["bigArmor", 10, 8.6, 70], ["cells", 12, 8.6, 71], ["luckybag", 11, 8.6, 69]]);
     });
@@ -50807,7 +51789,7 @@ void main() {
       const pad = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(6, 32), L2.mat(4475472));
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(x, 0.05, z);
-      W3.root.add(pad);
+      W4.root.add(pad);
     }
     L2.room(-25, 94, 30, 24, 8, [{ side: "e", at: -6, w: 4 }], { color: 9080968, lightI: 6, flicker: true });
     const cw = L2.mat(9080968), steel = L2.metal([120, 125, 130]);
@@ -50816,56 +51798,56 @@ void main() {
     L2.box(-28.3, 86, -27.7, 90, 4.6, cw, { y: 3.4 });
     const pumpDoor = L2.door(-28, 88, 4, 3.4, "z", { key: "yellow" });
     for (const z of [88, 95]) {
-      W3.addBox(-18, 0, z, 14, 1, 1.6, steel, { tile: 3 });
+      W4.addBox(-18, 0, z, 14, 1, 1.6, steel, { tile: 3 });
       const belt = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(14, 1.3), L2.mat(2236962, { plain: true }));
       belt.rotation.x = -Math.PI / 2;
       belt.position.set(-18, 1.02, z);
-      W3.root.add(belt);
+      W4.root.add(belt);
     }
-    for (const x of [-24, -18, -12]) W3.addBox(x, 0, 84, 3, 2.4, 2.4, L2.mat(3828346, { plain: true, transparent: true, opacity: 0.75 }));
-    W3.addBox(-19.3, 4, 103.3, 16.6, 0.3, 4.4, steel);
+    for (const x of [-24, -18, -12]) W4.addBox(x, 0, 84, 3, 2.4, 2.4, L2.mat(3828346, { plain: true, transparent: true, opacity: 0.75 }));
+    W4.addBox(-19.3, 4, 103.3, 16.6, 0.3, 4.4, steel);
     L2.stairs(-12.4, 95.6, 0, 1, 4, 2.2);
-    W3.addBox(-19.3, 4.3, 101.1, 16.6, 1, 0.1, steel, { collide: false });
-    W3.addBox(-25.5, 4.3, 104.5, 2.4, 1, 1.2, L2.mat(5915696));
+    W4.addBox(-19.3, 4.3, 101.1, 16.6, 1, 0.1, steel, { collide: false });
+    W4.addBox(-25.5, 4.3, 104.5, 2.4, 1, 1.2, L2.mat(5915696));
     L2.sign("FOREMAN", V3(-25.5, 6.6, 105.6), "#ffe0a0", 0.6).rotation.y = Math.PI;
     for (const z of [86, 92, 100]) {
-      const pm = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(1.4, 1.4, 3.4, 12), L2.metal([90, 110, 90]));
-      pm.position.set(-35, 1.7, z);
-      pm.castShadow = true;
-      W3.root.add(pm);
-      W3.addCollider(-36.4, 0, z - 1.4, -33.6, 3.4, z + 1.4);
+      const pm2 = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(1.4, 1.4, 3.4, 12), L2.metal([90, 110, 90]));
+      pm2.position.set(-35, 1.7, z);
+      pm2.castShadow = true;
+      W4.root.add(pm2);
+      W4.addCollider(-36.4, 0, z - 1.4, -33.6, 3.4, z + 1.4);
     }
-    W3.addBox(-30, 0, 96, 1, 1.4, 1.4, L2.metal([200, 170, 40]));
+    W4.addBox(-30, 0, 96, 1, 1.4, 1.4, L2.metal([200, 170, 40]));
     L2.sign("GINGER BAY CANNERY", V3(-9.6, 5.5, 94), "#ffd070", 1).rotation.y = Math.PI / 2;
     L2.pickups([["ammo", -20, 1, 91.5], ["health", -16, 1, 91.5], ["armor", -22, 4.6, 104]]);
-    dressHarbor(W3);
+    dressHarbor(W4);
     return { lifts, pumpDoor };
   }
-  function dressHarbor(W3) {
-    const flat2 = (geo, mat2, x, y, z, rz = 0) => {
+  function dressHarbor(W4) {
+    const flat3 = (geo, mat2, x, y, z, rz = 0) => {
       const m = new three_module_exports.Mesh(geo, mat2);
       m.rotation.set(-Math.PI / 2, 0, rz);
       m.position.set(x, y, z);
       m.receiveShadow = true;
-      W3.root.add(m);
+      W4.root.add(m);
       return m;
     };
     const ct = pxConcrete("#8a8880").clone();
     ct.wrapS = ct.wrapT = three_module_exports.RepeatWrapping;
     ct.repeat.set(36, 22);
     ct.needsUpdate = true;
-    flat2(new three_module_exports.PlaneGeometry(216, 146), new three_module_exports.MeshStandardMaterial({ map: ct, roughness: 0.95 }), 0, 0.012, 33);
+    flat3(new three_module_exports.PlaneGeometry(216, 146), new three_module_exports.MeshStandardMaterial({ map: ct, roughness: 0.95 }), 0, 0.012, 33);
     const paint = (c) => new three_module_exports.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const yel = paint(14727216), wht = paint(14211280), red = paint(12595240);
-    for (const x of [-9, 9]) flat2(new three_module_exports.PlaneGeometry(0.3, 46), yel, x, 0.03, 32);
-    for (let z = 12; z < 56; z += 4) flat2(new three_module_exports.PlaneGeometry(0.25, 2), wht, 0, 0.03, z);
-    flat2(new three_module_exports.PlaneGeometry(216, 0.4), yel, 0, 0.03, -38.6);
+    for (const x of [-9, 9]) flat3(new three_module_exports.PlaneGeometry(0.3, 46), yel, x, 0.03, 32);
+    for (let z = 12; z < 56; z += 4) flat3(new three_module_exports.PlaneGeometry(0.25, 2), wht, 0, 0.03, z);
+    flat3(new three_module_exports.PlaneGeometry(216, 0.4), yel, 0, 0.03, -38.6);
     for (const [x, z] of [[-30, 20], [30, 20], [0, 40]]) {
-      flat2(new three_module_exports.RingGeometry(6.2, 6.8, 40), yel, x, 0.06, z);
-      for (let a = 0; a < 16; a++) flat2(new three_module_exports.PlaneGeometry(0.35, 1.4), red, x + Math.cos(a * 0.39) * 7.6, 0.03, z + Math.sin(a * 0.39) * 7.6, a * 0.39 + 0.6);
-      flat2(new three_module_exports.PlaneGeometry(0.6, 4), wht, x - 1.2, 0.07, z);
-      flat2(new three_module_exports.PlaneGeometry(0.6, 4), wht, x + 1.2, 0.07, z);
-      flat2(new three_module_exports.PlaneGeometry(2.4, 0.6), wht, x, 0.07, z);
+      flat3(new three_module_exports.RingGeometry(6.2, 6.8, 40), yel, x, 0.06, z);
+      for (let a = 0; a < 16; a++) flat3(new three_module_exports.PlaneGeometry(0.35, 1.4), red, x + Math.cos(a * 0.39) * 7.6, 0.03, z + Math.sin(a * 0.39) * 7.6, a * 0.39 + 0.6);
+      flat3(new three_module_exports.PlaneGeometry(0.6, 4), wht, x - 1.2, 0.07, z);
+      flat3(new three_module_exports.PlaneGeometry(0.6, 4), wht, x + 1.2, 0.07, z);
+      flat3(new three_module_exports.PlaneGeometry(2.4, 0.6), wht, x, 0.07, z);
     }
     roadDebris(-100, -36, 100, 54, 60);
     const iron = new three_module_exports.MeshStandardMaterial({ color: 2763310, roughness: 0.6, metalness: 0.6 });
@@ -50873,15 +51855,15 @@ void main() {
       if ([-50, 0, 50].some((px2) => Math.abs(px2 - x) < 5)) continue;
       const b = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.22, 0.28, 0.7, 8), iron);
       b.position.set(x, 0.35, -39.6);
-      W3.root.add(b);
+      W4.root.add(b);
       const cap = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.34, 0.3, 0.12, 8), iron);
       cap.position.set(x, 0.74, -39.6);
-      W3.root.add(cap);
+      W4.root.add(cap);
     }
     for (const z of [-37.2, -34.6]) {
       const r = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(216, 0.08, 0.18), iron);
       r.position.set(0, 0.04, z);
-      W3.root.add(r);
+      W4.root.add(r);
     }
     for (const [x, z, r] of [[-20, 46, 0.2], [-24, 36, -0.1], [-46, 44, 0.4], [20, 48, -0.3], [44, 40, 0.1], [48, 50, -0.4], [-50, 10, 0.3], [52, 12, -0.2]]) tent(x, z, r);
     const cloth = [9056304, 3170442, 8026688, 5913194, 10123856].map((c) => new three_module_exports.MeshStandardMaterial({ color: c, roughness: 1 }));
@@ -50891,9 +51873,9 @@ void main() {
         const m = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(s * 1.4, s, s), pick(cloth));
         m.position.set(x + rand(-1, 1), s / 2 + (k > 3 ? 0.5 : 0), z + rand(-1, 1));
         m.rotation.y = rand(0, 3);
-        W3.root.add(m);
+        W4.root.add(m);
       }
-      W3.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
+      W4.addCollider(x - 1.2, 0, z - 1.2, x + 1.2, 1, z + 1.2);
     }
     jersey(-10, 28, 0, 5);
     jersey(10, 28, 0, 5);
@@ -51379,15 +52361,15 @@ void main() {
           });
           const valves = [V3(-30, 0, 27.5), V3(30, 0, 27.5), V3(0, 0, 47.5)];
           for (const v of valves) {
-            const W3 = G.world;
-            W3.addBox(v.x, 0, v.z + 0.8, 1.2, 1.3, 0.8, L2.metal([200, 170, 40]));
+            const W4 = G.world;
+            W4.addBox(v.x, 0, v.z + 0.8, 1.2, 1.3, 0.8, L2.metal([200, 170, 40]));
             const pipe = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(0.16, 0.16, 6, 8), L2.metal([200, 170, 40]));
             pipe.rotation.z = Math.PI / 2;
             pipe.position.set(v.x - 3, 0.2, v.z + 0.8);
-            W3.root.add(pipe);
+            W4.root.add(pipe);
             const wheel = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(0.35, 0.06, 6, 14), new three_module_exports.MeshStandardMaterial({ color: 12591136 }));
             wheel.position.set(v.x, 1.5, v.z + 0.8);
-            W3.root.add(wheel);
+            W4.root.add(wheel);
           }
           c.radio("scientist", "Wait. Fuel pressure is zero. The pumps feeding the pads are in the old cannery, out the back of the warehouse. Someone shut them down.");
           c.radio("quarro", "Red Ribbon Security, on their way out. Kenji, get them running.");
@@ -51553,7 +52535,7 @@ void main() {
     return new three_module_exports.ShaderMaterial({ uniforms: { uTime: { value: 0 } }, vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`, fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; void main(){ float f=abs(dot(vN,vV)); vec3 c=mix(vec3(1.0,0.35,0.05), vec3(1.0,0.95,0.7), pow(f,2.0)); c*=1.5+0.3*sin(uTime*8.0); gl_FragColor=vec4(c,1.0);} `, blending: three_module_exports.AdditiveBlending, transparent: true, depthWrite: false });
   }
   function layoutM9() {
-    const W3 = G.world, H = 5, m = L3.metal([150, 145, 135]), red = L3.mat(10493976);
+    const W4 = G.world, H = 5, m = L3.metal([150, 145, 135]), red = L3.mat(10493976);
     L3.room(0, 30, 120, 100, H, [{ side: "n", at: 0, w: 6, h: 4.6 }, { side: "s", at: 0, w: 4, h: 3.4 }], { wallMat: m, dark: true, roofMat: L3.metal([60, 58, 60]) });
     L3.room(0, -39, 60, 38, 12, [{ side: "s", at: 0, w: 6, h: 4.6 }], { wallMat: m, light: 16748672, lightI: 12 });
     wallX(64, -10, 10, [[-2, 2]], H, m);
@@ -51578,7 +52560,7 @@ void main() {
     wallZ(40, 23, 44, [[29, 31, 1.3]], H, m);
     wallX(44, 40, 58, [], H, m);
     wallZ(58, 23, 44, [], H, m);
-    for (let i = 0; i < 5; i++) W3.addBox(18 + i * 4.5, 0, 33, 2, 0.9, 3.6, L3.mat(5267520));
+    for (let i = 0; i < 5; i++) W4.addBox(18 + i * 4.5, 0, 33, 2, 0.9, 3.6, L3.mat(5267520));
     wallX(4, 3, 22, [], H, m);
     wallZ(22, -20, 4, [], H, m);
     wallX(4, -22, -3, [], H, m);
@@ -51590,10 +52572,10 @@ void main() {
     L3.breakWall(-20, 0, -16, 3.6, 3, 0.6);
     L3.box(-21.8, -16.3, -18.2, -15.7, 2, m, { y: 3 });
     const labDoor = L3.door(0, -20, 6, 4.6, "x", { key: "red", locked: true });
-    W3.addBox(-22, 0, 52, 5, 1, 2, L3.mat(7360576));
-    W3.addBox(0, 0, 72, 8, 1.1, 2, L3.mat(7360576));
-    for (const [x, z] of [[-40, 40], [30, 20], [0, 10], [0, 30], [-50, 28], [52, 34]]) W3.addBox(x, 0, z, 1.4, 1.4, 1.4, L3.mat(9072704), { hp: 30 });
-    for (const [x, z] of [[-15, -40], [15, -40], [-15, -30], [15, -30], [0, -50]]) W3.addBox(x, 0, z, 3, 3.5, 3, L3.metal([120, 60, 60]));
+    W4.addBox(-22, 0, 52, 5, 1, 2, L3.mat(7360576));
+    W4.addBox(0, 0, 72, 8, 1.1, 2, L3.mat(7360576));
+    for (const [x, z] of [[-40, 40], [30, 20], [0, 10], [0, 30], [-50, 28], [52, 34]]) W4.addBox(x, 0, z, 1.4, 1.4, 1.4, L3.mat(9072704), { hp: 30 });
+    for (const [x, z] of [[-15, -40], [15, -40], [-15, -30], [15, -30], [0, -50]]) W4.addBox(x, 0, z, 3, 3.5, 3, L3.metal([120, 60, 60]));
     for (const [x, z] of [[0, 72], [0, 50], [0, 25], [0, 0], [-25, 40], [-45, 40], [25, 20], [-22, 52], [-51, 28], [27, 30], [49, 33], [12, -8], [-12, -8]]) light(x, 4.3, z, 13162751, 5, 14);
     const alarm = L3.alarm([V3(0, 4.6, 40), V3(-30, 4.6, 40), V3(30, 4.6, 20), V3(0, 4.6, 0), V3(0, 4.6, 70)]);
     L3.secret(V3(-8, 0, 53), 3, () => {
@@ -51602,7 +52584,7 @@ void main() {
     L3.secret(V3(-20, 0, -18), 1.6, () => {
       L3.pickups([["senzu", -21, 1, -18.5]]);
     });
-    W3.addBox(24, 8, -54, 8, 0.4, 3, L3.metal([100, 100, 110]));
+    W4.addBox(24, 8, -54, 8, 0.4, 3, L3.metal([100, 100, 110]));
     L3.secret(V3(24, 8.4, -54), 2.4, () => {
       L3.pickups([["bigArmor", 23, 9.4, -54], ["cells", 25, 9.4, -54]]);
     });
@@ -51613,45 +52595,77 @@ void main() {
     for (const [x, z, r] of [[96, -96, 3], [86, -100, 2.4], [102, -86, 2]]) {
       const b = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(r, 0), L3.rock());
       b.position.set(x, r * 0.5, z);
-      W3.root.add(b);
-      W3.addCollider(x - r * 0.7, 0, z - r * 0.7, x + r * 0.7, r * 1.2, z + r * 0.7);
+      W4.root.add(b);
+      W4.addCollider(x - r * 0.7, 0, z - r * 0.7, x + r * 0.7, r * 1.2, z + r * 0.7);
     }
-    W3.addBox(84, 0, -44, 4, 8, 4, L3.metal([110, 110, 100]));
-    W3.addBox(84, 8, -44, 6, 0.4, 6, red);
+    W4.addBox(84, 0, -44, 4, 8, 4, L3.metal([110, 110, 100]));
+    W4.addBox(84, 8, -44, 6, 0.4, 6, red);
     L3.stairs(84, -35.2, 0, -1, 8, 2.4);
-    for (const [dx, dz] of [[-2.8, -2.8], [2.8, -2.8], [-2.8, 2.8], [2.8, 2.8]]) W3.addBox(84 + dx, 8.4, -44 + dz, 0.2, 1.1, 0.2, m, { collide: false });
+    for (const [dx, dz] of [[-2.8, -2.8], [2.8, -2.8], [-2.8, 2.8], [2.8, 2.8]]) W4.addBox(84 + dx, 8.4, -44 + dz, 0.2, 1.1, 0.2, m, { collide: false });
     const spot = new three_module_exports.SpotLight(16774352, 40, 70, 0.22, 0.4, 1);
     spot.position.set(84, 10, -44);
-    W3.root.add(spot);
-    W3.root.add(spot.target);
+    W4.root.add(spot);
+    W4.root.add(spot.target);
     const cone = new three_module_exports.Mesh(new three_module_exports.ConeGeometry(9, 40, 20, 1, true), new three_module_exports.MeshBasicMaterial({ color: 16774352, transparent: true, opacity: 0.07, depthWrite: false, side: three_module_exports.DoubleSide }));
     cone.geometry.translate(0, -20, 0);
     cone.position.copy(spot.position);
-    W3.root.add(cone);
+    W4.root.add(cone);
     const fenceM = new three_module_exports.MeshStandardMaterial({ color: 10132112, metalness: 0.6, roughness: 0.5, transparent: true, opacity: 0.55, side: three_module_exports.DoubleSide });
     const fence = (x0, x1, z) => {
       L3.box(x0, z - 0.1, x1, z + 0.1, 3.4, fenceM, { tile: 1 });
-      for (let x = x0; x <= x1; x += 4) W3.addBox(x, 0, z, 0.15, 3.6, 0.15, m, { collide: false });
+      for (let x = x0; x <= x1; x += 4) W4.addBox(x, 0, z, 0.15, 3.6, 0.15, m, { collide: false });
     };
     fence(60.3, 92, -10);
     fence(96, 110, -10);
     const cut = L3.gate(94, -10, 4.2, "x", 3.4, "sandbag");
-    W3.addBox(94, 0, -10, 4, 3.4, 0.12, fenceM, { collide: false });
+    W4.addBox(94, 0, -10, 4, 3.4, 0.12, fenceM, { collide: false });
     for (const [x, z] of [[70, 4], [82, 10], [72, 20]]) {
       const t = buildTank(false);
       t.position.set(x, 0, z);
       t.rotation.y = Math.PI / 2;
-      W3.root.add(t);
-      W3.addCollider(x - 3, 0, z - 1.8, x + 3, 2.4, z + 1.8);
+      W4.root.add(t);
+      W4.addCollider(x - 3, 0, z - 1.8, x + 3, 2.4, z + 1.8);
     }
     L3.room(98, 18, 10, 8, 3.4, [{ side: "w", at: 0, w: 2.4 }], { color: 9076848, light: 16769184, lightI: 5 });
-    W3.addBox(101, 0, 18, 1.4, 1, 3, L3.mat(5915696));
-    for (const [x, z] of [[50, 92], [36, 98], [20, 90], [-14, 96], [-30, 90], [8, 102]]) W3.addBox(x, 0, z, 2.6, 2.4, 2.6, L3.mat(6969914));
+    W4.addBox(101, 0, 18, 1.4, 1, 3, L3.mat(5915696));
+    for (const [x, z] of [[50, 92], [36, 98], [20, 90], [-14, 96], [-30, 90], [8, 102]]) W4.addBox(x, 0, z, 2.6, 2.4, 2.6, L3.mat(6969914));
     for (const [x, z] of [[40, 86], [0, 96], [70, 60]]) light(x, 4, z, 16767136, 4, 16);
+    {
+      const D2 = L3.dress;
+      const cont = (x, z, alongZ, tint, two) => {
+        const w = alongZ ? 2.6 : 6.2, d = alongZ ? 6.2 : 2.6;
+        W4.addBox(x, 0, z, w, 2.6, d, L3.metal(tint));
+        if (two) W4.addBox(x, 2.6, z, w, 2.6, d, L3.metal(two));
+      };
+      cont(70, -82, 1, [150, 60, 40], [60, 90, 130]);
+      cont(102, -66, 0, [60, 90, 130]);
+      cont(68, -52, 1, [90, 110, 60], [150, 120, 40]);
+      cont(100, -28, 0, [150, 120, 40], [150, 60, 40]);
+      cont(74, -22, 0, [70, 70, 80]);
+      D2.crates(90, -72, 3);
+      D2.crates(78, -62, 2);
+      D2.barrels(105, -46, 3, 0, false);
+      D2.barrels(65, -34, 2, 0, null);
+      D2.crates(106, -88, 3);
+      D2.area(61, -108, 108, -12, { dirt: 10, oil: 4, crack: 6, debris: 4 });
+      D2.lamp(60.9, 5, -70, 16767136, 5, 14);
+      D2.lamp(60.9, 5, -36, 16767136, 5, 14);
+      for (let z = -2; z <= 26; z += 7) D2.line(62, z, 90, z, 0.16);
+      D2.area(61, -8, 108, 30, { oil: 12, crack: 6, debris: 4, grate: 3 });
+      D2.barrels(90, 27, 3, 0, false);
+      D2.crates(64, 28.5, 3);
+      D2.crates(106, 4, 2);
+      D2.stripes(-4, 81.2, 4, 81.2, 0.5);
+      D2.line(-2, 82, -2, 92, 0.16);
+      D2.line(2, 82, 2, 92, 0.16);
+      D2.area(-58, 82, 58, 108, { dirt: 6, oil: 5, crack: 6, debris: 5 });
+      D2.barrels(-44, 104, 3, 0, false);
+      D2.crates(28, 106, 2);
+    }
     return { labDoor, alarm, dockDoor, spot, cone, cut };
   }
   function layoutM10() {
-    const W3 = G.world;
+    const W4 = G.world;
     const mats2 = [15261904, 14214382, 15653584, 14739672].map((c) => L3.mat(c, { roughness: 0.7 }));
     const T = [
       [20, -20, V3(0, 0, 1)],
@@ -51669,18 +52683,18 @@ void main() {
     return { towers: T };
   }
   function layoutM11() {
-    const W3 = G.world, m = W3.shipWall || L3.metal([90, 80, 120]), glow = W3.glowStrip || new three_module_exports.MeshBasicMaterial({ color: 11559167 });
+    const W4 = G.world, m = W4.shipWall || L3.metal([90, 80, 120]), glow = W4.glowStrip || new three_module_exports.MeshBasicMaterial({ color: 11559167 });
     const strip = (x0, z0, x1, z1, y) => {
       const s = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(Math.max(0.2, Math.abs(x1 - x0)), 0.25, Math.max(0.2, Math.abs(z1 - z0))), glow);
       s.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-      W3.root.add(s);
+      W4.root.add(s);
     };
     wallX(62, -40, 40, [[-4, 4]], 14, m);
     wallZ(-40, 62, 108, [], 14, m);
     wallZ(40, 62, 108, [], 14, m);
     for (const [x, z] of [[-24, 80], [24, 80], [-24, 96], [24, 96]]) {
-      W3.addBox(x, 0, z, 8, 2.4, 10, L3.metal([70, 60, 90]));
-      W3.addBox(x, 2.4, z + 2, 14, 0.4, 4, L3.metal([70, 60, 90]));
+      W4.addBox(x, 0, z, 8, 2.4, 10, L3.metal([70, 60, 90]));
+      W4.addBox(x, 2.4, z + 2, 14, 0.4, 4, L3.metal([70, 60, 90]));
     }
     L3.box(-40, 62, -6, 108, 0.8, m, { y: 14 });
     L3.box(6, 62, 40, 108, 0.8, m, { y: 14 });
@@ -51705,11 +52719,11 @@ void main() {
     L3.box(-4, -18.3, 4, -17.7, 6, m, { y: 14 });
     L3.lowGrav(-35, -18, 35, 22, 0.32);
     const plat = L3.metal([110, 100, 140]);
-    for (const [x, z, y, w, d] of [[-18, 12, 3, 6, 4], [-8, 4, 5.5, 5, 4], [10, 8, 4, 6, 4], [20, -2, 7, 5, 5], [6, -8, 8.5, 6, 4], [0, -14.5, 9.6, 8, 6]]) W3.addBox(x, y - 0.4, z, w, 0.4, d, plat);
+    for (const [x, z, y, w, d] of [[-18, 12, 3, 6, 4], [-8, 4, 5.5, 5, 4], [10, 8, 4, 6, 4], [20, -2, 7, 5, 5], [6, -8, 8.5, 6, 4], [0, -14.5, 9.6, 8, 6]]) W4.addBox(x, y - 0.4, z, w, 0.4, d, plat);
     for (let i = 0; i < 18; i++) {
       const deb = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(rand(0.4, 1.4), rand(0.2, 0.8), rand(0.4, 1.4)), L3.metal([80, 70, 100]));
       deb.position.set(rand(-30, 30), rand(2, 16), rand(-14, 18));
-      W3.root.add(deb);
+      W4.root.add(deb);
       const sp = rand(0.2, 0.6), ph = rand(0, 6);
       L3.items.push({ done: false, update() {
         deb.position.y += Math.sin(G.time * sp + ph) * 0.01;
@@ -51720,18 +52734,18 @@ void main() {
     const hole = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(5, 12), new three_module_exports.MeshBasicMaterial({ color: 327696 }));
     hole.position.set(34.6, 9, 4);
     hole.rotation.y = -Math.PI / 2;
-    W3.root.add(hole);
+    W4.root.add(hole);
     light(0, 12, 2, 8425727, 10, 40);
     light(30, 9, 4, 6308095, 8, 20);
     L3.box(-4, -26, 4, -18, 10, m);
     L3.box(-4.3, -26, 4.3, -18, 0.4, m, { y: 14 });
-    for (const s of [-1, 1]) W3.addBox(s * 4.3, 10, -22, 0.2, 4, 8, m);
+    for (const s of [-1, 1]) W4.addBox(s * 4.3, 10, -22, 0.2, 4, 8, m);
     const lift = L3.lift(0, -28.4, 4, 4, 10, 0, { color: 11559167 });
     L3.box(-50, -26.3, -4, -25.7, 24, m);
     L3.box(4, -26.3, 50, -25.7, 24, m);
     L3.box(-4, -26.3, 4, -25.7, 10, m, { y: 14 });
     for (const [x, z] of [[-22, -66], [22, -66], [0, -44], [0, -88]]) {
-      W3.addBox(x, 0, z, 6, 4, 6, plat);
+      W4.addBox(x, 0, z, 6, 4, 6, plat);
       light(x, 7, z, 10510591, 6, 16);
     }
     L3.stairs(-22, -56.6, 0, -1, 4, 2.4);
@@ -51744,7 +52758,7 @@ void main() {
     L3.secret(V3(24, 2.8, 98), 2.5, () => {
       L3.pickups([["armor", 24, 3.8, 98]]);
     });
-    W3.addBox(-30, 13.6, 14, 6, 0.4, 6, plat);
+    W4.addBox(-30, 13.6, 14, 6, 0.4, 6, plat);
     L3.secret(V3(-30, 14, 14), 3, () => {
       L3.pickups([["senzu", -30, 15, 14], ["ki", -29, 15, 15]]);
     });
@@ -51754,8 +52768,8 @@ void main() {
     L3.secret(V3(46, 0, -34), 1.8, () => {
       L3.pickups([["armor", 46, 1, -33.6], ["ammo", 45, 1, -33.6]]);
     });
-    shipDressing.call(W3, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72);
-    shipDressing.call(W3, m, [-46, -104, 46, -30], 34, (x, z) => Math.abs(x) < 8 && z > -40 || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || Math.abs(x) < 3 && Math.abs(z + 32) < 3 || Math.abs(x) < 3 && z < -96);
+    shipDressing.call(W4, m, [-36, 66, 36, 105], 30, (x, z) => Math.abs(x) < 7 || Math.abs(x) > 17 && Math.abs(x) < 31 && z > 72);
+    shipDressing.call(W4, m, [-46, -104, 46, -30], 34, (x, z) => Math.abs(x) < 8 && z > -40 || Math.abs(Math.abs(x) - 22) < 6 || Math.abs(x) < 13 && (Math.abs(z + 44) < 5 || Math.abs(z + 88) < 5) || Math.abs(Math.abs(x) - 30) < 7 && (Math.abs(z + 86) < 7 || Math.abs(z + 46) < 7) || Math.abs(x) < 3 && Math.abs(z + 32) < 3 || Math.abs(x) < 3 && z < -96);
     wallZ(-50, -104, -26, [], 24, m);
     wallZ(50, -104, -26, [[-70, -62, 7]], 24, m);
     const engDoor = L3.door(50, -66, 8, 7, "z", { scripted: true });
@@ -51763,12 +52777,12 @@ void main() {
     L3.box(50, -30.3, 104, -29.7, 14, m);
     L3.box(103.7, -104, 104.3, -30, 14, m);
     L3.box(-50, -104.3, 50, -103.7, 24, m);
-    W3.addBox(77, 14, -67, 54, 0.4, 74, m, { collide: false });
+    W4.addBox(77, 14, -67, 54, 0.4, 74, m, { collide: false });
     for (const x of [56, 66, 76, 86, 96]) {
-      W3.addBox(x, 13.4, -67, 0.8, 0.6, 72, m, { collide: false });
+      W4.addBox(x, 13.4, -67, 0.8, 0.6, 72, m, { collide: false });
       const strip2 = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(0.3, 0.1, 70), new three_module_exports.MeshBasicMaterial({ color: 14207231 }));
       strip2.position.set(x, 13.05, -67);
-      W3.root.add(strip2);
+      W4.root.add(strip2);
     }
     for (const [x, z] of [[56, -100], [56, -78], [56, -54], [56, -34], [100, -78], [100, -54], [76, -33], [76, -100]]) light(x, 9, z, 13682943, 7, 22);
     const engM = L3.metal([170, 165, 190], { metalness: 0.45, roughness: 0.5, emissive: 2892872 }), glowE = new three_module_exports.MeshBasicMaterial({ color: 10117375 });
@@ -51777,27 +52791,27 @@ void main() {
       cyl.rotation.z = Math.PI / 2;
       cyl.position.set(78, 6, z);
       cyl.castShadow = true;
-      W3.root.add(cyl);
-      W3.addCollider(58, 0, z - 6, 98, 12, z + 6);
+      W4.root.add(cyl);
+      W4.addCollider(58, 0, z - 6, 98, 12, z + 6);
       for (let k = 0; k < 4; k++) {
         const ring = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(6.1, 0.25, 6, 24), glowE);
         ring.rotation.y = Math.PI / 2;
         ring.position.set(62 + k * 10.5, 6, z);
-        W3.root.add(ring);
+        W4.root.add(ring);
       }
       light(78, 13, z, 10117375, 6, 26);
     }
     L3.hazard(78, -54, 36, 11, 30, { type: "electric", pulse: 2.2 });
-    W3.addBox(78, 3.7, -54, 40, 0.3, 3, plat);
+    W4.addBox(78, 3.7, -54, 40, 0.3, 3, plat);
     L3.stairs(52, -54, 1, 0, 4, 2.4);
-    for (const x of [62, 72, 82, 92]) W3.addBox(x, 0, -55.6, 0.3, 3.7, 0.3, m, { collide: false });
+    for (const x of [62, 72, 82, 92]) W4.addBox(x, 0, -55.6, 0.3, 3.7, 0.3, m, { collide: false });
     L3.box(91.7, -104, 92.3, -72, 14, m);
     const barM = new three_module_exports.MeshBasicMaterial({ color: 12607743, transparent: true, opacity: 0.45, side: three_module_exports.DoubleSide, depthWrite: false });
     const barrier = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(5.6, 7), barM);
     barrier.position.set(101, 3.5, -66);
-    W3.root.add(barrier);
-    const barCol = W3.addCollider(98, 0, -66.3, 103.7, 7, -65.7);
-    for (const [x, y, z] of [[97, 4, -52.2], [100, 0, -33]]) W3.addBox(x, y, z, 1.2, 1.4, 1.2, L3.metal([60, 160, 200]));
+    W4.root.add(barrier);
+    const barCol = W4.addCollider(98, 0, -66.3, 103.7, 7, -65.7);
+    for (const [x, y, z] of [[97, 4, -52.2], [100, 0, -33]]) W4.addBox(x, y, z, 1.2, 1.4, 1.2, L3.metal([60, 160, 200]));
     const boat = new three_module_exports.Group();
     const bm = L3.metal([200, 200, 210]);
     const hullB = new three_module_exports.Mesh(new three_module_exports.CapsuleGeometry(2.2, 6, 6, 14), bm);
@@ -51808,46 +52822,73 @@ void main() {
     win.position.set(0, 4, -2);
     boat.add(win);
     boat.position.set(98, 0, -92);
-    W3.root.add(boat);
-    W3.addCollider(95.6, 0, -97, 100.4, 4.6, -87);
-    W3.addBox(96, 0, -80, 1.2, 1.4, 1.2, L3.metal([200, 60, 40]));
+    W4.root.add(boat);
+    W4.addCollider(95.6, 0, -97, 100.4, 4.6, -87);
+    W4.addBox(96, 0, -80, 1.2, 1.4, 1.2, L3.metal([200, 60, 40]));
     light(98, 10, -88, 16777215, 8, 24);
     L3.sign("LIFEBOAT 7", V3(92.4, 6, -88), "#ffffff", 0.8).rotation.y = Math.PI / 2;
+    {
+      const D2 = L3.dress;
+      D2.pipes(52, -103.4, 102, -103.4, 4.5, 3);
+      D2.pipes(52, -30.6, 102, -30.6, 4.5, 3);
+      D2.pipes(103.4, -102, 103.4, -32, 8.5, 2);
+      D2.pipes(50.6, -102, 50.6, -72, 9, 2);
+      D2.stripes(60, -59.5, 96, -59.5, 0.6);
+      D2.stripes(60, -48.5, 96, -48.5, 0.6);
+      for (const z of [-84.2, -71.8, -59.8, -35.8]) D2.stripes(58, z, 98, z, 0.3);
+      D2.console(52.2, -86, Math.PI / 2, 12615935);
+      D2.console(52.2, -46, Math.PI / 2, 16728160);
+      D2.console(52.2, -38, Math.PI / 2, 4259728);
+      D2.crates(101.5, -77, 3);
+      D2.crates(94.5, -101.5, 2);
+      D2.barrels(102.4, -101.5, 2, 0, false);
+      D2.crates(56, -32.5, 3, 0, 0);
+      D2.fire(56, 0, -97, 1.2);
+      D2.fire(90, 0, -33.5, 1);
+      D2.fire(66, 0, -78, 0.7);
+      D2.sparks(103.4, 6, -50);
+      D2.sparks(80, 12.5, -78);
+      D2.sparks(50.6, 5, -96, 12615935);
+      D2.area(51, -103, 103, -31, { crack: 16, scorch: 8, oil: 6, grate: 12, debris: 8 });
+      for (const [x, z] of [[54, -60], [70, -101], [100, -40]]) D2.rubble(x, z);
+      D2.cable(52.4, -88, 56, -100);
+      D2.cable(52.4, -44, 60, -34);
+    }
     L3.pickups([["ammo", 54, 1, -40], ["health", 54, 1, -92], ["ammo", 80, 1, -78], ["bigArmor", 88, 4.3, -54]]);
     return { d1, d2, lift, engDoor, boat, dropBarrier() {
-      W3.root.remove(barrier);
-      const i = W3.colliders.indexOf(barCol);
-      if (i >= 0) W3.colliders.splice(i, 1);
-      W3.gridDirty = true;
+      W4.root.remove(barrier);
+      const i = W4.colliders.indexOf(barCol);
+      if (i >= 0) W4.colliders.splice(i, 1);
+      W4.gridDirty = true;
     } };
   }
   function layoutM12() {
-    const W3 = G.world, hull = L3.metal([80, 70, 100], { metalness: 0.7 }), burnt = L3.mat(2761776, { flatShading: true });
-    for (const [x, z, w, d, h] of [[-14, 80, 8, 4, 3], [12, 72, 6, 6, 2.5], [-6, 62, 10, 3, 4], [16, 56, 4, 10, 3], [-20, 52, 6, 6, 2]]) W3.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
+    const W4 = G.world, hull = L3.metal([80, 70, 100], { metalness: 0.7 }), burnt = L3.mat(2761776, { flatShading: true });
+    for (const [x, z, w, d, h] of [[-14, 80, 8, 4, 3], [12, 72, 6, 6, 2.5], [-6, 62, 10, 3, 4], [16, 56, 4, 10, 3], [-20, 52, 6, 6, 2]]) W4.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
     L3.cliff(-60, 45, -30, 140, 18);
     L3.cliff(30, 45, 60, 140, 18);
     const furrow = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(14, 90), new three_module_exports.MeshBasicMaterial({ color: 1709074, transparent: true, opacity: 0.55, depthWrite: false }));
     furrow.rotation.x = -Math.PI / 2;
     furrow.position.set(2, 0.04, 92);
-    W3.root.add(furrow);
+    W4.root.add(furrow);
     for (const [x, z, w, d, h, r] of [[-18, 124, 7, 4, 3, 0.3], [20, 118, 5, 8, 4, -0.2], [-22, 104, 6, 6, 2.5, 0], [14, 98, 9, 3, 3, 0.5], [-4, 112, 4, 4, 1.6, 0]]) {
-      const m = W3.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
+      const m = W4.addBox(x, 0, z, w, h, d, Math.random() < 0.5 ? hull : burnt);
       m.rotation.y = r;
-      W3.fires.push({ p: V3(x, h + 0.5, z), s: 1, t: 0, smokeOnly: Math.random() < 0.4 });
+      W4.fires.push({ p: V3(x, h + 0.5, z), s: 1, t: 0, smokeOnly: Math.random() < 0.4 });
     }
     L3.blockade(-16, 86, 18, "x", 2, "sandbag");
     L3.blockade(16, 86, 18, "x", 2, "sandbag");
     for (const x of [-24, 24]) {
-      W3.addBox(x, 0, 84, 4, 6, 4, hull);
-      W3.addBox(x, 6, 84, 5, 0.4, 5, L3.mat(4202592));
+      W4.addBox(x, 0, 84, 4, 6, 4, hull);
+      W4.addBox(x, 6, 84, 5, 0.4, 5, L3.mat(4202592));
     }
-    W3.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25;
-    W3.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
+    W4.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25;
+    W4.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
     const wreck = (x, z, sx, sz) => {
-      W3.addBox(x, 0, z, 12, 8, 12, hull);
-      W3.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt);
+      W4.addBox(x, 0, z, 12, 8, 12, hull);
+      W4.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt);
       L3.stairs(x - sx * 19.6, z + sz * 3, sx, 0, 8.4, 2.4);
-      W3.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 });
+      W4.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 });
     };
     wreck(40, 40, 1, 1);
     wreck(-40, 40, -1, 1);
@@ -51857,14 +52898,14 @@ void main() {
     const pod = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(6, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), hull);
     pod.position.set(0, -1, -8);
     pod.rotation.x = 0.5;
-    W3.root.add(pod);
-    W3.addCollider(-4, 0, -12, 4, 4, -4);
-    W3.fires.push({ p: V3(0, 4, -8), s: 3, t: 0 });
+    W4.root.add(pod);
+    W4.addCollider(-4, 0, -12, 4, 4, -4);
+    W4.fires.push({ p: V3(0, 4, -8), s: 3, t: 0 });
     L3.pickups([["ammo", -4, 1, 48], ["health", 4, 1, 48], ["weapon", 0, 1, 50, "flamer"], ["ammo", -40, 9, 40], ["ammo", 40, 9, -40], ["bigHealth", 0, 1, 44]]);
     L3.secret(V3(-6, 4, 62), 2.5, () => {
       L3.pickups([["armor", -6, 5, 62]]);
     });
-    W3.addBox(30, 10, 70, 4, 0.5, 6, L3.rock());
+    W4.addBox(30, 10, 70, 4, 0.5, 6, L3.rock());
     L3.secret(V3(30, 10.5, 70), 2.5, () => {
       L3.pickups([["senzu", 30, 11.5, 70]]);
     });
@@ -52078,7 +53119,7 @@ void main() {
           c.music("war", 1);
           const T0 = G.time, LIMIT = 180;
           let escaped = false;
-          const clock = Tasks.run((function* () {
+          const clock2 = Tasks.run((function* () {
             while (!escaped) {
               const left = Math.max(0, LIMIT - (G.time - T0));
               UI.objectiveSub(`SELF-DESTRUCT: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}</b>`);
@@ -52115,7 +53156,7 @@ void main() {
           })());
           yield* c.reach(V3(0, 0, 76), 5, "LOADING DOCK");
           escaped = true;
-          clock.kill();
+          clock2.kill();
           UI.objectiveSub("");
           yield* c.cine(function* (c2) {
             yield* c2.cam(V3(6, 3, 70), V3(4, 3, 74), V3(0, 3, 40), V3(0, 6, 20), 3);
@@ -52650,7 +53691,7 @@ void main() {
     }, t * 1e3);
   }
   function layoutM9B() {
-    const W3 = G.world, rock = L4.rock(), road2 = new three_module_exports.MeshStandardMaterial({ color: 3814446, roughness: 1 });
+    const W4 = G.world, rock = L4.rock(), road2 = new three_module_exports.MeshStandardMaterial({ color: 3814446, roughness: 1 });
     const segs = [[200, 160, 50, 44], [160, 120, 44, 52], [120, 80, 54, 40], [80, 40, 46, 48], [40, 0, 40, 56], [0, -40, 50, 42]];
     for (const [z0, z1, h, w] of segs) {
       L4.cliff(-w - 14, z1, -w, z0, h + rand(-4, 6));
@@ -52659,41 +53700,41 @@ void main() {
     for (const [x, z, s, h] of [[20, 140, 8, 22], [-16, 96, 7, 34], [24, 60, 9, 28], [-28, 20, 8, 40], [12, -12, 6, 30]]) L4.cliff(x - s / 2, z - s / 2, x + s / 2, z + s / 2, h, { noBase: true });
     L4.cliff(-24, 116, -18, 122, 30, { noBase: true });
     L4.cliff(18, 116, 24, 122, 30, { noBase: true });
-    W3.addBox(0, 30, 119, 48, 6, 8, rock);
+    W4.addBox(0, 30, 119, 48, 6, 8, rock);
     const r = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(12, 250), road2);
     r.rotation.x = -Math.PI / 2;
     r.position.set(0, 0.03, 80);
-    W3.root.add(r);
+    W4.root.add(r);
     for (const [x, z, a] of [[-6, 170, 0.4], [8, 132, -0.8], [-4, 86, 1.6], [10, 44, 0.2], [-8, 6, -0.4]]) {
-      const m = W3.addBox(x, 0, z, 3, 2.2, 6, L4.metal([90, 40, 34]));
+      const m = W4.addBox(x, 0, z, 3, 2.2, 6, L4.metal([90, 40, 34]));
       m.rotation.y = a;
-      W3.fires.push({ p: V3(x, 2.6, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.4 });
+      W4.fires.push({ p: V3(x, 2.6, z), s: 1.2, t: 0, smokeOnly: Math.random() < 0.4 });
     }
     L4.blockade(-24, 176, 20, "x", 1.8, "sandbag");
     L4.blockade(24, 176, 20, "x", 1.8, "sandbag");
     for (const x of [-14, 14]) {
-      W3.addBox(x, 0, 180, 2, 1.2, 3, L4.metal([70, 80, 60]));
+      W4.addBox(x, 0, 180, 2, 1.2, 3, L4.metal([70, 80, 60]));
     }
     const hang = L4.metal([120, 116, 108]);
     for (const [x, z] of [[-70, -90], [-70, -130], [70, -100], [70, -140]]) {
-      W3.addBox(x, 0, z, 24, 12, 30, hang);
-      W3.addBox(x, 12, z, 26, 1, 32, L4.metal([150, 40, 30]));
+      W4.addBox(x, 0, z, 24, 12, 30, hang);
+      W4.addBox(x, 12, z, 26, 1, 32, L4.metal([150, 40, 30]));
     }
     const rw = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(26, 150), new three_module_exports.MeshStandardMaterial({ color: 2894896, roughness: 0.9 }));
     rw.rotation.x = -Math.PI / 2;
     rw.position.set(0, 0.04, -120);
-    W3.root.add(rw);
+    W4.root.add(rw);
     for (let z = -50; z > -190; z -= 12) {
       const s = new three_module_exports.Mesh(new three_module_exports.PlaneGeometry(1, 6), new three_module_exports.MeshBasicMaterial({ color: 15261888 }));
       s.rotation.x = -Math.PI / 2;
       s.position.set(0, 0.05, z);
-      W3.root.add(s);
+      W4.root.add(s);
     }
     for (const [x, z] of [[-34, -60], [34, -60], [-40, -160], [40, -160]]) L4.blockade(x, z, 14, "x", 2.4, "sandbag");
     L4.sign("SCARLET FIELD \u2014 RED RIBBON ARMY", V3(0, 14, -46), "#ff4030", 2);
   }
   function layoutM10B() {
-    const W3 = G.world, hull = L4.metal([86, 76, 112], { metalness: 0.7 }), dark = L4.metal([46, 40, 62], { metalness: 0.7 }), glow = new three_module_exports.MeshBasicMaterial({ color: 12611839 });
+    const W4 = G.world, hull = L4.metal([86, 76, 112], { metalness: 0.7 }), dark = L4.metal([46, 40, 62], { metalness: 0.7 }), glow = new three_module_exports.MeshBasicMaterial({ color: 12611839 });
     const Y = 100;
     const rock = L4.rock();
     const rocks = [];
@@ -52704,8 +53745,8 @@ void main() {
       m.position.copy(p);
       m.scale.set(1, rand(0.6, 1), rand(0.7, 1.2));
       m.rotation.set(rand(0, 3), rand(0, 3), 0);
-      W3.root.add(m);
-      if (s > 4) W3.addCollider(p.x - s * 0.6, p.y - s * 0.5, p.z - s * 0.6, p.x + s * 0.6, p.y + s * 0.5, p.z + s * 0.6);
+      W4.root.add(m);
+      if (s > 4) W4.addCollider(p.x - s * 0.6, p.y - s * 0.5, p.z - s * 0.6, p.x + s * 0.6, p.y + s * 0.5, p.z + s * 0.6);
       rocks.push({ m, sp: V3(rand(-0.3, 0.3), rand(-0.3, 0.3), 0) });
     }
     L4.items.push({ done: false, update(dt) {
@@ -52714,17 +53755,17 @@ void main() {
         r.m.rotation.y += r.sp.y * dt;
       }
     } });
-    const hub = W3.addBox(0, Y - 8, -40, 26, 16, 26, hull);
-    W3.addBox(0, Y + 8, -40, 14, 6, 14, dark);
+    const hub = W4.addBox(0, Y - 8, -40, 26, 16, 26, hull);
+    W4.addBox(0, Y + 8, -40, 14, 6, 14, dark);
     const ring = new three_module_exports.Mesh(new three_module_exports.TorusGeometry(22, 1.2, 8, 48), dark);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(0, Y, -40);
-    W3.root.add(ring);
+    W4.root.add(ring);
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * Math.PI * 2;
       const l = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(1.2, 0.6, 1.2), glow);
       l.position.set(Math.cos(a) * 22, Y + 1.2, -40 + Math.sin(a) * 22);
-      W3.root.add(l);
+      W4.root.add(l);
     }
     const arms = [[-60, -20], [60, -20], [0, -105]];
     for (const [x, z] of arms) {
@@ -52732,16 +53773,16 @@ void main() {
       const arm = new three_module_exports.Mesh(new three_module_exports.BoxGeometry(4, 3, len), hull);
       arm.position.copy(mid);
       arm.lookAt(V3(x, Y, z));
-      W3.root.add(arm);
+      W4.root.add(arm);
       const emitter = new three_module_exports.Mesh(new three_module_exports.CylinderGeometry(3, 6, 26, 10), dark);
       emitter.position.set(x, Y - 16, z);
-      W3.root.add(emitter);
+      W4.root.add(emitter);
       const tip = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(3.4, 14, 10), glowMat(12603647));
       tip.position.set(x, Y - 30, z);
-      W3.root.add(tip);
-      W3.addCollider(x - 4, Y - 30, z - 4, x + 4, Y - 3, z + 4);
+      W4.root.add(tip);
+      W4.addCollider(x - 4, Y - 30, z - 4, x + 4, Y - 3, z + 4);
     }
-    W3.addCollider(-13, Y - 16, -53, 13, Y + 11, -27);
+    W4.addCollider(-13, Y - 16, -53, 13, Y + 11, -27);
     const cruiser = new three_module_exports.Group();
     const body = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(30, 24, 12), hull);
     body.scale.set(1.6, 0.45, 1.6);
@@ -52750,9 +53791,9 @@ void main() {
     dome.position.y = 10;
     cruiser.add(dome);
     cruiser.position.set(140, Y + 60, -160);
-    W3.root.add(cruiser);
+    W4.root.add(cruiser);
     for (let i = 0; i < 10; i++) {
-      const d = W3.addBox(rand(-150, 150), Y + rand(-50, 50), rand(-150, 150), rand(2, 6), rand(1, 3), rand(3, 9), L4.metal([60, 60, 70]), { collide: false });
+      const d = W4.addBox(rand(-150, 150), Y + rand(-50, 50), rand(-150, 150), rand(2, 6), rand(1, 3), rand(3, 9), L4.metal([60, 60, 70]), { collide: false });
       d.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
     }
     const pods = [V3(-90, 92, 40), V3(80, 120, 10), V3(-40, 70, -110)];
@@ -52765,7 +53806,7 @@ void main() {
     }
     return { arms, pods, bays, cruiser };
   }
-  var L4, flat, M9B, M10B;
+  var L4, flat2, M9B, M10B;
   var init_act3b = __esm({
     "src/act3b.js"() {
       init_core();
@@ -52777,7 +53818,7 @@ void main() {
       init_sprites();
       init_level();
       L4 = Level;
-      flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+      flat2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
       M9B = {
         id: "m9b",
         act: 3,
@@ -52811,7 +53852,7 @@ void main() {
                     extras.splice(i, 1);
                     continue;
                   }
-                  if (flat(a.pos, P2.pos) > 150) {
+                  if (flat2(a.pos, P2.pos) > 150) {
                     a.remove();
                     extras.splice(i, 1);
                   }
@@ -53506,7 +54547,7 @@ void main() {
     }
     G.world.gridDirty = true;
   }
-  var L5, START, W, alive2, S1, S2, S3, S4, SIDE_OPS;
+  var L5, START, W2, alive2, S1, S2, S3, S4, SIDE_OPS;
   var init_sideops = __esm({
     "src/sideops.js"() {
       init_core();
@@ -53517,14 +54558,14 @@ void main() {
       init_level();
       L5 = Level;
       START = V3(0, 0, 92);
-      W = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
+      W2 = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
       alive2 = (list) => list.filter((a) => !a.dead && !a.removed);
       S1 = {
         id: "s1",
         title: "Bounty: The Elite Hunters",
         loc: "Diablo Wastes",
         brief: "A squad of Frieza Force elites is hunting resistance scouts across the Wastes. Find the survivors, follow the hunters back to their camp, cut their comms and collect the bounty on their leader.",
-        world: W("wasteland", "dusk", 2001, { war: 0.6 }),
+        world: W2("wasteland", "dusk", 2001, { war: 0.6 }),
         start: { pos: START, yaw: 0 },
         music: "war",
         rrHostile: true,
@@ -53604,7 +54645,7 @@ void main() {
         title: "Supply Raid",
         loc: "Frieza Force Depot",
         brief: "Slip into a Frieza Force depot, kill its alarm, destroy four supply caches and stop the cargo lander from lifting the rest out. Dragon Radar shows a signal nearby...",
-        world: W("base", "day", 2002, { war: 0.4, clear: [{ x: 0, z: 0, r: 20 }, { x: 0, z: 92, r: 12 }, { x: 60, z: 60, r: 7 }, { x: -60, z: 60, r: 7 }, { x: 60, z: -60, r: 7 }, { x: -60, z: -60, r: 7 }] }),
+        world: W2("base", "day", 2002, { war: 0.4, clear: [{ x: 0, z: 0, r: 20 }, { x: 0, z: 92, r: 12 }, { x: 60, z: 60, r: 7 }, { x: -60, z: 60, r: 7 }, { x: 60, z: -60, r: 7 }, { x: -60, z: -60, r: 7 }] }),
         start: { pos: START, yaw: 0 },
         music: "war",
         rrHostile: true,
@@ -53697,7 +54738,7 @@ void main() {
         title: "Rescue Run",
         loc: "East City \u2014 Outskirts",
         brief: "A shelter on the city edge is under attack. Break through, get the civilians out across a collapsing district and hold the shuttle pad until everyone is aboard.",
-        world: W("city", "dusk", 2003, { war: 0.6 }),
+        world: W2("city", "dusk", 2003, { war: 0.6 }),
         start: { pos: START, yaw: 0 },
         music: "tense",
         rrHostile: true,
@@ -53705,9 +54746,9 @@ void main() {
         *script(c) {
           c.allies("resistance", 2);
           c.radio("kesh", "The shelter is north of here, but the Red Ribbon has the road blocked. Two charges on the barricade \u2014 set them and stand clear.");
-          const W3 = G.world, m0 = W3.root.children.length, c0 = W3.colliders.length;
+          const W4 = G.world, m0 = W4.root.children.length, c0 = W4.colliders.length;
           L5.blockade(0, 30, 26, "x", 3.2, "rubble");
-          const rbMesh = W3.root.children.slice(m0), rbCol = W3.colliders.slice(c0);
+          const rbMesh = W4.root.children.slice(m0), rbCol = W4.colliders.slice(c0);
           c.squad(["rrTrooper", "rrTrooper", "rrBazooka"], 5, V3(0, 0, 18));
           c.objective("Breach the roadblock", "Plant two charges");
           for (const x of [-6, 6]) yield* c.interact(V3(x, 0, 33.5), "PLANT CHARGE", 2);
@@ -53717,15 +54758,15 @@ void main() {
           SFX.play("bigExplosion");
           G.shake = 1;
           rbCol.forEach((o) => {
-            const i = W3.colliders.indexOf(o);
-            if (i >= 0) W3.colliders.splice(i, 1);
+            const i = W4.colliders.indexOf(o);
+            if (i >= 0) W4.colliders.splice(i, 1);
           });
-          rbMesh.forEach((m) => W3.root.remove(m));
-          W3.gridDirty = true;
+          rbMesh.forEach((m) => W4.root.remove(m));
+          W4.gridDirty = true;
           for (let k = 0; k < 8; k++) {
             const r = new three_module_exports.Mesh(new three_module_exports.DodecahedronGeometry(rand(0.4, 0.9), 0), L5.rock());
             r.position.set(rand(-12, 12), 0.3, 30 + rand(-3, 3));
-            W3.root.add(r);
+            W4.root.add(r);
           }
           yield* c.waitClear(40, 1);
           c.objective("Reach the shelter");
@@ -53791,7 +54832,7 @@ void main() {
         title: "Hold the Line",
         loc: "Port Ginger Docks",
         brief: "Hold the docks through escalating attacks until a Galactic Patrol cruiser can reach the harbour. Keep the AA cranes alive \u2014 they are the only thing keeping the sky clear.",
-        world: W("harbor", "night", 2004, { war: 0.8, size: 95, clear: [{ x: 0, z: 0, r: 30 }, { x: 0, z: 80, r: 12 }] }),
+        world: W2("harbor", "night", 2004, { war: 0.8, size: 95, clear: [{ x: 0, z: 0, r: 30 }, { x: 0, z: 80, r: 12 }] }),
         start: { pos: V3(0, 0, 10), yaw: 0 },
         music: "war",
         rrHostile: true,
@@ -53862,7 +54903,7 @@ void main() {
   });
 
   // src/missions.js
-  var Ctx, START2, NORTH, W2, MISSIONS, ENDLESS, BOSS_RUSH, INTEL, CODEX;
+  var Ctx, START2, NORTH, W3, MISSIONS, ENDLESS, BOSS_RUSH, INTEL, CODEX;
   var init_missions = __esm({
     "src/missions.js"() {
       init_core();
@@ -54021,6 +55062,8 @@ void main() {
           }
         }
         supply(pos) {
+          SFX.play("capsule", pos);
+          FX.puff(pos.clone().setY(1), 14, [0.9, 0.9, 0.95], 1.6);
           Pickups.spawn("bigHealth", pos.clone().setY(1), { life: 1e9, vel: V3() });
           Pickups.spawn("ammo", pos.clone().add(V3(1, 1, 0)), { life: 1e9, vel: V3() });
           Pickups.spawn("ammo", pos.clone().add(V3(-1, 1, 0)), { life: 1e9, vel: V3() });
@@ -54083,7 +55126,7 @@ void main() {
       };
       START2 = V3(0, 0, 92);
       NORTH = V3(0, 0, -80);
-      W2 = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
+      W3 = (theme, sky, seed, extra = {}) => Object.assign({ theme, sky, seed, size: 110, war: 0.7, clear: [{ x: 0, z: 0, r: 32 }, { x: 0, z: 92, r: 12 }, { x: 0, z: -80, r: 14 }] }, extra);
       MISSIONS = [
         // ---------------------------------------------------------------- ACT I : LOYAL SOLDIER
         M1,
@@ -54109,7 +55152,7 @@ void main() {
         title: "Endless War",
         loc: "The Last Line \u2014 Survival",
         brief: "Infinite escalating waves. Every 5th wave, a commander arrives. How long can Earth hold?",
-        world: W2("wasteland", "war", 3001, { war: 1 }),
+        world: W3("wasteland", "war", 3001, { war: 1 }),
         start: { pos: V3(0, 0, 20), yaw: 0 },
         music: "war",
         rrHostile: true,
@@ -54134,8 +55177,8 @@ void main() {
               continue;
             }
             const n = 5 + wave * 2;
-            const pool = wave < 3 ? ["ffSoldier", "saibaman"] : wave < 7 ? ["ffSoldier", "saibaman", "ffHeavy", "rrTrooper"] : ["ffSoldier", "ffHeavy", "ffElite", "rrTrooper", "rrRobot", "saibaman"];
-            for (let k = 0; k < Math.ceil(n / 8); k++) c.drop(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 20, 40), pool, Math.min(8, n - k * 8));
+            const pool2 = wave < 3 ? ["ffSoldier", "saibaman"] : wave < 7 ? ["ffSoldier", "saibaman", "ffHeavy", "rrTrooper"] : ["ffSoldier", "ffHeavy", "ffElite", "rrTrooper", "rrRobot", "saibaman"];
+            for (let k = 0; k < Math.ceil(n / 8); k++) c.drop(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 20, 40), pool2, Math.min(8, n - k * 8));
             yield 4;
             yield* c.waitClear(120, 0);
             if (wave % 2 === 0) c.supply(G.world.randomOpenPoint(c.P.pos.x, c.P.pos.z, 3, 8));
@@ -54147,7 +55190,7 @@ void main() {
         title: "Boss Rush",
         loc: "Memory of the War",
         brief: "Face the commanders of the hidden war back-to-back. One life.",
-        world: W2("wasteland", "war", 3002, { war: 0.8, clear: [{ x: 0, z: 0, r: 50 }, { x: 0, z: 92, r: 12 }] }),
+        world: W3("wasteland", "war", 3002, { war: 0.8, clear: [{ x: 0, z: 0, r: 50 }, { x: 0, z: 92, r: 12 }] }),
         start: { pos: V3(0, 0, 30), yaw: 0 },
         music: "boss",
         rrHostile: true,
@@ -54203,6 +55246,8 @@ void main() {
       init_ui();
       init_sprites();
       init_level();
+      init_lights();
+      init_batch();
       init_missions();
       var $2 = (id) => document.getElementById(id);
       var esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
@@ -54216,6 +55261,7 @@ void main() {
         Progress.load();
         initRenderer($2("game"));
         applyQuality(G.settings.quality);
+        LightPool.init(G.scene);
         Input.init(G.renderer.domElement);
         UI.init();
         FX.init();
@@ -54351,6 +55397,8 @@ void main() {
         u.uDamage.value = G.damageFlash + (G.player && !G.player.dead && G.player.hp < G.player.maxHp * 0.3 && inGame ? 0.25 + 0.1 * Math.sin(G.time * 6) : 0);
         u.uHeal.value = G.healFlash;
         u.uAberr.value = G.player && G.player.dashT > 0 ? 0.6 : 0;
+        Batch.update(dt);
+        LightPool.update(G.camera);
         G.composer.render();
         Input.endFrame();
       }
@@ -54767,7 +55815,7 @@ void main() {
           }
         );
       }
-      window.DBG = { start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
+      window.DBG = { LightPool, Batch, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         G.player.maxHp = G.player.hp = 99999;
       }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio: Audio2, spawn, skip: () => {
         G.cineSkip = true;
@@ -54778,16 +55826,16 @@ void main() {
       });
       DBG.H = { log: [] };
       DBG.probeDoors = () => {
-        const W3 = G.world, doors = Level.items.filter((i) => i.isDoor), res = [];
-        const added = doors.map((o) => o.col).filter((c) => !W3.colliders.includes(c));
-        for (const c of added) W3.colliders.push(c);
-        W3.gridDirty = true;
+        const W4 = G.world, doors = Level.items.filter((i) => i.isDoor), res = [];
+        const added = doors.map((o) => o.col).filter((c) => !W4.colliders.includes(c));
+        for (const c of added) W4.colliders.push(c);
+        W4.gridDirty = true;
         const p = V3(), s1 = (px2, pz2) => {
-          if (Math.abs(px2) > W3.S - 1.2 || Math.abs(pz2) > W3.S - 1.2) return true;
+          if (Math.abs(px2) > W4.S - 1.2 || Math.abs(pz2) > W4.S - 1.2) return true;
           p.set(px2, 0.7, pz2);
-          if (W3.solidAt(p)) return true;
+          if (W4.solidAt(p)) return true;
           p.y = 1.6;
-          return !!W3.solidAt(p);
+          return !!W4.solidAt(p);
         };
         const sol = (px2, pz2) => s1(px2, pz2) || s1(px2 + 0.33, pz2) || s1(px2 - 0.33, pz2) || s1(px2, pz2 + 0.33) || s1(px2, pz2 - 0.33);
         for (const d of doors) {
@@ -54816,8 +55864,8 @@ void main() {
           }
           res.push(`door@${d.x},${d.z}: ${f >= 0 ? "LEAK " + path : "ok"}`);
         }
-        for (const c of added) W3.colliders.splice(W3.colliders.indexOf(c), 1);
-        W3.gridDirty = true;
+        for (const c of added) W4.colliders.splice(W4.colliders.indexOf(c), 1);
+        W4.gridDirty = true;
         return res;
       };
       DBG.auto = (id, o = {}) => {

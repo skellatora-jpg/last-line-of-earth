@@ -30,18 +30,23 @@ export const UI = {
   // ---------- HUD ----------
   updateHUD() {
     const P = G.player; if (!P) return;
-    $('hpbar').style.width = (P.hp / P.maxHp * 100) + '%'; $('hptext').textContent = Math.ceil(P.hp);
-    $('shbar').style.width = Math.min(100, P.shield / P.maxShield * 100) + '%'; $('shbar').classList.toggle('over', P.shield > P.maxShield);
-    $('kibar').style.width = (P.ki / P.maxKi * 100) + '%';
-    $('ultbar').style.width = P.ult + '%'; $('ultwrap').style.display = G.save.flags.ultimate ? '' : 'none'; $('ultwrap').classList.toggle('ready', P.ult >= 100);
-    let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; $('dashes').innerHTML = pips;
-    const W = P.weaponDef ? P.weaponDef() : this.weaponDefs[P.cur]; $('wname').textContent = W.name;
-    $('ammo').textContent = W.ammo ? Math.floor(P.ammo[W.ammo] || 0) : '∞';
-    $('charge').style.width = P.charge > 0 ? Math.min(100, P.charge / (W.charge || 1.5) * 100) + '%' : '0%';
+    // only touch the DOM when a value actually changed (these ran every frame and forced style/layout work)
+    const C = this._hc || (this._hc = { el: {} }), E = id => C.el[id] || (C.el[id] = $(id));
+    const wd = (id, v) => { v = Math.round(v * 5) / 5 + '%'; if (C['w' + id] !== v) { C['w' + id] = v; E(id).style.width = v; } };
+    const tx = (id, v) => { if (C['t' + id] !== v) { C['t' + id] = v; E(id).textContent = v; } };
+    const cl = (id, name, on) => { on = !!on; if (C[id + '.' + name] !== on) { C[id + '.' + name] = on; E(id).classList.toggle(name, on); } };
+    wd('hpbar', P.hp / P.maxHp * 100); tx('hptext', Math.ceil(P.hp));
+    wd('shbar', Math.min(100, P.shield / P.maxShield * 100)); cl('shbar', 'over', P.shield > P.maxShield);
+    wd('kibar', P.ki / P.maxKi * 100);
+    wd('ultbar', P.ult); { const d = G.save.flags.ultimate ? '' : 'none'; if (C.ultD !== d) { C.ultD = d; E('ultwrap').style.display = d; } } cl('ultwrap', 'ready', P.ult >= 100);
+    let pips = ''; for (let i = 0; i < P.maxDash; i++) pips += `<i class="${i < P.dashes ? 'on' : ''}"></i>`; if (C.pips !== pips) { C.pips = pips; E('dashes').innerHTML = pips; }
+    const W = P.weaponDef ? P.weaponDef() : this.weaponDefs[P.cur]; tx('wname', W.name);
+    tx('ammo', W.ammo ? Math.floor(P.ammo[W.ammo] || 0) : '∞');
+    wd('charge', P.charge > 0 ? Math.min(100, P.charge / (W.charge || 1.5) * 100) : 0);
     const sk = P.cur + '|' + P.weapons.length; if (sk !== this._sk && !P.weaponDef) { this._sk = sk; $('slots').innerHTML = Object.keys(this.weaponDefs).sort((a, b) => this.weaponDefs[a].slot - this.weaponDefs[b].slot).map(w => `<i class="${w === P.cur ? 'on' : P.weapons.includes(w) ? 'own' : ''}">${this.weaponDefs[w].slot % 10}</i>`).join(''); }
-    this.hud.classList.toggle('low', P.hp / P.maxHp < 0.3); this.hud.classList.toggle('kifull', P.ki >= P.maxKi);
-    $('lvl').textContent = 'LV ' + G.save.level;
-    $('xpbar').style.width = (G.save.xp / this.xpFor(G.save.level) * 100) + '%';
+    { const low = P.hp / P.maxHp < 0.3, full = P.ki >= P.maxKi; if (C.low !== low) { C.low = low; this.hud.classList.toggle('low', low); } if (C.full !== full) { C.full = full; this.hud.classList.toggle('kifull', full); } }
+    tx('lvl', 'LV ' + G.save.level);
+    wd('xpbar', G.save.xp / this.xpFor(G.save.level) * 100);
     if (this.hitT > 0) { this.hitT -= G.dt; this.hitm.style.opacity = Math.min(1, this.hitT * 8); } else this.hitm.style.opacity = 0;
     this.cross.classList.toggle('charging', P.charge > 0);
     // damage direction indicators
@@ -165,7 +170,7 @@ export const UI = {
       else pl.textContent = Math.max(0, Math.round(target * (1 - Math.pow(1 - k, 3)))).toLocaleString('en-US');
       if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
-    SFX.play('teleport'); setTimeout(() => SFX.play('distantBoom'), 380);
+    SFX.play('sense'); SFX.play(typeof target === 'string' ? 'scouterBreak' : 'scouter'); setTimeout(() => SFX.play('distantBoom'), 380);
     const prev = G.timeScale; if (prev === 1) G.timeScale = 0.12;
     setTimeout(() => { if (G.timeScale === 0.12) G.timeScale = 1; e.classList.add('out'); }, 2300);
     setTimeout(() => { e.remove(); document.body.classList.remove('carding'); }, 2800);
@@ -199,7 +204,7 @@ export const UI = {
       x = clamp(x, 40, w - 40); y = clamp(y, 60, h - 60);
       for (let k = 0; k < 6 && placed.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
       placed.push([x, y]);
-      m.e.style.transform = `translate(${x}px,${y}px)`; m.e.querySelector('em').textContent = Math.round(G.camera.position.distanceTo(p)) + 'm';
+      m.e.style.transform = `translate(${x}px,${y}px)`; { const em = m.em || (m.em = m.e.querySelector('em')), dtx = Math.round(G.camera.position.distanceTo(p)) + 'm'; if (m.lastD !== dtx) { m.lastD = dtx; em.textContent = dtx; } }
     }
   },
   // ---------- Boss bar ----------

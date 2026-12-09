@@ -307,7 +307,7 @@ export const M1 = { id: 'm1', act: 1, title: 'First Contact', loc: 'East City', 
     yield () => gotKey;
     yield 6; yield* c.waitClear(80, 1);
     c.objective('Open the RR security gate', 'Use the RED keycard');
-    yield () => lay.gate.open;
+    { const gm = UI.marker(() => V3(lay.gate.x, 2, lay.gate.z), 'RR GATE', '#ff4040'); yield () => lay.gate.open; gm.remove(); }
     c.radio('voss', 'Gate\'s open. Brandt can file a complaint.'); c.objective('Head for Central Plaza', 'Through the gate');
     yield* c.reach(V3(40, 0, 5), 7, 'GATE');
     yield* c.cine(function* (c) {

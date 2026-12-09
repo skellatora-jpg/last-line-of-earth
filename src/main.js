@@ -13,6 +13,8 @@ import { Progress, SKILLS, WISHES, DIFFICULTIES } from './progress.js';
 import { UI } from './ui.js';
 import { preloadSprites } from './sprites.js';
 import { Level } from './level.js';
+import { LightPool } from './lights.js';
+import { Batch } from './batch.js';
 import { MISSIONS, SIDE_OPS, ENDLESS, BOSS_RUSH, INTEL, CODEX, Ctx } from './missions.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +27,7 @@ let missionTask = null, titleWorld = null, lastFrame = performance.now(), titleT
 // ================================================================== BOOT
 async function boot() {
   Progress.load();
-  initRenderer($('game')); applyQuality(G.settings.quality);
+  initRenderer($('game')); applyQuality(G.settings.quality); LightPool.init(G.scene);
   Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init();
   G.hostile = hostile; G.stats = newStats();
   UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.levelItems = () => Level.items; UI.xpFor = l => Progress.xpFor(l);
@@ -88,6 +90,7 @@ function loop(now) {
   G.damageFlash = Math.max(0, G.damageFlash - dt * 1.5); G.healFlash = Math.max(0, G.healFlash - dt * 1.5);
   const u = G.post.uniforms; u.uTime.value = G.time; u.uDamage.value = G.damageFlash + (G.player && !G.player.dead && G.player.hp < G.player.maxHp * 0.3 && inGame ? 0.25 + 0.1 * Math.sin(G.time * 6) : 0); u.uHeal.value = G.healFlash;
   u.uAberr.value = G.player && G.player.dashT > 0 ? 0.6 : 0;
+  Batch.update(dt); LightPool.update(G.camera);
   G.composer.render();
   Input.endFrame();
 }
@@ -325,7 +328,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god()
-window.DBG = { start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+window.DBG = { LightPool, Batch, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

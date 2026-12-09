@@ -158,7 +158,7 @@ const FIXTURES = { base: { pipe: 14, vent: 10, lamp: [0xffc070, 10, 6] }, harbor
 
 // ---- floor-level dressing for hand-built levels: props hug the walls (lanes stay open), decals and rubble on the floor ----
 let FM = null;
-function floorMats() {
+export function floorMats() {
   if (FM) return FM;
   const dec = o => new THREE.MeshStandardMaterial(Object.assign({ transparent: true, alphaTest: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, roughness: 1 }, o));
   return (FM = {
