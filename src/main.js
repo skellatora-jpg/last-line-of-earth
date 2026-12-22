@@ -53,8 +53,8 @@ async function boot() {
 // ================================================================== LOOP
 function loop(now) {
   requestAnimationFrame(loop);
-  let dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
-  if (G.state === 'paused') dt = 0;
+  let dt = Math.max(0, Math.min(0.05, (now - lastFrame) / 1000)); lastFrame = now; // never backwards: the loader may set the clock ahead of this frame
+  if (G.state === 'paused' || (G.state === 'dead' && G.downed)) dt = 0; // down and deciding: the war waits
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.05; }
   // cutscenes: hold Space / Enter / click to fast-forward the whole scene (everything it sets up still happens)
   if (G.state === 'cutscene') {
@@ -84,18 +84,19 @@ function loop(now) {
       }
     }
     Level.update(dt); updateActors(dt); updateBosses(dt); Proj.update(dt); Pickups.update(dt); FX.update(dt);
-    if (G.world) { G.world.updateEnv(); if (!G.world.terrainDone && G.mission && (G.world.age = (G.world.age || 0) + dt) > 0.35) G.world.buildTerrain(); G.world.terrainCull(G.camera.position, G.state === 'cutscene'); }
+    if (G.world) { G.world.updateEnv(); if (!G.world.terrainDone && G.mission && G.missionCtx && G.missionCtx.laidOut && (G.world.age = (G.world.age || 0) + dt) > 0.35) G.world.buildTerrain(); G.world.terrainCull(G.camera.position, G.state === 'cutscene'); }
     UI.updateHUD();
     if (G.save) G.save.playTime += dt;
   } else if (G.state !== 'paused') {
     if (G.player && G.player.vmRoot) G.player.vmRoot.visible = false;
     // title / menus: orbiting camera over the war-torn backdrop
     titleT += dt; Tasks.update(dt); if (titleWorld) { updateActors(dt); Proj.update(dt); } FX.update(dt);
-    const c = G.camera; c.position.set(Math.sin(titleT * 0.04) * 27, 5.5 + Math.sin(titleT * 0.13) * 1.2, Math.cos(titleT * 0.04) * 27); c.lookAt(0, 3, 0); c.fov = 60; // low and close: the battle on the flat fills the frame c.updateProjectionMatrix();
+    const c = G.camera; c.position.set(Math.sin(titleT * 0.04) * 27, 5.5 + Math.sin(titleT * 0.13) * 1.2, Math.cos(titleT * 0.04) * 27); c.lookAt(0, 3, 0); c.fov = 60; c.updateProjectionMatrix(); // low and close: the battle on the flat fills the frame
     if (G.world) G.world.updateEnv();
   }
   G.damageFlash = Math.max(0, G.damageFlash - dt * 1.5); G.healFlash = Math.max(0, G.healFlash - dt * 1.5);
   const u = G.post.uniforms; u.uTime.value = G.time; u.uDamage.value = G.damageFlash + (G.player && !G.player.dead && G.player.hp < G.player.maxHp * 0.3 && inGame ? 0.25 + 0.1 * Math.sin(G.time * 6) : 0); u.uHeal.value = G.healFlash;
+  u.uBright.value = G.settings.brightness ?? 1;
   u.uAberr.value = G.player && G.player.dashT > 0 ? 0.6 : 0;
   Batch.update(dt); LightPool.update(G.camera);
   G.composer.render();
@@ -108,7 +109,7 @@ function teardown() {
   UI.letterbox(false); UI.setFade(0); G.camOverride = false; G.camHook = null; G.missionCtx = null;
   if (G.player) { G.player.dispose(); G.player = null; }
   if (G.world) { G.world.dispose(); G.world = null; }
-  titleWorld = null; Level.items = [];
+  titleWorld = null; Level.items = []; G.downed = false;
 }
 function buildTitleWorld() {
   teardown();
@@ -141,9 +142,15 @@ function titleBattle() {
   })());
 }
 
+// Building a level takes a moment: say so on screen instead of freezing on the menu, then build once that has been drawn.
 function startMission(m, opts = {}) {
-  Audio.init(); UI.closeMenu(); teardown(); Audio.sfxScale = 1; Audio.applyVolumes();
-  G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1; G.pickupFloat = !!m.player;
+  Audio.init(); if (G.state === 'loading') return; G.state = 'loading'; Input.lock(); UI.closeMenu();
+  const L = $('loading'); L.style.display = ''; $('loadtxt').textContent = `DEPLOYING — ${m.title.toUpperCase()}`;
+  requestAnimationFrame(() => setTimeout(() => { try { buildMission(m, opts); } catch (e) { console.error(e); buildTitleWorld(); mainMenu(); } finally { L.style.display = 'none'; lastFrame = performance.now(); } }, 30));
+}
+function buildMission(m, opts) {
+  UI.closeMenu(); teardown(); Audio.sfxScale = 1; Audio.applyVolumes();
+  G.mission = m; G.stats = newStats(); G.rrHostile = !!m.rrHostile; G.rrKillsCivs = false; G.timeScale = 1; G.downed = false; G.gravScale = 1; G.onSpotted = null; G.sightMult = 1; G.pickupFloat = !!m.player;
   Progress.applyDifficulty();
   G.world = new World(m.world); Level.reset();
   const PC = m.player === 'gunship' ? GunshipPlayer : m.player === 'saiyan' ? SaiyanPlayer : Player;
@@ -161,8 +168,10 @@ function startMission(m, opts = {}) {
       UI.storyEnd(); yield 0.9;
     });
     if (!m.prologue) yield* UI.fadeTo(0, 1.2);
+    c.laidOut = true; // from here the mission has put its buildings down: hills and wall dressing may now fill what is left
     yield* m.script(c);
-    if (!c.failed && G.state !== 'dead') missionComplete();
+    yield () => G.state !== 'dead' || c.failed; // the last objective can finish while he is down: the result waits until he is up again
+    if (!c.failed) missionComplete();
   })());
 }
 
@@ -171,12 +180,17 @@ function missionFailed(reason) {
   G.state = 'dead'; Input.unlock(); SFX.play('alarm');
   Tasks.run((function* () { yield 1.2; deathMenu('MISSION FAILED', reason); })());
 }
+const canRise = m => !!m && !m.endless && m !== BOSS_RUSH; // the endless war and the boss rush are one life
+function rise() {
+  UI.closeMenu(); G.downed = false; G.state = 'play'; G.player.revive(); G.damageFlash = 0; G.healFlash = 0.8; Music.setIntensity(0.8); Input.lock();
+  UI.toast('ON YOUR FEET, SOLDIER', '#a0ffb0', 1.4);
+}
 function onPlayerDeath() {
   G.stats.deaths++;
   const m = G.mission;
   if (m && m.endless) { const w = G.missionCtx.wave || 0; if (w > G.save.endless.best) G.save.endless.best = w; Progress.save(); }
   G.state = 'dead'; Music.setIntensity(0.2);
-  setTimeout(() => { Input.unlock(); deathMenu(m && m.endless ? `FELL ON WAVE ${G.missionCtx.wave}` : 'YOU FELL', m && m.endless ? `Best: wave ${G.save.endless.best}` : pickDeathLine()); }, 1800);
+  const who = G.player; setTimeout(() => { if (G.state !== 'dead' || G.player !== who) return; G.downed = canRise(m); Input.unlock(); deathMenu(m && m.endless ? `FELL ON WAVE ${G.missionCtx.wave}` : 'YOU FELL', m && m.endless ? `Best: wave ${G.save.endless.best}` : pickDeathLine(), canRise(m)); }, 1800);
 }
 function pickDeathLine() { const L = ['"Get up, soldier. Earth\'s still counting on you." — Voss', '"A Saiyan gets stronger every time she falls. Try it." — Tarra', '"Patrol regulation 12: don\'t die. Try again." — Quarro', '"Breathe. Feel the line. Stand again." — Lin Shui']; return L[Math.floor(Math.random() * L.length)]; }
 
@@ -288,11 +302,11 @@ function pause() {
     <button id="b_restart">RESTART MISSION</button><button id="b_quit">QUIT TO MENU</button></div></div>`,
     () => UI.bindClicks({ b_res: resume, b_skills: () => skillsMenu(pauseReopen), b_set: () => settingsMenu(pauseReopen), b_restart: () => startMission(G.mission), b_quit: () => { buildTitleWorld(); mainMenu(); } }));
 }
-function pauseReopen() { G.state = 'play'; pause(); }
+function pauseReopen() { G.state = G.prevState || 'play'; pause(); } // back from Settings: still paused in whatever was running, cutscene included
 function resume() { UI.closeMenu(); G.state = G.prevState || 'play'; Music.setIntensity(0.8); Input.lock(); }
-function deathMenu(title, sub) {
-  UI.openMenu(`<div class="panel death"><h1>${esc(title)}</h1><p>${esc(sub)}</p><div class="col"><button id="b_retry" class="primary">RETRY</button><button id="b_skills">SKILLS (${G.save.points} pts)</button><button id="b_quit">QUIT TO MENU</button></div></div>`,
-    () => UI.bindClicks({ b_retry: () => startMission(G.mission), b_skills: () => skillsMenu(() => deathMenu(title, sub)), b_quit: () => { buildTitleWorld(); mainMenu(); } }));
+function deathMenu(title, sub, up = false) {
+  UI.openMenu(`<div class="panel death"><h1>${esc(title)}</h1><p>${esc(sub)}</p><div class="col">${up ? '<button id="b_up" class="primary">GET BACK UP</button><p class="note">Carry on from here. Costs 1000 score.</p>' : ''}<button id="b_retry" ${up ? '' : 'class="primary"'}>RESTART MISSION</button><button id="b_skills">SKILLS (${G.save.points} pts)</button><button id="b_quit">QUIT TO MENU</button></div></div>`,
+    () => UI.bindClicks({ b_up: rise, b_retry: () => startMission(G.mission), b_skills: () => skillsMenu(() => deathMenu(title, sub, up)), b_quit: () => { buildTitleWorld(); mainMenu(); } }));
 }
 function skillsMenu(back) {
   const render = () => {
@@ -307,8 +321,8 @@ function skillsMenu(back) {
   render();
 }
 function applySkillsLive() {
-  const P = G.player; if (!P) return; const s = k => P.skill(k); const wishB = G.save.wish === 'immortal' ? 40 : 0;
-  P.maxHp = 100 + 20 * s('vitality') + wishB; P.maxShield = 50 + 25 * s('shield') + wishB; P.maxFuel = 100 + 35 * s('jet'); P.maxDash = 2 + s('dash'); P.maxKi = 100 + 25 * s('ki');
+  const P = G.player; if (!P) return; const s = k => P.skill(k);
+  if (!P.weaponDef) { P.maxHp = 100 + 20 * s('vitality'); P.maxShield = 50 + 25 * s('shield'); P.maxDash = 2 + s('dash'); P.maxKi = 100 + 25 * s('ki'); } // the gunship and the Saiyan keep their own, larger, pools
   P.hp = Math.min(P.hp, P.maxHp);
 }
 function settingsMenu(back) {
@@ -318,7 +332,7 @@ function settingsMenu(back) {
   UI.openMenu(`<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl('master', 'Master', 0, 1, 0.05)}${sl('sfx', 'Effects', 0, 1, 0.05)}${sl('music', 'Music', 0, 1, 0.05)}${sl('voice', 'Voice blips', 0, 1, 0.05)}${ck('blips', 'Dialogue blips')}</div>
     <div><h2>Controls & View</h2>${sl('sensitivity', 'Mouse sensitivity', 0.2, 3, 0.05)}${ck('invertY', 'Invert Y')}${sl('fov', 'Field of view', 70, 120, 1)}${sl('shake', 'Screen shake', 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}${ck('speedLines', 'Anime speed lines')}${ck('impactFlash', 'Impact flash frames')}${ck('bossCards', 'Boss intro cards')}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${sl('brightness', 'Brightness', 0.6, 1.8, 0.05)}${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}${ck('speedLines', 'Anime speed lines')}${ck('impactFlash', 'Impact flash frames')}${ck('bossCards', 'Boss intro cards')}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? 'disabled' : ''}>${d.name}${i === 3 && !legend ? ' (locked)' : ''}</option>`).join('')}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
@@ -347,7 +361,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god() (the automated tests' helper: it does nothing in the published game)
-window.DBG = { Progress, LightPool, Batch, boss: spawnBoss, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+window.DBG = { applyQuality, Progress, LightPool, Batch, boss: spawnBoss, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log
@@ -375,7 +389,7 @@ DBG.auto = (id, o = {}) => {
     try {
       const t = ((performance.now() - H.t0) / 1000).toFixed(0);
       if (G.state === 'menu' || G.state === 'debrief') { if (!H.done) { H.done = true; H.log.push(t + 's END state=' + G.state); } return; }
-      if (!G.player) return;
+      if (!G.player || G.state === 'loading') return;
       const txt = $('objective').innerText.replace(/\n/g, ' | ');
       if (txt.split(' | ')[0] !== H.last) { H.last = txt.split(' | ')[0]; H.log.push(t + 's ' + txt); }
       G.timeScale = G.state === 'cutscene' ? 4 : (o.speed || 2);

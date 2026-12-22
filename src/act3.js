@@ -517,7 +517,7 @@ function layoutM12() {
   // the pinned Patrol squad under a fallen hull plate
   W.addBox(-16, 0, 110, 8, 0.6, 5, hull).rotation.z = 0.25; W.addBox(-19.5, 0, 110, 1, 2.2, 5, burnt);
   // wreckage arena: four stepped hull blocks carry the anchors; burning fuel pools between them
-  const wreck = (x, z, sx, sz) => { W.addBox(x, 0, z, 12, 8, 12, hull); W.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt); L.stairs(x - sx * 19.6, z + sz * 3, sx, 0, 8.4, 2.4); W.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 }); };
+  const wreck = (x, z, sx, sz) => { W.addBox(x, 0, z, 12, 8, 12, hull); W.addBox(x, 0, z - sz * 9, 8, 4, 4, burnt); L.stairs(x - sx * 19.2, z + sz * 3, sx, 0, 8.4, 2.4); W.fires.push({ p: V3(x + sx * 4, 8.5, z + sz * 4), s: 1.5, t: 0 }); };
   wreck(40, 40, 1, 1); wreck(-40, 40, -1, 1); wreck(40, -40, 1, -1); wreck(-40, -40, -1, -1);
   for (const [x, z] of [[0, 30], [-26, 0], [26, 0], [0, -30]]) L.hazard(x, z, 9, 9, 35, { type: 'fire' });
   // the crashed escape pod in the centre crater

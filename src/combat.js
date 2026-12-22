@@ -78,11 +78,14 @@ export const Proj = {
       if (pr.curve) { const s = Math.sin(pr.curve * dt), c = Math.cos(pr.curve * dt); const x = pr.v.x * c - pr.v.z * s; pr.v.z = pr.v.x * s + pr.v.z * c; pr.v.x = x; }
       if (pr.accel) { const sp = pr.v.length(); const ns = clamp(sp + pr.accel * dt, 1, pr.maxSpeed); pr.v.multiplyScalar(ns / sp); }
       if (pr.gravity) pr.v.y -= pr.gravity * dt;
-      const prev = pr.p.clone(); pr.p.addScaledVector(pr.v, dt);
-      // world collision
-      if (!pr.noWorld && (pr.p.y < 0 || W.solidAt(pr.p))) { this.impact(pr, prev, null); continue; }
-      // entity collision
-      if (this.collideEntities(pr)) continue;
+      // fast shots move in short hops, so a bolt at 75 m/s cannot jump over a thin wall or a trooper between two frames
+      const hops = Math.min(12, Math.ceil(pr.v.length() * dt / Math.max(0.45, pr.r * 1.5))) || 1; let gone = false;
+      for (let k = 0; k < hops; k++) {
+        const prev = _a.copy(pr.p); pr.p.addScaledVector(pr.v, dt / hops);
+        if (!pr.noWorld && (pr.p.y < 0 || W.solidAt(pr.p))) { this.impact(pr, prev.clone(), null); gone = true; break; }
+        if (this.collideEntities(pr)) { gone = true; break; }
+      }
+      if (gone) continue;
       // render
       const sp = pr.v.length(); this.q.setFromUnitVectors(this.up, pr.v.clone().divideScalar(sp || 1));
       const st = 1 + Math.min(pr.stretch, sp * 0.03) ; this.s.set(pr.size, pr.size, pr.size * st);
@@ -156,7 +159,7 @@ export const Combat = {
     }
     if (isFriendly(team)) for (const b of G.bosses) {
       if (b.dead) continue;
-      for (const h of b.hitboxes) { const c = h.world(); const t = raySphere(origin, dir, c, h.r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), boss: b, hitbox: h }; }
+      for (const h of b.hitboxes) { if (h.part && h.part.dead) continue; const c = h.world(); const t = raySphere(origin, dir, c, h.r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), boss: b, hitbox: h }; }
     }
     if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; for (const [c, r] of st.spheres()) { const t = raySphere(origin, dir, c, r); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), structure: st }; } }
     if (G.player && hostile(team, 'player') && G.player !== ignore) { const t = raySphere(origin, dir, G.player.center(), 0.6); if (t > 0 && t < best.t) best = { t, point: origin.clone().addScaledVector(dir, t), player: true }; }
@@ -174,9 +177,11 @@ export const Combat = {
   },
   radiusDamage(pos, r, dmg, team, src, skip) {
     const P = G.player;
-    if (P && !P.dead && hostile(team, 'player') && P !== skip) { const d = P.center().distanceTo(pos); if (d < r) { const k = 1 - d / r; P.damage(dmg * (0.3 + 0.7 * k), pos, P.center().sub(pos).normalize(), src, true); P.vel.addScaledVector(P.center().sub(pos).normalize(), 10 * k); } }
-    for (const a of G.actors) { if (a.dead || !hostile(team, a.team) || a === skip) continue; const d = a.center().distanceTo(pos); if (d < r + a.radius) { const k = 1 - clamp(d / r, 0, 1); a.damage(dmg * (0.35 + 0.65 * k), pos, a.center().sub(pos).normalize(), src, 'explosive'); a.knock(a.center().sub(pos).setY(0.6).normalize().multiplyScalar(12 * k)); } }
-    if (isFriendly(team) || team === 'env') for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { const d = h.world().distanceTo(pos); if (d < r + h.r) { b.damage(dmg * 0.6 * h.mult, pos, h); break; } } }
+    // walls are cover: a blast on the far side of one does a quarter of its damage
+    const from = pos.clone(); from.y += 0.4; const cover = p => !G.world || G.world.lineOfSight(from, p) || G.world.lineOfSight(pos, p) ? 1 : 0.25;
+    if (P && !P.dead && hostile(team, 'player') && P !== skip) { const d = P.center().distanceTo(pos); if (d < r) { const k = (1 - d / r) * cover(P.center()); P.damage(dmg * (0.3 + 0.7 * (1 - d / r)) * cover(P.center()), pos, P.center().sub(pos).normalize(), src, true); P.vel.addScaledVector(P.center().sub(pos).normalize(), 10 * k); } }
+    for (const a of G.actors) { if (a.dead || !hostile(team, a.team) || a === skip) continue; const d = a.center().distanceTo(pos); if (d < r + a.radius) { const k = 1 - clamp(d / r, 0, 1); a.damage(dmg * (0.35 + 0.65 * k) * cover(a.center()), pos, a.center().sub(pos).normalize(), src, 'explosive'); a.knock(a.center().sub(pos).setY(0.6).normalize().multiplyScalar(12 * k)); } }
+    if (isFriendly(team) || team === 'env') for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { if (h.part && h.part.dead) continue; const d = h.world().distanceTo(pos); if (d < r + h.r) { b.damage(dmg * 0.6 * h.mult, pos, h); break; } } }
     if (G.structures) for (const st of G.structures) { if (st.dead || !hostile(team, st.team)) continue; let d = 1e9, sr = st.r; for (const [c, rr] of st.spheres()) { const e = c.distanceTo(pos) - rr; if (e < d) { d = e; sr = rr; } } d += sr; if (d < r + sr) st.damage(dmg * (1 - clamp(d / (r + sr), 0, 0.7)), pos); }
     if (G.world) for (const dd of G.world.destructibles) { if (dd.hp <= 0) continue; const d = dd.pos.distanceTo(pos); if (d < r + dd.size * 0.5) G.world.damageProp(dd, dmg * 0.8, null); }
   },
@@ -251,7 +256,8 @@ export const Pickups = {
       const p = this.list[i]; p.t += dt; p.life -= dt;
       if (G.pickupFloat) p.vel.multiplyScalar(Math.exp(-2.5 * dt)); else p.vel.y -= 14 * dt; p.pos.addScaledVector(p.vel, dt);
       const floor = (G.world ? G.world.groundHeightAt(p.pos.x, p.pos.z, p.pos.y) : 0) + 0.5;
-      if (p.pos.y < floor) { p.pos.y = floor; p.vel.set(0, 0, 0); }
+      if (p.pos.y < floor) { p.pos.y = floor; p.vel.set(0, 0, 0);
+        if (!p.landed && G.world && !G.pickupFloat) { p.landed = true; const f = V3(p.pos.x, p.pos.y - 0.45, p.pos.z); if (!G.world.roomAt(f.x, f.z, 0.3, 0.8, f.y)) { G.world.collide(f, V3(), 0.5, 0.8); p.pos.x = f.x; p.pos.z = f.z; } } } // landed in a wall or a lamp post: slide out of it
       const bob = Math.sin(p.t * 3) * 0.1; p.mesh.position.y += bob * dt * 3;
       if (p.type === 'weapon') p.mesh.material.map.offset.x = (Math.floor(p.t * 5) % 8) / 8;
       if (Math.random() < 0.15) FX.add.emit(p.pos.x, p.pos.y, p.pos.z, 0, 1, 0, 0.5, 0.2, 0, p.col.r, p.col.g, p.col.b, 0.6);

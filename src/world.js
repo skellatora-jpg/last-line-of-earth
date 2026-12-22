@@ -1,5 +1,5 @@
 // World: procedural themed level generation, AABB collision, raycasts, destructibles, sky, background war.
-import { THREE, G, rand, randi, pick, clamp, V3, seeded, canvasTex, noiseFill, Tasks } from './core.js';
+import { THREE, G, rand, randi, pick, clamp, V3, seeded, canvasTex, noiseFill, Tasks, trash } from './core.js';
 import { FX, glowMat } from './fx.js';
 import { SFX } from './audio.js';
 import { buildCity, updateFires } from './city.js';
@@ -85,14 +85,14 @@ export class World {
     this.buildBounds();
     if (!def.noPerimeter) this.buildPerimeter();
     if (def.extra) def.extra(this);
-    Tasks.run((function* (W) { yield 0.15; let last = -1, still = 0; for (let t = 0; t < 900 && still < 8; t++) { yield 0.1; if ((G.state === 'play' || G.state === 'cutscene') && W.colliders.length === last) still++; else still = 0; last = W.colliders.length; } if (G.world === W) dressProps(W); })(this)); // once the mission script has built its layout (after any intro cutscene)
+    Tasks.run((function* (W) { yield 0.15; let last = -1, still = 0; for (let t = 0; t < 1800 && still < 8; t++) { yield 0.1; if (G.mission && !(G.missionCtx && G.missionCtx.laidOut)) continue; if ((G.state === 'play' || G.state === 'cutscene') && W.colliders.length === last) still++; else still = 0; last = W.colliders.length; } if (G.world === W) yield* dressProps(W); })(this)); // once the mission script has built its layout (after any intro cutscene)
     this.ambientTask = Tasks.run(this.ambientWar());
   }
   dispose() {
     this.ambientTask && this.ambientTask.kill();
     G.scene.remove(this.root); G.scene.remove(this.sky); G.scene.remove(this.sun); G.scene.remove(this.sun.target); G.scene.remove(this.hemi);
-    this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-    this.dynamic.forEach(d => G.scene.remove(d.obj));
+    trash(this.root, true); trash(this.sky);
+    this.dynamic.forEach(d => { G.scene.remove(d.obj); trash(d.obj); });
   }
   // ----- environment -----
   buildEnv() {
@@ -101,6 +101,9 @@ export class World {
     G.scene.fog = new THREE.FogExp2(s.fog, this.def.fog ?? 0.0055);
     G.scene.background = new THREE.Color(s.fog);
     this.hemi = this.def.amb ? new THREE.HemisphereLight(0x8a96b8, 0x3a3440, this.def.amb) : new THREE.HemisphereLight(s.mid, s.bot, s.amb * 1.4); G.scene.add(this.hemi);
+    // a soft neutral fill under everything, so asphalt, vehicles and unlit corners keep their shape instead of going solid black
+    const fill = this.theme === 'ship' ? 0.8 : ({ day: 0.3, dusk: 0.75, war: 0.75, night: 0.5, storm: 0.7 })[this.def.sky || 'day'] ?? 0.7;
+    this.hemi.add(new THREE.AmbientLight(0xa8b0cc, fill));
     if (this.theme === 'ship') { this.hemi.color.set(0x7a6ab8); this.hemi.groundColor.set(0x3a3052); this.hemi.intensity = 1.1; } // ship interiors: violet fill so deck plates read
     const sun = new THREE.DirectionalLight(s.sun, s.sunI); sun.position.set(...s.sunDir).multiplyScalar(120);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -90; sc.right = sc.top = 90; sc.far = 400; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
@@ -203,8 +206,14 @@ export class World {
   }
   // ----- natural terrain: terraced rock strata (walkable mounds, ridges, plateaus) -----
   // Generated shortly after the mission has laid out its own geometry, so features only go where nothing else is.
+  // the random rock pillars are placed before a mission lays out its own buildings: drop every one that is in the way
+  dropSpires(hit) {
+    if (!this.spires) return; this.spires = this.spires.filter(s => { if (!hit(s)) return true; this.root.remove(s.mesh); trash(s.mesh); const i = this.colliders.indexOf(s.col); if (i >= 0) this.colliders.splice(i, 1); this.gridDirty = true; return false; });
+  }
   buildTerrain() {
     this.terrainDone = true;
+    if (this.spires) { const own = new Set(this.spires.map(s => s.col)), built = this.colliders.filter(c => !own.has(c) && !c.terrain && c.max.y < 19 && c.max.y - c.min.y > 0.2 && c.max.x - c.min.x < 60 && c.max.z - c.min.z < 60);
+      this.dropSpires(s => built.some(c => s.x + s.r + 1 > c.min.x && s.x - s.r - 1 < c.max.x && s.z + s.r + 1 > c.min.z && s.z - s.r - 1 < c.max.z)); }
     const N = { wasteland: 14, ruins: 11, base: 8, harbor: 6 }[this.theme] || 0; if (!N || this.def.terrain === false) return;
     const S = this.S, STEP = 0.45, rng = seeded((this.def.seed || 1) * 7 + 13), R = (a, b) => a + rng() * (b - a);
     const tex = rockTex(this.theme === 'base' || this.theme === 'harbor' ? [150, 146, 136] : undefined);
@@ -253,7 +262,8 @@ export class World {
   collide(pos, vel, radius, height, step = 0.55) {
     const res = { ground: false, ceil: false, wall: false, wallNormal: null };
     if (pos.y < 0) { pos.y = 0; if (vel.y < 0) vel.y = 0; res.ground = true; }
-    for (let it = 0; it < 2; it++) for (const c of this.colliders) {
+    const list = this.near(pos.x - radius, pos.z - radius, pos.x + radius, pos.z + radius);
+    for (let it = 0; it < 2; it++) for (const c of list) {
       if (pos.x + radius <= c.min.x || pos.x - radius >= c.max.x || pos.z + radius <= c.min.z || pos.z - radius >= c.max.z) continue;
       if (pos.y >= c.max.y || pos.y + height <= c.min.y) continue;
       // step up / land on top
@@ -275,16 +285,16 @@ export class World {
     let h = 0; for (const c of this.colliders) { if (x > c.min.x && x < c.max.x && z > c.min.z && z < c.max.z && c.max.y <= y + 0.6 && c.max.y > h && c.max.y < 150) h = c.max.y; } return h;
   }
   // Ray vs AABBs. Returns {t, point, normal, col} or null
-  raycast(o, d, maxT = 500) {
+  raycast(o, d, maxT = 500, linear = false) {
     let best = maxT, bc = null, bn = null;
     if (d.y < -1e-6) { const t = -o.y / d.y; if (t > 0 && t < best) { best = t; bc = 'ground'; bn = V3(0, 1, 0); } }
-    for (const c of this.colliders) {
+    const test = c => {
       let t0 = 0, t1 = best, nAxis = -1, nSign = 0;
       let ok = true;
       for (let a = 0; a < 3; a++) {
         const oa = a === 0 ? o.x : a === 1 ? o.y : o.z, da = a === 0 ? d.x : a === 1 ? d.y : d.z;
         const mn = a === 0 ? c.min.x : a === 1 ? c.min.y : c.min.z, mx = a === 0 ? c.max.x : a === 1 ? c.max.y : c.max.z;
-        if (Math.abs(da) < 1e-9) { if (oa < mn || oa > mx) { ok = false; break; } continue; }
+        if (Math.abs(da) < 1e-9) { if (oa < mn || oa > mx) { ok = false; break; } continue; } // parallel to this pair of faces
         let ta = (mn - oa) / da, tb = (mx - oa) / da, s = -1;
         if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; s = 1; }
         if (ta > t0) { t0 = ta; nAxis = a; nSign = s; }
@@ -292,27 +302,68 @@ export class World {
         if (t0 > t1) { ok = false; break; }
       }
       if (ok && t0 < best && t0 > 0) { best = t0; bc = c; bn = V3(nAxis === 0 ? nSign : 0, nAxis === 1 ? nSign : 0, nAxis === 2 ? nSign : 0); }
+    };
+    if (linear) this.colliders.forEach(test);
+    else { // step from cell to cell along the ray and stop at the first cell that starts beyond the nearest hit
+      if (this.gridDirty !== false || !this.grid || this.gridN !== this.colliders.length) this.buildGrid();
+      const C = this.gridC, stamp = this.rayId = (this.rayId || 0) + 1; let cx = Math.floor(o.x / C), cz = Math.floor(o.z / C);
+      const sx = d.x > 0 ? 1 : -1, sz = d.z > 0 ? 1 : -1, dx = Math.abs(d.x) > 1e-9 ? C / Math.abs(d.x) : Infinity, dz = Math.abs(d.z) > 1e-9 ? C / Math.abs(d.z) : Infinity;
+      let tx = dx === Infinity ? Infinity : ((sx > 0 ? (cx + 1) * C - o.x : o.x - cx * C) / Math.abs(d.x)), tz = dz === Infinity ? Infinity : ((sz > 0 ? (cz + 1) * C - o.z : o.z - cz * C) / Math.abs(d.z)), t = 0;
+      for (let n = 0; n < 400 && t <= best; n++) {
+        const l = this.grid.get((cx + 1000) * 4096 + cz + 1000); if (l) for (const c of l) if (c._ray !== stamp) { c._ray = stamp; test(c); }
+        if (tx < tz) { t = tx; tx += dx; cx += sx; } else { t = tz; tz += dz; cz += sz; }
+        if (t === Infinity) break;
+      }
     }
     if (!bc) return null;
     return { t: best, point: o.clone().addScaledVector(d, best), normal: bn, col: bc };
   }
   lineOfSight(a, b) { const d = b.clone().sub(a); const L = d.length(); d.divideScalar(L); const h = this.raycast(a, d, L); return !h || h.t >= L - 0.3; }
+  // colliders that can touch a small footprint, in level order
+  near(x0, z0, x1, z1) {
+    if (this.gridDirty !== false || !this.grid || this.gridN !== this.colliders.length) this.buildGrid();
+    const C = this.gridC, a0 = Math.floor(x0 / C), a1 = Math.floor(x1 / C), b0 = Math.floor(z0 / C), b1 = Math.floor(z1 / C), g = this.grid;
+    if (a0 === a1 && b0 === b1) return g.get((a0 + 1000) * 4096 + b0 + 1000) || [];
+    const s = new Set(); for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const l = g.get((a + 1000) * 4096 + b + 1000); if (l) for (const c of l) s.add(c); }
+    return [...s].sort((p, q) => p._i - q._i);
+  }
   buildGrid() {
-    const C = 8; this.grid = new Map(); this.gridC = C;
+    const C = 8; this.grid = new Map(); this.gridC = C; this.gridN = this.colliders.length; let n = 0;
     for (const c of this.colliders) {
+      c._i = n++;
       const x0 = Math.floor(c.min.x / C), x1 = Math.floor(c.max.x / C), z0 = Math.floor(c.min.z / C), z1 = Math.floor(c.max.z / C);
       for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = (x + 1000) * 4096 + (z + 1000); let l = this.grid.get(k); if (!l) this.grid.set(k, l = []); l.push(c); }
     }
     this.gridDirty = false;
   }
   solidAt(p) {
-    if (this.gridDirty !== false || !this.grid) this.buildGrid();
+    if (this.gridDirty !== false || !this.grid || this.gridN !== this.colliders.length) this.buildGrid();
     const C = this.gridC; const l = this.grid.get((Math.floor(p.x / C) + 1000) * 4096 + (Math.floor(p.z / C) + 1000)); if (!l) return null;
     for (const c of l) if (p.x > c.min.x && p.x < c.max.x && p.y > c.min.y && p.y < c.max.y && p.z > c.min.z && p.z < c.max.z) return c;
     return null;
   }
   pointInSolid(p) { if (p.y < 0) return true; for (const c of this.colliders) if (p.x > c.min.x && p.x < c.max.x && p.y > c.min.y && p.y < c.max.y && p.z > c.min.z && p.z < c.max.z) return c; return null; }
-  randomOpenPoint(cx, cz, rMin, rMax, tries = 30) {
+  // is there room for a body (feet at y) here?
+  roomAt(x, z, r = 0.55, h = 1.8, y = 0) {
+    if (Math.abs(x) > this.S - 1.5 || Math.abs(z) > this.S - 1.5) return false;
+    for (const c of this.near(x - r, z - r, x + r, z + r)) if (!c.terrain && x + r > c.min.x && x - r < c.max.x && z + r > c.min.z && z - r < c.max.z && c.max.y > y + 0.5 && c.min.y < y + h) return false;
+    return true;
+  }
+  // move a body that was put inside something to the nearest place it fits: beside it, else on top of it
+  settle(pos, r = 0.45, h = 1.85) {
+    if (this.roomAt(pos.x, pos.z, r, h, pos.y)) return pos;
+    for (let d = 0.6; d <= 9; d += 0.6) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, x = pos.x + Math.cos(a) * d, z = pos.z + Math.sin(a) * d; if (this.roomAt(x, z, r + 0.1, h, pos.y)) { pos.x = x; pos.z = z; return pos; } }
+    let top = pos.y; for (let k = 0; k < 6; k++) { let up = top; for (const c of this.near(pos.x - r, pos.z - r, pos.x + r, pos.z + r)) if (pos.x + r > c.min.x && pos.x - r < c.max.x && pos.z + r > c.min.z && pos.z - r < c.max.z && c.max.y > up && c.min.y < up + h) up = c.max.y; if (up === top) break; top = up; }
+    pos.y = top; return pos;
+  }
+  randomOpenPoint(cx, cz, rMin, rMax, tries = 40, y = 0) {
+    // room to stand, and for a group round a spot, on the same side of the walls as the spot itself
+    const see = rMax <= 12 && this.roomAt(cx, cz, 0.3, 1.8, y), a0 = V3(cx, y + 1.4, cz);
+    for (let i = 0; i < tries * 2; i++) {
+      const a = rand(0, Math.PI * 2), r = rand(rMin, rMax) * (i > tries ? 0.6 : 1); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      if (!this.roomAt(x, z, 0.55, 1.8, y)) continue; if (see && r > 0.2 && !this.lineOfSight(a0, V3(x, y + 1.4, z))) continue;
+      return V3(x, 0, z);
+    }
     for (let i = 0; i < tries; i++) {
       const a = rand(0, Math.PI * 2), r = rand(rMin, rMax); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
       if (Math.abs(x) > this.S - 3 || Math.abs(z) > this.S - 3) continue;
@@ -441,7 +492,7 @@ export class World {
     Tasks.run((function* () {
       const dur = from.distanceTo(to) / (opts.speed || 70); let t = 0;
       while (t < dur) { t += G.dt; ship.position.lerpVectors(from, to, t / dur); const e = ship.userData.engines; if (e) e.forEach(p => { const w = p.getWorldPosition(V3()); FX.add.emit(w.x, w.y, w.z, 0, 0, 0, 0.3, 2.5, 0.2, 0.6, 0.4, 1, 1); }); yield null; }
-      G.scene.remove(ship); world.dynamic.splice(world.dynamic.indexOf(d), 1);
+      G.scene.remove(ship); trash(ship); world.dynamic.splice(world.dynamic.indexOf(d), 1);
     })());
     return ship;
   }
@@ -458,7 +509,7 @@ export class World {
       t = 0; while (t < 2.5) { t += G.dt; ship.position.y = 14 + Math.sin(t * 3) * 0.4; trail(); yield null; }
       const end = V3(pos.x - 300, 120, pos.z - 200); const s2 = ship.position.clone(); t = 0;
       while (t < 4) { t += G.dt; const k = Math.pow(t / 4, 2); ship.position.lerpVectors(s2, end, k); trail(); yield null; }
-      G.scene.remove(ship); world.dynamic.splice(world.dynamic.indexOf(d), 1);
+      G.scene.remove(ship); trash(ship); world.dynamic.splice(world.dynamic.indexOf(d), 1);
     })());
     function trail() { const e = ship.userData.engines; if (e) e.forEach(p => { const w = p.getWorldPosition(V3()); FX.add.emit(w.x, w.y, w.z, 0, -6, 0, 0.3, 2, 0.2, 0.6, 0.4, 1, 1); }); }
     return ship;
@@ -614,10 +665,10 @@ const BUILDERS = {
       const geo = new THREE.CylinderGeometry(r * rand(0.6, 0.9), r, h, 10, 6); const p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getY(i) * 0.7 + i) * 0.08) + rand(-0.06, 0.06); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
       geo.computeVertexNormals(); const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, h / 2, z); mesh.castShadow = mesh.receiveShadow = true; this.root.add(mesh);
-      const i = r * 0.7; this.addCollider(x - i, 0, z - i, x + i, h, z + i);
+      const i = r * 0.7; const col = this.addCollider(x - i, 0, z - i, x + i, h, z + i); (this.spires = this.spires || []).push({ x, z, r, mesh, col });
     };
     const bare = this.def.bare;
-    for (let i = 0; i < (bare ? 90 : 70); i++) { let x = rand(-S, S), z = rand(-S, S), r = rand(4, 10); const edge = Math.max(Math.abs(x), Math.abs(z)) > S - 20; if (bare && !edge) continue; if (!edge && !this.isClear(x, z, r)) continue; if (st && Math.hypot(x - st.x, z - st.z) < r + 16) continue; spire(x, z, r, edge ? rand(30, 70) : rand(8, 30)); }
+    for (let i = 0; i < (bare ? 90 : 70); i++) { let x = rand(-S, S), z = rand(-S, S), r = rand(4, 10); const edge = Math.max(Math.abs(x), Math.abs(z)) > S - 20; if (bare && !edge) continue; if (!edge && !this.isClear(x, z, r)) continue; if (this.clear.some(c => Math.hypot(x - c.x, z - c.z) < c.r + r)) continue; if (st && Math.hypot(x - st.x, z - st.z) < r + 16) continue; spire(x, z, r, edge ? rand(30, 70) : rand(8, 30)); }
     // distant mesas outside bounds for vista
     for (let i = 0; i < 30; i++) { const a = rand(0, 6.28), d = S + rand(40, 300); const x = Math.cos(a) * d, z = Math.sin(a) * d; const r = rand(10, 30), h = rand(30, 120); const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, h, 9), m); mesh.position.set(x, h / 2, z); this.root.add(mesh); }
     const boulderM = new THREE.MeshStandardMaterial({ map: rockTex(), roughness: 1, flatShading: true });

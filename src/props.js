@@ -255,17 +255,19 @@ const THEMES = {
 };
 const SIZE = { wanted: [0.75, 1.0], rrJoin: [0.75, 1.0], capsule: [0.75, 1.0], evac: [1.6, 0.8], danger: [1.6, 0.8], graffiti: [3.6, 1.12] };
 
-export function dressProps(W) {
+// spread over many frames (a few milliseconds each), so dressing a big map never freezes the picture
+export function* dressProps(W) {
+  let t0 = performance.now(); const rest = () => performance.now() - t0 > 5;
   const T = THEMES[W.theme]; if (!T || W.def.noDecor) return; const K = Math.min(3.5, Math.max(0.7, trimWalls(W) / 450)); G.scene.updateMatrixWorld(true);
-  for (const [k, n] of T.wall) for (let i = 0; i < n * K; i++) { const [w, h] = SIZE[k]; onWall(W, k, w, h, k === 'graffiti' ? 1.2 : 1.4, k === 'graffiti' ? 2.2 : 2.0, 2.4); }
-  for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) onWall(W, k, 1.2, 3.2, 4, 7, 6);
+  for (const [k, n] of T.wall) for (let i = 0; i < n * K; i++) { { const [w, h] = SIZE[k]; onWall(W, k, w, h, k === 'graffiti' ? 1.2 : 1.4, k === 'graffiti' ? 2.2 : 2.0, 2.4); } if (rest()) { yield null; if (G.world !== W) return; t0 = performance.now(); } }
+  for (const [k, n] of T.banner) for (let i = 0; i < n * K; i++) { onWall(W, k, 1.2, 3.2, 4, 7, 6); if (rest()) { yield null; if (G.world !== W) return; t0 = performance.now(); } }
   dressFloor(W, K);
   const dark = ['night', 'storm'].includes(W.def.sky) && ['base', 'harbor', 'wasteland'].includes(W.theme); if (dark) floodlights(W, 5);
   const F = FIXTURES[W.theme];
   if (F) {
-    for (let i = 0; i < F.pipe * K; i++) onWall(W, FIX.pipe(W), 0.7, 1, 1.2, 1.3, 3.5);
-    for (let i = 0; i < F.vent * K; i++) onWall(W, FIX.vent(W), 1.4, 0.8, 0.6, 2.6, 2.4);
-    const [lc, ln, lit0] = F.lamp, lit = dark ? lit0 + 4 : lit0; for (let i = 0; i < ln * K; i++) onWall(W, FIX.lamp(W, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2);
+    for (let i = 0; i < F.pipe * K; i++) { onWall(W, FIX.pipe(W), 0.7, 1, 1.2, 1.3, 3.5); if (rest()) { yield null; if (G.world !== W) return; t0 = performance.now(); } }
+    for (let i = 0; i < F.vent * K; i++) { onWall(W, FIX.vent(W), 1.4, 0.8, 0.6, 2.6, 2.4); if (rest()) { yield null; if (G.world !== W) return; t0 = performance.now(); } }
+    const [lc, ln, lit0] = F.lamp, lit = dark ? lit0 + 4 : lit0; for (let i = 0; i < ln * K; i++) { onWall(W, FIX.lamp(W, lc, i < lit), 0.6, 0.4, 2.6, 3.4, 3.2); if (rest()) { yield null; if (G.world !== W) return; t0 = performance.now(); } }
   }
   const S = W.S;
   for (let i = 0, placed = 0; i < 60 && placed < T.vending; i++) {

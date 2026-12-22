@@ -35,10 +35,21 @@ export class Ctx {
   pods(at, types, n) { for (let i = 0; i < n; i++) { const p = G.world.randomOpenPoint(at.x, at.z, 2, 10); Tasks.run((function* () { yield i * 0.25; Level.podDrop(p, Array.isArray(types) ? pick(types) : types); })()); } }
   // waits
   *wait(t) { yield t; }
-  *waitClear(max = 999, leftover = 0) { const t0 = G.time; yield () => hostilesAlive() <= leftover || G.time - t0 > max; }
+  *waitClear(max = 999, leftover = 0) {
+    const t0 = G.time; let few = 0; const marks = new Map();
+    // the last few of a wave get a marker, so a fight never ends in a search party
+    const tick = () => {
+      const n = hostilesAlive(); few = n > leftover && n <= 3 ? few + G.dt : 0;
+      for (const [a, mk] of marks) if (a.dead || a.removed || !few) { mk.remove(); marks.delete(a); }
+      if (few > 7) for (const a of G.actors) if (!a.dead && !a.extra && !marks.has(a) && a.team !== 'civ' && G.hostile(a.team, 'player')) marks.set(a, UI.marker(() => a.dead ? null : a.headPos().setY(a.pos.y + a.height + 0.6), 'HOSTILE', '#ff5a40'));
+      return n <= leftover || G.time - t0 > max;
+    };
+    try { yield tick; } finally { for (const mk of marks.values()) mk.remove(); }
+  }
   *reach(pos, r = 5, label = 'GO') { const mk = UI.marker(() => pos.clone().setY(pos.y + 2), label); yield () => this.P.pos.distanceTo(pos) < r; mk.remove(); SFX.play('objective'); }
   // stand in a spot for a few seconds (plant a charge, hack a terminal); leaving the circle pauses the progress
   *interact(pos, label = 'USE', secs = 2.5, r = 2.8) {
+    G.world.dropSpires(s => Math.hypot(s.x - pos.x, s.z - pos.z) < s.r + r + 2); // never a rock on top of something you have to use
     const mk = UI.marker(() => pos.clone().setY(pos.y + 1.5), label, '#ffd040'); let t = 0;
     // show where to stand: a pulsing ring on the ground the size of the trigger, and a soft beam of light you can see from across the map
     const bm = new THREE.Group(); bm.position.copy(pos); bm.position.y += 0.08;
@@ -72,7 +83,8 @@ export class Ctx {
   supply(pos) { SFX.play('capsule', pos); FX.puff(pos.clone().setY(1), 14, [0.9, 0.9, 0.95], 1.6); Pickups.spawn('bigHealth', pos.clone().setY(1), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(1, 1, 0)), { life: 1e9, vel: V3() }); Pickups.spawn('ammo', pos.clone().add(V3(-1, 1, 0)), { life: 1e9, vel: V3() }); const ws = ['smg', 'rocket', 'minigun', 'flamer']; Pickups.spawn('weapon', pos.clone().add(V3(0, 1, 1.6)), { life: 1e9, vel: V3(), data: ws[Math.floor(Math.random() * ws.length)] }); }
   // cutscene: freezes play, letterbox, script drives the camera
   *cine(fn) {
-    const prev = G.state; G.state = 'cutscene'; G.camOverride = true; UI.letterbox(true); if (this.P) this.P.frozen = true;
+    yield () => G.state !== 'dead'; // never cut to a scene over a fallen player
+    G.state = 'cutscene'; G.camOverride = true; UI.letterbox(true); if (this.P) this.P.frozen = true;
     try { yield* fn(this); } finally { G.camOverride = false; G.state = 'play'; UI.letterbox(false); if (this.P) { this.P.frozen = false; this.P.iframes = 1; } UI.subs.style.display = 'none'; if (G.cineSkip) { const cd = document.getElementById('card'); if (cd) cd.classList.remove('show'); } }
   }
   *cam(from, to, lookA, lookB, dur = 3, ease = true) {

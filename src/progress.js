@@ -4,7 +4,7 @@ import { SFX, Audio } from './audio.js';
 import { UI } from './ui.js';
 
 const KEY = 'dbllo_save_v1';
-export const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, quality: 2, difficulty: 1 };
+export const DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, brightness: 1, quality: 2, difficulty: 1 };
 
 export const SKILLS = [
   { id: 'vitality', name: 'Saiyan Conditioning', max: 3, cost: 1, desc: '+20 max health per rank.' },
@@ -49,7 +49,7 @@ export const Progress = {
   addXP(n, label) {
     if (!n || !G.save) return; G.save.xp += n; G.stats && (G.stats.xp += n);
     if (label) UI.toast(`${label}  +${n} XP`, '#ffe060', 1.2); else UI.xpPop && UI.xpPop(n);
-    while (G.save.xp >= this.xpFor(G.save.level)) { G.save.xp -= this.xpFor(G.save.level); G.save.level++; G.save.points++; SFX.play('levelUp'); UI.banner(`LEVEL ${G.save.level}`, 'Skill point earned — open SKILLS in the pause menu'); }
+    while (G.save.xp >= this.xpFor(G.save.level)) { G.save.xp -= this.xpFor(G.save.level); G.save.level++; G.save.points++; SFX.play('levelUp'); UI.toast(`LEVEL ${G.save.level} — SKILL POINT EARNED (PAUSE → SKILLS)`, '#ffd040', 4); }
   },
   skill(id) { return G.save.skills[id] || 0; },
   canBuy(sk) {

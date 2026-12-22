@@ -32,7 +32,8 @@ export class Actor {
     const T = TYPES[typeName]; this.T = T; this.type = typeName; this.id = actorId++;
     this.team = opts.team || T.team; this.hp = this.maxHp = Math.round(T.hp * (opts.hpMult || 1) * (!isFriendly(this.team) && this.team !== 'civ' ? G.difficultyHp || 1 : 1));
     this.pos = pos.clone(); this.vel = V3(); this.facing = rand(-Math.PI, Math.PI);
-    this.radius = T.radius || 0.45; this.height = T.height || 1.85; this.headR = this.height * 0.12; this.headMult = T.headMult ?? 2;
+    this.radius = T.radius || 0.45; this.height = T.height || 1.85; if (T.ai !== 'flyer' && !opts.passive && G.world) G.world.settle(this.pos, this.radius, this.height); // never start inside a wall
+    this.headR = this.height * 0.12; this.headMult = T.headMult ?? 2;
     this.sprite = opts.sprite || pickSprite(T.sprite); this.body = new SpriteBody(this.sprite, 0, opts.scale || 1); G.scene.add(this.body.group);
     const lookW = lookOf(this.sprite).weapon; if (lookW) this.T = { ...T, weapon: lookW };  // a look can carry its own gun (the resistance rocketeer)
     this.canBlink = !!T.blink && Math.random() < (T.blinkChance ?? 1); this.blinkT = rand(2, 5);
@@ -104,8 +105,9 @@ export class Actor {
   dropLoot(mult, kind) {
     const P = G.player; if (!P) return; const c = this.center(); const scav = 1 + (P.skill('scavenger') * 0.25);
     if (kind === 'melee') { for (let i = 0; i < 3; i++) Pickups.spawn('health', c); Pickups.spawn('ammo', c); return; }
-    if (Math.random() < 0.28 * scav * mult) Pickups.spawn('health', c);
-    if (Math.random() < 0.35 * scav * mult) Pickups.spawn('ammo', c);
+    const hurt = P.hp < P.maxHp * 0.35 ? 2 : 1, dry = P.ammo && (P.ammo.rifle || 0) < 40 ? 1.8 : 1; // the war is hard, not cruel: badly hurt or nearly dry, the fallen leave more behind
+    if (Math.random() < 0.28 * scav * mult * hurt) Pickups.spawn('health', c);
+    if (Math.random() < 0.35 * scav * mult * dry) Pickups.spawn('ammo', c);
     if (Math.random() < 0.25 * scav * mult) Pickups.spawn('ki', c);
     if (this.T.ai === 'heavy' && Math.random() < 0.4) Pickups.spawn(Math.random() < 0.3 ? 'bigArmor' : 'armor', c);
     if (Math.random() < 0.08 * scav * mult) Pickups.spawn(this.T.weapon && this.T.weapon.kind === 'bullet' ? 'bullets' : 'cells', c);
@@ -312,11 +314,12 @@ export class Actor {
 // ---------- Spawning helpers ----------
 export function spawn(type, pos, opts) { return new Actor(type, pos, opts); }
 export function spawnSquad(type, n, center, opts = {}) {
-  const out = []; for (let i = 0; i < n; i++) { const p = G.world.randomOpenPoint(center.x, center.z, 0.5, opts.spread || 5); if (opts.y) p.y = opts.y; out.push(new Actor(Array.isArray(type) ? pick(type) : type, p, Object.assign({}, opts, { followOffset: V3(rand(-5, 5), 0, rand(-5, 5)) }))); }
+  const out = []; for (let i = 0; i < n; i++) { const p = G.world.randomOpenPoint(center.x, center.z, 0.5, opts.spread || 5, 40, opts.y || 0); if (opts.y) p.y = opts.y; out.push(new Actor(Array.isArray(type) ? pick(type) : type, p, Object.assign({}, opts, { followOffset: V3(rand(-5, 5), 0, rand(-5, 5)) }))); }
   return out;
 }
 export function updateActors(dt) {
-  for (const a of G.actors) a.update(dt);
+  const n = Math.min(6, Math.ceil(dt / 0.051)) || 1; // long frames are taken in short steps, or a falling body sinks too deep into the floor to be set back on it
+  for (let i = 0; i < n; i++) for (const a of G.actors) a.update(dt / n);
   G.actors = G.actors.filter(a => !a.removed);
 }
 export function clearActors() { G.actors.forEach(a => a.remove()); G.actors = []; }

@@ -1,7 +1,7 @@
 // Hand-authored level toolkit (classic Build/Doom-style level design on top of the procedural themes):
 // colour keys + locked doors, breakable secret walls, secret areas with fanfare, triggers, ambush closets,
 // enterable interiors, barricades/blockades that shape a looping route.
-import { THREE, G, rand, V3, canvasTex, noiseFill } from './core.js';
+import { THREE, G, rand, V3, canvasTex, noiseFill, trash } from './core.js';
 import { FX, glowMat } from './fx.js';
 import { SFX } from './audio.js';
 import { UI } from './ui.js';
@@ -108,6 +108,11 @@ export const Level = {
     const fields = [], fieldMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       map: canvasTex(8, 16, (cx, w, h) => { cx.fillStyle = '#404040'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, 2); cx.fillStyle = '#a0a0a0'; cx.fillRect(0, 8, w, 1); }, { repeat: true }) });
     fieldMat.map.magFilter = THREE.NearestFilter;
+    // it only shows where you are close to it; from across the map a stack of lines in the sky reads as a glitch
+    fieldMat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vFld;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvFld = mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vFld;\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= 1.0 - smoothstep(6.0, 14.0, length(vFld));');
+    };
     const addField = (cx, cz, len) => { const y0 = height + 1.5, up = W.raycast(V3(cx, y0 + 0.1, cz), V3(0, 1, 0), 40), fh = Math.min(22, up ? up.t - 0.05 : 22); if (fh < 0.8) return; const g = new THREE.PlaneGeometry(len, fh); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * len / 2, uv.getY(i) * fh / 2);
       const m = new THREE.Mesh(g, fieldMat); m.position.set(cx, y0 + fh / 2, cz); if (!ax) m.rotation.y = Math.PI / 2; W.root.add(m);
       const fc = { min: V3(cx - (ax ? len / 2 : 0.4), y0, cz - (ax ? 0.4 : len / 2)), max: V3(cx + (ax ? len / 2 : 0.4), y0 + fh, cz + (ax ? 0.4 : len / 2)), field: true }; fields.push({ m, fc }); if (!d.open) { W.colliders.push(fc); W.gridDirty = true; } else m.visible = false; };
@@ -294,14 +299,14 @@ export const Level = {
       while (t < dur) { t += G.dt; const k = Math.min(1, t / dur); pod.position.lerpVectors(from, at.clone().setY(1), k * k); for (let i = 0; i < 3; i++) FX.add.emit(pod.position.x, pod.position.y, pod.position.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.5, 2.2, 0.3, 1, 0.5, 0.2, 1); FX.smoke.emit(pod.position.x, pod.position.y, pod.position.z, 0, 0, 0, 2, 1, 3, 0.3, 0.28, 0.26, 0.6); yield null; }
       pod.position.set(at.x, 0.3, at.z); pod.rotation.set(rand(-0.4, 0.4), rand(0, 6), rand(-0.4, 0.4));
       FX.explosion(at.clone().setY(0.8), 4, { color: [1, 0.6, 0.3] }); FX.shockwave && FX.shockwave(at, 8, 0xffaa66, 0.5); G.shake = Math.max(G.shake, 0.4 / Math.max(1, G.camera.position.distanceTo(at) / 15));
-      crater(W, at.x, at.z, 3, W.root);
-      if (opts.radius !== 0 && G.combat !== undefined) {}
+      const hole = new THREE.Group(); W.root.add(hole); crater(W, at.x, at.z, 3, hole);
+      const holes = W.podHoles || (W.podHoles = []); holes.push(hole); if (holes.length > 14) { const old = holes.shift(); W.root.remove(old); trash(old); } // long battles do not fill the ground with rubble
       if (type) { yield 0.7; SFX.play('clang', at, 0.6); const a = spawn(type, at.clone().add(V3(rand(-1, 1), 0, rand(-1, 1))), opts.actorOpts); opts.onSpawn && opts.onSpawn(a); }
       // the empty pod does not litter the level for the rest of the fight: 25 seconds after landing it sinks away in a puff
       yield (opts.linger ?? 25) - (type ? 0.7 : 0);
       FX.puff(pod.position.clone().setY(0.8), 10, [0.8, 0.8, 0.85], 1.6); let k = 0;
       while (k < 1) { k += G.dt / 0.6; const e = Math.max(0.001, 1 - k); pod.scale.setScalar(e); pod.position.y = 0.3 - k * 0.6; yield null; }
-      if (pod.parent) pod.parent.remove(pod);
+      if (pod.parent) pod.parent.remove(pod); trash(pod);
     })());
   },
   // ---------------- extra primitives (missions 2-12) ----------------
@@ -336,7 +341,7 @@ export const Level = {
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.12, d + 0.05), new THREE.MeshBasicMaterial({ color: opts.color || 0xffc020 })); mesh.add(stripe); stripe.position.y = 0.2;
     const c = W.addCollider(x - w / 2, y0 - 0.5, z - d / 2, x + w / 2, y0, z + d / 2); c.noDecor = true;
     let y = y0, target = y0, waitT = 0;
-    const it = { done: false, y: () => y, mesh,
+    const it = { done: false, y: () => y, mesh, isLift: true, x, z, y0, y1,
       go(to) { target = to; }, up() { target = y1; }, down() { target = y0; },
       update(dt, P) {
         const onIt = P.pos.x > c.min.x - 0.3 && P.pos.x < c.max.x + 0.3 && P.pos.z > c.min.z - 0.3 && P.pos.z < c.max.z + 0.3 && Math.abs(P.pos.y - y) < 0.7;

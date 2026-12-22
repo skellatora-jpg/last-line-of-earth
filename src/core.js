@@ -76,21 +76,20 @@ export const Tasks = {
 const PostShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 }, uDamage: { value: 0 }, uHeal: { value: 0 },
-    uVignette: { value: 0.9 }, uGrain: { value: 0.05 }, uAberr: { value: 0.0 }, uFade: { value: 0 },
+    uVignette: { value: 0.9 }, uAberr: { value: 0.0 }, uFade: { value: 0 }, uBright: { value: 1 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uTime,uDamage,uHeal,uVignette,uGrain,uAberr,uFade; varying vec2 vUv;
-    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    uniform sampler2D tDiffuse; uniform float uTime,uDamage,uHeal,uVignette,uAberr,uFade,uBright; varying vec2 vUv;
     void main(){
       vec2 c=vUv-0.5; float d=length(c);
       float ab=uAberr*0.012+uDamage*0.006;
       vec3 col;
       col.r=texture2D(tDiffuse,vUv+c*ab).r; col.g=texture2D(tDiffuse,vUv).g; col.b=texture2D(tDiffuse,vUv-c*ab).b;
-      float vig=smoothstep(0.85,0.25,d*uVignette); col*=mix(0.55,1.0,vig);
+      float vig=smoothstep(0.85,0.25,d*uVignette); col*=mix(0.74,1.0,vig);
+      float lum=dot(max(col,0.0),vec3(0.3,0.59,0.11)); col*=uBright*(1.0+1.1*uBright*exp(-lum*16.0)); // open up the shadows: dark rooms stay moody, but you can see what is in them
       col=mix(col,vec3(0.9,0.05,0.02),uDamage*smoothstep(0.2,0.75,d)*0.85);
       col=mix(col,vec3(0.2,1.0,0.4),uHeal*smoothstep(0.3,0.8,d)*0.4);
-      col+= (h(vUv*vec2(1920.0,1080.0)+uTime)-0.5)*uGrain;
       col=mix(col,vec3(0.0),uFade);
       gl_FragColor=vec4(col,1.0);
     }`,
@@ -112,7 +111,7 @@ export function initRenderer(container) {
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
-  const composer = new EffectComposer(renderer);
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType, samples: 0 }));
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.75, 0.55, 0.82);
   composer.addPass(bloom);
@@ -130,6 +129,8 @@ export function applyQuality(q) {
   r.setPixelRatio(q === 0 ? 0.75 : q === 1 ? 1 : Math.min(window.devicePixelRatio, 1.5));
   r.shadowMap.enabled = q > 0;
   G.bloom.enabled = q > 0;
+  G.composer.setPixelRatio(r.getPixelRatio()); // the picture is drawn by the composer, which keeps its own ratio: without this the setting never changed the resolution
+  for (const t of [G.composer.renderTarget1, G.composer.renderTarget2]) { const s = q >= 2 ? 4 : 0; if (t.samples !== s) { t.samples = s; t.dispose(); } } // smooth geometry edges on High
   onResize();
 }
 function onResize() {
@@ -153,7 +154,7 @@ export const Input = {
     window.addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
     window.addEventListener('mousemove', e => { if (this.locked) { this.mdx += e.movementX; this.mdy += e.movementY; } });
     window.addEventListener('mousedown', e => { this.mouse[e.button] = true; this.mousePressed[e.button] = true; });
-    window.addEventListener('mouseup', e => { this.mouse[e.button] = false; });
+    window.addEventListener('mouseup', e => { this.mouse[e.button] = false; if (e.button > 2) e.preventDefault(); }); // side buttons dash: they must not also page the browser back
     window.addEventListener('wheel', e => { this.wheel += Math.sign(e.deltaY); }, { passive: true });
     window.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === canvas; if (!this.locked) this.onUnlock && this.onUnlock(); });
@@ -166,6 +167,10 @@ export const Input = {
   hit(code) { return !!this.pressed[code]; },
 };
 
+// free the GPU memory behind an object that has left the scene (three.js never does it by itself); anything shared simply uploads again if it is still in use
+export function trash(obj, textures = false) {
+  obj.traverse(o => { if (o.geometry) o.geometry.dispose(); if (textures && o.material) for (const m of [].concat(o.material)) for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'alphaMap']) if (m[k]) m[k].dispose(); });
+}
 // ---------- Canvas texture helpers ----------
 export function canvasTex(w, h, draw, opts = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;

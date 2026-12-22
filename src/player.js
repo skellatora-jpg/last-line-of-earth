@@ -65,8 +65,8 @@ export class Player {
     this.radius = 0.42; this.standH = 1.8; this.height = 1.8; this.eye = 1.62;
     this.dead = false; this.grounded = false; this.coyote = 0; this.jumpBuf = 0;
     const s = k => this.skill(k);
-    const wishB = G.save.wish === 'immortal' ? 40 : 0; this.maxHp = 100 + 20 * s('vitality') + wishB; this.hp = this.maxHp;
-    this.maxShield = 50 + 25 * s('shield') + wishB; this.shield = this.maxShield; this.shieldDelay = 0;
+    this.maxHp = 100 + 20 * s('vitality'); this.hp = this.maxHp;
+    this.maxShield = 50 + 25 * s('shield'); this.shield = this.maxShield; this.shieldDelay = 0;
     this.maxFuel = 100 + 35 * s('jet'); this.fuel = this.maxFuel;
     this.maxDash = 2 + s('dash'); this.dashes = this.maxDash; this.dashT = 0; this.dashRecharge = 0; this.iframes = 0;
     this.ki = 60; this.maxKi = 100 + 25 * s('ki'); this.ult = 0;
@@ -96,7 +96,7 @@ export class Player {
     if (type === 'bigArmor' || type === 'megaArmor') return this.shield < this.maxShield * 1.5;
     if (type === 'cells') return (this.ammo.cells || 0) < AMMO_MAX.cells * this.ammoMult() || (this.ammo.rail || 0) < AMMO_MAX.rail * this.ammoMult();
     if (type === 'bullets') return (this.ammo.rifle || 0) < AMMO_MAX.rifle * this.ammoMult();
-    if (type === 'ammo') return Object.keys(AMMO_MAX).some(k => this.ammo[k] < AMMO_MAX[k] * this.ammoMult());
+    if (type === 'ammo') return Object.keys(AMMO_MAX).some(k => (this.ammo[k] || 0) < AMMO_MAX[k] * this.ammoMult());
     return true;
   }
   ammoMult() { return 1 + 0.25 * this.skill('ammo'); }
@@ -131,6 +131,8 @@ export class Player {
     dmg *= G.difficultyDmgTaken || 1;
     this.shieldDelay = 3.2 - this.skill('shield') * 0.4; this.lastDamageT = G.time;
     if (this.shield > 0) { const a = Math.min(this.shield, dmg); this.shield -= a; dmg -= a; if (this.shield <= 0) SFX.play('shieldBreak'); }
+    // Several hits landing together (a ring of shots, a slam and its shockwave) can hurt badly but never kill outright from good health.
+    if (dmg < 5000) { if (G.time - (this.burstT ?? -9) > 0.35 || G.time < this.burstT) { this.burstT = G.time; this.burst = 0; } dmg = Math.min(dmg, Math.max(0, this.maxHp * 0.55 - this.burst)); this.burst += dmg; }
     if (dmg > 0) { this.hp -= dmg; G.damageFlash = Math.min(1, G.damageFlash + dmg / 30); SFX.play('hurt'); if (dmg >= 30) { G.freeze(0.05); shout('kenji', 'hurt'); } }
     else G.damageFlash = Math.min(0.5, G.damageFlash + 0.1);
     G.shake = Math.max(G.shake, 0.15);
@@ -142,6 +144,13 @@ export class Player {
   die() {
     if (this.dead) return; this.dead = true; this.grapple = null; this.jetLoop.set(0);
     SFX.play('hurt'); G.onPlayerDeath && G.onPlayerDeath();
+  }
+  // back on his feet a few steps from where he fell: full health, a moment of safety, and room to breathe
+  revive() {
+    this.dead = false; this.hp = this.maxHp; this.shield = this.maxShield; this.ki = Math.max(this.ki, 60); this.iframes = 3; this.invuln = false; this.frozen = false; this.reloadT = 0; this.charge = 0;
+    if (this.safe && this.safe.length) this.pos.copy(this.safe[0]); this.safe = []; this.vel.set(0, 0, 0); this.pitch = 0;
+    Proj.clearHostileNear(this.pos, 40); const c = this.center(); FX.shockwave(this.pos.clone(), 14, 0x80c0ff, 0.5); FX.kiBurst(c, [0.5, 0.8, 1], 40, 12, 0.4); SFX.play('aura');
+    for (const a of G.actors) if (!a.dead && hostile('player', a.team) && a.pos.distanceTo(this.pos) < 14) a.knock(a.center().sub(c).setY(0.4).normalize().multiplyScalar(18));
   }
   onHitConfirm(head, actor) { UI.hitMarker(head, false); SFX.play(head ? 'headshot' : 'hit'); if (head && actor) { const c = actor.center(); c.y += actor.height * 0.35; FX.star(c, 0xffffff, 1.1, 0.14); } }
   onKill(actor, kind) {
@@ -227,11 +236,6 @@ export class Player {
     }
     // (jetpack removed: movement is ground, dash, grapple and wall-jump)
     this.jetting = false;
-    if (false) {
-      this.jetting = true; this.fuel -= 38 * dt; const thrust = this.vel.y < 6 ? 46 : 26; this.vel.y += thrust * dt;
-      this.vel.addScaledVector(wish, 10 * dt);
-      const c = this.pos.clone(); FX.add.emit(c.x + rand(-0.3, 0.3), c.y + 0.2, c.z + rand(-0.3, 0.3), rand(-1, 1), -8, rand(-1, 1), 0.25, 0.4, 0.05, 0.5, 0.75, 1, 1);
-    }
     this.jetLoop.set(this.jetting ? 0.25 : 0, 700 + this.vel.y * 20);
     if (this.grounded) this.fuel = Math.min(this.maxFuel, this.fuel + 45 * dt);
     else this.fuel = Math.min(this.maxFuel, this.fuel + (this.jetting ? 0 : 6) * dt);
@@ -257,7 +261,8 @@ export class Player {
       if (this.pounding) { this.pounding = false; this.groundPound(); }
     }
     if (this.grounded) this.pounding = false;
-    if (this.pos.y < -20) { this.pos.set(0, 5, 0); this.vel.set(0, 0, 0); }
+    if (this.grounded && this.pos.y > -1 && !((this.safeT -= dt) > 0)) { this.safeT = 0.5; (this.safe = this.safe || []).push(this.pos.clone()); if (this.safe.length > 8) this.safe.shift(); } // where to stand him up again
+    if (this.pos.y < -20) { this.pos.copy(this.safe && this.safe[0] || V3(0, 5, 0)); this.vel.set(0, 0, 0); }
   }
   jump() {
     this.vel.y = 9.5; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; SFX.play('jump');
@@ -308,8 +313,9 @@ export class Player {
     if (this.reloadT > 0) { this.reloadT -= dt; if (this.reloadT <= 0) this.finishReload(); return; }
     if (Input.hit('KeyR')) { this.startReload(); if (this.reloadT > 0) return; }
     const hasAmmo = () => !W.ammo || G.wish === 'arsenal' || (W.mag ? this.mag[this.cur] : this.ammo[W.ammo] || 0) >= (W.ammoCost || 1);
-    if (fire && W.mag && !hasAmmo() && (this.ammo[W.ammo] || 0) > 0) { this.startReload(); return; }
+    if (fire && W.mag && !hasAmmo() && this.mag[this.cur] + (this.ammo[W.ammo] || 0) >= (W.ammoCost || 1)) { this.startReload(); return; }
     if (W.spin) { this.spinT = fire && hasAmmo() ? this.spinT + dt : Math.max(0, this.spinT - dt * 2); if (this.spinT < W.spin) return; }
+    if (fire && !hasAmmo() && Input.mousePressed[0]) { SFX.play('empty'); UI.toast('OUT OF AMMO — KI GAUNTLET', '#ff6040', 0.9); if (this.weapons.includes('blaster')) this.selectWeapon('blaster'); return; } // dry: never leave him clicking an empty gun
     if (W.kind === 'rail' || W.kind === 'chargeOrb') {
       if (fire && hasAmmo() && this.fireT <= 0) { if (this.charge === 0) SFX.play('railCharge'); this.charge += dt; const c = this.muzzleWorld(); if (Math.random() < 0.6) FX.add.emit(c.x, c.y, c.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), 0.2, 0.08 + this.charge * 0.1, 0, W.kind === 'rail' ? 0.3 : 1, W.kind === 'rail' ? 0.9 : 0.8, W.kind === 'rail' ? 1 : 0.3, 1); }
       else if (!fire && this.charge > 0) {
@@ -320,7 +326,7 @@ export class Player {
       return;
     }
     if (fire && this.fireT <= 0) {
-      if (!hasAmmo()) { if (Input.mousePressed[0]) { SFX.play('empty'); UI.toast('OUT OF AMMO', '#ff6040', 0.8); } return; }
+      if (!hasAmmo()) return;
       this.fireT = 1 / (W.rate * (1 + 0.05 * this.skill('marksman')));
       if (G.wish === 'arsenal') { /* endless arsenal: nothing is spent */ } else if (W.mag) this.mag[this.cur] -= W.ammoCost || 1; else if (W.ammo) this.ammo[W.ammo] -= W.ammoCost || 1;
       this.fireWeapon(W);
@@ -393,19 +399,24 @@ export class Player {
       this.recoil += W.explode ? 0.1 : 0.015; this.kick = W.explode ? 0.12 : 0.03;
     }
   }
+  // beams and the rail hit objective structures too. A structure's own collision box stops the ray at its skin, hence the slack.
+  rayStructures(o, f, len, rad, dmg) {
+    for (const st of G.structures || []) { if (st.dead || !hostile('player', st.team)) continue; for (const [c, r] of st.spheres()) { const t = c.clone().sub(o).dot(f); if (t > 0 && t - r < len + 0.5 && o.clone().addScaledVector(f, t).distanceTo(c) < r + rad) { st.damage(dmg, c); break; } } }
+  }
   fireRail(W) {
-    if (W.mag) this.mag[this.cur] -= 1; this.fireT = 1 / W.rate; this.lastShot = G.time;
+    if (W.mag && G.wish !== 'arsenal') this.mag[this.cur] -= 1; this.fireT = 1 / W.rate; this.lastShot = G.time;
     const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld(); SFX.play('rail'); this.muzzleFlash(); G.stats.shots++;
     const wh = G.world.raycast(o, f, 300); const end = wh ? wh.point : o.clone().addScaledVector(f, 300); const maxT = wh ? wh.t : 300;
     // pierce all actors & bosses along ray
     for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const c = a.center(); const t = c.clone().sub(o).dot(f); if (t < 0 || t > maxT) continue; const p = o.clone().addScaledVector(f, t); if (p.distanceTo(c) < a.radius + 0.5) { const head = p.distanceTo(a.headPos()) < a.headR + 0.15; a.damage(W.dmg * this.dmgMult() * (head ? 1.5 : 1), p, f, this, 'beam', head); G.stats.hits++; } }
-    for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { const c = h.world(); const t = c.clone().sub(o).dot(f); if (t < 0 || t > maxT) continue; if (o.clone().addScaledVector(f, t).distanceTo(c) < h.r) { b.damage(W.dmg * this.dmgMult() * h.mult, c, h); break; } } }
+    for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) { if (h.part && h.part.dead) continue; const c = h.world(); const t = c.clone().sub(o).dot(f); if (t < 0 || t > maxT) continue; if (o.clone().addScaledVector(f, t).distanceTo(c) < h.r) { b.damage(W.dmg * this.dmgMult() * h.mult, c, h); break; } } }
+    this.rayStructures(o, f, maxT, 0, W.dmg * this.dmgMult());
     if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, W.dmg, wh.point);
     FX.tracer(muzzle, end, 0x40e0ff, 0.09, 0.35); FX.tracer(muzzle, end, 0xffffff, 0.03, 0.2); FX.kiBurst(end, [0.4, 0.9, 1], 20, 8, 0.3); FX.flash(end, 0x40e0ff, 20, 0.2, 12);
     this.recoil += 0.15; this.kick = 0.2; this.pitch += 0.03; G.shake = Math.max(G.shake, 0.12);
   }
   fireOrb(W, c) {
-    const cost = W.ammoCost || 1; if (this.mag[this.cur] < cost) return; this.mag[this.cur] -= cost; this.fireT = 1 / W.rate; this.lastShot = G.time;
+    const cost = G.wish === 'arsenal' ? 0 : W.ammoCost || 1; if (this.mag[this.cur] < cost) return; this.mag[this.cur] -= cost; this.fireT = 1 / W.rate; this.lastShot = G.time;
     const k = 0.4 + c / 1.5 * 1.6; const o = this.eyePos(), f = this.forward(); const muzzle = this.muzzleWorld();
     const tgt = Combat.hitscan(o, f, 200, 'player', null).point; const d = tgt.clone().sub(muzzle).normalize();
     Proj.spawn({ pos: muzzle, vel: d.multiplyScalar(W.speed), team: 'player', dmg: W.dmg * k * this.dmgMult(), radius: 0.3 + k * 0.4, size: 0.2 + k * 0.4, color: W.color, explode: 2.5 + k * 2.5, owner: this, kind: 'explosive', life: 4, pierce: k > 1.6 ? 3 : 0 });
@@ -423,7 +434,8 @@ export class Player {
         best.damage(9999, best.center(), f, this, 'melee'); SFX.play('smash'); this.iframes = 0.6; FX.kiBurst(best.center(), [1, 0.8, 0.3], 40, 10, 0.5); G.shake = 0.4; FX.star(best.center(), 0xfff0b0, 4, 0.25); FX.impactFrame(); shout('kenji', 'ha'); UI.shout('HAAA!'); SFX.play('explosion', best.pos, 0.5); UI.toast('FINISHER', '#ffb040', 0.6); G.stats.finishers++;
       } else { best.damage(45 + 15 * this.skill('kiai'), best.center(), f, this, 'melee'); best.knock(f.clone().setY(0.4).multiplyScalar(10)); FX.kiBurst(best.center(), [0.6, 0.8, 1], 12, 5, 0.3); G.shake = 0.15; FX.star(best.center(), 0xd0e8ff, 2.2, 0.16); }
     }
-    for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) if (h.world().distanceTo(o) < h.r + 3) { b.damage(60 * h.mult, h.world(), h); break; } }
+    for (const b of G.bosses) { if (b.dead) continue; for (const h of b.hitboxes) if (!(h.part && h.part.dead) && h.world().distanceTo(o) < h.r + 3) { b.damage(60 * h.mult, h.world(), h); break; } }
+    this.rayStructures(o, f, 2.6, 0.4, 60);
     const h = G.world.raycast(o, f, 2.5); if (h && h.col && h.col.dd) G.world.damageProp(h.col.dd, 80, h.point);
   }
   kiGrenade() {
@@ -450,7 +462,8 @@ export class Player {
         t += G.dt; const o = self.eyePos(), f = self.forward(); h.from.copy(self.muzzleWorld()); const wh = G.world.raycast(o, f, 150); const end = wh ? wh.point : o.clone().addScaledVector(f, 150); h.to.copy(end);
         G.shake = Math.max(G.shake, 0.25); self.pitch += 0.002 * Math.sin(t * 30);
         for (const a of G.actors) { if (a.dead || !hostile('player', a.team)) continue; const c = a.center(); const tt = c.clone().sub(o).dot(f); if (tt < 0 || tt > o.distanceTo(end)) continue; if (o.clone().addScaledVector(f, tt).distanceTo(c) < 2.4) a.damage(400 * G.dt * (1 + 0.5 * self.skill('ultimate')), c, f, self, 'beam'); }
-        for (const b of G.bosses) { if (b.dead) continue; for (const hb of b.hitboxes) { const c = hb.world(); const tt = c.clone().sub(o).dot(f); if (tt > 0 && o.clone().addScaledVector(f, tt).distanceTo(c) < hb.r + 1.6) { b.damage(260 * G.dt * hb.mult * (1 + 0.5 * self.skill('ultimate')), c, hb); break; } } }
+        for (const b of G.bosses) { if (b.dead) continue; for (const hb of b.hitboxes) { if (hb.part && hb.part.dead) continue; const c = hb.world(); const tt = c.clone().sub(o).dot(f); if (tt > 0 && tt - hb.r < o.distanceTo(end) + 0.5 && o.clone().addScaledVector(f, tt).distanceTo(c) < hb.r + 1.6) { b.damage(260 * G.dt * hb.mult * (1 + 0.5 * self.skill('ultimate')), c, hb); break; } } }
+        self.rayStructures(o, f, o.distanceTo(end), 1.2, 260 * G.dt * (1 + 0.5 * self.skill('ultimate')));
         if (wh && wh.col && wh.col.dd) G.world.damageProp(wh.col.dd, 300 * G.dt, end);
         if (Math.random() < 0.3) FX.explosion(end, 2.5, { silent: Math.random() < 0.7, noDebris: true });
         yield null;
@@ -465,7 +478,10 @@ export class Player {
     if (this.grounded && hs > 1 && !this.sliding) this.bobT += dt * hs * 0.9;
     const bob = this.grounded && !this.sliding ? Math.sin(this.bobT) * 0.04 * Math.min(1, hs / 9) : 0;
     this.landDip = damp(this.landDip, 0, 8, dt);
-    const ep = this.eyePos(); cam.position.set(ep.x, ep.y + bob - this.landDip, ep.z);
+    // steps and kerbs lift the body in one frame; the eyes follow smoothly
+    const rise = this.pos.y - (this.lastY ?? this.pos.y); this.lastY = this.pos.y;
+    if (this.grounded && !this.jetting && Math.abs(rise) > 0.08 && Math.abs(rise) < 0.8) this.stepOff = clamp((this.stepOff || 0) - rise, -0.8, 0.8); this.stepOff = damp(this.stepOff || 0, 0, 13, dt);
+    const ep = this.eyePos(); cam.position.set(ep.x, ep.y + this.stepOff + bob - this.landDip, ep.z);
     // shake
     if (G.shake > 0) { const s = G.shake * (S.shake ?? 1) * 0.2; cam.position.x += rand(-s, s); cam.position.y += rand(-s, s); cam.position.z += rand(-s, s); G.shake = Math.max(0, G.shake - dt * 2.2); }
     this.recoil = damp(this.recoil, 0, 10, dt); this.kick = damp(this.kick, 0, 12, dt);

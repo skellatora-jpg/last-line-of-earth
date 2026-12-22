@@ -97,7 +97,7 @@ function layoutM6() {
     D.lamp(56.5, 7.6, -16.5, 0xffe0b0, 5, 12);
   }
   L.sign('ECB — EAST CITY BROADCASTING', V3(55.9, 4, -22), '#40c0ff', 0.9).rotation.y = -Math.PI / 2;
-  L.pickups([['ammo', 62, 7, -21], ['health', 62, 7, -23], ['ammo', 80, 1, 4]]);
+  L.pickups([['ammo', 62, 7, -21], ['health', 62, 7, -23], ['ammo', 80, 1, 6.5]]);
   // the tower yard is walled: one shuttered gate on Ninth (Dot hacks it), a guard hut inside, a catwalk over the gate
   const ym = ffWall(); L.box(48.5, -31.5, 71.5, -30.7, 5, ym); L.box(48.5, -9.3, 71.5, -8.5, 5, ym); L.box(48.5, -31.5, 49.3, -8.5, 5, ym);
   L.box(70.7, -31.5, 71.5, -23.5, 5, ym); L.box(70.7, -16.5, 71.5, -8.5, 5, ym);
@@ -301,7 +301,7 @@ export const M7 = { id: 'm7', act: 2, title: 'The Wasteland Line', loc: 'Diablo 
     const lay = layoutM7();
     const quarro = c.hero('gpOfficer', 'quarro'); c.allies(['resistance', 'gpOfficer', 'rrLoyal'], 8);
     battlefront({ I: 1.2, allies: ['resistance', 'gpOfficer', 'rrLoyal'], enemies: ['ffSoldier', 'rrTrooper', 'saibaman'], nAllies: 5, nEnemies: 6 });
-    dball(5, V3(-87, 9.5, 0));
+    dball(5, V3(-86.5, 9.5, 0));
     c.music('war', 1); c.hint('NEW WEAPON: Frieza Force Plasma Launcher [4]');
     yield* c.cine(function* (c) {
       yield* c.cam(V3(0, 6, 96), V3(0, 4, 86), V3(0, 4, 10), V3(0, 3, 20), 3);

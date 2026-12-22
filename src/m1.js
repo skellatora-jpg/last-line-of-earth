@@ -176,7 +176,7 @@ function layoutWest() {
   const cc = [0xb03020, 0x2a5ab0, 0x2a8a4a, 0xd0a020, 0x8a8a8a];
   for (const [x, z, r, st] of [[-66, -58, 0, 2], [-58, -66, 1, 1], [-70, -70, 0, 1], [-56, -56, 1, 2], [-94, -72, 0, 1]]) for (let k = 0; k < st; k++) W.addBox(x, k * 2.6, z, r ? 2.5 : 6, 2.6, r ? 6 : 2.5, L.mat(pick(cc), { metalness: 0.3, roughness: 0.6 }));
   for (const [x, z] of [[-75, -64], [-86, -77], [-60, -78]]) L.blockade(x, z, 4, 'x', 2, 'sandbag');
-  L.pickups([['ammo', -78, 1, -66], ['health', -82, 1, -66], ['ammo', -79, 0.95, -91], ['health', -70, 0.95, -91]]);
+  L.pickups([['ammo', -78, 1, -66], ['health', -82, 1, -66], ['ammo', -76, 0.95, -91], ['health', -70, 0.95, -91]]);
   for (const [x, z] of [[-74, -50], [-100, -50], [-52, -100]]) { const l = new THREE.PointLight(0xffd8a0, 4, 22); l.position.set(x, 6, z); W.root.add(l); W.addBox(x, 0, z, 0.3, 6, 0.3, L.metal([140, 140, 140]), { collide: false }); }
   return { tanker, train, trainCol, lamp, cars, depart() { const i = W.colliders.indexOf(trainCol); if (i >= 0) W.colliders.splice(i, 1); W.gridDirty = true; } };
 }

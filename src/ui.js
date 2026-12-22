@@ -49,6 +49,7 @@ export const UI = {
     wd('xpbar', G.save.xp / this.xpFor(G.save.level) * 100);
     if (this.hitT > 0) { this.hitT -= G.dt; this.hitm.style.opacity = Math.min(1, this.hitT * 8); } else this.hitm.style.opacity = 0;
     this.cross.classList.toggle('charging', P.charge > 0);
+    if ((this._aimN = (this._aimN || 0) + 1) % 4 === 0 && G.state === 'play' && G.combat && G.world) { const h = G.combat.hitscan(G.camera.position, P.forward(), 120, 'player', null), hot = !!(h.actor || h.boss || h.structure); if (hot !== this._hot) { this._hot = hot; this.cross.classList.toggle('hot', hot); } }
     // damage direction indicators
     for (const d of this.dirs || []) { d.t -= G.dt; d.e.style.opacity = Math.max(0, d.t); const a = Math.atan2(d.p.x - P.pos.x, d.p.z - P.pos.z) - Math.atan2(-Math.sin(P.yaw), -Math.cos(P.yaw)); d.e.style.transform = `translate(-50%,-50%) rotate(${-a}rad) translateY(-140px)`; if (d.t <= 0) d.e.remove(); }
     this.dirs = (this.dirs || []).filter(d => d.t > 0);
@@ -223,9 +224,10 @@ export const UI = {
       if (!p) { m.e.style.display = 'none'; continue; } m.e.style.display = '';
       const v = p.clone().project(cam); const behind = v.z > 1;
       let x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
-      if (behind) { x = w - x; y = h - 40; }
-      x = clamp(x, 40, w - 40); y = clamp(y, 60, h - 60);
-      for (let k = 0; k < 6 && placed.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += 46;
+      const lo = h * 0.16, hi = h * 0.71; // between the top frame and the status panel: a marker never sits on the read-outs
+      if (behind) { x = w - x; y = hi; }
+      x = clamp(x, 60, w - 60); y = clamp(y, x < w * 0.34 || x > w * 0.72 ? h * 0.28 : lo, hi); const up = y > h * 0.5 ? -46 : 46;
+      for (let k = 0; k < 6 && placed.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 46); k++) y += up;
       placed.push([x, y]);
       m.e.style.transform = `translate(${x}px,${y}px)`; { const em = m.em || (m.em = m.e.querySelector('em')), dtx = Math.round(G.camera.position.distanceTo(p)) + 'm'; if (m.lastD !== dtx) { m.lastD = dtx; em.textContent = dtx; } }
     }

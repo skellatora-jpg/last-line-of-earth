@@ -139,6 +139,7 @@ export class GunshipPlayer extends Player {
     this.vmLight.intensity = damp(this.vmLight.intensity, 0, 20, dt);
   }
   damage(dmg, point, dir, src, splash) { return super.damage(dmg * 0.8, point, dir, src, splash); }
+  revive() { super.revive(); this.crashed = false; this.heat = 0; this.overheat = false; this.pos.y = Math.max(this.pos.y, 18); }
   update(dt) {
     if (this.dead) { this.vel.y -= 20 * dt; this.pos.addScaledVector(this.vel, dt); if (this.pos.y < 0.5) { if (!this.crashed) { this.crashed = true; FX.explosion(this.pos.clone().setY(1), 9); SFX.play('bigExplosion'); } this.pos.y = 0.5; this.vel.set(0, 0, 0); } else if (Math.random() < 0.5) FX.smoke.emit(this.pos.x, this.pos.y + 2, this.pos.z, 0, 3, 0, 2, 3, 6, 0.15, 0.13, 0.12, 0.8); G.camera.position.copy(this.eyePos()); G.camera.rotation.z += dt * 2.5; return; }
     super.update(dt);

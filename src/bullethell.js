@@ -144,13 +144,14 @@ export const Patterns = {
   *charge(boss, o = {}) {
     const n = o.count || 1;
     for (let k = 0; k < n; k++) {
-      const from = boss.pos.clone(); const dir = flatToPlayer(from); const len = Math.min(o.length || 40, (G.player ? G.player.pos.distanceTo(from) : 20) + 12);
+      const from = boss.pos.clone(); const dir = flatToPlayer(from); let len = Math.min(o.length || 40, (G.player ? G.player.pos.distanceTo(from) : 20) + 12);
+      if (from.y < 3 && G.world) { const wh = G.world.raycast(V3(from.x, from.y + 1.5, from.z), dir, len + 2); if (wh && !(wh.col && wh.col.dd)) len = Math.max(3, wh.t - 2); } // the ram stops at a wall (props are smashed), and the lane on the ground shows where
       boss.setAnim && boss.setAnim('power'); FX.teleLane(V3(from.x, 0, from.z), dir, len, (boss.chargeWidth || 4), o.telegraph || 0.9, 0xff3020);
       creature(boss.pos, boss.vox || 'brute', 1, 'roar'); SFX.play('warn', from, 1); yield o.telegraph || 0.9;
-      boss.setAnim && boss.setAnim('leap'); let t = 0; const T = len / (o.speed || 40); const start = boss.pos.clone(); boss.charging = true;
+      boss.setAnim && boss.setAnim('leap'); let t = 0; const T = len / (o.speed || 40); const start = boss.pos.clone(); let rammed = false; boss.charging = true;
       while (t < T) {
         t += G.dt; boss.pos.copy(start).addScaledVector(dir, len * Math.min(1, t / T)); boss.pos.y = start.y;
-        if (G.player && !G.player.dead && G.player.center().distanceTo(boss.center()) < (boss.chargeWidth || 4) * 0.6 + 0.5) { if (G.player.damage((o.dmg || 30) * (G.difficultyDmg || 1), boss.center(), dir, boss)) G.player.vel.addScaledVector(dir, 20).setY(8); }
+        if (!rammed && G.player && !G.player.dead && G.player.center().distanceTo(boss.center()) < (boss.chargeWidth || 4) * 0.6 + 0.5) { rammed = true; /* one ram, one hit */ if (G.player.damage((o.dmg || 30) * (G.difficultyDmg || 1), boss.center(), dir, boss)) G.player.vel.addScaledVector(dir, 20).setY(8); }
         FX.puff(V3(boss.pos.x, 0.3, boss.pos.z), 1, [0.6, 0.55, 0.5], 1.5);
         // smash props in the way
         for (const dd of G.world.destructibles) if (dd.hp > 0 && dd.pos.distanceTo(boss.pos) < (boss.chargeWidth || 4)) G.world.destroyProp(dd);
@@ -342,6 +343,7 @@ export const Patterns = {
   *slam(boss, o = {}) {
     const P = G.player; if (!P) return; const r = o.radius || 7, T = o.time || 1.0, lim = G.world ? G.world.S - 6 : 1e9;
     const target = V3(clamp(P.pos.x, -lim, lim), 0, clamp(P.pos.z, -lim, lim)), start = boss.pos.clone();
+    if (P.pos.y > 2.5 && G.world && !G.world.roomAt(target.x, target.z, 1.2, 3)) target.copy(G.world.randomOpenPoint(boss.pos.x, boss.pos.z, 4, 16)).setY(0); // you are up on a roof: he lands beside the building, not inside it
     boss.setAnim && boss.setAnim('leap'); FX.teleCircle(target, r, T, 0xff3020); creature(boss.pos, boss.vox || 'brute', 1, 'roar'); SFX.play('warn', boss.pos, 1);
     boss.charging = true; let t = 0;
     while (t < T) { t += G.dt; const k = Math.min(1, t / T), e = k * k * (3 - 2 * k); boss.pos.lerpVectors(start, target, e); boss.pos.y = start.y * (1 - e) + Math.sin(k * Math.PI) * (o.height || 9); yield null; }
@@ -362,7 +364,7 @@ export const Patterns = {
     while (t < dur) {
       t += G.dt; ang += spin * G.dt * (1 + t * 0.15);
       for (let a = 0; a < arms; a++) {
-        const th = ang + a / arms * Math.PI * 2; const m = boss.pos.clone().setY(1.2); const end = m.clone().add(V3(Math.cos(th) * len, 0, Math.sin(th) * len));
+        const th = ang + a / arms * Math.PI * 2; const m = boss.pos.clone().setY(1.2), dd = V3(Math.cos(th), 0, Math.sin(th)), wh = G.world && G.world.raycast(m, dd, len); const end = m.clone().addScaledVector(dd, wh ? wh.t : len); // cover works
         beams[a].from.copy(m); beams[a].to.copy(end);
         if (G.player && G.player.pos.y < 2.6 && pointSegDist(G.player.center(), m, end) < 1.3) G.player.damage(70 * G.dt * (G.difficultyDmg || 1), G.player.center(), null, boss);
       }

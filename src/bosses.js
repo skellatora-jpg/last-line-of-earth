@@ -1,6 +1,6 @@
 // Modular boss system. A boss = model + movement mode + phases of weighted attack components (bullethell.js).
 // Also: Structure — generic damageable/defendable objective object (pylons, shuttles, shield generators...).
-import { THREE, G, rand, randi, pick, clamp, damp, V3, Tasks, angleWrap } from './core.js';
+import { THREE, G, rand, randi, pick, clamp, damp, V3, Tasks, angleWrap, trash } from './core.js';
 import { FX, glowMat } from './fx.js';
 import { SFX, creature, Music, shout } from './audio.js';
 import { Patterns, pickAttack } from './bullethell.js';
@@ -179,7 +179,7 @@ export class Boss {
       FX.sphereBlast(self.center(), 18, 0xffffee, 1.2); SFX.play('bigExplosion', self.pos, 1.2); G.shake = 1.2;
       if (self.def.fallOnDeath) { let t = 0; while (t < 2.2) { t += G.dt; self.pos.y -= G.dt * (6 + t * 14); self.group.position.copy(self.pos); if (Math.random() < 0.4) FX.explosion(self.center().add(V3(rand(-8, 8), rand(-3, 3), rand(-8, 8))), rand(3, 6), { silent: true }); yield null; } FX.explosion(self.pos.clone().setY(2), 14); SFX.play('bigExplosion', self.pos, 1.2); }
       if (!self.sprite || self.def.removeOnDeath) G.scene.remove(self.group);
-      yield 2.0; if (self.sprite) G.scene.remove(self.group);
+      yield 2.0; G.scene.remove(self.group); trash(self.group);
     })());
     Progress.addXP(this.def.xp || 300, this.name + ' DEFEATED');
     if (this.onDefeat) this.onDefeat(this);
@@ -244,7 +244,8 @@ export class Boss {
     else if (mode === 'static') wish.set(0, 0, 0);
     this.vel.lerp(wish.multiplyScalar(speed), Math.min(1, dt * 3));
     this.pos.addScaledVector(this.vel, dt);
-    if (mode === 'ground' || mode === 'chase') { this.pos.y = 0; if (G.world) { const S = G.world.S - 4; this.pos.x = clamp(this.pos.x, -S, S); this.pos.z = clamp(this.pos.z, -S, S); }
+    if (mode === 'ground' && this.sprite && !d.smash && G.world) { this.pos.y = 0; G.world.collide(this.pos, this.vel, 0.7, 2.2, 0.7); } // on foot: round walls, not through them
+    if (mode === 'ground' || mode === 'chase') { if (!this.sprite || d.smash || mode === 'chase') this.pos.y = 0; if (G.world) { const S = G.world.S - 4; this.pos.x = clamp(this.pos.x, -S, S); this.pos.z = clamp(this.pos.z, -S, S); }
       if (d.smash) for (const dd of G.world.destructibles) if (dd.hp > 0 && dd.pos.distanceTo(this.pos) < (d.smash)) G.world.destroyProp(dd);
       if (mode === 'chase' && P.center().distanceTo(this.center()) < (d.contactR || 4)) { P.damage(40 * dt * 3, this.center(), to, this); } }
   }

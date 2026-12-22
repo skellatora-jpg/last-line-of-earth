@@ -4,6 +4,7 @@
 //  M4 Signal Fire       — compound siege with gates that get breached, then a lockdown breakout
 //  M5 Burn Notice       — forward-only corridor chase; the Hunter mech smashes through shutters behind you
 import { THREE, G, V3, rand, pick, Tasks } from './core.js';
+import { pxRoad } from './pixeltex.js';
 import { FX } from './fx.js';
 import { SFX, creature } from './audio.js';
 import { UI } from './ui.js';
@@ -17,7 +18,8 @@ import { lampPost, fireBarrel, jersey, telephoneLine, tent, crateStack, roadDebr
 const L = Level;
 const npc = (sprite, pos, facing = Math.PI, type = 'rrLoyal', name) => { const a = spawn(type, pos, { sprite, passive: true, invuln: true, team: 'ally', name }); a.facing = facing; return a; };
 const pts = (...a) => a.map(([x, z]) => V3(x, 0, z));
-function road(x0, z0, x1, z1, color = 0x34343a) { const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0)), new THREE.MeshStandardMaterial({ color, roughness: 0.95 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.03, (z0 + z1) / 2); m.receiveShadow = true; G.world.root.add(m); return m; }
+function road(x0, z0, x1, z1, color = 0x34343a) { const w = Math.abs(x1 - x0), h = Math.abs(z1 - z0), t = pxRoad().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 8, h / 8); t.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, color: color === 0x34343a ? 0xffffff : new THREE.Color(color).multiplyScalar(4), roughness: 0.95 })); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.03, (z0 + z1) / 2); m.receiveShadow = true; G.world.root.add(m); return m; }
 function tankWreck(x, z, rot = 0) { const W = G.world; const g = buildTank(true); g.position.set(x, 0, z); g.rotation.y = rot; W.root.add(g); W.fires.push({ p: V3(x, 2.2, z), s: 1.4, t: 0, smokeOnly: Math.random() < 0.5 }); const r = Math.abs(Math.sin(rot)) > 0.7; W.addCollider(x - (r ? 3 : 1.8), 0, z - (r ? 1.8 : 3), x + (r ? 3 : 1.8), 1.8, z + (r ? 1.8 : 3)); }
 function dball(n, pos) { if (G.save.dragonBalls.includes(n)) return; const p = Pickups.spawn('dragonball', pos.clone(), { life: 1e9, data: n, vel: V3() }); p.magnet = false; }
 function tower(x, z, h = 8) { const W = G.world, m = L.mat(0x4a5a32), c = L.mat(0x8a8880); W.addBox(x, 0, z, 3, h, 3, m); W.addBox(x, h, z, 5, 0.4, 5, c); for (const [dx, dz] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) W.addBox(x + dx, h + 0.4, z + dz, 0.25, 1.1, 0.25, c, { collide: false }); }
@@ -141,7 +143,7 @@ function layoutHayate() {
   L.sign('FUEL', V3(-124, 2.4, 22.6), '#ffb020', 0.6);
   // the ridge: a plateau above town where the Frieza Force set up a tracking radar
   L.box(-136, -40, -90, -12, 7, L.rock(), { tile: 6 }); L.stairs(-100, -1, 0, -1, 7, 4); L.stairs(-130, -1, 0, -1, 7, 4);
-  for (const [x, z] of [[-112, -20], [-122, -20], [-117, -33]]) L.blockade(x, z, 5, 'x', 2, 'sandbag') || 0;
+  for (const [x, z] of [[-112, -20], [-122, -20], [-117, -33]]) { const m0 = W.root.children.length, c0 = W.colliders.length; L.blockade(x, z, 5, 'x', 2, 'sandbag', true); W.root.children.slice(m0).forEach(m => m.position.y += 7); W.colliders.slice(c0).forEach(c => { c.min.y += 7; c.max.y += 7; }); }
   for (const [x, z, r] of [[-80, 0, 0.6], [-96, 6, 2.1], [-120, 2, 1.2]]) tankWreck(x, z, r);
   for (let i = 0; i < 26; i++) { const x = rand(-136, -74), z = rand(-10, 84); if (W.isClear(x, z, 1.4)) brush(x, z, rand(0.7, 1.2)); }
   for (const [x, z] of [[-100, 26], [-120, 42], [-80, 44], [-96, 40]]) lampPost(x, z, 0, true);
@@ -188,7 +190,7 @@ export const M2 = { id: 'm2', act: 1, title: 'Hold the Highway', loc: 'Highway 9
       yield* c.say('voss', 'Charges are still in the back. Grab them, set one on each pillar, then we run. Clock\'s ticking — I hear engines.');
     });
     c.objective('Recover Kilo\'s charges', 'The burnt-out truck by the arch');
-    yield* c.interact(V3(5.5, 0, -105.5), 'RECOVER CHARGES', 2);
+    yield* c.interact(V3(5, 0, -103), 'RECOVER CHARGES', 2);
     c.objective('Plant the charges', 'One on each pillar of the arch');
     c.pods(V3(0, 0, -112), 'saibaman', 5); c.radio('sato', 'Pods! Right on top of us!');
     const charges = []; const charge = (x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.5), new THREE.MeshBasicMaterial({ color: 0xff2a20 })); m.position.set(x, 1.4, -118.8); G.world.root.add(m); charges.push(m); Tasks.run((function* () { while (m.parent) { m.visible = !m.visible; yield 0.35; } })()); };
@@ -349,7 +351,7 @@ function apartments() { // W: two storeys, fire escape to the upper floor
   L.room(-20, 60, 20, 20, 5, [{ side: 'e', at: 0, w: 3.5 }], { color: 0xe8d8c0, flicker: true, lightI: 6 });
   W.addBox(-26, 0, 54, 6, 1.2, 1.2, L.mat(0x6a4a30)); W.addBox(-14, 0, 66, 1.2, 1.6, 4, L.mat(0x8090a0));
   const up = L.room(-20, 60, 20, 20, 4.5, [{ side: 's', at: 4, w: 3, h: 3 }, { side: 'n', at: 0, w: 3, h: 3 }], { color: 0xd8c8b0, y: 5.6, flicker: true, lightI: 6 });
-  L.stairs(-28, 72.5, 1, 0, 5.6, 2); W.addBox(-16, 0, 72.5, 4.5, 5.6, 2.6, m);
+  L.stairs(-28, 72.5, 1, 0, 5.6, 2); W.addBox(-16.25, 0, 72, 5.1, 5.6, 3.6, m);
   W.addBox(-26, 5.6, 56, 1.2, 1, 4, L.mat(0x6a6080)); W.addBox(-12, 5.6, 54, 3, 0.9, 1.6, L.mat(0x705040));
   L.breakWall(-20, 5.6, 50, 3, 3, 0.6); W.addBox(-20, 5.6, 48.6, 5, 0.3, 2.2, m);
   L.secret(V3(-20, 5.9, 48.8), 1.6, () => { Pickups.spawn('intel', V3(-20, 6.6, 48.6), { life: 1e9, data: 'rr_memo_1', vel: V3() }); Pickups.spawn('armor', V3(-21.5, 6.6, 48.6), { life: 1e9, vel: V3() }); });
@@ -364,7 +366,7 @@ function clinic() { // NE: dark single storey, corridor maze, closets
   for (let i = 0; i < 4; i++) { W.addBox(12 + i * 4, 0, 19, 2, 0.8, 3.6, L.mat(0xf0f0f0)); }
   L.closet(27, 19, 'z', ['saibaman', 'ffSoldier'], 3, { dir: -1, h: 3.5, color: 0xd0e0e0, triggerPos: V3(29, 0, 18), triggerR: 3.5 });
   L.closet(20, 23.9, 'x', ['saibaman'], 2, { dir: -1, h: 3.5, color: 0xd0e0e0, triggerPos: V3(28.5, 0, 12), triggerR: 3 });
-  L.stairs(32.6, 30, 0, -1, 5.6, 2);
+  L.stairs(32.5, 30, 0, -1, 5.6, 2.4);
   L.secret(V3(22, 5.6, 22), 3, () => { L.pickups([['ki', 20, 6.6, 20], ['ammo', 24, 6.6, 24], ['luckybag', 22, 6.6, 22]]); });
   L.sign('CAPSULE CLINIC', V3(14, 4, 31.4), '#60e0ff', 1.2);
   return { inside: V3(16, 0, 14), door: V3(14, 0, 33), path: pts([18, 12], [29, 11.5], [29, 27], [14, 28], [14, 34], [2, 38], [2, 60], [18, 60]), guards: pts([14, 27], [29, 20], [12, 12]) };

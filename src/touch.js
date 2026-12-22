@@ -50,7 +50,8 @@ export const TouchUI = {
     for (const f of ['openMenu', 'banner', 'toast', 'objective', 'objectiveSub']) { const o = UI[f]; UI[f] = function (a, ...r) { return o.call(this, tx(a), ...(f === 'openMenu' ? r : r.map(tx))); }; }
     const sk = document.getElementById('skiphint'); if (sk && sk.firstChild) sk.firstChild.nodeValue = 'HOLD THE SCREEN TO SKIP';
     const st = document.createElement('style');
-    st.textContent = `body.touch, body.touch * { touch-action:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+    st.textContent = `body.touch #hud #slots { display:none; } body.touch #hud #objective { top:21.5vh; }
+      body.touch, body.touch * { touch-action:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
       body.touch #menu, body.touch #menu * { touch-action:pan-y; }
       #touch { position:fixed; inset:0; z-index:1; display:none; user-select:none; -webkit-user-select:none; font-family:var(--fh, sans-serif); }
       #touch .tb { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; text-align:center; color:#fff; font-weight:800; font-size:2.9vh; letter-spacing:.03em; line-height:1.05;

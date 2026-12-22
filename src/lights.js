@@ -5,23 +5,40 @@
 // something in view are copied into a small fixed pool. Same picture, far fewer lights per pixel, no recompile hitches.
 import { THREE, G } from './core.js';
 
-const KMAX = 64, KMIN = 8, STEP = 8, HIDE = 31;
+const KMAX = 40, HIDE = 31;
+
+// One fixed number of lights for the whole game, so nothing is ever recompiled while playing (each recompile of every
+// material froze the picture for seconds). three.js unrolls its light loop, which makes 40 lights very slow to compile and
+// to draw; this keeps it a real loop that stops at the first unlit slot, so a pixel only pays for the lamps that are on.
+{
+  const C = THREE.ShaderChunk, s = C.lights_fragment_begin, a = s.indexOf('#pragma unroll_loop_start'), b = s.indexOf('#pragma unroll_loop_end');
+  if (a > 0 && b > a && s.slice(a, b).includes('pointLights[ i ]')) C.lights_fragment_begin = s.slice(0, a) + `
+	for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+		pointLight = pointLights[ i ];
+		if ( pointLight.color.r + pointLight.color.g + pointLight.color.b <= 0.0 ) break;
+		getPointLightInfo( pointLight, geometryPosition, directLight );
+		if ( directLight.visible ) RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	}
+	` + s.slice(b + '#pragma unroll_loop_end'.length);
+  else console.warn('light loop not patched');
+}
 const pool = [], cand = [], store = [];
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(), wp = new THREE.Vector3(), cpv = new THREE.Vector3();
-let size = KMIN, lastWorld = null, scene0 = null;
+const size = KMAX; let scene0 = null;
 
 export const LightPool = {
-  stats: { lights: 0, relevant: 0, size: KMIN },
+  stats: { lights: 0, relevant: 0, size: KMAX },
   init(scene) {
     scene0 = scene;
-    for (let i = 0; i < KMAX; i++) { const l = new THREE.PointLight(0xffffff, 0, 1, 1.5); l.userData.pool = true; l.visible = i < size; scene.add(l); pool.push(l); }
+    for (let i = 0; i < KMAX; i++) { const l = new THREE.PointLight(0xffffff, 0, 1, 1.5); l.userData.pool = true; scene.add(l); pool.push(l); }
   },
   update(camera) {
     if (!scene0) return;
-    if (G.world !== lastWorld) { lastWorld = G.world; size = KMIN; for (let i = 0; i < KMAX; i++) pool[i].visible = i < size; }
     camera.updateMatrixWorld(); pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
     const cp = camera.getWorldPosition(cpv); let n = 0, total = 0;
     scene0.traverseVisible(o => {
+      // three.js draws a see-through two-sided material twice and re-prepares it both times, every frame; flat signs, fields and effects need it once
+      const m = o.material; if (m !== undefined && m.transparent === true && m.side === THREE.DoubleSide && m.forceSinglePass === false) m.forceSinglePass = true;
       if (!o.isPointLight || o.userData.pool || o.castShadow) return;
       if (!o.userData.pooled) { o.userData.pooled = true; o.layers.set(HIDE); }
       total++;
@@ -31,8 +48,6 @@ export const LightPool = {
       const c = store[n] || (store[n] = { p: new THREE.Vector3(), o: null, s: 0 }); c.p.copy(wp); c.o = o; c.s = range === Infinity ? -1e9 : d - range; cand[n++] = c;
     });
     cand.length = n; if (n > size) cand.sort((a, b) => a.s - b.s);
-    // grow the pool in steps when more lights matter at once than it holds (it never shrinks within a level)
-    if (n > size && size < KMAX) { size = Math.min(KMAX, Math.ceil(n / STEP) * STEP); for (let i = 0; i < KMAX; i++) pool[i].visible = i < size; }
     for (let i = 0; i < size; i++) {
       const l = pool[i], c = cand[i];
       if (c) { const o = c.o; l.position.copy(c.p); l.color.copy(o.color); l.intensity = o.intensity; l.distance = o.distance; l.decay = o.decay; }
