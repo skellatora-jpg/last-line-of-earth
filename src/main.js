@@ -14,6 +14,7 @@ import { UI } from './ui.js';
 import { preloadSprites } from './sprites.js';
 import { Level } from './level.js';
 import { LightPool } from './lights.js';
+import { Perf } from './perf.js';
 import { Batch } from './batch.js';
 import { initApkBanner } from './apkbanner.js';
 import { TouchUI } from './touch.js';
@@ -32,7 +33,7 @@ let missionTask = null, titleWorld = null, lastFrame = performance.now(), titleT
 // ================================================================== BOOT
 async function boot() {
   Progress.load(); TouchUI.defaults();
-  initRenderer($('game')); applyQuality(G.settings.quality); LightPool.init(G.scene);
+  initRenderer($('game')); applyQuality(G.settings.quality); LightPool.init(G.scene); Perf.init();
   Input.init(G.renderer.domElement); UI.init(); FX.init(); Proj.init(); TouchUI.init(); initApkBanner();
   G.hostile = hostile; G.stats = newStats();
   UI.weaponDefs = WEAPONS; UI.hostile = hostile; UI.levelItems = () => Level.items; UI.xpFor = l => Progress.xpFor(l);
@@ -53,6 +54,7 @@ async function boot() {
 // ================================================================== LOOP
 function loop(now) {
   requestAnimationFrame(loop);
+  Perf.update(Math.max(0, (now - lastFrame) / 1000));
   let dt = Math.max(0, Math.min(0.05, (now - lastFrame) / 1000)); lastFrame = now; // never backwards: the loader may set the clock ahead of this frame
   if (G.state === 'paused' || (G.state === 'dead' && G.downed)) dt = 0; // down and deciding: the war waits
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.05; }
@@ -332,7 +334,7 @@ function settingsMenu(back) {
   UI.openMenu(`<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl('master', 'Master', 0, 1, 0.05)}${sl('sfx', 'Effects', 0, 1, 0.05)}${sl('music', 'Music', 0, 1, 0.05)}${sl('voice', 'Voice blips', 0, 1, 0.05)}${ck('blips', 'Dialogue blips')}</div>
     <div><h2>Controls & View</h2>${sl('sensitivity', 'Mouse sensitivity', 0.2, 3, 0.05)}${ck('invertY', 'Invert Y')}${sl('fov', 'Field of view', 70, 120, 1)}${sl('shake', 'Screen shake', 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${sl('brightness', 'Brightness', 0.6, 1.8, 0.05)}${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}${ck('speedLines', 'Anime speed lines')}${ck('impactFlash', 'Impact flash frames')}${ck('bossCards', 'Boss intro cards')}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck('autoQuality', 'Lower quality if it lags')}${sl('brightness', 'Brightness', 0.6, 1.8, 0.05)}${ck('subtitles', 'Radio subtitles')}${sl('subSize', 'Subtitle size', 0.7, 1.6, 0.05)}${ck('speedLines', 'Anime speed lines')}${ck('impactFlash', 'Impact flash frames')}${ck('bossCards', 'Boss intro cards')}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? 'disabled' : ''}>${d.name}${i === 3 && !legend ? ' (locked)' : ''}</option>`).join('')}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
@@ -341,7 +343,7 @@ function settingsMenu(back) {
       el.querySelectorAll('input,select').forEach(inp => inp.oninput = inp.onchange = () => {
         const k = inp.id.slice(2); S[k] = inp.type === 'checkbox' ? inp.checked : inp.tagName === 'SELECT' ? +inp.value : +inp.value;
         const v = el.querySelector('#v_' + k); if (v) v.textContent = S[k];
-        Audio.applyVolumes(); if (k === 'quality') applyQuality(S.quality); if (k === 'difficulty') Progress.applyDifficulty(); Progress.save();
+        Audio.applyVolumes(); if (k === 'quality' || k === 'autoQuality') { Perf.reset(); applyQuality(S.quality); } if (k === 'difficulty') Progress.applyDifficulty(); Progress.save();
       });
       UI.bindClicks({ b_back: back, b_reset: () => { if (confirm('Erase all progress? This cannot be undone.')) { Progress.reset(); mainMenu(); } } });
     });
@@ -361,7 +363,7 @@ function shenron() {
 }
 
 // dev helpers (console): DBG.start('m4'), DBG.god() (the automated tests' helper: it does nothing in the published game)
-window.DBG = { applyQuality, Progress, LightPool, Batch, boss: spawnBoss, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
+window.DBG = { Perf, applyQuality, Progress, LightPool, Batch, boss: spawnBoss, start: id => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find(m => m.id === id)), god: () => { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999; }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio, spawn: spawnActor, skip: () => { G.cineSkip = true; } };
 
 boot().catch(e => { console.error(e); $('loadtxt').textContent = 'Failed to start: ' + e.message; });
 // automated route test (dev): DBG.auto('m2') teleports to markers, kills hostiles, fast-forwards cutscenes; read DBG.H.log

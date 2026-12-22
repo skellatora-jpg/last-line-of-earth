@@ -40476,12 +40476,12 @@ void main() {
           if (def.extra) def.extra(this);
           Tasks.run((function* (W4) {
             yield 0.15;
-            let last = -1, still = 0;
-            for (let t = 0; t < 1800 && still < 8; t++) {
+            let last = -1, still2 = 0;
+            for (let t = 0; t < 1800 && still2 < 8; t++) {
               yield 0.1;
               if (G.mission && !(G.missionCtx && G.missionCtx.laidOut)) continue;
-              if ((G.state === "play" || G.state === "cutscene") && W4.colliders.length === last) still++;
-              else still = 0;
+              if ((G.state === "play" || G.state === "cutscene") && W4.colliders.length === last) still2++;
+              else still2 = 0;
               last = W4.colliders.length;
             }
             if (G.world === W4) yield* dressProps(W4);
@@ -40727,7 +40727,7 @@ void main() {
         buildTerrain() {
           this.terrainDone = true;
           if (this.spires) {
-            const own = new Set(this.spires.map((s) => s.col)), built = this.colliders.filter((c) => !own.has(c) && !c.terrain && c.max.y < 19 && c.max.y - c.min.y > 0.2 && c.max.x - c.min.x < 60 && c.max.z - c.min.z < 60);
+            const own2 = new Set(this.spires.map((s) => s.col)), built = this.colliders.filter((c) => !own2.has(c) && !c.terrain && c.max.y < 19 && c.max.y - c.min.y > 0.2 && c.max.x - c.min.x < 60 && c.max.z - c.min.z < 60);
             this.dropSpires((s) => built.some((c) => s.x + s.r + 1 > c.min.x && s.x - s.r - 1 < c.max.x && s.z + s.r + 1 > c.min.z && s.z - s.r - 1 < c.max.z));
           }
           const N = { wasteland: 14, ruins: 11, base: 8, harbor: 6 }[this.theme] || 0;
@@ -42539,8 +42539,8 @@ void main() {
       SpriteBody = class {
         constructor(type, variant = 0, scale = 1) {
           this.atlas = getAtlas(type);
-          const look = lookOf(type);
-          const s = (look.scale || 1) * scale;
+          const look2 = lookOf(type);
+          const s = (look2.scale || 1) * scale;
           this.scale = s;
           this.w = CW / PPM * s;
           this.h = CH / PPM * s;
@@ -42780,8 +42780,8 @@ void main() {
           this.hp -= dmg;
           this.body.flash();
           this.lastAttacker = src;
-          const look = lookOf(this.sprite);
-          if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look.blood);
+          const look2 = lookOf(this.sprite);
+          if (point) FX.blood(point, Math.min(12, 3 + dmg / 4), look2.blood);
           if (src && src === G.player) {
             G.player.onHitConfirm(head, this);
             this.aware = true;
@@ -42811,16 +42811,16 @@ void main() {
           this.hp = 0;
           this.deathT = 0;
           this.stagger = false;
-          const look = lookOf(this.sprite);
+          const look2 = lookOf(this.sprite);
           const overkill = dmg > this.maxHp * 0.9 || kind === "explosive";
           this.deathStyle = kind === "beam" || kind === "kiburst" ? "dissolve" : overkill && this.T.ai !== "heavy" && Math.random() < 0.7 ? "gib" : "fall";
           if (this.sprite.startsWith("rrRobot") || this.sprite === "rrTank" || this.sprite === "rrDrone" || this.sprite === "rrHeli") this.deathStyle = "explode";
           creature(this.pos, this.T.vox, 1, "death");
           if (this.deathStyle === "gib") {
             const c = this.center();
-            FX.blood(c, 40, look.blood);
-            for (let i = 0; i < 8; i++) FX.debris.spawn(c, V3(rand(-7, 7), rand(4, 12), rand(-7, 7)), rand(0.15, 0.35), new three_module_exports.Color(look.blood[0], look.blood[1], look.blood[2]).getHex());
-            for (let i = 0; i < 4; i++) FX.debris.spawn(c, V3(rand(-6, 6), rand(4, 10), rand(-6, 6)), rand(0.15, 0.3), parseInt((look.armor || "#888888").slice(1), 16));
+            FX.blood(c, 40, look2.blood);
+            for (let i = 0; i < 8; i++) FX.debris.spawn(c, V3(rand(-7, 7), rand(4, 12), rand(-7, 7)), rand(0.15, 0.35), new three_module_exports.Color(look2.blood[0], look2.blood[1], look2.blood[2]).getHex());
+            for (let i = 0; i < 4; i++) FX.debris.spawn(c, V3(rand(-6, 6), rand(4, 10), rand(-6, 6)), rand(0.15, 0.3), parseInt((look2.armor || "#888888").slice(1), 16));
             this.body.group.visible = false;
             SFX.play("debris", c);
           } else if (this.deathStyle === "dissolve") {
@@ -43999,11 +43999,11 @@ void main() {
           FX.chargeUp(() => boss.muzzle(), 0.55, [1, 0.5, 0.9], 2.4);
           SFX.play("charge", boss.pos, 0.5);
           yield 0.55;
-          const turn = (Math.random() < 0.5 ? 1 : -1) * Math.PI / petals;
+          const turn2 = (Math.random() < 0.5 ? 1 : -1) * Math.PI / petals;
           let base = rand(0, 6.28);
           for (let w = 0; w < waves; w++) {
             const m = boss.muzzle(), y = dip(m);
-            base += turn;
+            base += turn2;
             for (let pt = 0; pt < petals; pt++) for (let k = 0; k < per; k++) {
               const e = k - (per - 1) / 2, th = base + pt / petals * Math.PI * 2 + e * 0.075;
               shot(boss, m, V3(Math.cos(th), y, Math.sin(th)), Object.assign({ size: 0.36 }, o, { speed: sp + ((per - 1) / 2 - Math.abs(e)) * 1.8 }));
@@ -44576,20 +44576,20 @@ void main() {
           document.getElementById("game").appendChild(e);
           document.body.classList.add("carding");
           const pl = e.querySelector(".bc-pl span"), target = typeof info.pl === "number" ? Math.round(info.pl * (b.cardScale || 1) / 100) * 100 : info.pl || 0, t0 = performance.now();
-          const tick = () => {
+          const tick2 = () => {
             if (!e.isConnected) return;
             const k = Math.min(1, (performance.now() - t0 - 500) / 900);
             if (typeof target === "string") pl.textContent = k < 1 ? String(Math.floor(Math.random() * 999999)).padStart(6, "0") : target;
             else pl.textContent = Math.max(0, Math.round(target * (1 - Math.pow(1 - k, 3)))).toLocaleString("en-US");
-            if (k < 1) requestAnimationFrame(tick);
+            if (k < 1) requestAnimationFrame(tick2);
           };
-          requestAnimationFrame(tick);
+          requestAnimationFrame(tick2);
           SFX.play("sense");
           SFX.play(typeof target === "string" ? "scouterBreak" : "scouter");
           setTimeout(() => SFX.play("distantBoom"), 380);
           const prev = G.timeScale;
           if (prev === 1) G.timeScale = 0.12;
-          const cam = G.camera, zt0 = performance.now(), look = new three_module_exports.Quaternion(), mine = new three_module_exports.Quaternion(), mat2 = new three_module_exports.Matrix4();
+          const cam = G.camera, zt0 = performance.now(), look2 = new three_module_exports.Quaternion(), mine = new three_module_exports.Quaternion(), mat2 = new three_module_exports.Matrix4();
           G.camHook = () => {
             const t = (performance.now() - zt0) / 1e3;
             if (t > 2.75 || b.dead || G.state !== "play") {
@@ -44602,8 +44602,8 @@ void main() {
             tgt.y -= h * 0.28;
             mine.copy(cam.quaternion);
             mat2.lookAt(cam.position, tgt, cam.up);
-            look.setFromRotationMatrix(mat2);
-            cam.quaternion.copy(mine).slerp(look, k);
+            look2.setFromRotationMatrix(mat2);
+            cam.quaternion.copy(mine).slerp(look2, k);
             const base = G.settings && G.settings.fov || 95, zoom = Math.min(base, Math.max(7, 2 * Math.atan(h * 0.85 / dist) * 180 / Math.PI));
             cam.fov = base + (zoom - base) * k;
             cam.updateProjectionMatrix();
@@ -44894,7 +44894,7 @@ void main() {
       init_audio();
       init_ui();
       KEY = "dbllo_save_v1";
-      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, brightness: 1, quality: 2, difficulty: 1 };
+      DEFAULT_SETTINGS = { master: 0.8, sfx: 0.8, music: 0.6, voice: 0.7, blips: true, subtitles: true, subSize: 1, speedLines: true, impactFlash: true, bossCards: true, sensitivity: 1, invertY: false, fov: 95, shake: 1, brightness: 1, autoQuality: true, quality: 2, difficulty: 1 };
       SKILLS = [
         { id: "vitality", name: "Saiyan Conditioning", max: 3, cost: 1, desc: "+20 max health per rank." },
         { id: "shield", name: "GP Shield Capacitor", max: 3, cost: 1, desc: "+25 shield, faster recharge per rank." },
@@ -49425,7 +49425,7 @@ void main() {
           const light2 = new three_module_exports.PointLight(col, 4, Math.max(w, d));
           light2.position.set(x, (opts.y || 0) + 1.5, z);
           W4.root.add(light2);
-          let tick = 0;
+          let tick2 = 0;
           const it = { done: false, on: true, mesh: pl, update(dt, P2) {
             if (opts.pulse) {
               const ph = G.time % opts.pulse / opts.pulse;
@@ -49434,9 +49434,9 @@ void main() {
               light2.intensity = this.on ? 6 : 0.5;
             } else m.opacity = 0.45 + Math.sin(G.time * 4 + x) * 0.1;
             if (this.on && Math.random() < 0.25) FX.add.emit(x + rand(-w, w) / 2, (opts.y || 0) + 0.2, z + rand(-d, d) / 2, 0, rand(1, 3), 0, 0.5, 0.4, 0.1, (col >> 16 & 255) / 255, (col >> 8 & 255) / 255, (col & 255) / 255, 1);
-            tick -= dt;
-            if (this.on && tick <= 0 && P2.grounded && Math.abs(P2.pos.x - x) < w / 2 && Math.abs(P2.pos.z - z) < d / 2 && Math.abs(P2.pos.y - (opts.y || 0)) < 0.6) {
-              tick = 0.4;
+            tick2 -= dt;
+            if (this.on && tick2 <= 0 && P2.grounded && Math.abs(P2.pos.x - x) < w / 2 && Math.abs(P2.pos.z - z) < d / 2 && Math.abs(P2.pos.y - (opts.y || 0)) < 0.6) {
+              tick2 = 0.4;
               P2.damage(dps * 0.4, P2.center(), null, null, true);
             }
           } };
@@ -49613,7 +49613,7 @@ void main() {
   });
 
   // src/lights.js
-  var KMAX, HIDE, pool, cand, store, fr, pm, sph, wp, cpv, size, scene0, LightPool;
+  var KMAX, HIDE, pool, cand, store, fr, pm, sph, wp, cpv, size, own, scene0, lastRoot, tick, add0, LightPool;
   var init_lights = __esm({
     "src/lights.js"() {
       init_core();
@@ -49640,7 +49640,19 @@ void main() {
       wp = new three_module_exports.Vector3();
       cpv = new three_module_exports.Vector3();
       size = KMAX;
+      own = [];
       scene0 = null;
+      lastRoot = null;
+      tick = 0;
+      add0 = three_module_exports.Object3D.prototype.add;
+      three_module_exports.Object3D.prototype.add = function(...os) {
+        for (const o of os) if (o && o.isPointLight && !o.userData.pool && !o.castShadow) {
+          o.userData.pooled = true;
+          o.layers.set(HIDE);
+          tick = 1e9;
+        }
+        return add0.apply(this, os);
+      };
       LightPool = {
         stats: { lights: 0, relevant: 0, size: KMAX },
         init(scene) {
@@ -49659,10 +49671,21 @@ void main() {
           fr.setFromProjectionMatrix(pm);
           const cp = camera.getWorldPosition(cpv);
           let n = 0, total = 0;
-          scene0.traverseVisible((o) => {
+          const wr = G.world && G.world.root && G.world.root.parent === scene0 ? G.world.root : null, full = wr !== lastRoot || ++tick >= 12;
+          if (full) {
+            tick = 0;
+            lastRoot = wr;
+            own.length = 0;
+          }
+          const visit = (o) => {
             const m = o.material;
+            if (m !== void 0 && m._pid === void 0 && !Array.isArray(m)) {
+              const p = G.renderer.properties.get(m).currentProgram;
+              if (p) m._pid = p.id;
+            }
             if (m !== void 0 && m.transparent === true && m.side === three_module_exports.DoubleSide && m.forceSinglePass === false) m.forceSinglePass = true;
             if (!o.isPointLight || o.userData.pool || o.castShadow) return;
+            if (inWorld && full) own.push(o);
             if (!o.userData.pooled) {
               o.userData.pooled = true;
               o.layers.set(HIDE);
@@ -49682,7 +49705,18 @@ void main() {
             c.o = o;
             c.s = range === Infinity ? -1e9 : d - range;
             cand[n++] = c;
-          });
+          };
+          let inWorld = false;
+          for (const k of scene0.children) if (k !== wr) k.traverseVisible(visit);
+          if (wr) {
+            inWorld = true;
+            if (full) wr.traverseVisible(visit);
+            else for (const o of own) {
+              let p = o;
+              while (p && p.visible && p !== scene0) p = p.parent;
+              if (p === scene0) visit(o);
+            }
+          }
           cand.length = n;
           if (n > size) cand.sort((a, b) => a.s - b.s);
           for (let i = 0; i < size; i++) {
@@ -49704,39 +49738,185 @@ void main() {
     }
   });
 
+  // src/perf.js
+  var sortOpaque2, WIN, Perf;
+  var init_perf = __esm({
+    "src/perf.js"() {
+      init_core();
+      sortOpaque2 = (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (a.material._pid | 0) - (b.material._pid | 0) || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
+      WIN = 1.5;
+      Perf = {
+        level: 0,
+        sort: true,
+        shadowHz: 30,
+        info: "",
+        acc: 0,
+        frames: [],
+        t: 0,
+        trial: null,
+        holdUntil: 0,
+        goodFor: 0,
+        ups: 0,
+        clock: 0,
+        init() {
+          G.renderer.setOpaqueSort(sortOpaque2);
+          G.renderer.shadowMap.autoUpdate = false;
+          G.renderer.shadowMap.needsUpdate = true;
+        },
+        reset() {
+          this.level = 0;
+          this.trial = null;
+          this.holdUntil = this.clock + 3;
+          this.frames.length = 0;
+          this.t = 0;
+          this.goodFor = 0;
+          this.ups = 0;
+        },
+        apply() {
+          const r = G.renderer, c = G.composer, q2 = G.settings.quality;
+          const base = q2 === 0 ? 0.75 : q2 === 1 ? 1 : Math.min(window.devicePixelRatio, 1.5), pr = base * [1, 1, 0.8, 0.65][this.level], s = q2 >= 2 && this.level === 0 ? 4 : 0;
+          this.shadowHz = [30, 15, 15, 12][this.level];
+          for (const t of [c.renderTarget1, c.renderTarget2]) if (t.samples !== s) {
+            t.samples = s;
+            t.dispose();
+          }
+          if (Math.abs(r.getPixelRatio() - pr) > 1e-3) {
+            r.setPixelRatio(pr);
+            c.setPixelRatio(pr);
+          }
+        },
+        // raw: real seconds since the last frame
+        update(raw) {
+          this.clock += raw;
+          this.acc += raw;
+          if (this.acc >= 1 / this.shadowHz - 2e-3) {
+            this.acc = 0;
+            G.renderer.shadowMap.needsUpdate = true;
+          }
+          if (G.settings.autoQuality === false || G.state !== "play" || document.hidden || raw > 0.25 || this.clock < this.holdUntil) {
+            this.frames.length = 0;
+            this.t = 0;
+            return;
+          }
+          this.frames.push(raw);
+          this.t += raw;
+          if (this.t < WIN) return;
+          const f = this.frames.sort((a, b) => a - b), med = f[f.length >> 1];
+          this.frames = [];
+          this.t = 0;
+          if (this.trial) {
+            const { from, was } = this.trial;
+            this.trial = null;
+            if (med > was * 0.94) {
+              this.level = from;
+              this.apply();
+              this.holdUntil = this.clock + 30;
+              return;
+            }
+          }
+          if (med > 1 / 55 && this.level < 3) {
+            this.trial = { from: this.level, was: med };
+            this.level++;
+            this.apply();
+            this.holdUntil = this.clock + 0.6;
+            this.goodFor = 0;
+          } else if (med < 1 / 95 && this.level > 0 && this.ups < 2) {
+            if ((this.goodFor += WIN) > 30) {
+              this.goodFor = 0;
+              this.ups++;
+              this.level--;
+              this.apply();
+              this.holdUntil = this.clock + 1;
+            }
+          } else this.goodFor = 0;
+        }
+      };
+    }
+  });
+
   // src/batch.js
   function eligible(m) {
     if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || m.isBatchedMesh || m.userData.batch || m.userData.noBatch) return false;
     const mat2 = m.material, g = m.geometry;
-    if (!mat2 || Array.isArray(mat2) || mat2.transparent || !mat2.visible || mat2.isShaderMaterial) return false;
+    if (!mat2) return false;
+    const ms = Array.isArray(mat2) ? mat2 : [mat2];
+    for (const q2 of ms) if (!q2 || q2.transparent || !q2.visible || q2.isShaderMaterial) return false;
+    if (ms === mat2 && (!g || !g.groups.length || !g.index)) return false;
     if (!g || !g.attributes.position || g.attributes.position.isInterleavedBufferAttribute || Object.keys(g.morphAttributes).length || g.drawRange.count !== Infinity) return false;
     if (m.renderOrder !== 0 || m.layers.mask !== 1 || m.customDepthMaterial || m.onBeforeRender !== noBR || m.frustumCulled === false) return false;
     if (g.attributes.position.count > 2e4) return false;
     return true;
   }
-  function dissolve(b, culprit) {
-    for (const r of b.src) {
-      r.batch = null;
-      r.since = clock;
-      if (r.m.layers.mask === 1 << HIDE2) r.m.layers.mask = r.mask;
+  function proto(key, m) {
+    let p = protos.get(key);
+    if (p) return p;
+    p = m.clone();
+    if (bakeable(m)) {
+      const t = m.map.clone();
+      t.offset.set(0, 0);
+      t.repeat.set(1, 1);
+      t.rotation = 0;
+      t.center.set(0, 0);
+      t.needsUpdate = true;
+      p.map = t;
+      p.userData = { ownMap: true };
+    } else p.userData = {};
+    protos.set(key, p);
+    return p;
+  }
+  function part(g, gr) {
+    const ix = g.index.array, map = /* @__PURE__ */ new Map(), idx = [], end = Math.min(ix.length, gr.start + gr.count);
+    for (let i = gr.start; i < end; i++) {
+      let n = map.get(ix[i]);
+      if (n === void 0) map.set(ix[i], n = map.size);
+      idx.push(n);
     }
+    const o = new three_module_exports.BufferGeometry();
+    for (const k of Object.keys(g.attributes)) {
+      const a = g.attributes[k], z = a.itemSize, arr = new a.array.constructor(map.size * z);
+      for (const [from, to] of map) for (let c = 0; c < z; c++) arr[to * z + c] = a.array[from * z + c];
+      o.setAttribute(k, new three_module_exports.BufferAttribute(arr, z, a.normalized));
+    }
+    o.setIndex(idx);
+    return o;
+  }
+  function dissolve(b, culprit) {
+    if (b.dead) return;
+    b.dead = true;
+    holder.remove(b.mesh);
+    b.mesh.geometry.dispose();
+    Batch.stats.dissolved++;
     if (culprit) {
       culprit.moves = (culprit.moves || 0) + 1;
       if (culprit.moves >= 2) culprit.dyn = true;
     }
-    holder.remove(b.mesh);
-    b.mesh.geometry.dispose();
-    b.dead = true;
-    Batch.stats.dissolved++;
+    for (const p of b.src) {
+      const r = p.r, all = r.bs;
+      r.bs = [];
+      r.batch = null;
+      r.since = clock;
+      giveBack(r);
+      for (const o of all) if (o !== b) dissolve(o);
+    }
   }
   function build(key, list) {
-    const m0 = list[0].m, geos = [];
-    let verts = 0;
-    for (const r of list) {
-      const g = r.m.geometry.clone();
-      g.applyMatrix4(r.m.matrixWorld);
+    const m0 = list[0].r.m, shared = list.every((p) => p.mat === list[0].mat), bake = !shared && bakeable(list[0].mat), geos = [];
+    for (const p of list) {
+      const m = p.r.m, g = p.gr ? part(m.geometry, p.gr) : m.geometry.clone();
+      g.clearGroups();
+      g.applyMatrix4(m.matrixWorld);
+      if (bake && g.attributes.uv) {
+        const t = p.mat.map;
+        t.updateMatrix();
+        const e = t.matrix.elements, src = g.attributes.uv, uv = new Float32Array(src.count * 2);
+        for (let i = 0; i < src.count; i++) {
+          const u = src.getX(i), v = src.getY(i);
+          uv[i * 2] = e[0] * u + e[3] * v + e[6];
+          uv[i * 2 + 1] = e[1] * u + e[4] * v + e[7];
+        }
+        g.setAttribute("uv", new three_module_exports.BufferAttribute(uv, 2));
+      }
       geos.push(g);
-      verts += g.attributes.position.count;
     }
     let merged = null;
     try {
@@ -49746,36 +49926,48 @@ void main() {
     }
     for (const g of geos) g.dispose();
     if (!merged) {
-      for (const r of list) r.dyn = true;
+      for (const p of list) {
+        for (const o of [...p.r.bs]) dissolve(o);
+        p.r.dyn = true;
+      }
       return;
     }
-    const mesh = new three_module_exports.Mesh(merged, m0.material);
+    const mesh = new three_module_exports.Mesh(merged, shared ? list[0].mat : proto(looks(list[0].mat), list[0].mat));
     mesh.castShadow = m0.castShadow;
     mesh.receiveShadow = m0.receiveShadow;
     mesh.matrixAutoUpdate = false;
     mesh.userData.batch = true;
     if (m0.userData.decor) mesh.userData.decor = true;
     holder.add(mesh);
-    const b = { mesh, src: list, dead: false };
+    const b = { mesh, src: list, dead: false, looks: shared ? [] : [...new Set(list.map((p) => p.mat))].map(look) };
     batches.push(b);
-    for (const r of list) {
+    for (const p of list) {
+      const r = p.r;
+      r.bs.push(b);
+      if (r.bs.length < r.need) continue;
       r.batch = b;
       r.mask = r.m.layers.mask;
       r.mat = r.m.material;
       r.geo = r.m.geometry;
       snap(r.m, r.e);
       r.m.layers.set(HIDE2);
+      place(r.m, r.l || (r.l = new Float64Array(10)));
+      if (r.m.matrixAutoUpdate) {
+        r.auto = true;
+        r.m.matrixAutoUpdate = false;
+      }
+      Batch.stats.merged++;
     }
-    Batch.stats.merged += list.length;
     Batch.stats.batches++;
   }
-  var HIDE2, CELL, STILL, SCAN, BUDGET, MIN, MAXV, recs, noBR, world, root, holder, batches, nextScan, clock, pending, ddSet, OFF, snap, same, live, inDestructible, sig, Batch;
+  var HIDE2, CELL, DCELL, STILL, SCAN, BUDGET, MIN, MAXV, recs, noBR, turn, world, root, holder, batches, nextScan, clock, pending, ddSet, OFF, snap, same, place, still, giveBack, live, inDestructible, sig, NOB, MAPS, bakeable, looks, look, sameLook, protos, Batch;
   var init_batch = __esm({
     "src/batch.js"() {
       init_core();
       init_BufferGeometryUtils();
       HIDE2 = 30;
-      CELL = 48;
+      CELL = 80;
+      DCELL = 32;
       STILL = 1.2;
       SCAN = 0.5;
       BUDGET = 320;
@@ -49783,6 +49975,7 @@ void main() {
       MAXV = 4e5;
       recs = /* @__PURE__ */ new WeakMap();
       noBR = three_module_exports.Object3D.prototype.onBeforeRender;
+      turn = 0;
       world = null;
       root = null;
       holder = null;
@@ -49807,6 +50000,30 @@ void main() {
         const w = m.matrixWorld.elements;
         return e[0] === w[0] && e[1] === w[5] && e[2] === w[10] && e[3] === w[12] && e[4] === w[13] && e[5] === w[14] && e[6] === w[1] && e[7] === w[8];
       };
+      place = (m, l) => {
+        const p = m.position, q2 = m.quaternion, s = m.scale;
+        l[0] = p.x;
+        l[1] = p.y;
+        l[2] = p.z;
+        l[3] = q2.x;
+        l[4] = q2.y;
+        l[5] = q2.z;
+        l[6] = q2.w;
+        l[7] = s.x;
+        l[8] = s.y;
+        l[9] = s.z;
+      };
+      still = (m, l) => {
+        const p = m.position, q2 = m.quaternion, s = m.scale;
+        return l[0] === p.x && l[1] === p.y && l[2] === p.z && l[3] === q2.x && l[4] === q2.y && l[5] === q2.z && l[6] === q2.w && l[7] === s.x && l[8] === s.y && l[9] === s.z;
+      };
+      giveBack = (r) => {
+        if (r.m.layers.mask === 1 << HIDE2) r.m.layers.mask = r.mask;
+        if (r.auto) {
+          r.m.matrixAutoUpdate = true;
+          r.auto = false;
+        }
+      };
       live = (m) => {
         for (let o = m; o !== root; o = o.parent) if (!o || !o.visible) return false;
         return true;
@@ -49823,17 +50040,45 @@ void main() {
         }
         return s;
       };
+      NOB = three_module_exports.Material.prototype.onBeforeCompile;
+      MAPS = ["normalMap", "emissiveMap", "roughnessMap", "metalnessMap", "alphaMap", "aoMap", "bumpMap", "lightMap", "envMap", "displacementMap"];
+      bakeable = (m) => !!m.map && !m.map.isVideoTexture && m.map.matrixAutoUpdate && !m.map.channel && !MAPS.some((k) => m[k]);
+      looks = (m) => {
+        if (m.onBeforeCompile !== NOB || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial || m.isMeshLambertMaterial) || m.isMeshPhysicalMaterial || m.clippingPlanes) return m.uuid;
+        let s = m.type + m.side + "," + m.color.getHex() + "," + (m.emissive ? m.emissive.getHex() + "*" + m.emissiveIntensity : "") + "," + m.roughness + "," + m.metalness + "," + m.flatShading + m.vertexColors + m.fog + m.toneMapped + m.depthWrite + m.depthTest + m.wireframe + m.alphaTest + "," + m.polygonOffset + m.polygonOffsetFactor + m.polygonOffsetUnits + "," + m.shadowSide + m.blending + m.colorWrite + m.opacity;
+        for (const k of MAPS) if (m[k]) s += k + m[k].uuid;
+        if (m.map) {
+          const t = m.map;
+          s += bakeable(m) ? "b" + t.source.uuid + t.wrapS + t.wrapT + t.magFilter + t.minFilter + t.anisotropy + t.colorSpace + t.flipY + t.generateMipmaps : "m" + t.uuid;
+        }
+        return s;
+      };
+      look = (m) => {
+        const t = m.map;
+        return { m, c: m.color ? m.color.getHex() : 0, e: m.emissive ? m.emissive.getHex() : 0, i: m.emissiveIntensity, o: m.opacity, t, v: t ? t.version : 0, x: t ? t.offset.x : 0, y: t ? t.offset.y : 0, rx: t ? t.repeat.x : 0, ry: t ? t.repeat.y : 0, vis: m.visible, tr: m.transparent };
+      };
+      sameLook = (l) => {
+        const m = l.m, t = m.map;
+        return (m.color ? m.color.getHex() : 0) === l.c && (m.emissive ? m.emissive.getHex() : 0) === l.e && m.emissiveIntensity === l.i && m.opacity === l.o && t === l.t && m.visible === l.vis && m.transparent === l.tr && (!t || t.version === l.v && t.offset.x === l.x && t.offset.y === l.y && t.repeat.x === l.rx && t.repeat.y === l.ry);
+      };
+      protos = /* @__PURE__ */ new Map();
       Batch = {
         enabled: !OFF,
         stats: { merged: 0, batches: 0, dissolved: 0 },
         reset() {
           if (holder) {
             for (const b of batches) if (!b.dead) {
-              for (const r of b.src) if (r.m.layers.mask === 1 << HIDE2) r.m.layers.mask = r.mask;
+              b.dead = true;
+              for (const { r } of b.src) giveBack(r);
               b.mesh.geometry.dispose();
             }
             G.scene.remove(holder);
           }
+          for (const p of protos.values()) {
+            if (p.userData.ownMap) p.map.dispose();
+            p.dispose();
+          }
+          protos.clear();
           batches = [];
           pending = null;
           holder = null;
@@ -49841,6 +50086,7 @@ void main() {
           root = world && world.root && world.root.parent === G.scene ? world.root : null;
           this.stats = { merged: 0, batches: 0, dissolved: 0 };
           if (root) {
+            root.matrixAutoUpdate = false;
             holder = new three_module_exports.Group();
             holder.matrixAutoUpdate = false;
             G.scene.add(holder);
@@ -49862,15 +50108,27 @@ void main() {
             return;
           }
           let dirty = false;
-          for (const b of batches) {
+          turn = (turn + 1) % 4;
+          for (let i = 0; i < batches.length; i++) {
+            const b = batches[i];
             if (b.dead) {
               dirty = true;
               continue;
             }
-            for (const r of b.src) {
+            if (i % 4 !== turn) continue;
+            for (const { r } of b.src) {
+              if (!r.batch) continue;
               const m = r.m;
-              if (m.material !== r.mat || m.geometry !== r.geo || !live(m) || !same(m, r.e)) {
+              if (m.material !== r.mat || m.geometry !== r.geo || !still(m, r.l) || !live(m) || !same(m, r.e)) {
                 dissolve(b, r);
+                dirty = true;
+                break;
+              }
+            }
+            if (!b.dead) {
+              for (const l of b.looks) if (!sameLook(l)) {
+                for (const p of b.src) if (p.mat === l.m) p.r.dyn = true;
+                dissolve(b);
                 dirty = true;
                 break;
               }
@@ -49881,10 +50139,10 @@ void main() {
             let n = 0;
             while (pending.length && n < BUDGET) {
               const [key, list] = pending.pop();
-              if (list.every((r) => !r.batch && !r.dyn && live(r.m) && same(r.m, r.e))) {
+              if (list.every(({ r }) => !r.batch && !r.dyn && live(r.m) && same(r.m, r.e))) {
                 build(key, list);
                 n += list.length;
-              }
+              } else for (const { r } of list) for (const o of [...r.bs]) dissolve(o);
             }
             if (!pending.length) pending = null;
             return;
@@ -49893,7 +50151,7 @@ void main() {
           nextScan = clock + SCAN;
           ddSet = /* @__PURE__ */ new Set();
           for (const d of world.destructibles || []) if (d.mesh) ddSet.add(d.mesh);
-          const groups = /* @__PURE__ */ new Map();
+          const groups = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Map();
           root.traverseVisible((m) => {
             if (!m.isMesh) return;
             let r = recs.get(m);
@@ -49902,7 +50160,7 @@ void main() {
                 recs.set(m, { dyn: true });
                 return;
               }
-              r = { m, e: new Float64Array(8), since: clock, moves: 0, batch: null, dyn: false };
+              r = { m, e: new Float64Array(8), since: clock, moves: 0, batch: null, bs: [], need: 1, dyn: false };
               snap(m, r.e);
               recs.set(m, r);
               return;
@@ -49915,7 +50173,7 @@ void main() {
               return;
             }
             if (clock - r.since < STILL) return;
-            if (!eligible(m) || inDestructible(m) || m.matrixWorld.determinant() <= 0) {
+            if (!eligible(m) || m.matrixWorld.determinant() <= 0) {
               r.dyn = true;
               return;
             }
@@ -49923,26 +50181,40 @@ void main() {
             if (!g.boundingSphere) g.computeBoundingSphere();
             const w = m.matrixWorld.elements, c = g.boundingSphere.center;
             const cx = w[0] * c.x + w[4] * c.y + w[8] * c.z + w[12], cz = w[2] * c.x + w[6] * c.y + w[10] * c.z + w[14];
-            const key = m.material.uuid + (m.castShadow ? "c" : "") + (m.receiveShadow ? "r" : "") + (m.userData.decor ? "d" : "") + sig(g) + "@" + Math.floor(cx / CELL) + "," + Math.floor(cz / CELL);
-            let l = groups.get(key);
-            if (!l) groups.set(key, l = []);
-            l.push(r);
+            const dd = inDestructible(m), cell = dd ? DCELL : CELL;
+            const tail = (m.castShadow ? "c" : "") + (m.receiveShadow ? "r" : "") + (m.userData.decor ? "d" : "") + (dd ? "x" : "") + sig(g) + "@" + Math.floor(cx / cell) + "," + Math.floor(cz / cell);
+            const put = (mat2, gr) => {
+              let k = seen.get(mat2);
+              if (!k) seen.set(mat2, k = looks(mat2));
+              k += tail;
+              let l = groups.get(k);
+              if (!l) groups.set(k, l = []);
+              l.push({ r, mat: mat2, gr });
+            };
+            if (Array.isArray(m.material)) {
+              const gs = g.groups.filter((q2) => q2.count > 0 && m.material[q2.materialIndex]);
+              r.need = gs.length;
+              for (const q2 of gs) put(m.material[q2.materialIndex], q2);
+            } else {
+              r.need = 1;
+              put(m.material, null);
+            }
           });
           const work = [];
           for (const [key, list] of groups) {
-            if (list.length < MIN) continue;
-            let v = 0, part = [];
-            for (const r of list) {
-              const n = r.m.geometry.attributes.position.count;
-              if (v + n > MAXV && part.length >= MIN) {
-                work.push([key, part]);
-                part = [];
+            if (list.length < MIN && list[0].r.need === 1) continue;
+            let v = 0, some = [];
+            for (const p of list) {
+              const n = p.gr ? p.gr.count : p.r.m.geometry.attributes.position.count;
+              if (v + n > MAXV && some.length) {
+                work.push([key, some]);
+                some = [];
                 v = 0;
               }
-              part.push(r);
+              some.push(p);
               v += n;
             }
-            if (part.length >= MIN) work.push([key, part]);
+            if (some.length) work.push([key, some]);
           }
           if (work.length) pending = work;
         }
@@ -57094,7 +57366,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
           const t0 = G.time;
           let few = 0;
           const marks = /* @__PURE__ */ new Map();
-          const tick = () => {
+          const tick2 = () => {
             const n = hostilesAlive();
             few = n > leftover && n <= 3 ? few + G.dt : 0;
             for (const [a, mk] of marks) if (a.dead || a.removed || !few) {
@@ -57107,7 +57379,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
             return n <= leftover || G.time - t0 > max;
           };
           try {
-            yield tick;
+            yield tick2;
           } finally {
             for (const mk of marks.values()) mk.remove();
           }
@@ -57165,12 +57437,12 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
         }
         *survive(seconds, label = "SURVIVE") {
           const t0 = G.time;
-          const tick = () => {
+          const tick2 = () => {
             const left = Math.max(0, seconds - (G.time - t0));
             UI.objectiveSub(`${label}: <b>${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}</b>`);
             return left <= 0;
           };
-          yield tick;
+          yield tick2;
         }
         *waves(list, opts = {}) {
           const osEl = UI.obj.querySelector(".os"), base = osEl && !/^Wave \d/.test(osEl.textContent) ? osEl.innerHTML : "";
@@ -57261,9 +57533,9 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
             yield null;
           }
         }
-        camHold(pos, look) {
+        camHold(pos, look2) {
           G.camera.position.copy(pos);
-          G.camera.lookAt(look);
+          G.camera.lookAt(look2);
         }
         fail(reason) {
           this.failed = true;
@@ -57399,6 +57671,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       init_sprites();
       init_level();
       init_lights();
+      init_perf();
       init_batch();
       init_apkbanner();
       init_touch();
@@ -57420,6 +57693,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
         initRenderer($2("game"));
         applyQuality(G.settings.quality);
         LightPool.init(G.scene);
+        Perf.init();
         Input.init(G.renderer.domElement);
         UI.init();
         FX.init();
@@ -57462,6 +57736,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       }
       function loop(now3) {
         requestAnimationFrame(loop);
+        Perf.update(Math.max(0, (now3 - lastFrame) / 1e3));
         let dt = Math.max(0, Math.min(0.05, (now3 - lastFrame) / 1e3));
         lastFrame = now3;
         if (G.state === "paused" || G.state === "dead" && G.downed) dt = 0;
@@ -57987,7 +58262,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
           `<div class="panel wide settings"><h1>SETTINGS</h1><div class="grid">
     <div><h2>Audio</h2>${sl("master", "Master", 0, 1, 0.05)}${sl("sfx", "Effects", 0, 1, 0.05)}${sl("music", "Music", 0, 1, 0.05)}${sl("voice", "Voice blips", 0, 1, 0.05)}${ck("blips", "Dialogue blips")}</div>
     <div><h2>Controls & View</h2>${sl("sensitivity", "Mouse sensitivity", 0.2, 3, 0.05)}${ck("invertY", "Invert Y")}${sl("fov", "Field of view", 70, 120, 1)}${sl("shake", "Screen shake", 0, 1.5, 0.05)}</div>
-    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${sl("brightness", "Brightness", 0.6, 1.8, 0.05)}${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}${ck("speedLines", "Anime speed lines")}${ck("impactFlash", "Impact flash frames")}${ck("bossCards", "Boss intro cards")}</div>
+    <div><h2>Display</h2><label>Quality<select id="s_quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>${ck("autoQuality", "Lower quality if it lags")}${sl("brightness", "Brightness", 0.6, 1.8, 0.05)}${ck("subtitles", "Radio subtitles")}${sl("subSize", "Subtitle size", 0.7, 1.6, 0.05)}${ck("speedLines", "Anime speed lines")}${ck("impactFlash", "Impact flash frames")}${ck("bossCards", "Boss intro cards")}</div>
     <div><h2>Gameplay</h2><label>Difficulty<select id="s_difficulty">${DIFFICULTIES.map((d, i) => `<option value="${i}" ${i === 3 && !legend ? "disabled" : ""}>${d.name}${i === 3 && !legend ? " (locked)" : ""}</option>`).join("")}</select></label>
       <button id="b_reset" class="danger">RESET ALL PROGRESS</button></div>
     </div><div class="row"><button id="b_back" class="primary">DONE</button></div></div>`,
@@ -58000,7 +58275,10 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
               const v = el2.querySelector("#v_" + k);
               if (v) v.textContent = S[k];
               Audio2.applyVolumes();
-              if (k === "quality") applyQuality(S.quality);
+              if (k === "quality" || k === "autoQuality") {
+                Perf.reset();
+                applyQuality(S.quality);
+              }
               if (k === "difficulty") Progress.applyDifficulty();
               Progress.save();
             });
@@ -58026,7 +58304,7 @@ body.touch .mm { gap:16px; } body.touch .dbt { zoom:.82; }
       function shenron() {
         summon(() => mainMenu());
       }
-      window.DBG = { applyQuality, Progress, LightPool, Batch, boss: spawnBoss, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
+      window.DBG = { Perf, applyQuality, Progress, LightPool, Batch, boss: spawnBoss, start: (id) => startMission([...MISSIONS, ...SIDE_OPS, ENDLESS, BOSS_RUSH].find((m) => m.id === id)), god: () => {
         if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.player.maxHp = G.player.hp = 99999;
       }, G, UI, Level, FX, SFX, Pickups, Music, Input, WEAPONS, Audio: Audio2, spawn, skip: () => {
         G.cineSkip = true;

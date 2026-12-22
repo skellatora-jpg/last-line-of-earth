@@ -24,7 +24,15 @@ const KMAX = 40, HIDE = 31;
 }
 const pool = [], cand = [], store = [];
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(), wp = new THREE.Vector3(), cpv = new THREE.Vector3();
-const size = KMAX; let scene0 = null;
+const size = KMAX, own = []; let scene0 = null, lastRoot = null, tick = 0;
+
+// Every lamp is taken off the drawn layer the moment it joins anything, never a frame later: one stray light changes the
+// light count and makes three.js rebuild every shader in view, a freeze of seconds.
+const add0 = THREE.Object3D.prototype.add;
+THREE.Object3D.prototype.add = function (...os) {
+  for (const o of os) if (o && o.isPointLight && !o.userData.pool && !o.castShadow) { o.userData.pooled = true; o.layers.set(HIDE); tick = 1e9; }
+  return add0.apply(this, os);
+};
 
 export const LightPool = {
   stats: { lights: 0, relevant: 0, size: KMAX },
@@ -36,17 +44,23 @@ export const LightPool = {
     if (!scene0) return;
     camera.updateMatrixWorld(); pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
     const cp = camera.getWorldPosition(cpv); let n = 0, total = 0;
-    scene0.traverseVisible(o => {
+    const wr = G.world && G.world.root && G.world.root.parent === scene0 ? G.world.root : null, full = wr !== lastRoot || ++tick >= 12;
+    if (full) { tick = 0; lastRoot = wr; own.length = 0; }
+    const visit = o => {
       // three.js draws a see-through two-sided material twice and re-prepares it both times, every frame; flat signs, fields and effects need it once
-      const m = o.material; if (m !== undefined && m.transparent === true && m.side === THREE.DoubleSide && m.forceSinglePass === false) m.forceSinglePass = true;
+      const m = o.material; if (m !== undefined && m._pid === undefined && !Array.isArray(m)) { const p = G.renderer.properties.get(m).currentProgram; if (p) m._pid = p.id; }
+      if (m !== undefined && m.transparent === true && m.side === THREE.DoubleSide && m.forceSinglePass === false) m.forceSinglePass = true;
       if (!o.isPointLight || o.userData.pool || o.castShadow) return;
+      if (inWorld && full) own.push(o);
       if (!o.userData.pooled) { o.userData.pooled = true; o.layers.set(HIDE); }
       total++;
       if (o.intensity <= 0.001) return;
       o.getWorldPosition(wp); const range = o.distance > 0 ? o.distance : Infinity, d = wp.distanceTo(cp);
       if (range !== Infinity) { if (d - range > 320) return; sph.center.copy(wp); sph.radius = range; if (!fr.intersectsSphere(sph)) return; }
       const c = store[n] || (store[n] = { p: new THREE.Vector3(), o: null, s: 0 }); c.p.copy(wp); c.o = o; c.s = range === Infinity ? -1e9 : d - range; cand[n++] = c;
-    });
+    };
+    let inWorld = false; for (const k of scene0.children) if (k !== wr) k.traverseVisible(visit);
+    if (wr) { inWorld = true; if (full) wr.traverseVisible(visit); else for (const o of own) { let p = o; while (p && p.visible && p !== scene0) p = p.parent; if (p === scene0) visit(o); } }
     cand.length = n; if (n > size) cand.sort((a, b) => a.s - b.s);
     for (let i = 0; i < size; i++) {
       const l = pool[i], c = cand[i];
